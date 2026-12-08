@@ -1,6 +1,6 @@
 # Musterlösung Probeklausur Mobile Computing
 
-Zu [`Probeklausur_MC.md`](Probeklausur_MC.md). Die Stichpunkte sind ein **Erwartungshorizont**: Eigene Formulierungen mit den Kernpunkten bekommen volle Punkte. Bei Rechenaufgaben gibt es Teilpunkte für den richtigen Ansatz, auch wenn das Endergebnis durch einen Folgefehler falsch ist. Die Begriffe folgen den Folien von Hüfner & Krämer und dem Selbstlernteil Funk. Zu A6 steht ein ausführliches Beispiel für die App „Mobile Games“ in [`MobileGames_Fragen_und_Klausur.md`](MobileGames_Fragen_und_Klausur.md), Abschnitt 2.
+Zu [`Probeklausur_MC.md`](Probeklausur_MC.md). Die Stichpunkte sind ein **Erwartungshorizont**: Eigene Formulierungen mit den Kernpunkten bekommen volle Punkte. Bei Rechenaufgaben gibt es Teilpunkte für den richtigen Ansatz, auch wenn das Endergebnis durch einen Folgefehler falsch ist. Die Formeln sind in der Klausur gegeben (Formelsammlung). Punkte gibt es deshalb nicht für die Formel selbst, sondern für die Wahl der richtigen Formel, korrektes Einsetzen mit Einheiten und die Interpretation des Ergebnisses. Die Begriffe folgen den Folien von Hüfner & Krämer und dem Selbstlernteil Funk. Zu A6 steht ein ausführliches Beispiel für die App „Mobile Games“ in [`MobileGames_Fragen_und_Klausur.md`](MobileGames_Fragen_und_Klausur.md), Abschnitt 2.
 
 ---
 
@@ -175,9 +175,9 @@ Bewertet werden Konsistenz, Fachbegriffe und Ehrlichkeit, nicht die gewählte Ap
 - **Unendliche Bandbreite (1 P.):** Eine ideal senkrechte Flanke braucht unendlich viele Oberschwingungen. Jeder reale Kanal ist bandbegrenzt, deshalb werden Flanken verschliffen. Folge: Die Bandbreite begrenzt die Symbolrate.
 
 **c) Abtasttheorem (3 P.)**
-- Ein auf die Bandbreite B bzw. die Höchstfrequenz f_max begrenztes Signal lässt sich aus seinen Abtastwerten fehlerfrei rekonstruieren, wenn **f_s > 2 · f_max** gilt (Nyquist/Shannon) (1 P.).
+- **Aussage (1 P.):** Die Formel f_A > 2 · f_max steht in der Formelsammlung. Erwartet wird die Erklärung: Ein auf die Höchstfrequenz f_max (bzw. Bandbreite B) begrenztes Signal lässt sich aus seinen Abtastwerten fehlerfrei rekonstruieren, wenn man mehr als doppelt so schnell abtastet, wie die höchste enthaltene Frequenz schwingt (Nyquist/Shannon). Pro Periode der schnellsten Schwingung braucht man also mehr als zwei Abtastwerte.
 - **Verletzung (1 P.):** **Aliasing**. Höhere Frequenzen erscheinen als falsche, niedrigere Frequenzen, z. B. Moiré-Muster oder rückwärts drehende Räder im Film. Das lässt sich nachträglich nicht korrigieren, deshalb filtert man vor dem Abtasten mit einem Tiefpass (Anti-Aliasing-Filter).
-- **Audio (1 P.):** f_s > 40 kHz. In der Praxis werden 44,1 kHz (CD) oder 48 kHz verwendet, mit Reserve für den nicht idealen Filter.
+- **Audio (1 P.):** f_A > 2 · 20 kHz = 40 kHz. In der Praxis werden 44,1 kHz (CD) oder 48 kHz verwendet, mit Reserve für den nicht idealen Filter.
 
 ### B2 – Modulation und QAM (8 P.)
 

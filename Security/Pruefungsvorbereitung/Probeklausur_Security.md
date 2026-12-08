@@ -4,7 +4,7 @@
 **Bearbeitungszeit:** 120 Minuten
 **Punkte:** 120 (Faustregel: 1 Punkt ≈ 1 Minute)
 **Hilfsmittel:** nicht programmierbarer Taschenrechner. Gesetzestexte sind **nicht** zugelassen.
-**Hinweise:** Stichpunkte genügen, wenn sie vollständig und begründet sind. Bei Rechenaufgaben müssen alle Zwischenschritte (modulo!) erkennbar sein. Die Musterlösung steht in [`Probeklausur_Security_Loesung.md`](Probeklausur_Security_Loesung.md).
+**Hinweise:** Stichpunkte genügen, wenn sie vollständig und begründet sind. Bei Rechenaufgaben müssen alle Zwischenschritte (modulo!) erkennbar sein. Alle benötigten Formeln stehen in der Formelsammlung unten. Die Musterlösung steht in [`Probeklausur_Security_Loesung.md`](Probeklausur_Security_Loesung.md).
 
 | Teil | Thema | Punkte |
 |---|---|---|
@@ -15,13 +15,31 @@
 | E | Fallstudie Energiesektor (CERT Polska) | 15 |
 | | **Summe** | **120** |
 
+**Formelsammlung (wird in der Klausur gestellt)**
+
+Die Formeln muss man nicht auswendig können, aber sicher anwenden. Bewertet werden Rechenweg, Zwischenschritte und Interpretation.
+
+| Thema | Formel |
+|---|---|
+| Einzelschaden | SLE = Anlagenwert × Schadensfaktor |
+| Jahresverlust | ALE = Eintrittshäufigkeit pro Jahr × SLE |
+| Wirtschaftlichkeit einer Maßnahme | Risikoreduktion = ALE_vorher − ALE_nachher; Nettoeffekt = Risikoreduktion − Kosten der Maßnahme pro Jahr |
+| RSA-Schlüssel | n = p · q; φ(n) = (p − 1)(q − 1); 1 < e < φ(n) mit ggT(e, φ(n)) = 1; d = e⁻¹ mod φ(n), d. h. e · d ≡ 1 (mod φ(n)) |
+| RSA ver- und entschlüsseln | c = mᵉ mod n; m = cᵈ mod n |
+| Erweiterter euklidischer Algorithmus | ggT(a, b) = s · a + t · b (Bézout); aus s · e + t · φ(n) = 1 folgt d ≡ s (mod φ(n)) |
+| RSA-OAEP | Nutzdaten je Block: k − 2 · hLen − 2 Byte (k = Modulus in Byte, hLen = Hashlänge in Byte); Chiffrat je Block: k Byte |
+| Anzahl Blöcke | ⌈Datenmenge / Nutzdaten je Block⌉ |
+| Diffie-Hellman | A = gᵃ mod p; B = gᵇ mod p; K = Bᵃ mod p = Aᵇ mod p |
+| HMAC | HMAC_K(M) = H((K₀ ⊕ opad) ‖ H((K₀ ⊕ ipad) ‖ M)); K₀ = Schlüssel, auf die Blocklänge B des Hash aufgefüllt (SHA-256: B = 64 Byte); ipad = 0x36, opad = 0x5C, jeweils B-mal wiederholt |
+| Base64 | je 3 Byte (24 Bit) → 4 Zeichen à 6 Bit; Länge mit Padding = 4 · ⌈n / 3⌉ Zeichen; Auffüllen mit `=` |
+| ASN.1/DER | TLV-Kodierung (Tag, Länge, Wert); Tag INTEGER = 0x02 |
+
 **Hilfswerte**
 
 | Größe | Wert |
 |---|---|
 | ASCII | `H` = 0x48, `i` = 0x69, `!` = 0x21 |
 | Base64-Alphabet | A–Z = 0–25, a–z = 26–51, 0–9 = 52–61, `+` = 62, `/` = 63 |
-| RSA-OAEP | Nutzdaten je Block: k − 2 · hLen − 2 Byte (k = Modulus in Byte, hLen = Hashlänge in Byte) |
 | Dezimale Einheiten | 1 GB = 10⁹ Byte |
 
 ---
