@@ -8,6 +8,7 @@ die Klausur (120 min, ein Blatt erlaubt). Grundlage ist eine Analyse des Repos
 |---|---|---|
 | [`MobileGames_Praesentation.pptx`](MobileGames_Praesentation.pptx) | 14 Folien + 5 Backup-Folien (B1–B5), 16:9 | Vortrag. Sprechtext, Zeit und „Bei Nachfrage“-Fakten stehen in den **Notizen** jeder Folie (Referentenansicht). |
 | [`MobileGames_Handout.md`](MobileGames_Handout.md) | Steckbrief, alle Themen mit Tabellen, 5 Mermaid-Diagramme, Glossar, Zeitplan, Demo-Regieplan | Handout für Zuhörer und zum Lernen. GitHub rendert die Diagramme direkt. |
+| [`MobileGames_Handout.pdf`](MobileGames_Handout.pdf) | dasselbe Handout als PDF (A4, 14 Seiten, Diagramme gerendert) | zum Ausdrucken oder Verteilen |
 | [`MobileGames_Fragen_und_Klausur.md`](MobileGames_Fragen_und_Klausur.md) | 10 wahrscheinliche Fragen mit Antworten, Musterlösung zur Beispielaufgabe (Folie 538), Kontrollfragen der Vorlesung mit App-Bezug, fehlende Themen, Spickzettel | Fragerunde und Klausur. Abschnitt 5 ist die Vorlage für das erlaubte Blatt. |
 
 ## Aufbau des Vortrags (10 Minuten)
@@ -23,7 +24,7 @@ Minutengenauer Zeitplan und Demo-Ablauf: Handout, Anhang B.
 
 ## Offene Punkte (vor dem 18.12. erledigen)
 
-- [ ] **Name eintragen:** `[Dein Name]` auf Folie 1 und im Handout-Kopf. Das S5-Repo ist
+- [ ] **Name eintragen:** `[Dein Name]` auf Folie 1 und im Handout-Kopf (Markdown und PDF). Das S5-Repo ist
       öffentlich, deshalb steht der Name hier noch nicht.
 - [ ] **Redezeit prüfen:** Es war keine angegeben, alles ist auf **10 Minuten** ausgelegt. Bei
       anderer Zeit: Demo (Folie 3) und Folie 5/6 skalieren, Folien 11 und 12 zuerst kürzen.
@@ -47,5 +48,5 @@ Minutengenauer Zeitplan und Demo-Ablauf: Handout, Anhang B.
 - Schwachstellen (Schlüssel im Klartext, ANDROID_ID-Ableitung, `allowBackup`, keine Löschfunktion)
   sind bewusst offen benannt. In der Fragerunde wirkt das besser als Verschweigen, und die Fixes
   stehen jeweils daneben.
-- Das Handout gibt es nur als Markdown. Eine Word- oder Textfassung lässt sich bei Bedarf daraus
-  erzeugen.
+- Das PDF wird aus `MobileGames_Handout.md` erzeugt. Nach Änderungen am Markdown (z. B. Name
+  eintragen) muss es neu erzeugt werden.

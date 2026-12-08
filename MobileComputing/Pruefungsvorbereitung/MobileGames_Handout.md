@@ -231,7 +231,7 @@ Details aus `lib/core/net/game_session.dart`:
 
 ```mermaid
 stateDiagram-v2
-  direction LR
+  direction TB
   [*] --> resumed: Start, main lädt Prefs
   resumed --> inactive: Anruf, App-Switcher
   inactive --> resumed: onResume, Relays neu verbinden
