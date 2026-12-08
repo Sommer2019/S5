@@ -1,0 +1,176 @@
+package com.sema_backend.entities;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+import jakarta.persistence.*;
+
+/**
+ *
+ * @author karl-heinz.rau
+ * @author thomas.schuster
+ *
+ */
+@Entity
+@NamedQuery(name = "Student.findByUserid", query = "SELECT s FROM Student s WHERE s.userId = :userid")
+public class Student extends User {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 2056882940537734625L;
+
+	@OneToMany(mappedBy = "student", cascade = CascadeType.ALL)
+	private List<Application> applications;
+
+	@ManyToOne
+	private HomeUniversity homeUniversity;
+
+	@OneToMany
+	private List<LearningAgreement> learningAgreements;
+
+	// Achtung: mit int ok, aber mit Integer kann der Wert null sein, und in den gaengigen Datenbanken verletzen
+	// mehrere NULL-Werte ein Unique-Constraint nicht.
+	@Column(unique = true)
+	private int studentID;
+
+	@ManyToOne
+	private StudyProgram studyProgram;
+
+	public Student() {
+		super();
+		applications = new ArrayList<>();
+		learningAgreements = new ArrayList<>();
+	}
+
+	public Student(String lastName, String firstName) {
+		applications = new ArrayList<>();
+		learningAgreements = new ArrayList<>();
+		super.lastName = lastName;
+		super.firstName = firstName;
+	}
+
+	public Student(String lastName, String firstName, int studentID) {
+		applications = new ArrayList<>();
+		learningAgreements = new ArrayList<>();
+		super.lastName = lastName;
+		super.firstName = firstName;
+		this.studentID = studentID;
+	}
+
+	public Student(String userId, String password, int studentId, String lastName, String firstName,
+			StudyProgram studyProgram, HomeUniversity homeUniversity) {
+		super(userId, password);
+		applications = new ArrayList<>();
+		learningAgreements = new ArrayList<>();
+		this.studentID = studentId;
+		super.lastName = lastName;
+		super.firstName = firstName;
+		this.studyProgram = studyProgram;
+		this.homeUniversity = homeUniversity;
+	}
+
+	public Application createApplication(String startingSemester, String lastSemester, String englishLanguageSkills,
+			String motivation) {
+		Application newApplication = new Application(startingSemester, lastSemester, englishLanguageSkills, motivation,
+				this);
+		applications.add(newApplication);
+		return newApplication;
+	}
+
+	public LearningAgreement createLearningAgreement(ApplicationItem applicationItem) {
+		LearningAgreement learningAgreement = new LearningAgreement(applicationItem);
+		learningAgreements.add(learningAgreement);
+		return learningAgreement;
+	}
+
+	public List<Application> getApplications() {
+		return applications;
+	}
+
+	public void setApplications(List<Application> applications) {
+		this.applications = applications;
+	}
+
+	public ArrayList<ApplicationItem> getApprovedApplicationItems() {
+		ArrayList<ApplicationItem> applicationItems = new ArrayList<>();
+		for (Application application : applications) {
+			applicationItems.addAll(application.getApprovedApplicationItems());
+		}
+		return applicationItems;
+	}
+
+	public ArrayList<ApplicationItem> getNotApprovedApplicationItems() {
+		ArrayList<ApplicationItem> applicationItems = new ArrayList<>();
+		for (Application application : applications) {
+			applicationItems.addAll(application.getNotApprovedApplicationItems());
+		}
+		return applicationItems;
+	}
+
+	public ArrayList<ApplicationItem> getApprovedApplicationItemsInitial() {
+		return null;
+	}
+
+	public List<HomeCourse> getCourses() {
+		return studyProgram.getCourses();
+	}
+
+	public List<HomeCourse> getHomeCourses() {
+		return studyProgram.getCourses();
+	}
+
+	public HomeUniversity getHomeUniversity() {
+		return homeUniversity;
+	}
+
+	public void setHomeUniversity(HomeUniversity homeUniversity) {
+		this.homeUniversity = homeUniversity;
+	}
+
+	public LearningAgreement getLearningAgreementOfApplicationItem(ApplicationItem applicationItem) {
+		for (LearningAgreement learningAgreement : learningAgreements) {
+			if (learningAgreement.getApplicationItem().equals(applicationItem)) {
+				return learningAgreement;
+			}
+		}
+		return null;
+	}
+
+	public List<LearningAgreement> getLearningAgreements() {
+		return learningAgreements;
+	}
+
+	public void setLearningAgreements(List<LearningAgreement> learningAgreements) {
+		this.learningAgreements = learningAgreements;
+	}
+
+	public int getStudentID() {
+		return studentID;
+	}
+
+	public void setStudentID(int studentID) {
+		this.studentID = studentID;
+	}
+
+	public StudyProgram getStudyProgram() {
+		return studyProgram;
+	}
+
+	public void setStudyProgram(StudyProgram studyProgram) {
+		this.studyProgram = studyProgram;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (o == null || getClass() != o.getClass()) return false;
+		Student student = (Student) o;
+		return studentID == student.studentID && Objects.equals(super.getUserId(), student.getUserId());
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hashCode(studentID);
+	}
+}
