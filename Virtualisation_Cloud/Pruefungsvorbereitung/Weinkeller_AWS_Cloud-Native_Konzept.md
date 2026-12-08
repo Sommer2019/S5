@@ -2654,52 +2654,113 @@ Serverless kostet beim angenommenen Profil mit Always Free ca. 0,01 USD/Monat f�
 
 ## 17. Spickzettel (1 Blatt)
 
-> Kompakt für ein beidseitig bedrucktes A4-Blatt. Druckfertige Fassung: `Weinkeller_Spickzettel.pdf` im selben Ordner.
+> Beidseitig bedrucktes A4-Blatt. Druckfertige Fassung: `Weinkeller_Spickzettel.pdf` im selben Ordner. Teil A beschreibt den Weinkeller, Teil B die Vorlesungsgrundlagen mit Bezug zum Weinkeller.
 
-**Architektur (1 Satz):** Android-App → **API Gateway HTTP API** (Cognito-**JWT-Authorizer**, Throttling) → **5 Lambdas** (Python 3.13, arm64, Powertools) → **DynamoDB** (Single Table + GSI1, On-Demand, PITR 35 d) / **S3** (Fotos, Presigned URLs) → optional **Textract** per S3-Event (async, 2 Retries, SQS-DLQ). Betrieb: CloudWatch, X-Ray, SNS, Budgets. IaC **SAM**, CI/CD **GitHub Actions**.
+### A. Weinkeller
 
-**Lambdas:** `lookup` (EAN, extern, Cache) · `wines` (Weine + Buchungen) · `reports` (FIFO, CSV) · `media` (Presigned POST/GET) · `label-ocr` (S3-Event → Textract). Aufteilung nach **Rechten + Timeouts + Fehlerisolation**, nicht nach Teams.
+**Architektur (1 Satz):** Android-App → **API Gateway HTTP API** (Cognito-**JWT-Authorizer**, Throttling, Access Logs) → **5 Lambdas** (Python 3.13, arm64, Powertools, keine VPC) → **DynamoDB** (Single Table + GSI1, On-Demand, PITR 35 d) / **S3** (Fotos, Presigned URLs) → optional **Textract** per S3-Event (async, 2 Retries, SQS-DLQ). Betrieb: CloudWatch (Logs, EMF, Alarme, Dashboard), X-Ray, SNS-Mail, Budgets. IaC **AWS SAM**, CI/CD **GitHub Actions**. Region `eu-central-1` (Lab `us-east-1`). Stacks `weinkeller-dev` / `weinkeller-prod` aus einem Template.
 
-**Abläufe (je 1 Zeile):**
-- **Scan + Anlage:** `GET /v1/lookup/{ean}` → Cache-Treffer? sonst OFF → UPCitemdb → Cache (180 d, negativ 7 d) → Vorschlag + eigene Jahrgänge → `POST /v1/wines` (Idempotency-Key) → `TransactWriteItems` (Wein + EAN-Jahrgangs-Zeiger + Erstkauf) → 201 oder 409 `WINE_ALREADY_EXISTS`.
-- **Verkauf:** `POST /v1/wines/{id}/transactions` → Transaktion: Put TX (`attribute_not_exists`) + Update Wein (`stockQty >= q`) → 201 / 409 `INSUFFICIENT_STOCK` / Replay 200.
-- **Foto + OCR:** `POST /v1/uploads` → Presigned POST (300 s, ≤ 5 MB, `image/jpeg`) → App lädt direkt nach `uploads/` → S3-Event → `label-ocr` (async, 2 Retries, DLQ) → Textract → Ergebnis am `UPLOAD#`-Item → App pollt `GET /v1/uploads/{id}` → `POST /v1/wines/{id}/photos` kopiert nach `photos/`.
-- **Login:** AppAuth → Managed Login im Custom Tab → Code + PKCE-Verifier → Tokens → `Authorization: Bearer` an jede Anfrage.
+**Lambdas** (Aufteilung nach Rechten, Timeouts, Fehlerisolation, nicht nach Teams):
 
-**Pflichtabwägungen – X statt Y, weil …**
-- **Lambda** statt EC2/Fargate: Scale-to-Zero, 0 USD im Free Tier, kein Patchen. EC2 ≈ 11 USD/Monat inkl. IPv4.
-- **DynamoDB** statt RDS/Aurora: serverlos, keine VPC, kein NAT (38 USD), 25 GB frei. RDS ≈ 14 USD + Storage. Preis: Access Patterns vorab.
-- **HTTP API** statt REST/Function URL: nativer JWT-Authorizer, ≈ 1 statt 3,50 USD/Mio. Function URL: kein JWT, kein Routen-Throttling.
-- **Cognito** statt API Key/IAM: echte Nutzeridentität, MFA, Token-Ablauf. API Key = kein Auth-Mechanismus. IAM/SigV4 = AWS-Credentials in der App.
-- **Lookup synchron** (Nutzer wartet, Cache-Treffer < 1 s). **OCR asynchron** (Ereignis „Upload“, Retries, DLQ).
+| Funktion | Trigger | Timeout / RAM | Rechte (Kern) | Besonderheit |
+|---|---|---|---|---|
+| `lookup` | E1, sync | 10 s / 256 MB | DDB `EAN#*` Get/Put/Query, `WINE#*` BatchGet | Cache, Circuit Breaker, Token Bucket, externe HTTPS-Calls |
+| `wines` | E2–E12, sync | 6 s / 256 MB | DDB `WINE#*`/`EAN#*` inkl. Transaktion, `DeleteItem` nur `EAN#*` | Bestand, Idempotenz, If-Match |
+| `reports` | E13–E15, sync | 10 s / 512 MB | DDB nur lesen | FIFO, Facetten, CSV ≤ 5 MB |
+| `media` | E16–E19, sync | 6 s / 256 MB | S3 `uploads/*` + `photos/*`, DDB `UPLOAD#*`/`WINE#*` | Presigned POST/GET, Copy nach `photos/` |
+| `label-ocr` | S3 `ObjectCreated` `uploads/*.jpg`, async | 30 s / 256 MB | Textract `DetectDocumentText`, S3 Get `uploads/*` | 2 Retries, On-Failure → SQS-DLQ; nur bei `EnableLabelOcr` |
 
-**Datenmodell:** `PK/SK` + `GSI1PK/GSI1SK`. Wein `WINE#<ulid>`/`META` · Buchung `WINE#<ulid>`/`TX#<ulid>` · Revision `REV#000001` · EAN-Cache `EAN#<ean>`/`LOOKUP` · Jahrgangs-Zeiger `EAN#<ean>`/`VINTAGE#<jahr|NV>` (Eindeutigkeit) · GSI1 `WINE` bzw. `TX` + Datum. 18 Access Patterns, **kein Scan**.
+Keine Funktion hat `dynamodb:Scan`, `s3:DeleteObject` oder `iam:*`.
 
-**Bestand:** Buchung + `stockQty` in **einer** `TransactWriteItems`, Bedingung `stockQty >= :q` → sonst **409**. Event-Log + materialisierte Sicht. FIFO beim Lesen. **Nichts löschen:** Storno/Korrektur statt Ändern, Soft Delete nur bei Bestand 0, IAM verbietet `DeleteItem` auf `WINE#*`.
+**Endpunkte** (`/v1`): E1 `GET lookup/{ean}` · E2/E3 `GET`/`POST wines` · E4–E6 `GET`/`PATCH`/`DELETE wines/{id}` (DELETE = archivieren) · E7 `POST …/restore` · E8/E9 `GET`/`POST wines/{id}/transactions` · E10 `POST …/{txId}/void` · E11 `POST …/{txId}/correct` · E12 `GET transactions` · E13 `GET reports/summary` · E14/E15 `GET exports/inventory.csv` / `transactions.csv` · E16/E17 `POST uploads` / `GET uploads/{id}` · E18 `POST wines/{id}/photos` · E19 `DELETE wines/{id}/photos/{photoId}` (nur ausblenden).
 
-**API-Regeln:** `/v1`, JSON, RFC 9457 Problem Details. **Idempotency-Key** = ULID → `attribute_not_exists` → Replay 200 / Konflikt 409. **If-Match** + `version` → 412 / 428. Codes: 200 · 201 · 400 · 401 (Gateway) · 404 · 409 · 412 · 413 · 415 · 428 · 429 · 500 · 503.
+**Datenmodell** (`PK`/`SK`, GSI1 `GSI1PK`/`GSI1SK`, 18 Access Patterns, **kein Scan**):
 
-**Security:** Shared Responsibility (AWS: der Cloud, Kunde: in der Cloud). Login **Authorization Code + PKCE** (AppAuth, kein Secret), MFA TOTP, Access/ID 60 min, Refresh 30 d im Keystore. JWT-Authorizer prüft Signatur/`iss`/`aud`/`exp` vor Lambda + Code prüft `token_use`. **Eine Rolle pro Lambda**, `dynamodb:LeadingKeys`. **Presigned POST** 300 s (Größe/Typ fest), GET 900 s. S3: Block Public Access, SSE-S3, TLS-Pflicht, Versionierung. Secrets: SSM SecureString (nicht Secrets Manager, 0,40 USD). Throttling 10 rps / Burst 20, Lookup 2/5.
+| Entität | PK | SK | GSI1PK / GSI1SK |
+|---|---|---|---|
+| Wein | `WINE#<ulid>` | `META` | `WINE` bzw. `WINE#ARCHIVED` / `<name>#<jahr>#<id>` |
+| Revision | `WINE#<ulid>` | `REV#000001` | – |
+| Buchung | `WINE#<ulid>` | `TX#<ulid>` | `TX` / `<datum>#<txId>` |
+| EAN-Cache | `EAN#<ean>` | `LOOKUP` | – |
+| Jahrgangs-Zeiger | `EAN#<ean>` | `VINTAGE#<jahr\|NV>` | – (Eindeutigkeit EAN + Jahrgang) |
+| Upload | `UPLOAD#<ulid>` | `META` | – |
 
-**Resilienz:** Timeouts 1 s Verbindung / 2,5 s Antwort / 8 s Budget / Lambda 10 s / API 30 s. 1 Retry mit Backoff + Full Jitter. **Circuit Breaker** 3 Fehler → 300 s offen. **Cache-Aside** 180 d (negativ 7 d), Serve Stale. UPCitemdb Token Bucket 6/min. **Bulkhead** = eigene Lookup-Funktion.
+Geld in Cent (`N`), IDs = ULIDs vom Client, Zeit ISO-8601 UTC. Tabelle: On-Demand mit Deckel 1 000 RRU/s und 100 WRU/s, PITR 35 d, AWS owned key, kein TTL, keine Streams, Deletion Protection in prod. Ein Wein = **EAN + Jahrgang** (Erzeuger nutzen dieselbe EAN über Jahre).
 
-**12-Factor (je 1 Zeile):** I Codebase: 1 Repo → dev + prod · II Dependencies: gepinnt + Hashes · III Config: Env-Variablen + SSM · IV Backing Services: per Name/URL austauschbar (`TableNameOverride`) · V Build/Release/Run: `sam build` → Change Set + Version → Alias `live` · VI Processes: zustandslos, Zustand in DynamoDB/S3 · VII Port Binding: sinngemäß über HTTPS-Endpunkt · VIII Concurrency: 1 Umgebung je parallelem Request · IX Disposability: idempotente Writes · X Dev/Prod Parity: gleiches Template · XI Logs: JSON → stdout → CloudWatch · XII Admin: Skripte im Repo.
+**Bestand und „nichts löschen“:** Buchung + `stockQty` in **einer** `TransactWriteItems`, Bedingung `stockQty >= :q` → sonst **409 `INSUFFICIENT_STOCK`**. Event-Log + materialisierte Sicht. Typen `PURCHASE` / `SALE` / `WITHDRAWAL` (ohne Preis = Eigenverbrauch/Geschenk). Storno (`void`) und Korrektur statt Ändern. Stammdaten-Änderung → Revision. Soft Delete nur bei Bestand 0 (`STOCK_NOT_ZERO`). IAM verbietet `DeleteItem` auf `WINE#*`. Selbstprüfung: Metrik `StockMismatch`.
 
-**Grundlagen:** CNCF = lose gekoppelt, resilient, beobachtbar, automatisiert. NIST 5 = Self-Service, Netzzugang, Pooling, Elastizität, Messbarkeit. IaaS (EC2) / PaaS (Beanstalk) / **FaaS (Lambda)** + **BaaS (DynamoDB, S3, Cognito)** = Serverless (Vorlesung: „PaaS“) / SaaS. 7 Stufen: Business → Qualitätsziele → Prinzipien → Patterns → 12-Factor → Referenzarchitektur → Services. Well-Architected: OpEx, Security, Reliability, Performance, Cost, Sustainability. Modulare Serverless-App, **kein** Microservice-System (1 Tabelle, atomar). API Gateway ≠ BFF.
+**FIFO-Beispiel:** 6 × 12,90 € (03/2025) + 6 × 13,50 € (01/2026), Verkauf 2 × 19,50 € → Einstand 2 × 12,90 = 25,80 €, **Gewinn 13,20 €**, Bestand 10, **Restwert** 4 × 12,90 + 6 × 13,50 = **132,60 €**.
 
-**Observability:** Logs (JSON, Korrelations-ID, Retention 7/30 d) · Metriken (10 EMF, 1 Dimensionskombination) · Traces (X-Ray). 8 Alarme nur prod, Schwelle „≥ 1 Fehler“ (bei Kleinstlast keine Prozente). Dashboard.
+**API-Regeln:** JSON, Fehler als RFC 9457 Problem Details (`urn:weinkeller:problem:<slug>`). **Idempotency-Key** = ULID = Ressourcen-ID → `attribute_not_exists` → Replay **200** + `Idempotent-Replayed: true`, anderer Inhalt → **409**. **If-Match** + `version` → **412** (veraltet) / **428** (fehlt). Paginierung per `nextToken` (= `LastEvaluatedKey`). Kein CORS (nur native App). Codes: 200 · 201 · 400 · 401 (Gateway) · 404 · 409 · 412 · 413 (Body > 16 KB) · 415 · 428 · 429 · 500 · 503 (DDB-Throttling, `Retry-After`).
 
-**CI/CD:** lint → test (moto) → security (pip-audit, bandit, checkov) → build → deploy dev + Integrationstests → manuelle Freigabe → prod. **AllAtOnce** (Canary ohne Signal bei 50 Req/Tag, im Lab keine CodeDeploy-Rolle). Rollback: CloudFormation automatisch, Alias zurück.
+**Abläufe:**
+- **Scan + Anlage:** `GET lookup/{ean}` → Cache-Treffer? sonst OFF → UPCitemdb → Cache (180 d, negativ 7 d) → Vorschlag + eigene Jahrgänge → `POST wines` (Idempotency-Key, `initialPurchase`) → Transaktion (Wein + Jahrgangs-Zeiger + Erstkauf) → 201 oder 409 `WINE_ALREADY_EXISTS`.
+- **Verkauf:** `POST wines/{id}/transactions` → Put TX (`attribute_not_exists`) + Update Wein (`stockQty >= q`) → 201 / 409 / Replay 200.
+- **Foto + OCR:** `POST uploads` → Presigned POST (300 s, 1 B–5 MB, `image/jpeg`, fester Key) → Upload direkt nach `uploads/` → S3-Event → `label-ocr` → Textract → Ergebnis am `UPLOAD#`-Item → App pollt `GET uploads/{id}` → `POST wines/{id}/photos` kopiert nach `photos/`.
+- **Login:** AppAuth → Cognito Managed Login im Custom Tab → Code + PKCE-Verifier → Access/ID/Refresh Token → `Authorization: Bearer` → Gateway prüft JWT vor Lambda.
 
-**Verfügbarkeit:** Multi-AZ inklusive. Seriell ≈ 99,89 %. HA ≠ DR. **RPO ≈ 5 min / RTO ≤ 2 h** (PITR → neue Tabelle → `TableNameOverride`). Region weg: **Zero-Footprint-DR** (IaC + CSV, RTO ≈ 1 Tag). Global Tables verworfen (Last Writer Wins bricht Bestand).
+**Pflichtabwägungen (X statt Y, weil …):**
+- **Lambda** statt EC2/Fargate: Scale-to-Zero, 0 USD im Free Tier, kein Patchen. EC2 ≈ 11 USD/Monat inkl. IPv4. Contra: Cold Start, 15 min, Lock-in.
+- **DynamoDB** statt RDS/Aurora: serverlos, keine VPC, kein NAT (≈ 38 USD), 25 GB frei, atomare Transaktionen. RDS ≈ 14 USD + Storage. Contra: Access Patterns vorab, keine Joins.
+- **HTTP API** statt REST/Function URL: nativer JWT-Authorizer, Routen-Throttling, ≈ 1 statt 3,50 USD/Mio. REST nur nötig für API Keys/Usage Plans/WAF. Function URL: kein JWT, kein Routen-Throttling.
+- **Cognito** statt API Key/IAM: Nutzeridentität, MFA, Token-Ablauf. API Key ist kein Auth-Mechanismus, IAM/SigV4 hieße AWS-Credentials in der App.
+- **Lookup synchron** (Nutzer wartet, ≤ 8 s Budget, Cache ≈ 100 ms). **OCR asynchron** (natürliches Ereignis „Upload“, Retries, DLQ).
+- **Single Table** statt Multi-Table: Wein + Buchung atomar, eine Query pro Wein. **SAM** statt CDK/Terraform: kein Bootstrap (Lab!), Serverless-Kurzschreibweise. **GitHub Actions** statt CodePipeline: Code liegt dort, kostenlos.
 
-**Kosten:** prod ≈ 0,01 USD, prod + dev ≈ **0,05 USD/Monat** (Always Free). Grenzkosten ≈ 3,80 USD/Mio. Requests. EC2 + RDS ≈ **28 USD** (HA ≈ 75 USD), auch bei 0 Nutzung. **Break-even ≈ 7 Mio. Req/Monat ≈ 3 req/s**. Listenpreis-Treiber bei Kleinstlast: Dashboards/Alarme. Fallen: NAT, IPv4, Logs ohne Retention, Metrik-Kardinalität, rekursive Trigger, Secrets Manager, CMK. Budget 5 USD (Warnung 1 USD Ist, 5 USD Ist/Prognose).
+**Security:**
+- **Cognito:** Essentials, nur Admin legt Nutzer an, MFA TOTP (prod Pflicht, dev optional), Passwort ≥ 14, Public Client ohne Secret, Authorization Code + **PKCE**, Access/ID 60 min, Refresh 30 d (Android Keystore), Token Revocation.
+- **JWT-Authorizer** prüft Signatur (JWKS), `iss`, `aud`/`client_id`, `exp` vor Lambda. Code prüft zusätzlich `token_use = access` (Defense in Depth).
+- **IAM:** eine Rolle pro Funktion, `dynamodb:LeadingKeys` begrenzt auf Präfixe. CI: GitHub OIDC → Deploy-Rolle → CloudFormation-Service-Rolle (`iam:PassRole`). Lab: alles über `LabRole`.
+- **S3:** Block Public Access (4×), Bucket Owner Enforced, SSE-S3, `aws:SecureTransport`-Deny, Versionierung, Presigned POST 300 s / GET 900 s (**Valet Key**). Lifecycle: `uploads/` 7 d, `photos/` nie.
+- **Secrets:** SSM `SecureString` (Standard kostenlos) statt Secrets Manager (0,40 USD/Secret). Keine Secrets in Env-Variablen oder Git.
+- **Throttling** (rps/Burst): Stage 10/20, Lookup 2/5, Uploads 1/5, Exports 1/2.
+- **OWASP API 2023:** API1 BOLA → ULIDs, später Owner im PK + LeadingKeys · API2 → Cognito/PKCE/MFA · API3 → Pydantic `extra=forbid` · API4 → Throttling, 16 KB, 5 MB, Timeouts · API7 SSRF → feste Host-Allowlist · API8 → BPA, TLS, IaC, Checkov · API10 → externe Antworten validieren, kürzen.
 
-**Lab vs. Account:** Lab = `us-east-1`, nur **LabRole**, kein OIDC, kein CDK-Bootstrap, 4-h-Credentials, nur dev, `DeploymentTarget=learnerlab`. Account = `eu-central-1`, Rolle pro Funktion, GitHub OIDC, Budgets, Free Tier (neu ab 15.07.2025: Credits bis 200 USD/6 Monate + Always Free).
+**Resilienz:** Timeouts 1 s Verbindung / 2,5 s Antwort / 8 s Lookup-Budget / Lambda 10 s / HTTP API 30 s (hart). 1 Retry mit **Exponential Backoff + Full Jitter**, nur bei 5xx/429/Timeout, `Retry-After` > 2 s → kein Retry. **Circuit Breaker** in-memory: 3 Fehler in Folge → 300 s offen. **Cache-Aside** + **Serve Stale**. UPCitemdb **Token Bucket** 6/min (Limit 100/Tag). **Bulkhead** = eigene Lookup-Funktion. Kein Negativ-Cache bei Fehlern. Async: 2 Retries + DLQ (14 d), Alarm bei ≥ 1 Nachricht.
 
-**Zahlen:** Lambda frei 1 Mio. Aufrufe + 400 000 GB-s · DynamoDB 25 GB frei, Item ≤ 400 KB, Transaktion ≤ 100 Items · Lambda max. 15 min, Antwort 6 MB · HTTP API Timeout 30 s · Presigned max. 7 Tage · PITR 35 Tage · Cognito Essentials 10 000 MAU frei.
+**Observability:** JSON-Logs nach stdout (`correlation_id` = API-Gateway-Request-ID, steht auch im Fehler-JSON; nie geloggt: Tokens, Presigned URLs, Bodies in prod, E-Mail), Retention 7 d dev / 30 d prod, Log Groups im Template. **10 EMF-Metriken** (`LookupCacheHit`, `ExternalLookupFailure`, `ExternalLookupLatency`, `BottlesPurchased`, `BottlesSold`, `InsufficientStockRejected`, `IdempotentReplay`, `StockMismatch`, `OcrProcessed`, `OcrFailed`), 1 Dimensionskombination `{service, stage}`. **X-Ray** aktiv. **8 Alarme nur prod:** API 5xx ≥ 1, Latenz p95 > 3 s, 4xx ≥ 50, Lambda Errors ≥ 1, Throttles ≥ 1, externe Fehler ≥ 5/15 min, DDB-Throttles ≥ 1, DLQ ≥ 1. Absolute Schwellen, weil Prozente bei 1–2 Requests/5 min sinnlos sind.
 
-**Merksätze:** „Serverless = keine Leerlaufkosten, nicht keine Server.“ · „Bedingung im Write statt Lesen-dann-Schreiben.“ · „Retry nur mit Idempotenz.“ · „Ein ungetestetes Backup ist kein Backup.“ · „Lock-in ist ein bewusster Tausch gegen Betriebsfreiheit.“
+**CI/CD:** lint (ruff, mypy, cfn-lint, actionlint) → test (pytest + **moto**, Hypothesis, Coverage ≥ 85 %) → security (pip-audit, bandit, checkov) → `sam build` + `sam package` (**Build once, deploy many**) → Push auf `main`: deploy dev + Integrationstests → Tag `backend-v*` + Required Reviewer: deploy prod + Smoke-Test. **AllAtOnce** + Alias `live`: Canary (`Canary10Percent5Minutes`) liefert bei 50 Req/Tag kein Signal, im Lab fehlt die CodeDeploy-Rolle. Rollback: CloudFormation automatisch, Alias auf Version n−1, Revert-Commit.
+
+**Verfügbarkeit und DR:** Multi-AZ inklusive, seriell ≈ 99,89 % (Produkt der SLAs). **PITR**: RPO ≈ 5 min, RTO ≤ 2 h (Restore in **neue** Tabelle → `TableNameOverride`). On-Demand-Backup vor Migrationen. CSV-Export monatlich (RPO 1 Monat). Region weg → **Zero-Footprint-DR**: IaC in `eu-west-1` + CSV-Import, RTO ≈ 1 Tag. Global Tables verworfen (Last Writer Wins bricht die Bestandsinvariante). Restore quartalsweise üben.
+
+**Kosten (Monat):** prod ≈ **0,01 USD**, prod + dev ≈ **0,05 USD** (Always Free). Listenpreis ohne Free Tier ≈ 7,30 USD, davon 6 USD Dashboards und 0,90 USD Alarme (Observability ist bei Kleinstlast der Kostentreiber). Grenzkosten ≈ **3,80 USD/Mio. Requests** (HTTP API 1,20 + Lambda 0,70 + DDB 1,89). **EC2 + RDS ≈ 28 USD** (EC2 7,01 + IPv4 3,65 + EBS 0,76 + RDS 13,87 + Storage 2,66), HA ≈ 75 USD. **Break-even ≈ 7,4 Mio. Req/Monat ≈ 3 req/s** (≈ 5 000 × Annahme). Budget 5 USD: Warnung 1 USD Ist, 5 USD Ist, 5 USD Prognose (Budgets nicht in Echtzeit → technische Deckel nötig).
+
+**Kostenfallen:** NAT Gateway ≈ 38 USD · Interface Endpoints ≈ 8 USD/AZ · öffentliche IPv4 3,65 USD · Logs ohne Retention · Metrik-Kardinalität (0,30 USD je Kombination) · rekursive S3-Trigger · `AnalyzeDocument` statt `DetectDocumentText` · Provisioned Concurrency · Secrets Manager · KMS CMK (1 USD/Key) · > 10 Alarme / > 3 Dashboards.
+
+**Lab vs. Account:** Lab = `us-east-1`, nur **LabRole**, kein OIDC (Credentials als Secrets, ≈ 4 h gültig), kein CDK-Bootstrap, nur dev, keine Budgets/Alarme, `DeploymentTarget=learnerlab`. Account = `eu-central-1`, Rolle pro Funktion, GitHub OIDC, Budgets, Free Tier (vor 15.07.2025: 12 Monate; danach Credits bis 200 USD/6 Monate; Always Free gilt immer).
+
+**Grenzen → Ausweg:** 1 Nutzer → `OWNER#<sub>` im PK + ABAC (Session-Tag + LeadingKeys) · online-only → Room + Outbox (Idempotenz trägt) · Export > 5 MB → S3 + Presigned GET · große Reports → Streams → `STATS#`-Items oder Export + Athena · Hot Partition → `TX#<jahr>` · Web-Client → S3 + CloudFront + CORS.
+
+### B. Vorlesung, auf den Weinkeller bezogen
+
+**Cloud-Native:** CNCF = lose gekoppelt, resilient, verwaltbar, beobachtbar, automatisiert (Container/Microservices nur Beispiele). **Cloud-enabled** = bestehende Workloads mit wenig Änderung verlagert. **Cloud-native** = Architektur + Betriebsmodell + Entwicklungsprinzipien für hohe Änderungsfähigkeit. 25 Microservices auf Kubernetes sind **nicht automatisch** cloud-native → Gefahr **verteilter Monolith**. Ein gut strukturierter Monolith ist keine Notlösung. Zusätzlich zu 12-Factor nötig: DevOps/klare Verantwortung, automatisierte Delivery, Observability.
+
+**Architekturarbeit:** **Prinzip** = übergeordnete Leitlinie, **Pattern** = konkrete wiederverwendbare Lösung für ein wiederkehrendes Problem. 7 Stufen: Business → Qualitätsziele → Prinzipien → Patterns → 12-Factor → Referenzarchitektur → Services. Ziel 12-Factor: **portabel, automatisierbar, für dynamische Cloud-Umgebungen**. Well-Architected = Betrieb, Sicherheit, Zuverlässigkeit, Performance, Kosten, Nachhaltigkeit.
+
+**12-Factor:** I Codebase: 1 Repo → dev + prod · II Dependencies: gepinnt + Hashes · III Config: Env + SSM · IV Backing Services: per Name/URL austauschbar · V Build/Release/Run: `sam build` → Change Set + Version → Alias `live` · VI Processes: zustandslos · VII Port Binding: sinngemäß über HTTPS-Endpunkt · VIII Concurrency: 1 Umgebung je parallelem Request · IX Disposability: idempotente Writes · X Dev/Prod Parity: gleiches Template · XI Logs: stdout → CloudWatch · XII Admin: Skripte im Repo.
+
+**NIST + Modelle:** On-demand Self-Service (`sam deploy`), Broad Network Access (HTTPS mobil), Resource Pooling (Firecracker), Rapid Elasticity (0 → n → 0), Measured Service (pro Request). IaaS (EC2) · PaaS (Beanstalk; Vorlesung: auch Lambda/DynamoDB) · **FaaS** (Lambda) + **BaaS** (DynamoDB, S3, Cognito) = Serverless · CaaS (Fargate) · SaaS. Bereitstellung: Public (gewählt), Private, Hybrid, Multi-Cloud.
+
+**Serverless vs. Kubernetes:** K8s = Container-Orchestrierung mit Self-Healing, Rollouts, Portabilität. Kosten trotzdem fix: EKS-Control-Plane ≈ 73 USD/Monat + Nodes, dazu Cluster-Betrieb. Lohnt bei vielen Services und Teams oder gleichmäßiger Last. Weinkeller: 1 Person, 50 Req/Tag → Serverless.
+
+**BFF vs. API Gateway:** Gateway = technische Frontdoor (Routing, TLS, Auth, Throttling). BFF = clientspezifische Backend-Schicht, die Daten für **einen** Client zuschneidet. Weinkeller: API ist bereits app-zugeschnitten (Lookup liefert Vorschlag + Jahrgänge), eigener BFF erst bei zweitem Client.
+
+**Shared Responsibility:** AWS = Sicherheit **der** Cloud, Kunde = Sicherheit **in** der Cloud. Grenze hängt vom Servicemodell ab: IaaS → Kunde patcht Gast-OS. PaaS → Provider patcht DB-Engine. **Immer Kunde:** Zugriffsrechte (z. B. Bucket-Rechte), Datenklassifizierung, Identitäten/MFA. Rechenzentrum = Provider. Weinkeller: Code, Dependencies, IAM, Daten, Konfiguration.
+
+**IAM:** 4 Fragen: **Wer** (Principal)? **Welche Ressource**? **Welche Aktion**? **Unter welchen Bedingungen** (Condition: Quell-IP, MFA, TLS)? **Authentifizierung** = wer bist du, **Autorisierung** = was darfst du (angemeldet ohne Policy = darf nichts). **User** = dauerhafte Identität mit langlebigen Credentials. **Rolle** = temporär angenommen, kurzlebige Credentials (Lambda-Rollen, GitHub OIDC). **Federation** = Vertrauen IdP ↔ SP, Token statt eigener Passwörter. **SSO** = Nutzersicht „einmal anmelden“. Cognito ist der IdP der App.
+
+**Verschlüsselung:** **at Rest** → Provider- oder eigene KMS-Schlüssel (hier SSE-S3, AWS owned key). **in Transit** → TLS (hier: TLS-Pflicht am Bucket, HTTPS-only API). **in Use** → Confidential Computing/TEE gegen Memory Dumps und kompromittierte Hypervisoren (hier nicht nötig). „Verschlüsselt = sicher“ ist unvollständig: Welcher Zustand ist geschützt, wer kontrolliert den Schlüssel? KMS = erzeugen, speichern, Zugriff, Protokoll, Rotation, Sperrung. **HSM** = manipulationsgeschützte Hardware (FIPS 140-2/3). **BYOK** = eigener Schlüssel im Cloud-KMS, **KYOK** = Provider kann technisch nicht zugreifen, **HYOK** = Schlüssel bleibt außerhalb der Cloud. Weinkeller: keine CMK (1 USD/Key), private Daten.
+
+**Netzwerk (warum keine VPC):** **VPC** = softwaredefinierter Netzwerkrahmen („Haus“), **Subnetz** = IP-Bereich („Zimmer“), CIDR-Blöcke dürfen sich nicht überschneiden. **Route Table** = Ziel → nächster Hop, `0.0.0.0/0 → Internet Gateway`. **NAT Gateway** = nur ausgehend aus privatem Subnetz. **ALB** = Layer 7 (Host/Pfad-Routing). **Site-to-Site VPN** = verschlüsselt On-Prem ↔ VPC. **Transit Gateway** = Hub-and-Spoke statt Vollvermaschung. Weinkeller: Lambda ohne VPC erreicht DynamoDB/S3/Textract (IAM + TLS) und externe APIs direkt. In einer VPC bräuchte es NAT (≈ 38 USD) oder Endpoints.
+
+**HA, DR, Deployment:** **HA** hält den Dienst beim Ausfall einzelner Komponenten verfügbar, **DR** stellt ihn nach schweren Ereignissen innerhalb definierter Ziele wieder her. **RTO** = maximal tolerierte Zeit bis zur Wiederherstellung, **RPO** = maximal tolerierter Datenverlust (Zeitraum). **Zero-Footprint-DR** = in der Sekundärregion keine/kaum Infrastruktur, Wiederherstellung per Backup + IaC → für nicht kritische Workloads mit Kostenfokus (= Weinkeller). **Standby** = Kernkomponenten vorab bereit → kleinere RTO, höhere Kosten. **Canary** = erst kleiner Traffic-Anteil auf die neue Version. **Blue/Green** = Umschalten zwischen zwei vollständigen Umgebungen, schneller Rollback (bei Lambda: Alias). **Rolling** = Instanzen nacheinander ersetzen.
+
+**Souveränität:** **Datenresidenz** (Daten in Frankfurt) ≠ **Souveränität** (nur eigene Rechtsordnung hat Zugriff). US-Anbieter unterliegt dem **CLOUD Act**. Vendor Lock-in ist ein Baustein technologischer Souveränität. Weinkeller: private Weindaten, Lock-in bewusst getauscht gegen Betriebsfreiheit. Exit: Domain-Logik ohne boto3, OIDC-Standard, OpenAPI, CSV-Export.
+
+**Zahlen:** Lambda frei 1 Mio. Aufrufe + 400 000 GB-s, max. 15 min, Antwort 6 MB, 1 000 Concurrency/Region (neue Accounts weniger) · DynamoDB 25 GB frei, Item ≤ 400 KB, Transaktion ≤ 100 Items, Partition ≤ 1 000 WCU / 3 000 RCU, Transaktion = 2 × WRU · HTTP API Timeout 30 s · Presigned max. 7 d (begrenzt durch Credential-Laufzeit) · PITR 35 d · Cognito Essentials 10 000 MAU frei · CloudWatch frei: 10 Metriken, 10 Alarme, 3 Dashboards, 5 GB Logs · X-Ray 100 000 Traces · Datentransfer 100 GB/Monat frei.
+
+**Merksätze:** „Serverless = keine Leerlaufkosten, nicht keine Server.“ · „Bedingung im Write statt Lesen-dann-Schreiben.“ · „Retry nur mit Idempotenz.“ · „Ein ungetestetes Backup ist kein Backup.“ · „Lock-in ist ein bewusster Tausch gegen Betriebsfreiheit.“ · „Bei Kleinstlast kostet Beobachten mehr als Rechnen.“
 
 ---
 
