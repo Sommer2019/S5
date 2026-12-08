@@ -4,7 +4,7 @@
 Multiplayer über Nostr-Relays und WebRTC.
 
 Modul Mobile Computing, Teil „Apps“ (Prof. Dr. Martin Hüfner), RH Köln · Vortrag am 18.12.2026
-Referent: [Dein Name] · Web-App: <https://sommer2019.github.io/MobileGames/> ·
+Referent: Robin Wagner · Web-App: <https://sommer2019.github.io/MobileGames/> ·
 Code: <https://github.com/Sommer2019/MobileGames>
 
 > Ausführliche Fassung zum Lernen und für Nachfragen. Das Handout für die Zuhörer ist die Doppelseite

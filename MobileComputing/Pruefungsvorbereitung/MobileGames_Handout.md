@@ -1,7 +1,7 @@
 # Mobile Games – 27 Spiele, null Server
 
 **Handout zur App-Präsentation** · Mobile Computing, Teil „Apps“ (Prof. Dr. Martin Hüfner) · RH Köln ·
-18.12.2026 · [Dein Name]\
+18.12.2026 · Robin Wagner\
 Ausprobieren: <https://sommer2019.github.io/MobileGames/> · Code: <https://github.com/Sommer2019/MobileGames>
 
 ## Steckbrief

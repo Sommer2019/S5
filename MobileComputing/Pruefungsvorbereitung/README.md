@@ -25,8 +25,6 @@ Minutengenauer Zeitplan und Demo-Ablauf: Ausarbeitung, Anhang B.
 
 ## Offene Punkte (vor dem 18.12. erledigen)
 
-- [ ] **Name eintragen:** `[Dein Name]` auf Folie 1, im Handout (Markdown und PDF) und in der Ausarbeitung. Das S5-Repo ist
-      öffentlich, deshalb steht der Name hier noch nicht.
 - [ ] **Redezeit prüfen:** Es war keine angegeben, alles ist auf **10 Minuten** ausgelegt. Bei
       anderer Zeit: Demo (Folie 3) und Folie 5/6 skalieren, Folien 11 und 12 zuerst kürzen.
 - [ ] **Screenshots auf Folie 3 einfügen:** vier Platzhalter (Konto & Freunde mit grünem Punkt und
