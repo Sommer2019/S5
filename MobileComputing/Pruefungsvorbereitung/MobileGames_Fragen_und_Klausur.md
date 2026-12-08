@@ -1,6 +1,7 @@
 # Mobile Games – Fragen, Klausurvorbereitung, Spickzettel
 
-Begleitdatei zu [`MobileGames_Handout.md`](MobileGames_Handout.md) und
+Begleitdatei zu [`MobileGames_Ausarbeitung.md`](MobileGames_Ausarbeitung.md),
+[`MobileGames_Handout.md`](MobileGames_Handout.md) und
 `MobileGames_Praesentation.pptx`. Alles bezieht sich auf die eigene App „Mobile Games“.
 
 Inhalt:
@@ -89,7 +90,7 @@ nachrüsten, Managed App Configuration für Richtlinien. Bei UDP-Sperre läuft a
 | Warum kein Certificate Pinning? | Die Vertraulichkeit hängt an NIP-44, nicht an TLS; Pinning bräche bei jedem Zertifikatswechsel fremder Relays. |
 | Gibt es 2FA oder Biometrie? | Nein. Der private Schlüssel ist ein Besitzfaktor; Biometrie wäre sinnvoll, um ihn im Keystore freizugeben. |
 | Warum Android ab 10 (`minSdk 29`)? | Deckt fast alle aktiven Geräte ab und erspart Sonderfälle bei Berechtigungen und Hintergrunddiensten. |
-| Warum keine Monetarisierung? | Hobbyprojekt; sichere Kaufprüfung braucht einen Server, Werbung bräuchte CMP und ATT. Siehe Handout, Abschnitt 11. |
+| Warum keine Monetarisierung? | Hobbyprojekt; sichere Kaufprüfung braucht einen Server, Werbung bräuchte CMP und ATT. Siehe Ausarbeitung, Abschnitt 11. |
 | Warum kein Backend-as-a-Service wie Firebase oder AWS Amplify? | Anbieterkonto, Kosten ab einer gewissen Nutzung und Datenverarbeitung in fremder Cloud; das wollte ich vermeiden. |
 | Warum keine AR? | Kein Spiel braucht sie; ARCore/ARKit hätten Kamera-Dauerzugriff und Gerätelisten bedeutet. |
 | Warum Kotlin für den nativen Teil? | Standard für neue Android-Projekte und Default im Flutter-Template; kompakter als Java. |
@@ -290,7 +291,7 @@ Soll der Play-Build ganz ohne Hintergrunddienst auskommen?
 | Abo auf dem iPhone, Nutzung auf dem Android-Tablet? | Ja, wenn der Anbieter das erlaubt. Dazu braucht es ein eigenes Konto- und Berechtigungssystem (Server oder z. B. RevenueCat), das den Kauf speichert; das Android-Gerät fragt es beim Login ab. |
 | Warum sind Kaufabfragen asynchron? | Sie brauchen Netz und Nutzer-Interaktion (Bezahldialog, Bestätigung, Biometrie) und dürfen die UI nicht blockieren. |
 
-App-Bezug: Mobile Games hat bewusst keine Käufe (Handout, Abschnitt 11).
+App-Bezug: Mobile Games hat bewusst keine Käufe (Ausarbeitung, Abschnitt 11).
 
 ### MDM und EMM
 
