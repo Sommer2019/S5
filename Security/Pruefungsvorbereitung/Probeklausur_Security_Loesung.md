@@ -1,6 +1,6 @@
 # Musterlösung Probeklausur IT-Sicherheit
 
-Zu [`Probeklausur_Security.md`](Probeklausur_Security.md). Die Stichpunkte sind ein **Erwartungshorizont**: Eigene Formulierungen mit den Kernpunkten bekommen volle Punkte. Bei Rechenaufgaben gibt es Teilpunkte für den richtigen Ansatz, auch bei Folgefehlern. Die Begriffe folgen den Foliensätzen IT-Sicherheit Teil 1, den Security-Präsentationen, Kryptografie (Galois, RSA, ECC), MAC/HMAC, Pentesting und dem CERT-Polska-Bericht. Teil D folgt den Rechtsfolien (Kapitel 5 „Rechtliche Regelungen“, „Sorgfaltspflichten“, „Haftung“, „Was gilt alles so?“).
+Zu [`Probeklausur_Security.md`](Probeklausur_Security.md). Die Stichpunkte sind ein **Erwartungshorizont**: Eigene Formulierungen mit den Kernpunkten bekommen volle Punkte. Bei Rechenaufgaben gibt es Teilpunkte für den richtigen Ansatz, auch bei Folgefehlern. Die Formeln sind in der Klausur gegeben (Formelsammlung). Punkte gibt es deshalb für die Wahl der richtigen Formel, nachvollziehbare Zwischenschritte (vor allem beim Rechnen modulo) und die Interpretation, nicht für das Aufschreiben der Formel. Die Begriffe folgen den Foliensätzen IT-Sicherheit Teil 1, den Security-Präsentationen, Kryptografie (Galois, RSA, ECC), MAC/HMAC, Pentesting und dem CERT-Polska-Bericht. Teil D folgt den Rechtsfolien (Kapitel 5 „Rechtliche Regelungen“, „Sorgfaltspflichten“, „Haftung“, „Was gilt alles so?“).
 
 ---
 
@@ -193,7 +193,7 @@ EDR lässt sich je nach Begründung auch bei „Erkennen“ einordnen.
 - **Angriff:** Der Angreifer kennt M und den Tag, aber nicht K. Er braucht nur die Länge von K, um das alte Padding zu berechnen. Er setzt die Hashberechnung beim Tag fort und hängt eigene Daten an. Ergebnis: ein gültiger Tag für M ‖ altes Padding ‖ Zusatz, z. B. „Bestellung=42…&menge=100“ (1 P.).
 - **HMAC:** Der sichtbare Tag stammt aus dem **äußeren** Hash über (K₀ ⊕ opad) ‖ D. Der innere Zustand D über die Nachricht bleibt intern. Wer beim Tag weiterrechnet, setzt nur den äußeren Hash fort. Für eine längere Nachricht müsste sich zuerst D ändern, und dafür braucht man den Schlüssel (1 P.).
 
-Zum Nachschlagen: HMAC_K(M) = H((K₀ ⊕ opad) ‖ H((K₀ ⊕ ipad) ‖ M)) mit ipad = 0x36 und opad = 0x5C, jeweils B-mal wiederholt (SHA-256: B = 64 Byte).
+Die HMAC-Formel steht in der Formelsammlung: HMAC_K(M) = H((K₀ ⊕ opad) ‖ H((K₀ ⊕ ipad) ‖ M)). Erwartet wird, dass man an ihr zeigt, warum der Tag aus dem äußeren Hash nicht weitergerechnet werden kann.
 
 **c) (1 P.)**
 - **AH:** Der ICV steht **im AH-Header**. Geschützt sind IP-Header (veränderliche Felder wie TTL werden zur Berechnung auf 0 gesetzt), AH-Header und Nutzdaten.

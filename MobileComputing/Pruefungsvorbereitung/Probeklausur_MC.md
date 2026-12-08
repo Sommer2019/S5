@@ -4,7 +4,7 @@
 **Bearbeitungszeit:** 120 Minuten
 **Punkte:** 120 (Faustregel: 1 Punkt ≈ 1 Minute)
 **Hilfsmittel:** ein selbst erstelltes Blatt (DIN A4), nicht programmierbarer Taschenrechner
-**Hinweise:** Antworten in Stichpunkten genügen, wenn sie vollständig und begründet sind. Bei Rechenaufgaben müssen Ansatz, Einheiten und Zwischenschritte erkennbar sein. Die Musterlösung steht in [`Probeklausur_MC_Loesung.md`](Probeklausur_MC_Loesung.md).
+**Hinweise:** Antworten in Stichpunkten genügen, wenn sie vollständig und begründet sind. Bei Rechenaufgaben müssen Ansatz, Einheiten und Zwischenschritte erkennbar sein. Alle benötigten Formeln stehen in der Formelsammlung unten. Die Musterlösung steht in [`Probeklausur_MC_Loesung.md`](Probeklausur_MC_Loesung.md).
 
 | Teil | Thema | Punkte |
 |---|---|---|
@@ -12,6 +12,25 @@
 | B | Funk (Signale, Modulation, Linkbudget, OFDM, LTE/5G) | 46 |
 | C | MDM und EMM | 12 |
 | | **Summe** | **120** |
+
+**Formelsammlung (wird in der Klausur gestellt)**
+
+Die Formeln muss man nicht auswendig können, aber sicher anwenden. Bewertet werden Ansatz, Einsetzen mit Einheiten und Interpretation.
+
+| Thema | Formel |
+|---|---|
+| Wellenlänge | λ = c / f, c ≈ 3 · 10⁸ m/s |
+| Abtasttheorem | f_A > 2 · f_max |
+| Leistungspegel | P [dBm] = 10 · log₁₀(P / 1 mW); umgekehrt P [mW] = 10^(P [dBm] / 10) |
+| Faktor aus dB | Leistungsverhältnis: 10^(x / 10); Distanzverhältnis im Freiraum (Term 20 · log₁₀ d): 10^(x / 20) |
+| Bits pro Symbol | log₂(M) bei M-QAM; Informationsbits pro Symbol = log₂(M) · R (R = Code-Rate) |
+| Freiraumdämpfung | FSPL [dB] = 20 · log₁₀(d / km) + 20 · log₁₀(f / MHz) + 32,45 |
+| Linkbudget | P_RX [dBm] = P_TX [dBm] + G_TX [dBi] + G_RX [dBi] − L_Pfad [dB] − L_sonst [dB] |
+| Rauschleistung | N [dBm] = −174 dBm/Hz + 10 · log₁₀(B / Hz) + NF [dB] (thermische Rauschdichte bei ca. 290 K) |
+| SNR und Reserve | SNR [dB] = P_RX [dBm] − N [dBm]; Link Margin [dB] = SNR − SNR_erforderlich |
+| Shannon-Kapazität | C = B · log₂(1 + SNR), SNR linear = 10^(SNR [dB] / 10); bei weißem Rauschen N = N₀ · B |
+| OFDM-Symbol | T_Symbol = T_Nutz + T_CP |
+| 5G-NR-Numerologie | Δf = 15 kHz · 2^μ; Slotdauer = 1 ms / 2^μ (14 OFDM-Symbole pro Slot bei normalem CP) |
 
 **Hilfswerte (dürfen ohne Herleitung verwendet werden)**
 
@@ -23,9 +42,6 @@
 | log₂ 6 | 2,585 |
 | log₂ 11 | 3,459 |
 | 10 · log₁₀(20 · 10⁶) | 73,0 |
-| Thermisches Rauschen bei Raumtemperatur | −174 dBm/Hz |
-| Freiraumdämpfung | FSPL [dB] = 20·log₁₀(d / km) + 20·log₁₀(f / MHz) + 32,45 |
-| Shannon-Kapazität | C = B · log₂(1 + SNR), SNR linear |
 
 ---
 
@@ -95,7 +111,7 @@ a) Was ist eine Antenne? Erklären Sie, warum die Antennengröße mit der Wellen
 
 b) Wie kann man ein Rechtecksignal annähern? Erklären Sie, was die Darstellung im Frequenzbereich zeigt, und warum ein ideales Rechteck unendlich viel Bandbreite bräuchte. *(3 P.)*
 
-c) Formulieren Sie das Abtasttheorem. Was passiert, wenn es verletzt wird? Mit welcher Frequenz muss man ein Audiosignal mit Frequenzen bis 20 kHz mindestens abtasten? *(3 P.)*
+c) Erklären Sie in eigenen Worten, was das Abtasttheorem (Formelsammlung) aussagt. Was passiert, wenn es verletzt wird? Mit welcher Frequenz muss man ein Audiosignal mit Frequenzen bis 20 kHz mindestens abtasten? *(3 P.)*
 
 ### Aufgabe B2 – Modulation und QAM (8 Punkte)
 
