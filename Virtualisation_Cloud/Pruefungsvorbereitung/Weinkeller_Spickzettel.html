@@ -5,63 +5,61 @@
 <title>Weinkeller – Spickzettel Cloud Computing</title>
 <style>
   :root{
-    --wine:#7b1e3b; --wine2:#9c2c4e; --ink:#1a1a1a; --mut:#555;
+    --wine:#7b1e3b; --wine2:#9c2c4e; --ink:#171717; --mut:#555;
     --line:#d8c3cb; --bg:#faf6f7; --box:#f3e9ec;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);
-       font-size:9.2pt; line-height:1.38; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
-  .page{width:210mm; height:297mm; padding:9mm 9mm 7mm; position:relative; overflow:hidden;}
-  .page + .page{border-top:none;}
-  .cols{column-count:2; column-gap:7mm; height:100%;}
-  h1{font-size:14.5pt; color:var(--wine); margin:0 0 1mm; letter-spacing:.2px;}
-  .sub{font-size:8.2pt; color:var(--mut); margin:0 0 2.5mm;}
-  h2{font-size:9.6pt; color:#fff; background:var(--wine); margin:0 0 1.6mm;
-     padding:1.1mm 2mm; border-radius:2px; break-after:avoid;}
+       font-size:8.4pt; line-height:1.3; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .page{width:210mm; min-height:297mm; padding:8mm 8mm 6mm; position:relative;}
+  .page.first{page-break-after:always;}
+  .cols{column-count:2; column-gap:6mm;}
+  h1{font-size:14pt; color:var(--wine); margin:0 0 .8mm; letter-spacing:.2px;}
+  .sub{font-size:8pt; color:var(--mut); margin:0 0 2mm;}
+  h2{font-size:9.3pt; color:#fff; background:var(--wine); margin:0 0 1.3mm;
+     padding:1mm 1.8mm; border-radius:2px; break-after:avoid;}
   h2 .n{opacity:.75; font-weight:400;}
-  h3{font-size:8.7pt; color:var(--wine2); margin:2mm 0 .6mm; break-after:avoid;}
-  section{break-inside:avoid; margin-bottom:2.6mm;}
-  p{margin:0 0 1.4mm;}
-  ul{margin:0 0 1.4mm; padding-left:3.6mm;}
-  li{margin:0 0 .8mm;}
-  b,strong{color:#111;}
+  h3{font-size:8.4pt; color:var(--wine2); margin:1.6mm 0 .5mm; break-after:avoid;}
+  section{break-inside:avoid; margin-bottom:2.2mm;}
+  p{margin:0 0 1.2mm;}
+  ul{margin:0 0 1.2mm; padding-left:3.4mm;}
+  li{margin:0 0 .7mm;}
+  b,strong{color:#0f0f0f;}
   .wine{color:var(--wine); font-weight:700;}
-  code{font-family:"SFMono-Regular",Consolas,monospace; font-size:7.7pt;
-       background:var(--box); padding:0 .6mm; border-radius:2px;}
-  table{width:100%; border-collapse:collapse; margin:.6mm 0 1.4mm; font-size:8.1pt;}
-  th,td{text-align:left; vertical-align:top; padding:.9mm 1.4mm; border-bottom:.3pt solid var(--line);}
+  code{font-family:"SFMono-Regular",Consolas,monospace; font-size:7.4pt;
+       background:var(--box); padding:0 .5mm; border-radius:2px;}
+  table{width:100%; border-collapse:collapse; margin:.5mm 0 1.2mm; font-size:7.8pt;}
+  th,td{text-align:left; vertical-align:top; padding:.7mm 1.2mm; border-bottom:.3pt solid var(--line);}
   th{background:var(--box); color:var(--wine); font-weight:700;}
   td:first-child{white-space:nowrap;}
-  .flow{display:flex; flex-wrap:wrap; align-items:center; gap:1mm 0; margin:.4mm 0 1.6mm;}
+  .flow{display:flex; flex-wrap:wrap; align-items:center; gap:.8mm 0; margin:.3mm 0 1.3mm;}
   .node{background:var(--box); border:.4pt solid var(--line); border-radius:3px;
-        padding:.8mm 1.6mm; font-size:7.9pt; font-weight:600; color:#2a2a2a;}
-  .arr{color:var(--wine); font-weight:700; padding:0 1.1mm;}
-  .lead{background:var(--bg); border-left:2.4pt solid var(--wine); padding:1.4mm 2mm; margin:0 0 2.4mm; border-radius:0 2px 2px 0;}
-  .key{color:var(--mut); font-size:7.9pt;}
-  .mnem{background:var(--box); border-radius:2px; padding:1.6mm 2mm; font-size:8.2pt;}
+        padding:.7mm 1.4mm; font-size:7.6pt; font-weight:600; color:#2a2a2a;}
+  .arr{color:var(--wine); font-weight:700; padding:0 1mm;}
+  .lead{background:var(--bg); border-left:2.2pt solid var(--wine); padding:1.2mm 1.8mm; margin:0 0 2mm; border-radius:0 2px 2px 0;}
+  .key{color:var(--mut); font-size:7.6pt; margin:.2mm 0 1mm;}
+  .mnem{background:var(--box); border-radius:2px; padding:1.4mm 1.8mm; font-size:8pt;}
   .mnem b{color:var(--wine);}
-  .foot{position:absolute; bottom:3mm; left:9mm; right:9mm; font-size:7pt; color:#9a8a90;
-        display:flex; justify-content:space-between; border-top:.3pt solid var(--line); padding-top:1mm;}
-  .tag{display:inline-block; font-size:7.2pt; background:var(--wine); color:#fff;
-       border-radius:2px; padding:.3mm 1.2mm; margin-left:1mm; vertical-align:middle;}
+  .foot{position:absolute; bottom:2.5mm; left:8mm; right:8mm; font-size:6.8pt; color:#9a8a90;
+        display:flex; justify-content:space-between; border-top:.3pt solid var(--line); padding-top:.8mm;}
 </style>
 </head>
 <body>
 
 <!-- ================= SEITE 1 ================= -->
-<div class="page">
+<div class="page first">
   <h1>Weinkeller – Cloud-native auf AWS &nbsp;·&nbsp; Spickzettel Teil F</h1>
-  <div class="sub">Serverloses Backend einer Android-App zur Weinkeller-Verwaltung. &nbsp;Seite 1: <b>Was es ist &amp; wie es gebaut ist</b> &nbsp;·&nbsp; Seite 2: <b>Warum so – Entscheidungen &amp; Vorlesungsbezug</b></div>
+  <div class="sub">Serverloses Backend einer Android-App zur Weinkeller-Verwaltung. &nbsp;Seite 1: <b>Aufbau &amp; Technik</b> &nbsp;·&nbsp; Seite 2: <b>Begründung &amp; Betrieb</b></div>
 
   <div class="cols">
 
     <section>
       <h2><span class="n">1 ·</span> Idee &amp; Ablauf</h2>
-      <div class="lead">Eine App-Anfrage wird zentral an der Tür geprüft, von einer passenden Funktion bearbeitet und in einer Datenbank bzw. im Objektspeicher abgelegt. <b>Keine eigenen Server, keine VM, kein eigenes Netz</b> – nur verwaltete Dienste, die nach Nutzung abgerechnet werden.</div>
+      <div class="lead">Eine App-Anfrage wird zentral an der Tür geprüft, von einer passenden Funktion bearbeitet und in Datenbank bzw. Objektspeicher abgelegt. <b>Keine eigenen Server, keine VM, kein eigenes Netz</b> – nur verwaltete Dienste, nach Nutzung abgerechnet.</div>
       <div class="flow">
         <span class="node">Android-App</span><span class="arr">→</span>
-        <span class="node">Cognito (Login)</span><span class="arr">→</span>
+        <span class="node">Cognito</span><span class="arr">→</span>
         <span class="node">API Gateway</span><span class="arr">→</span>
         <span class="node">Lambda ×5</span><span class="arr">→</span>
         <span class="node">DynamoDB</span>
@@ -71,9 +69,9 @@
         <span class="node">S3</span><span class="arr">→</span>
         <span class="node">S3-Event</span><span class="arr">→</span>
         <span class="node">Lambda</span><span class="arr">→</span>
-        <span class="node">Textract (OCR)</span>
+        <span class="node">Textract</span>
       </div>
-      <p class="key">Region eu-central-1 · IaC mit AWS SAM · CI/CD mit GitHub Actions · ein Template, zwei Stacks (dev / prod).</p>
+      <p class="key">Region eu-central-1 · IaC mit AWS SAM · CI/CD GitHub Actions · ein Template → zwei Stacks (dev / prod).</p>
     </section>
 
     <section>
@@ -81,35 +79,65 @@
       <table>
         <tr><th>Dienst</th><th>Rolle in einem Satz</th><th>Modell</th></tr>
         <tr><td><b>Cognito</b></td><td>Nutzerverwaltung &amp; Login; stellt nach Anmeldung ein <b>JWT</b> aus (OIDC + PKCE).</td><td>PaaS</td></tr>
-        <tr><td><b>API Gateway</b></td><td>Die „Haustür“: prüft das JWT, drosselt (Throttling), erzwingt TLS, leitet an die richtige Funktion.</td><td>PaaS</td></tr>
-        <tr><td><b>Lambda</b></td><td>5 kleine Funktionen (lookup, wines, reports, media, ocr) mit der eigentlichen Logik.</td><td><b>FaaS</b></td></tr>
-        <tr><td><b>DynamoDB</b></td><td>NoSQL-Datenbank für Weine, Buchungen, Cache; On-Demand, Backup per PITR.</td><td>PaaS</td></tr>
+        <tr><td><b>API Gateway</b></td><td>„Haustür": prüft JWT, drosselt, erzwingt TLS, leitet an die richtige Funktion.</td><td>PaaS</td></tr>
+        <tr><td><b>Lambda</b></td><td>5 Funktionen (lookup, wines, reports, media, ocr) mit der Logik.</td><td><b>FaaS</b></td></tr>
+        <tr><td><b>DynamoDB</b></td><td>NoSQL-DB für Weine, Buchungen, Cache; On-Demand, Backup per PITR.</td><td>PaaS</td></tr>
         <tr><td><b>S3</b></td><td>Objektspeicher für Fotos; Upload direkt per <b>Presigned URL</b>.</td><td>PaaS</td></tr>
         <tr><td><b>Textract</b></td><td>Liest Text aus Etiketten-Fotos (OCR), asynchron ausgelöst.</td><td>BaaS</td></tr>
         <tr><td><b>SQS</b></td><td>Warteschlange; fängt fehlgeschlagene OCR-Jobs auf (DLQ).</td><td>PaaS</td></tr>
         <tr><td><b>CloudWatch / X-Ray</b></td><td>Logs, Metriken, Alarme &amp; Nachverfolgung von Aufrufen.</td><td>PaaS</td></tr>
       </table>
-      <p class="key"><b>Kein IaaS</b> (keine EC2/VPC) · Bereitstellung: <b>Public Cloud</b> · GitHub Actions &amp; externe Lookup-API = SaaS.</p>
+      <p class="key"><b>Kein IaaS</b> (keine EC2/VPC) · Bereitstellung <b>Public Cloud</b> · GitHub Actions &amp; externe Lookup-API = SaaS.</p>
     </section>
 
     <section>
       <h2><span class="n">3 ·</span> Die wichtigsten Abläufe</h2>
       <ul>
-        <li><b>Login:</b> App öffnet Cognito-Login im Browser-Tab → Code + PKCE → Access-/ID-/Refresh-Token. Jeder Aufruf schickt <code>Authorization: Bearer &lt;JWT&gt;</code>; das Gateway prüft es <i>vor</i> der Lambda.</li>
-        <li><b>Wein nachschlagen:</b> <code>GET lookup/{ean}</code> → erst in den Cache schauen; Treffer? sonst externe Produktdatenbank fragen, Ergebnis cachen, Vorschlag zurückgeben.</li>
-        <li><b>Wein anlegen:</b> <code>POST wines</code> mit Idempotency-Key → eine Transaktion legt Wein + Jahrgang + Erstkauf zusammen an → <code>201</code>, oder <code>409</code> falls schon vorhanden.</li>
-        <li><b>Verkauf/Entnahme:</b> bucht Menge und zieht den Bestand in <b>einer</b> atomaren Transaktion ab; reicht der Bestand nicht, kommt <code>409</code>.</li>
-        <li><b>Foto + OCR:</b> App lädt das Bild per Presigned URL direkt nach S3 → ein S3-Event startet die OCR-Lambda → Ergebnis am Upload vermerkt; die App fragt es später ab.</li>
+        <li><b>Login:</b> Cognito-Login im Browser-Tab → Code + PKCE → Access-/ID-/Refresh-Token. Jeder Aufruf schickt <code>Authorization: Bearer &lt;JWT&gt;</code>; Gateway prüft es <i>vor</i> der Lambda.</li>
+        <li><b>Lookup:</b> <code>GET lookup/{ean}</code> → erst Cache; Treffer? sonst externe Produkt-DB fragen, cachen, Vorschlag + Jahrgänge zurückgeben.</li>
+        <li><b>Anlegen:</b> <code>POST wines</code> + Idempotency-Key → eine Transaktion legt Wein + Jahrgang + Erstkauf an → <code>201</code> / <code>409</code>.</li>
+        <li><b>Verkauf/Entnahme:</b> bucht Menge und zieht Bestand in <b>einer</b> atomaren Transaktion ab; reicht er nicht → <code>409</code>.</li>
+        <li><b>Foto + OCR:</b> Bild per Presigned URL direkt nach S3 → S3-Event startet OCR-Lambda → Ergebnis am Upload vermerkt; App fragt es ab.</li>
       </ul>
     </section>
 
     <section>
-      <h2><span class="n">4 ·</span> Datenhaltung einfach erklärt</h2>
+      <h2><span class="n">4 ·</span> Endpunkte &amp; API-Regeln</h2>
+      <p>19 Endpunkte unter <code>/v1</code>: <b>Weine</b> GET/POST <code>wines</code>, GET/PATCH/DELETE <code>wines/{id}</code> (DELETE = archivieren), POST <code>.../restore</code>. <b>Buchungen</b> GET/POST <code>wines/{id}/transactions</code>, POST <code>.../void</code> (Storno) + <code>.../correct</code>. <b>Lookup</b> <code>lookup/{ean}</code>. <b>Berichte</b> <code>reports/summary</code>, <code>exports/*.csv</code>. <b>Fotos</b> POST <code>uploads</code>, GET <code>uploads/{id}</code>, POST/DELETE <code>wines/{id}/photos</code>.</p>
+      <p class="key">JSON · Fehler als RFC 9457 Problem Details · Idempotency-Key (ULID) → Replay <code>200</code> · If-Match + version → <code>412</code>/<code>428</code> · Paginierung per <code>nextToken</code> · kein CORS (native App). Codes: 200·201·400·401·404·409·412·413·429·503.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">5 ·</span> Datenhaltung einfach erklärt</h2>
       <ul>
-        <li><b>Single-Table-Design:</b> alles (Weine, Buchungen, Cache) liegt in <b>einer</b> DynamoDB-Tabelle. Vorteil: Wein und Buchung lassen sich <b>atomar</b> ändern, und ein Wein samt Buchungen kommt mit <b>einer Abfrage</b>.</li>
-        <li><b>Bestand &amp; „nichts löschen“:</b> jede Bewegung ist ein Eintrag im <b>Event-Log</b> (PURCHASE / SALE / WITHDRAWAL), der Bestand ist die <b>materialisierte Sicht</b>. Korrigiert wird per <b>Storno</b> und Neubuchung, nicht durch Ändern; echtes Löschen ist per IAM verboten (nur Archivieren).</li>
-        <li><b>Saubere Werte:</b> Geld in <b>Cent</b> (Rundungsfehler vermeiden), IDs sind vom Client erzeugte <b>ULIDs</b> (zeitlich sortierbar, ermöglichen Idempotenz), Zeit als ISO-8601 UTC.</li>
-        <li><b>FIFO-Beispiel:</b> 6×12,90 € + 6×13,50 €; Verkauf 2 Fl. → Einstand 2×12,90 = 25,80 €, Restwert 4×12,90 + 6×13,50 = 132,60 €.</li>
+        <li><b>Single-Table-Design:</b> alles (Weine, Buchungen, Cache) in <b>einer</b> DynamoDB-Tabelle. Vorteil: Wein und Buchung <b>atomar</b> änderbar, ein Wein samt Buchungen in <b>einer Abfrage</b>.</li>
+        <li><b>Bestand &amp; „nichts löschen":</b> jede Bewegung ist ein Eintrag im <b>Event-Log</b> (PURCHASE/SALE/WITHDRAWAL), der Bestand die <b>materialisierte Sicht</b>. Korrektur per <b>Storno</b> + Neubuchung; echtes Löschen per IAM verboten (nur Archivieren).</li>
+        <li><b>Saubere Werte:</b> Geld in <b>Cent</b>, IDs = client-erzeugte <b>ULIDs</b> (sortierbar, ermöglichen Idempotenz), Zeit ISO-8601 UTC.</li>
+        <li><b>FIFO:</b> 6×12,90 € + 6×13,50 €; Verkauf 2 Fl. → Einstand 2×12,90 = 25,80 €, Restwert 132,60 €.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">6 ·</span> Datenmodell – die Schlüssel</h2>
+      <table>
+        <tr><th>Entität</th><th>PK</th><th>SK</th><th>GSI1 (PK/SK)</th></tr>
+        <tr><td><b>Wein</b></td><td>WINE#&lt;ulid&gt;</td><td>META</td><td>WINE / &lt;name&gt;#&lt;jahr&gt;</td></tr>
+        <tr><td><b>Revision</b></td><td>WINE#&lt;ulid&gt;</td><td>REV#000001…</td><td>–</td></tr>
+        <tr><td><b>Buchung</b></td><td>WINE#&lt;ulid&gt;</td><td>TX#&lt;ulid&gt;</td><td>TX / &lt;datum&gt;</td></tr>
+        <tr><td><b>EAN-Cache</b></td><td>EAN#&lt;ean&gt;</td><td>LOOKUP</td><td>–</td></tr>
+        <tr><td><b>Jahrgang</b></td><td>EAN#&lt;ean&gt;</td><td>VINTAGE#&lt;jahr&gt;</td><td>–</td></tr>
+        <tr><td><b>Upload</b></td><td>UPLOAD#&lt;ulid&gt;</td><td>META</td><td>–</td></tr>
+      </table>
+      <p class="key">18 Access Patterns, <b>kein Scan</b> · On-Demand mit Deckel 1000 RRU/s &amp; 100 WRU/s · PITR 35 d · Deletion Protection in prod · ein Wein = EAN + Jahrgang.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">7 ·</span> Resilienz &amp; Fehlerbehandlung</h2>
+      <ul>
+        <li><b>Gestaffelte Timeouts:</b> Verbindung 1 s · Antwort 2,5 s · Lookup-Budget 8 s · Lambda 10 s · HTTP API 30 s (hart).</li>
+        <li><b>Retry:</b> 1 Versuch, Exponential Backoff + <b>Full Jitter</b>, nur bei 5xx/429/Timeout; <code>Retry-After</code> &gt; 2 s → kein Retry.</li>
+        <li><b>Circuit Breaker</b> (in-memory): 3 Fehler in Folge → 300 s offen · <b>Cache-Aside + Serve Stale</b> · Bulkhead = eigene Lookup-Funktion · kein Negativ-Cache.</li>
+        <li><b>Idempotenz:</b> Idempotency-Key → <code>attribute_not_exists</code> → Replay <code>200</code>. <b>Async:</b> 2 Retries + DLQ (14 d), Alarm ab 1 Nachricht.</li>
       </ul>
     </section>
 
@@ -122,58 +150,70 @@
   <div class="cols">
 
     <section>
-      <h2><span class="n">5 ·</span> Pflichtabwägungen: „X statt Y, weil …“</h2>
-      <p class="key">Das Herzstück für die mündliche/schriftliche Begründung in Teil F.</p>
+      <h2><span class="n">8 ·</span> Pflichtabwägungen: „X statt Y, weil …"</h2>
+      <p class="key">Das Herzstück für die Begründung in Teil F.</p>
       <table>
         <tr><th>Gewählt</th><th>statt</th><th>Grund</th></tr>
-        <tr><td><b>Lambda</b></td><td>EC2/Fargate</td><td>skaliert auf null, im Free Tier ~0 €, kein Patchen. Contra: Cold Start, max. 15 min, Lock-in.</td></tr>
-        <tr><td><b>DynamoDB</b></td><td>RDS/Aurora</td><td>serverlos, kein VPC/NAT, atomare Transaktionen. Contra: Zugriffsmuster vorab planen, keine Joins.</td></tr>
-        <tr><td><b>HTTP API</b></td><td>REST API</td><td>nativer JWT-Check, günstiger. REST nur für API-Keys/WAF nötig.</td></tr>
-        <tr><td><b>Cognito</b></td><td>API-Key</td><td>echte Identität, MFA, Token-Ablauf. Ein API-Key ist kein Auth-Mechanismus.</td></tr>
+        <tr><td><b>Lambda</b></td><td>EC2/Fargate</td><td>skaliert auf null, Free Tier ~0 €, kein Patchen. Contra: Cold Start, max. 15 min, Lock-in.</td></tr>
+        <tr><td><b>DynamoDB</b></td><td>RDS/Aurora</td><td>serverlos, kein VPC/NAT, atomare Transaktionen. Contra: Zugriffsmuster vorab, keine Joins.</td></tr>
+        <tr><td><b>HTTP API</b></td><td>REST API</td><td>nativer JWT-Check, günstiger. REST nur für API-Keys/WAF.</td></tr>
+        <tr><td><b>Cognito</b></td><td>API-Key</td><td>echte Identität, MFA, Token-Ablauf. API-Key ist kein Auth-Mechanismus.</td></tr>
         <tr><td><b>Single Table</b></td><td>Multi-Table</td><td>Wein + Buchung in einer Transaktion, eine Abfrage pro Wein.</td></tr>
         <tr><td><b>SAM</b></td><td>Terraform/CDK</td><td>kein Bootstrap, knappe Serverless-Syntax.</td></tr>
-        <tr><td><b>Serverless</b></td><td>Kubernetes</td><td>bei 1 Person / ~50 Anfragen/Tag lohnt kein Cluster (EKS-Control-Plane kostet fix ~73 €/Monat).</td></tr>
+        <tr><td><b>Serverless</b></td><td>Kubernetes</td><td>1 Person / ~50 Anfragen/Tag → kein Cluster (EKS fix ~73 €/Monat).</td></tr>
       </table>
     </section>
 
     <section>
-      <h2><span class="n">6 ·</span> Cloud-native am Beispiel</h2>
+      <h2><span class="n">9 ·</span> Cloud-native am Beispiel</h2>
       <ul>
-        <li><b>Zustandslos (12-Faktor VI):</b> Lambda hält keinen Zustand; jede Anfrage bringt alles mit (JWT, IDs, Body). Daten liegen in DynamoDB/S3 → beliebig viele Instanzen parallel.</li>
-        <li><b>Config (III):</b> Tabellennamen etc. als Umgebungsvariablen aus SAM, Geheimnisse im SSM Parameter Store – <b>gleicher Code</b> in dev und prod.</li>
-        <li><b>Logs (XI):</b> JSON nach stdout → CloudWatch. <b>Build/Release/Run (V):</b> einmal bauen, mehrfach deployen.</li>
-        <li><b>Cattle statt Pets:</b> Ausführungsumgebungen sind wegwerfbar (Disposability); Skalierung <b>horizontal</b> und automatisch bis null = <b>Elastizität</b>.</li>
+        <li><b>Zustandslos (12-Faktor VI):</b> Lambda hält keinen Zustand; jede Anfrage bringt alles mit (JWT, IDs, Body). Daten in DynamoDB/S3 → beliebig viele Instanzen parallel.</li>
+        <li><b>Config (III):</b> Namen als Umgebungsvariablen aus SAM, Geheimnisse im SSM – <b>gleicher Code</b> in dev/prod. <b>Logs (XI):</b> JSON → CloudWatch. <b>Build/Release/Run (V):</b> einmal bauen, mehrfach deployen.</li>
+        <li><b>Cattle statt Pets:</b> Umgebungen wegwerfbar (Disposability); Skalierung <b>horizontal</b> + automatisch bis null = <b>Elastizität</b>.</li>
       </ul>
     </section>
 
     <section>
-      <h2><span class="n">7 ·</span> Sicherheit</h2>
+      <h2><span class="n">10 ·</span> Sicherheit</h2>
       <ul>
-        <li><b>Shared Responsibility:</b> AWS sichert „die Cloud“, der Kunde „in der Cloud“. Hier beim Kunden: Code, Abhängigkeiten, IAM-Rechte, Daten, Konfiguration.</li>
-        <li><b>IAM = Least Privilege:</b> <b>eine Rolle pro Funktion</b>; keine Funktion darf <code>Scan</code>, <code>DeleteObject</code> oder <code>iam:*</code>; <code>LeadingKeys</code> begrenzt den Zugriff auf eigene Daten-Präfixe.</li>
-        <li><b>Authentifizierung ≠ Autorisierung:</b> „Wer bist du?“ (Cognito/JWT) vs. „Was darfst du?“ (IAM/Policy). Angemeldet ohne Policy = darf nichts.</li>
-        <li><b>S3 &amp; Geheimnisse:</b> Public Access blockiert, nur TLS, serverseitig verschlüsselt; Secrets im SSM SecureString – <b>nie</b> in Env-Variablen oder Git.</li>
-        <li><b>Verschlüsselung (3 Zustände):</b> <i>at rest</i> → KMS/SSE-S3; <i>in transit</i> → TLS; <i>in use</i> → Confidential Computing (hier nicht nötig).</li>
+        <li><b>Shared Responsibility:</b> AWS sichert „die Cloud", der Kunde „in der Cloud" → hier: Code, Abhängigkeiten, IAM, Daten, Konfiguration.</li>
+        <li><b>IAM = Least Privilege:</b> <b>eine Rolle pro Funktion</b>; keine darf <code>Scan</code>, <code>DeleteObject</code> oder <code>iam:*</code>; <code>LeadingKeys</code> grenzt auf eigene Präfixe ein.</li>
+        <li><b>Auth ≠ Authz:</b> „Wer bist du?" (Cognito/JWT) vs. „Was darfst du?" (IAM). Angemeldet ohne Policy = darf nichts.</li>
+        <li><b>Cognito:</b> MFA TOTP (prod Pflicht), Passwort ≥ 14, Public Client ohne Secret, Access/ID 60 min, Refresh 30 d (Android Keystore).</li>
+        <li><b>JWT-Authorizer</b> prüft Signatur (JWKS), <code>iss</code>, <code>aud</code>, <code>exp</code> vor der Lambda; Code prüft zusätzlich <code>token_use=access</code> (Defense in Depth).</li>
+        <li><b>S3 &amp; Secrets:</b> Public Access blockiert, nur TLS, SSE-S3, Presigned 300/900 s (Valet Key); Secrets im SSM SecureString – <b>nie</b> in Env/Git.</li>
+        <li><b>Verschlüsselung:</b> <i>at rest</i> → KMS/SSE-S3 · <i>in transit</i> → TLS · <i>in use</i> → Confidential Computing (hier nicht nötig).</li>
+        <li><b>OWASP API:</b> BOLA → ULIDs + LeadingKeys · SSRF → Host-Allowlist · Mass Assignment → Pydantic <code>extra=forbid</code> · Rate → Throttling + 16 KB/5 MB.</li>
       </ul>
     </section>
 
     <section>
-      <h2><span class="n">8 ·</span> Verfügbarkeit &amp; Notfall (DR)</h2>
+      <h2><span class="n">11 ·</span> Verfügbarkeit &amp; Notfall (DR)</h2>
       <ul>
-        <li><b>Multi-AZ</b> ist bei den Diensten inklusive; die Kette gerechnet ergibt ≈ <b>99,89 %</b> (Produkt der SLAs – seriell ist immer schlechter als das schwächste Glied).</li>
-        <li><b>PITR</b> (Point-in-Time-Recovery, 35 Tage): <b>RPO ≈ 5 min</b>, <b>RTO ≤ 2 h</b> (Restore in neue Tabelle).</li>
+        <li><b>Multi-AZ</b> inklusive; die Kette ergibt ≈ <b>99,89 %</b> (Produkt der SLAs – seriell ist immer schlechter als das schwächste Glied).</li>
+        <li><b>PITR</b> (35 Tage): <b>RPO ≈ 5 min</b>, <b>RTO ≤ 2 h</b> (Restore in neue Tabelle).</li>
         <li><b>Region weg → Zero-Footprint-DR:</b> keine Standby-Infrastruktur, Wiederaufbau per IaC + CSV-Import in anderer Region.</li>
-        <li><b>Global Tables verworfen:</b> „Last Writer Wins“ würde die Bestands-Invariante zerstören.</li>
+        <li><b>Global Tables verworfen:</b> „Last Writer Wins" würde die Bestands-Invariante zerstören.</li>
       </ul>
     </section>
 
     <section>
-      <h2><span class="n">9 ·</span> Lock-in &amp; Ausstieg</h2>
-      <p><b>Gebunden an:</b> DynamoDB, Cognito, API Gateway, Lambda, SAM, Textract. <b>Portabel:</b> die Geschäftslogik (reine Module, <b>Ports &amp; Adapters</b>), Standard-<b>OIDC</b>, <b>OpenAPI</b>, <b>CSV/JSON-Export</b>. Aufwand liegt im Daten-Neuentwurf (Single-Table → SQL) und in neuer IaC. Fazit: Lock-in als <b>bewusster Tausch</b> gegen Betrieb ~0 € und Null-Verwaltung.</p>
+      <h2><span class="n">12 ·</span> Observability &amp; CI/CD</h2>
+      <ul>
+        <li><b>Logs:</b> JSON nach stdout, <code>correlation_id</code> = Gateway-Request-ID; <b>nie geloggt</b>: Tokens, Presigned URLs, Bodies (prod), E-Mail. Retention 7 d dev / 30 d prod.</li>
+        <li><b>Metriken/Alarme:</b> 10 EMF-Metriken (Cache-Hits, Verkäufe, StockMismatch, OCR …), X-Ray aktiv, 8 Alarme nur prod (5xx, p95 &gt; 3 s, Errors, Throttles, DLQ …).</li>
+        <li><b>Pipeline:</b> lint → test (pytest + moto, Coverage ≥ 85 %) → security (pip-audit, bandit, checkov) → <b>sam build/package</b> (build once) → dev-Deploy + Integrationstest → Tag + Required Reviewer → prod + Smoke-Test.</li>
+        <li><b>Rollback:</b> CloudFormation automatisch, Alias auf Version n−1, Revert-Commit.</li>
+      </ul>
     </section>
 
     <section>
-      <h2><span class="n">10 ·</span> Kosten – die Kernaussagen</h2>
+      <h2><span class="n">13 ·</span> Lock-in &amp; Ausstieg</h2>
+      <p><b>Gebunden an:</b> DynamoDB, Cognito, API Gateway, Lambda, SAM, Textract. <b>Portabel:</b> Geschäftslogik (reine Module, <b>Ports &amp; Adapters</b>), Standard-<b>OIDC</b>, <b>OpenAPI</b>, <b>CSV/JSON-Export</b>. Aufwand: Daten-Neuentwurf (Single-Table → SQL) + neue IaC. Fazit: Lock-in als <b>bewusster Tausch</b> gegen Betrieb ~0 € und Null-Verwaltung.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">14 ·</span> Kosten – die Kernaussagen</h2>
       <ul>
         <li>prod ≈ <b>0,01 €/Monat</b>, prod+dev ≈ 0,05 € (Always-Free). Ohne Free Tier ≈ 7,30 €, davon ~6 € Dashboards → <b>Observability ist bei Kleinstlast der Kostentreiber</b>.</li>
         <li>Break-even gegen EC2+RDS (~28 €, HA ~75 €) erst bei ~7 Mio. Anfragen/Monat.</li>
@@ -183,7 +223,7 @@
 
     <section>
       <div class="mnem">
-        <b>Merksätze:</b> „Serverless = keine Leerlaufkosten, nicht keine Server.“ · „Ein Snapshot ist kein Backup.“ · „Bedingung im Write statt Lesen-dann-Schreiben.“ · „Retry nur mit Idempotenz.“ · „Souveränität ist auch eine Architektur­entscheidung.“
+        <b>Merksätze:</b> „Serverless = keine Leerlaufkosten, nicht keine Server." · „Ein Snapshot ist kein Backup." · „Bedingung im Write statt Lesen-dann-Schreiben." · „Retry nur mit Idempotenz." · „Souveränität ist auch eine Architektur­entscheidung."
       </div>
     </section>
 
