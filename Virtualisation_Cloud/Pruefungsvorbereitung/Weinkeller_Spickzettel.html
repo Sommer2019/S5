@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Weinkeller – Spickzettel Cloud Computing</title>
+<style>
+  :root{
+    --wine:#7b1e3b; --wine2:#9c2c4e; --ink:#1a1a1a; --mut:#555;
+    --line:#d8c3cb; --bg:#faf6f7; --box:#f3e9ec;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);
+       font-size:9.2pt; line-height:1.38; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .page{width:210mm; height:297mm; padding:9mm 9mm 7mm; position:relative; overflow:hidden;}
+  .page + .page{border-top:none;}
+  .cols{column-count:2; column-gap:7mm; height:100%;}
+  h1{font-size:14.5pt; color:var(--wine); margin:0 0 1mm; letter-spacing:.2px;}
+  .sub{font-size:8.2pt; color:var(--mut); margin:0 0 2.5mm;}
+  h2{font-size:9.6pt; color:#fff; background:var(--wine); margin:0 0 1.6mm;
+     padding:1.1mm 2mm; border-radius:2px; break-after:avoid;}
+  h2 .n{opacity:.75; font-weight:400;}
+  h3{font-size:8.7pt; color:var(--wine2); margin:2mm 0 .6mm; break-after:avoid;}
+  section{break-inside:avoid; margin-bottom:2.6mm;}
+  p{margin:0 0 1.4mm;}
+  ul{margin:0 0 1.4mm; padding-left:3.6mm;}
+  li{margin:0 0 .8mm;}
+  b,strong{color:#111;}
+  .wine{color:var(--wine); font-weight:700;}
+  code{font-family:"SFMono-Regular",Consolas,monospace; font-size:7.7pt;
+       background:var(--box); padding:0 .6mm; border-radius:2px;}
+  table{width:100%; border-collapse:collapse; margin:.6mm 0 1.4mm; font-size:8.1pt;}
+  th,td{text-align:left; vertical-align:top; padding:.9mm 1.4mm; border-bottom:.3pt solid var(--line);}
+  th{background:var(--box); color:var(--wine); font-weight:700;}
+  td:first-child{white-space:nowrap;}
+  .flow{display:flex; flex-wrap:wrap; align-items:center; gap:1mm 0; margin:.4mm 0 1.6mm;}
+  .node{background:var(--box); border:.4pt solid var(--line); border-radius:3px;
+        padding:.8mm 1.6mm; font-size:7.9pt; font-weight:600; color:#2a2a2a;}
+  .arr{color:var(--wine); font-weight:700; padding:0 1.1mm;}
+  .lead{background:var(--bg); border-left:2.4pt solid var(--wine); padding:1.4mm 2mm; margin:0 0 2.4mm; border-radius:0 2px 2px 0;}
+  .key{color:var(--mut); font-size:7.9pt;}
+  .mnem{background:var(--box); border-radius:2px; padding:1.6mm 2mm; font-size:8.2pt;}
+  .mnem b{color:var(--wine);}
+  .foot{position:absolute; bottom:3mm; left:9mm; right:9mm; font-size:7pt; color:#9a8a90;
+        display:flex; justify-content:space-between; border-top:.3pt solid var(--line); padding-top:1mm;}
+  .tag{display:inline-block; font-size:7.2pt; background:var(--wine); color:#fff;
+       border-radius:2px; padding:.3mm 1.2mm; margin-left:1mm; vertical-align:middle;}
+</style>
+</head>
+<body>
+
+<!-- ================= SEITE 1 ================= -->
+<div class="page">
+  <h1>Weinkeller – Cloud-native auf AWS &nbsp;·&nbsp; Spickzettel Teil F</h1>
+  <div class="sub">Serverloses Backend einer Android-App zur Weinkeller-Verwaltung. &nbsp;Seite 1: <b>Was es ist &amp; wie es gebaut ist</b> &nbsp;·&nbsp; Seite 2: <b>Warum so – Entscheidungen &amp; Vorlesungsbezug</b></div>
+
+  <div class="cols">
+
+    <section>
+      <h2><span class="n">1 ·</span> Idee &amp; Ablauf</h2>
+      <div class="lead">Eine App-Anfrage wird zentral an der Tür geprüft, von einer passenden Funktion bearbeitet und in einer Datenbank bzw. im Objektspeicher abgelegt. <b>Keine eigenen Server, keine VM, kein eigenes Netz</b> – nur verwaltete Dienste, die nach Nutzung abgerechnet werden.</div>
+      <div class="flow">
+        <span class="node">Android-App</span><span class="arr">→</span>
+        <span class="node">Cognito (Login)</span><span class="arr">→</span>
+        <span class="node">API Gateway</span><span class="arr">→</span>
+        <span class="node">Lambda ×5</span><span class="arr">→</span>
+        <span class="node">DynamoDB</span>
+      </div>
+      <div class="flow">
+        <span class="node">Foto</span><span class="arr">→</span>
+        <span class="node">S3</span><span class="arr">→</span>
+        <span class="node">S3-Event</span><span class="arr">→</span>
+        <span class="node">Lambda</span><span class="arr">→</span>
+        <span class="node">Textract (OCR)</span>
+      </div>
+      <p class="key">Region eu-central-1 · IaC mit AWS SAM · CI/CD mit GitHub Actions · ein Template, zwei Stacks (dev / prod).</p>
+    </section>
+
+    <section>
+      <h2><span class="n">2 ·</span> Die Bausteine – was jeder Dienst tut</h2>
+      <table>
+        <tr><th>Dienst</th><th>Rolle in einem Satz</th><th>Modell</th></tr>
+        <tr><td><b>Cognito</b></td><td>Nutzerverwaltung &amp; Login; stellt nach Anmeldung ein <b>JWT</b> aus (OIDC + PKCE).</td><td>PaaS</td></tr>
+        <tr><td><b>API Gateway</b></td><td>Die „Haustür“: prüft das JWT, drosselt (Throttling), erzwingt TLS, leitet an die richtige Funktion.</td><td>PaaS</td></tr>
+        <tr><td><b>Lambda</b></td><td>5 kleine Funktionen (lookup, wines, reports, media, ocr) mit der eigentlichen Logik.</td><td><b>FaaS</b></td></tr>
+        <tr><td><b>DynamoDB</b></td><td>NoSQL-Datenbank für Weine, Buchungen, Cache; On-Demand, Backup per PITR.</td><td>PaaS</td></tr>
+        <tr><td><b>S3</b></td><td>Objektspeicher für Fotos; Upload direkt per <b>Presigned URL</b>.</td><td>PaaS</td></tr>
+        <tr><td><b>Textract</b></td><td>Liest Text aus Etiketten-Fotos (OCR), asynchron ausgelöst.</td><td>BaaS</td></tr>
+        <tr><td><b>SQS</b></td><td>Warteschlange; fängt fehlgeschlagene OCR-Jobs auf (DLQ).</td><td>PaaS</td></tr>
+        <tr><td><b>CloudWatch / X-Ray</b></td><td>Logs, Metriken, Alarme &amp; Nachverfolgung von Aufrufen.</td><td>PaaS</td></tr>
+      </table>
+      <p class="key"><b>Kein IaaS</b> (keine EC2/VPC) · Bereitstellung: <b>Public Cloud</b> · GitHub Actions &amp; externe Lookup-API = SaaS.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">3 ·</span> Die wichtigsten Abläufe</h2>
+      <ul>
+        <li><b>Login:</b> App öffnet Cognito-Login im Browser-Tab → Code + PKCE → Access-/ID-/Refresh-Token. Jeder Aufruf schickt <code>Authorization: Bearer &lt;JWT&gt;</code>; das Gateway prüft es <i>vor</i> der Lambda.</li>
+        <li><b>Wein nachschlagen:</b> <code>GET lookup/{ean}</code> → erst in den Cache schauen; Treffer? sonst externe Produktdatenbank fragen, Ergebnis cachen, Vorschlag zurückgeben.</li>
+        <li><b>Wein anlegen:</b> <code>POST wines</code> mit Idempotency-Key → eine Transaktion legt Wein + Jahrgang + Erstkauf zusammen an → <code>201</code>, oder <code>409</code> falls schon vorhanden.</li>
+        <li><b>Verkauf/Entnahme:</b> bucht Menge und zieht den Bestand in <b>einer</b> atomaren Transaktion ab; reicht der Bestand nicht, kommt <code>409</code>.</li>
+        <li><b>Foto + OCR:</b> App lädt das Bild per Presigned URL direkt nach S3 → ein S3-Event startet die OCR-Lambda → Ergebnis am Upload vermerkt; die App fragt es später ab.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">4 ·</span> Datenhaltung einfach erklärt</h2>
+      <ul>
+        <li><b>Single-Table-Design:</b> alles (Weine, Buchungen, Cache) liegt in <b>einer</b> DynamoDB-Tabelle. Vorteil: Wein und Buchung lassen sich <b>atomar</b> ändern, und ein Wein samt Buchungen kommt mit <b>einer Abfrage</b>.</li>
+        <li><b>Bestand &amp; „nichts löschen“:</b> jede Bewegung ist ein Eintrag im <b>Event-Log</b> (PURCHASE / SALE / WITHDRAWAL), der Bestand ist die <b>materialisierte Sicht</b>. Korrigiert wird per <b>Storno</b> und Neubuchung, nicht durch Ändern; echtes Löschen ist per IAM verboten (nur Archivieren).</li>
+        <li><b>Saubere Werte:</b> Geld in <b>Cent</b> (Rundungsfehler vermeiden), IDs sind vom Client erzeugte <b>ULIDs</b> (zeitlich sortierbar, ermöglichen Idempotenz), Zeit als ISO-8601 UTC.</li>
+        <li><b>FIFO-Beispiel:</b> 6×12,90 € + 6×13,50 €; Verkauf 2 Fl. → Einstand 2×12,90 = 25,80 €, Restwert 4×12,90 + 6×13,50 = 132,60 €.</li>
+      </ul>
+    </section>
+
+  </div>
+  <div class="foot"><span>Weinkeller · Virtualisierung &amp; Cloud Computing (RH Köln)</span><span>Seite 1 / 2 · Vollständige Details im Konzeptdokument</span></div>
+</div>
+
+<!-- ================= SEITE 2 ================= -->
+<div class="page">
+  <div class="cols">
+
+    <section>
+      <h2><span class="n">5 ·</span> Pflichtabwägungen: „X statt Y, weil …“</h2>
+      <p class="key">Das Herzstück für die mündliche/schriftliche Begründung in Teil F.</p>
+      <table>
+        <tr><th>Gewählt</th><th>statt</th><th>Grund</th></tr>
+        <tr><td><b>Lambda</b></td><td>EC2/Fargate</td><td>skaliert auf null, im Free Tier ~0 €, kein Patchen. Contra: Cold Start, max. 15 min, Lock-in.</td></tr>
+        <tr><td><b>DynamoDB</b></td><td>RDS/Aurora</td><td>serverlos, kein VPC/NAT, atomare Transaktionen. Contra: Zugriffsmuster vorab planen, keine Joins.</td></tr>
+        <tr><td><b>HTTP API</b></td><td>REST API</td><td>nativer JWT-Check, günstiger. REST nur für API-Keys/WAF nötig.</td></tr>
+        <tr><td><b>Cognito</b></td><td>API-Key</td><td>echte Identität, MFA, Token-Ablauf. Ein API-Key ist kein Auth-Mechanismus.</td></tr>
+        <tr><td><b>Single Table</b></td><td>Multi-Table</td><td>Wein + Buchung in einer Transaktion, eine Abfrage pro Wein.</td></tr>
+        <tr><td><b>SAM</b></td><td>Terraform/CDK</td><td>kein Bootstrap, knappe Serverless-Syntax.</td></tr>
+        <tr><td><b>Serverless</b></td><td>Kubernetes</td><td>bei 1 Person / ~50 Anfragen/Tag lohnt kein Cluster (EKS-Control-Plane kostet fix ~73 €/Monat).</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2><span class="n">6 ·</span> Cloud-native am Beispiel</h2>
+      <ul>
+        <li><b>Zustandslos (12-Faktor VI):</b> Lambda hält keinen Zustand; jede Anfrage bringt alles mit (JWT, IDs, Body). Daten liegen in DynamoDB/S3 → beliebig viele Instanzen parallel.</li>
+        <li><b>Config (III):</b> Tabellennamen etc. als Umgebungsvariablen aus SAM, Geheimnisse im SSM Parameter Store – <b>gleicher Code</b> in dev und prod.</li>
+        <li><b>Logs (XI):</b> JSON nach stdout → CloudWatch. <b>Build/Release/Run (V):</b> einmal bauen, mehrfach deployen.</li>
+        <li><b>Cattle statt Pets:</b> Ausführungsumgebungen sind wegwerfbar (Disposability); Skalierung <b>horizontal</b> und automatisch bis null = <b>Elastizität</b>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">7 ·</span> Sicherheit</h2>
+      <ul>
+        <li><b>Shared Responsibility:</b> AWS sichert „die Cloud“, der Kunde „in der Cloud“. Hier beim Kunden: Code, Abhängigkeiten, IAM-Rechte, Daten, Konfiguration.</li>
+        <li><b>IAM = Least Privilege:</b> <b>eine Rolle pro Funktion</b>; keine Funktion darf <code>Scan</code>, <code>DeleteObject</code> oder <code>iam:*</code>; <code>LeadingKeys</code> begrenzt den Zugriff auf eigene Daten-Präfixe.</li>
+        <li><b>Authentifizierung ≠ Autorisierung:</b> „Wer bist du?“ (Cognito/JWT) vs. „Was darfst du?“ (IAM/Policy). Angemeldet ohne Policy = darf nichts.</li>
+        <li><b>S3 &amp; Geheimnisse:</b> Public Access blockiert, nur TLS, serverseitig verschlüsselt; Secrets im SSM SecureString – <b>nie</b> in Env-Variablen oder Git.</li>
+        <li><b>Verschlüsselung (3 Zustände):</b> <i>at rest</i> → KMS/SSE-S3; <i>in transit</i> → TLS; <i>in use</i> → Confidential Computing (hier nicht nötig).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">8 ·</span> Verfügbarkeit &amp; Notfall (DR)</h2>
+      <ul>
+        <li><b>Multi-AZ</b> ist bei den Diensten inklusive; die Kette gerechnet ergibt ≈ <b>99,89 %</b> (Produkt der SLAs – seriell ist immer schlechter als das schwächste Glied).</li>
+        <li><b>PITR</b> (Point-in-Time-Recovery, 35 Tage): <b>RPO ≈ 5 min</b>, <b>RTO ≤ 2 h</b> (Restore in neue Tabelle).</li>
+        <li><b>Region weg → Zero-Footprint-DR:</b> keine Standby-Infrastruktur, Wiederaufbau per IaC + CSV-Import in anderer Region.</li>
+        <li><b>Global Tables verworfen:</b> „Last Writer Wins“ würde die Bestands-Invariante zerstören.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">9 ·</span> Lock-in &amp; Ausstieg</h2>
+      <p><b>Gebunden an:</b> DynamoDB, Cognito, API Gateway, Lambda, SAM, Textract. <b>Portabel:</b> die Geschäftslogik (reine Module, <b>Ports &amp; Adapters</b>), Standard-<b>OIDC</b>, <b>OpenAPI</b>, <b>CSV/JSON-Export</b>. Aufwand liegt im Daten-Neuentwurf (Single-Table → SQL) und in neuer IaC. Fazit: Lock-in als <b>bewusster Tausch</b> gegen Betrieb ~0 € und Null-Verwaltung.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">10 ·</span> Kosten – die Kernaussagen</h2>
+      <ul>
+        <li>prod ≈ <b>0,01 €/Monat</b>, prod+dev ≈ 0,05 € (Always-Free). Ohne Free Tier ≈ 7,30 €, davon ~6 € Dashboards → <b>Observability ist bei Kleinstlast der Kostentreiber</b>.</li>
+        <li>Break-even gegen EC2+RDS (~28 €, HA ~75 €) erst bei ~7 Mio. Anfragen/Monat.</li>
+        <li><b>Kostenfallen:</b> NAT Gateway (~38 €), öffentliche IPv4, Secrets Manager, KMS-CMK, Logs ohne Aufbewahrungsgrenze, zu viele Dashboards.</li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="mnem">
+        <b>Merksätze:</b> „Serverless = keine Leerlaufkosten, nicht keine Server.“ · „Ein Snapshot ist kein Backup.“ · „Bedingung im Write statt Lesen-dann-Schreiben.“ · „Retry nur mit Idempotenz.“ · „Souveränität ist auch eine Architektur­entscheidung.“
+      </div>
+    </section>
+
+  </div>
+  <div class="foot"><span>Weinkeller · Virtualisierung &amp; Cloud Computing (RH Köln)</span><span>Seite 2 / 2</span></div>
+</div>
+
+</body>
+</html>
