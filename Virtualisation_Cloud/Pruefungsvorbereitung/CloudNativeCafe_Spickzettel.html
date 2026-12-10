@@ -177,7 +177,17 @@
     </section>
 
     <section>
-      <h2><span class="n">11 ·</span> Lehrstück: der „Caching"-Bug</h2>
+      <h2><span class="n">11 ·</span> Grenzen &amp; Trade-offs</h2>
+      <ul>
+        <li><b>Lambda:</b> max. 15 min Laufzeit, <b>Cold Start</b> bei seltener Last; nichts für langlaufende Jobs.</li>
+        <li><b>DynamoDB:</b> keine Joins, Zugriffsmuster vorab planen (GSI); Standard eventual, auf Wunsch strong consistency.</li>
+        <li><b>Lock-in:</b> an AWS-Dienste gebunden (API Gateway, Lambda, DynamoDB) → Portabilität nur über Standard-Schnittstellen.</li>
+        <li><b>Wann serverless?</b> ideal bei kleiner/schwankender Last (Café). Bei konstant hoher Last kann Container/EC2 günstiger sein.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">12 ·</span> Lehrstück: der „Caching"-Bug</h2>
       <ul>
         <li><b>Symptom:</b> Preis in DynamoDB geändert (z. B. 595 → 1999 Cent), die Website zeigt weiter den alten Preis – trotz Hard-Refresh und Inkognito.</li>
         <li><b>Ursache:</b> Das Frontend lud eine lokale <code>all_products_on_offer.json</code> mit dem alten, fest codierten Preis und rief die Live-API nie auf (stiller Fallback).</li>
@@ -186,8 +196,20 @@
     </section>
 
     <section>
-      <h2><span class="n">12 ·</span> Café vs. Weinkeller (gleiches Muster)</h2>
+      <h2><span class="n">13 ·</span> Café vs. Weinkeller (gleiches Muster)</h2>
       <p>Beide sind dieselbe cloud-native Idee: <b>statische Website/App → API Gateway → Lambda → verwaltete Datenbank</b>, Pay-per-Use, Least-Privilege-Rollen. Café = AWS-Academy-Lehrbeispiel (DynamoDB + RDS/SNS); Weinkeller = eigene App (Single-Table-DynamoDB, Cognito, S3-Fotos, SAM).</p>
+    </section>
+
+    <section>
+      <h2><span class="n">14 ·</span> Typische Prüfungsfragen</h2>
+      <ul>
+        <li><b>Warum API Gateway vor Lambda?</b> zentrale Authentifizierung, CORS, Drosselung, TLS – die Lambdas sind nicht direkt erreichbar.</li>
+        <li><b>Warum CORS nötig?</b> sonst blockt der Browser die Cross-Origin-Aufrufe der S3-Website an die API-Domain.</li>
+        <li><b>Wie skaliert das Café bei Lastspitzen?</b> Lambda startet pro Request eine Umgebung, API Gateway/DynamoDB sind managed → automatisch, bis null.</li>
+        <li><b>FaaS/PaaS/IaaS am Café?</b> Lambda = FaaS, S3/API Gateway/DynamoDB/SNS = PaaS, kein IaaS.</li>
+        <li><b>Warum DynamoDB statt RDS fürs Menü?</b> serverlos, kein VPC, Pay-per-Use; RDS nur für die relationale Verkaufsauswertung.</li>
+        <li><b>Shared Responsibility?</b> AWS sichert Infrastruktur/Dienste, der Kunde IAM-Rollen, Daten, Code und Konfiguration.</li>
+      </ul>
     </section>
 
     <section>
