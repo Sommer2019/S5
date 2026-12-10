@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Cloud Native Café – Spickzettel Cloud Computing</title>
+<style>
+  :root{
+    --brn:#5a3825; --brn2:#7a4a2b; --ink:#141414; --mut:#575049;
+    --line:#e0cdbd; --bg:#faf6f2; --box:#efe6df;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);
+       font-size:8.2pt; line-height:1.23; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .page{width:210mm; min-height:297mm; padding:6mm 7.5mm 4.5mm; position:relative;}
+  .page.first{page-break-after:always;}
+  .cols{column-count:2; column-gap:6mm;}
+  h1{font-size:13.5pt; color:var(--brn); margin:0 0 .6mm; letter-spacing:.2px;}
+  .sub{font-size:8pt; color:var(--mut); margin:0 0 1mm;}
+  .srcnote{font-size:7pt; color:#9a8a7c; margin:0 0 1.6mm; font-style:italic;}
+  h2{font-size:8.9pt; color:#fff; background:var(--brn); margin:0 0 .9mm;
+     padding:.8mm 1.6mm; border-radius:2px; break-after:avoid;}
+  h2 .n{opacity:.72; font-weight:400;}
+  section{break-inside:auto; margin-bottom:1.5mm;}
+  ul,table,.lead,.mnem,.flow{break-inside:avoid;}
+  p{margin:0 0 .9mm;}
+  ul{margin:0 0 .9mm; padding-left:3.2mm;}
+  li{margin:0 0 .5mm;}
+  b,strong{color:#0c0c0c;}
+  code{font-family:"SFMono-Regular",Consolas,monospace; font-size:7.5pt;
+       background:var(--box); padding:0 .5mm; border-radius:2px;}
+  table{width:100%; border-collapse:collapse; margin:.5mm 0 1mm; font-size:8pt;}
+  th,td{text-align:left; vertical-align:top; padding:.6mm 1.2mm; border-bottom:.3pt solid var(--line);}
+  th{background:var(--box); color:var(--brn); font-weight:700;}
+  td:first-child{white-space:nowrap;}
+  .flow{display:flex; flex-wrap:wrap; align-items:center; gap:.7mm 0; margin:.3mm 0 .9mm;}
+  .node{background:var(--box); border:.4pt solid var(--line); border-radius:3px;
+        padding:.6mm 1.3mm; font-size:7.7pt; font-weight:600; color:#2a2a2a;}
+  .arr{color:var(--brn); font-weight:700; padding:0 .9mm;}
+  .lbl{font-size:7.5pt; color:var(--mut); font-weight:700; margin-right:1mm;}
+  .lead{background:var(--bg); border-left:2.2pt solid var(--brn); padding:1.1mm 1.7mm; margin:0 0 1.6mm; border-radius:0 2px 2px 0;}
+  .key{color:var(--mut); font-size:7.7pt; margin:.2mm 0 1mm;}
+  .mnem{background:var(--box); border-radius:2px; padding:1.3mm 1.7mm; font-size:8.1pt;}
+  .mnem b{color:var(--brn);}
+  .sketch{background:var(--box); border:.4pt solid var(--line); border-radius:2px;
+          padding:1mm 1.5mm; font-family:"SFMono-Regular",Consolas,monospace;
+          font-size:6.9pt; line-height:1.32; white-space:pre; overflow:hidden; margin:.4mm 0 0;}
+  .sketch .c{color:#8a6f5a;}
+  .foot{position:absolute; bottom:2.3mm; left:8mm; right:8mm; font-size:6.8pt; color:#9a8a7c;
+        display:flex; justify-content:space-between; border-top:.3pt solid var(--line); padding-top:.7mm;}
+</style>
+</head>
+<body>
+
+<!-- ================= SEITE 1 ================= -->
+<div class="page first">
+  <h1>Cloud Native Café &nbsp;·&nbsp; AWS-Academy-Beispiel &nbsp;·&nbsp; Spickzettel Teil F</h1>
+  <div class="sub">Serverlose Neu-Architektur der Café-Website von Frank &amp; Martha. &nbsp;Seite 1: <b>Szenario &amp; Architektur</b> &nbsp;·&nbsp; Seite 2: <b>Cloud-native, Betrieb &amp; Vorlesungsbezug</b></div>
+  <div class="srcnote">Rekonstruiert aus öffentlichen AWS-Academy-Quellen (Café-Serverless-Lab „Creating Lambda Functions …" + Challenge Lab). Konkrete Namen können je nach Kursversion abweichen.</div>
+
+  <div class="cols">
+
+    <section>
+      <h2><span class="n">1 ·</span> Szenario &amp; App</h2>
+      <div class="lead"><b>Frank &amp; Martha</b> betreiben ein Café mit Bäckerei (beide nicht-technisch). Tochter <b>Sofía</b> kümmert sich um Betrieb/Entwicklung, <b>Nikhil</b> um Gestaltung; AWS-Berater helfen. Der Café geht Schritt für Schritt in die Cloud – <b>ohne eigene Server</b>.</div>
+      <ul>
+        <li><b>Was die App tut:</b> Speisekarte und <b>Tagesangebote</b> („on offer") anzeigen, einen <b>Bericht</b> anfordern; später Benachrichtigung.</li>
+        <li><b>Ziel der Umstellung:</b> von „keine Web-Präsenz" zu einer <b>sicheren, skalierbaren, resilienten</b> Anwendung, die bei Last automatisch mitwächst und im Leerlauf kaum kostet.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">2 ·</span> Architektur im Überblick</h2>
+      <div class="flow">
+        <span class="lbl">Menü:</span>
+        <span class="node">Browser · S3-Website</span><span class="arr">→</span>
+        <span class="node">API Gateway</span><span class="arr">→</span>
+        <span class="node">Lambda</span><span class="arr">→</span>
+        <span class="node">DynamoDB</span>
+      </div>
+      <div class="flow">
+        <span class="lbl">Report:</span>
+        <span class="node">Lambda (im VPC)</span><span class="arr">→</span>
+        <span class="node">RDS</span><span class="arr">→</span>
+        <span class="node">SNS</span><span class="arr">→</span>
+        <span class="node">Mail / SMS</span>
+      </div>
+      <p class="key">Zwei Serverless-Bausteine des Kurses: <b>(A)</b> Produkt-/Menü-API mit DynamoDB · <b>(B)</b> Tagesreport mit Lambda → RDS → SNS.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">3 ·</span> Die Bausteine – was jeder Dienst tut</h2>
+      <table>
+        <tr><th>Dienst</th><th>Rolle in einem Satz</th><th>Modell</th></tr>
+        <tr><td><b>S3</b></td><td>hostet die <b>statische Website</b> (<code>index.html</code>, <code>config.js</code>, JS/CSS).</td><td>PaaS</td></tr>
+        <tr><td><b>API Gateway</b></td><td>„Haustür": REST-Routen, CORS, TLS, Drosselung; ruft die Lambdas.</td><td>PaaS</td></tr>
+        <tr><td><b>Lambda</b></td><td>Logik in Funktionen (Python 3.10, boto3); liest/schreibt die Daten.</td><td><b>FaaS</b></td></tr>
+        <tr><td><b>DynamoDB</b></td><td>NoSQL-Tabelle für Produkte/Menü (<code>FoodProducts</code>).</td><td>PaaS</td></tr>
+        <tr><td><b>RDS</b></td><td>relationale DB mit Verkaufsdaten für den Tagesreport (im VPC).</td><td>PaaS</td></tr>
+        <tr><td><b>SNS</b></td><td>verschickt den Tagesbericht (E-Mail/SMS).</td><td>PaaS</td></tr>
+        <tr><td><b>IAM-Rolle</b></td><td><code>LambdaAccessToDynamoDB</code> (bzw. <code>LabRole</code>): Rechte der Lambda.</td><td>–</td></tr>
+        <tr><td><b>CloudWatch</b></td><td>Logs &amp; Metriken je Funktion; X-Ray für Tracing.</td><td>PaaS</td></tr>
+      </table>
+      <p class="key"><b>Kein IaaS</b> in der Serverless-Variante (keine EC2) · Bereitstellung <b>Public Cloud</b> · optional CloudFront + Route 53 für CDN &amp; eigene Domain.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">4 ·</span> Request-Fluss</h2>
+      <ul>
+        <li><b>Menü:</b> Browser lädt die Seite aus S3 → JavaScript ruft per <code>fetch()</code> das API Gateway → Lambda <code>get_all_products</code> → DynamoDB → JSON zurück → Anzeige.</li>
+        <li><b>Angebote:</b> <code>GET /products/on_offer</code> → gleiche Lambda, aber Abfrage über den Index <code>special_GSI</code> (nur „on offer", Ausverkauftes gefiltert).</li>
+        <li><b>Bericht:</b> <code>POST /create_report</code> → Lambda <code>create_report</code> (Platzhalter „Report processing, check your phone shortly"); produktiv liest eine Lambda im VPC die RDS und <b>SNS</b> verschickt den Tagesbericht.</li>
+      </ul>
+      <div class="sketch">def lambda_handler(event, ctx):
+  path = event['path']        <span class="c"># vom Mapping-Template</span>
+  if path == 'on_offer':
+    r = table.query(IndexName='special_GSI')
+  else:
+    r = table.scan()          <span class="c"># + LastEvaluatedKey</span>
+  return {'statusCode': 200,
+          'headers': {CORS…},
+          'body': json.dumps(r, default=dec2int)}</div>
+    </section>
+
+    <section>
+      <h2><span class="n">5 ·</span> API, Lambda &amp; Daten</h2>
+      <ul>
+        <li><b>API <code>ProductsApi</code></b> (Stage <code>prod</code>): <code>GET /products</code> (voller Scan), <code>GET /products/on_offer</code> (GSI), <code>POST /create_report</code>. <b>CORS</b> aktiv; ein Mapping-Template gibt den <code>resourcePath</code> als <code>path</code> an die Lambda → sie unterscheidet Scan vs. GSI.</li>
+        <li><b>Lambdas</b> Python 3.10 + <b>boto3</b>, Rolle <code>LambdaAccessToDynamoDB</code> (Least Privilege). Paginierung per <code>LastEvaluatedKey</code>, Decimal→Integer, Felder <code>price_in_cents_int</code>/<code>product_name_str</code>.</li>
+        <li><b>Daten:</b> DynamoDB-Tabelle <code>FoodProducts</code> + GSI <code>special_GSI</code> (Tagesangebote); Preise in <b>Cent</b>. Verkaufsdaten getrennt in <b>RDS</b>.</li>
+        <li><b>Frontend-Konfiguration:</b> <code>config.js</code> hält die API-URL; <code>update_config.py</code> lädt sie nach S3 (kein Lambda, nur Hilfsskript).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">6 ·</span> Statisch vs. dynamisch &amp; Beispielaufruf</h2>
+      <ul>
+        <li><b>S3 = statisch:</b> liefert nur Dateien (HTML/JS/CSS), <b>keine serverseitige Logik</b>. Jede Dynamik entsteht erst durch JS-Aufrufe ans API Gateway → Lambda.</li>
+        <li><b>Beispiel „Angebote anzeigen":</b> Browser lädt <code>index.html</code> + <code>config.js</code> aus S3 → JS liest die API-URL → <code>GET {API}/products/on_offer</code> → Mapping-Template setzt <code>path="on_offer"</code> → Lambda <code>get_all_products</code> fragt <code>special_GSI</code> ab → JSON <code>[{product_name_str, price_in_cents_int}]</code> → JS rendert die Angebots-Karten.</li>
+        <li><b>Warum serverlos statt EC2?</b> keine Server zu betreiben/patchen, automatische Skalierung, Abrechnung nur bei echter Nutzung.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">7 ·</span> Begriffe kompakt</h2>
+      <table>
+        <tr><th>Begriff</th><th>Bedeutung</th></tr>
+        <tr><td><b>GSI</b></td><td>zweiter Index (<code>special_GSI</code>) für die schnelle Abfrage der Tagesangebote.</td></tr>
+        <tr><td><b>CORS</b></td><td>erlaubt dem Browser Aufrufe der S3-Website an die (andere) API-Domain.</td></tr>
+        <tr><td><b>Mapping-Template</b></td><td>reicht den <code>resourcePath</code> als <code>path</code> in das Lambda-Event.</td></tr>
+        <tr><td><b>Stage <code>prod</code></b></td><td>veröffentlichte API-Version mit eigener Invoke-URL.</td></tr>
+        <tr><td><b>Scan vs. Query</b></td><td>ganze Tabelle lesen vs. gezielt über Schlüssel/Index abfragen.</td></tr>
+        <tr><td><b>boto3</b></td><td>das AWS-SDK für Python, mit dem die Lambdas DynamoDB ansprechen.</td></tr>
+        <tr><td><b>Learner Lab / <code>LabRole</code></b></td><td>vorgegebene Sandbox-Rolle statt selbst erstellter IAM-Rollen.</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2><span class="n">8 ·</span> Erweiterungen &amp; Grenzen des Labs</h2>
+      <ul>
+        <li><b><code>create_report</code> ist ein Platzhalter</b> – die echte Benachrichtigung kommt im späteren Cognito-/SNS-Lab (Nutzer-Login + Nachricht).</li>
+        <li><b>Basis-Lab ohne CloudFront/Route 53</b> – produktiv ergänzt man ein CDN + eigene Domain (so in der React-Café-Variante mit CloudFront + OAC).</li>
+        <li><b>Fokus Menü/Angebote/Report</b> – keine Bezahlung/Bestellabwicklung im Kern-Lab; die Architektur bleibt bewusst klein und nachvollziehbar.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">9 ·</span> Lab-Schritte &amp; typische Fehler</h2>
+      <ul>
+        <li><b>Ablauf (Guided Lab):</b> (2) Lambda <code>get_all_products</code> bauen → (3) <code>/products</code> + <code>/products/on_offer</code> verdrahten, CORS + Mapping-Template, deployen → (4) <code>create_report</code> bauen → (5) <code>POST /create_report</code>, deployen.</li>
+        <li><b>Typische Lab-Fehler:</b> <code>IndentationError</code> (Leerzeichen vor <code>ROLE</code>) · <code>NoSuchKey</code> (Code-<code>.zip</code> nicht nach S3 geladen) · <code>ValidationException</code> (Platzhalter <code>&lt;FMI_1&gt;</code> nicht ersetzt) · ungültige Lambda-ARN (Funktion existiert noch nicht) · „Missing Authentication Token" = falscher Pfad/Methode (kein Code-Bug).</li>
+      </ul>
+    </section>
+
+  </div>
+  <div class="foot"><span>Cloud Native Café (AWS Academy) · Virtualisierung &amp; Cloud Computing (RH Köln)</span><span>Seite 1 / 2</span></div>
+</div>
+
+<!-- ================= SEITE 2 ================= -->
+<div class="page">
+  <div class="cols">
+
+    <section>
+      <h2><span class="n">10 ·</span> Der Weg in die Cloud (Evolution)</h2>
+      <p>Der Café baut seine IT über die Kursmodule schrittweise auf – jede Stufe löst ein Problem der vorigen:</p>
+      <ul>
+        <li><b>1. Statische Website</b> auf <b>S3</b> – erste Web-Präsenz, günstig, hochverfügbar.</li>
+        <li><b>2. Dynamik + Daten</b> – Compute und eine Datenbank kommen dazu.</li>
+        <li><b>3. Hochverfügbar</b> – Verteilung über mehrere <b>Availability Zones</b>, Lastverteilung, DB-Replikate gegen Ausfälle.</li>
+        <li><b>4. Serverless / cloud-native</b> – S3 + API Gateway + Lambda + DynamoDB: <b>keine Server</b>, automatische Skalierung, Pay-per-Use.</li>
+      </ul>
+      <p class="key">Leitlinie: <b>AWS Well-Architected</b> – Operational Excellence, Security, Reliability, Performance, Cost, Sustainability.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">11 ·</span> NIST-Cloud-Merkmale am Café</h2>
+      <table>
+        <tr><th>Merkmal</th><th>am Café</th></tr>
+        <tr><td><b>On-Demand Self-Service</b></td><td>Dienste per Konsole/API in Minuten bereitstellen.</td></tr>
+        <tr><td><b>Broad Network Access</b></td><td>Website per HTTPS von jedem Gerät.</td></tr>
+        <tr><td><b>Resource Pooling</b></td><td>geteilte Multi-Tenant-Infrastruktur (Lambda-MicroVMs, S3).</td></tr>
+        <tr><td><b>Rapid Elasticity</b></td><td>Lambda/DynamoDB skalieren automatisch, bis null.</td></tr>
+        <tr><td><b>Measured Service</b></td><td>Pay-per-Use (Requests, ms, R/W, GB).</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2><span class="n">12 ·</span> Cloud-native / Serverless-Prinzipien</h2>
+      <ul>
+        <li><b>FaaS:</b> Code nur als Lambda-Funktionen – nichts zu verwalten oder zu patchen.</li>
+        <li><b>Managed Services:</b> S3, API Gateway, DynamoDB, SNS übernehmen Skalierung &amp; Verfügbarkeit.</li>
+        <li><b>Zustandslos:</b> jede Anfrage unabhängig; Zustand liegt in DynamoDB/S3, nicht in der Funktion.</li>
+        <li><b>Pay-per-Use + Scale-to-Zero:</b> Abrechnung pro Request/ms; bei keiner Last ~0 €.</li>
+        <li><b>Lose Kopplung / Event-getrieben:</b> <b>SNS</b> entkoppelt den Report von der Web-Anfrage.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">13 ·</span> Sicherheit</h2>
+      <ul>
+        <li><b>IAM Least Privilege:</b> die Lambda-Rolle <code>LambdaAccessToDynamoDB</code> darf nur die nötigen DynamoDB-Aktionen; im Learner Lab fix <code>LabRole</code>.</li>
+        <li><b>API Gateway = Frontdoor:</b> zentrale Routen, CORS, Drosselung, TLS – schützt die Lambdas; nichts spricht direkt mit der DB.</li>
+        <li><b>S3:</b> nur die Website-Objekte bewusst öffentlich, der Rest privat; Verschlüsselung (SSE).</li>
+        <li><b>Verschlüsselung:</b> <i>at rest</i> (S3/DynamoDB/RDS) und <i>in transit</i> (HTTPS/TLS).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">14 ·</span> Zuverlässigkeit &amp; Betrieb</h2>
+      <ul>
+        <li><b>Managed HA:</b> S3 und DynamoDB sind regional über mehrere <b>AZ</b> repliziert → hohe Haltbarkeit/Verfügbarkeit ohne eigenes Zutun.</li>
+        <li><b>CloudWatch:</b> Logs + Metriken je Lambda (Fehler, Latenz, Aufrufe); <b>X-Ray</b> für Tracing.</li>
+        <li><b>Entkopplung:</b> der Report-Pfad läuft asynchron über SNS → die Web-Anfrage wartet nicht.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">15 ·</span> Servicemodelle &amp; Kosten</h2>
+      <ul>
+        <li><b>Einordnung:</b> Lambda = <b>FaaS</b>; S3/API Gateway/DynamoDB/SNS = <b>PaaS/BaaS</b>; <b>kein IaaS</b> (Ausnahme: RDS-Report-Pfad im VPC). Bereitstellung <b>Public Cloud</b>.</li>
+        <li><b>Kosten:</b> <b>Pay-per-Use</b> (Requests, Lambda-ms, DynamoDB-R/W, S3-Speicher) – <b>keine Leerlaufkosten</b>, ideal bei kleiner/schwankender Café-Last.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">16 ·</span> Grenzen &amp; Trade-offs</h2>
+      <ul>
+        <li><b>Lambda:</b> max. 15 min Laufzeit, <b>Cold Start</b> bei seltener Last; nichts für langlaufende Jobs.</li>
+        <li><b>DynamoDB:</b> keine Joins, Zugriffsmuster vorab planen (GSI); Standard eventual, auf Wunsch strong consistency.</li>
+        <li><b>Lock-in:</b> an AWS-Dienste gebunden (API Gateway, Lambda, DynamoDB) → Portabilität nur über Standard-Schnittstellen.</li>
+        <li><b>Wann serverless?</b> ideal bei kleiner/schwankender Last (Café). Bei konstant hoher Last kann Container/EC2 günstiger sein.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">17 ·</span> Lehrstück: der „Caching"-Bug</h2>
+      <ul>
+        <li><b>Symptom:</b> Preis in DynamoDB geändert (z. B. 595 → 1999 Cent), die Website zeigt weiter den alten Preis – trotz Hard-Refresh und Inkognito.</li>
+        <li><b>Ursache:</b> Das Frontend lud eine lokale <code>all_products_on_offer.json</code> mit dem alten, fest codierten Preis und rief die Live-API nie auf (stiller Fallback).</li>
+        <li><b>Fix:</b> korrekte API-URL in <code>config.js</code> setzen und nach S3 veröffentlichen → Live-Daten. <b>Lehre:</b> Konfiguration (Endpoint) sauber trennen und prüfen; „sieht aus wie Caching" war ein <b>Config-Fehler</b>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">18 ·</span> Café vs. Weinkeller (gleiches Muster)</h2>
+      <p>Beide sind dieselbe cloud-native Idee: <b>statische Website/App → API Gateway → Lambda → verwaltete Datenbank</b>, Pay-per-Use, Least-Privilege-Rollen. Café = AWS-Academy-Lehrbeispiel (DynamoDB + RDS/SNS); Weinkeller = eigene App (Single-Table-DynamoDB, Cognito, S3-Fotos, SAM).</p>
+    </section>
+
+    <section>
+      <h2><span class="n">19 ·</span> Typische Prüfungsfragen</h2>
+      <ul>
+        <li><b>Warum API Gateway vor Lambda?</b> zentrale Authentifizierung, CORS, Drosselung, TLS – die Lambdas sind nicht direkt erreichbar.</li>
+        <li><b>Warum CORS nötig?</b> sonst blockt der Browser die Cross-Origin-Aufrufe der S3-Website an die API-Domain.</li>
+        <li><b>Wie skaliert das Café bei Lastspitzen?</b> Lambda startet pro Request eine Umgebung, API Gateway/DynamoDB sind managed → automatisch, bis null.</li>
+        <li><b>FaaS/PaaS/IaaS am Café?</b> Lambda = FaaS, S3/API Gateway/DynamoDB/SNS = PaaS, kein IaaS.</li>
+        <li><b>Warum DynamoDB statt RDS fürs Menü?</b> serverlos, kein VPC, Pay-per-Use; RDS nur für die relationale Verkaufsauswertung.</li>
+        <li><b>Shared Responsibility?</b> AWS sichert Infrastruktur/Dienste, der Kunde IAM-Rollen, Daten, Code und Konfiguration.</li>
+        <li><b>Warum SNS für den Report?</b> entkoppelt asynchron – die Web-Anfrage wartet nicht; die Benachrichtigung geht per Mail/SMS raus.</li>
+        <li><b>Scan vs. Query – Unterschied?</b> Scan liest die ganze Tabelle (teuer); Query greift gezielt über Schlüssel/Index zu (hier <code>special_GSI</code>).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">20 ·</span> Well-Architected: 6 Säulen am Café</h2>
+      <ul>
+        <li><b>Operational Excellence:</b> CloudWatch-Logs/Metriken je Lambda, Tracing (X-Ray), wiederholbare Bereitstellung.</li>
+        <li><b>Security:</b> IAM Least Privilege, API Gateway als Frontdoor, Verschlüsselung at rest/in transit.</li>
+        <li><b>Reliability:</b> managed HA über AZs, Entkopplung per SNS, automatische Wiederholung/Recovery.</li>
+        <li><b>Performance Efficiency:</b> serverlose Auto-Skalierung, GSI für schnelle Angebots-Abfragen.</li>
+        <li><b>Cost Optimization:</b> Pay-per-Use, Scale-to-Zero, keine Leerlaufkosten.</li>
+        <li><b>Sustainability:</b> geteilte Managed-Infrastruktur, Ressourcen nur bei Bedarf.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">21 ·</span> AWS-Dienst → generischer Begriff</h2>
+      <table>
+        <tr><th>AWS-Dienst</th><th>Generische Kategorie</th></tr>
+        <tr><td><b>S3</b></td><td>Object Storage / statisches Web-Hosting</td></tr>
+        <tr><td><b>Lambda</b></td><td>FaaS – Function-as-a-Service</td></tr>
+        <tr><td><b>API Gateway</b></td><td>API-Management / API-Gateway</td></tr>
+        <tr><td><b>DynamoDB</b></td><td>NoSQL (Key-Value / Document)</td></tr>
+        <tr><td><b>RDS</b></td><td>Managed relationale DB (SQL)</td></tr>
+        <tr><td><b>SNS</b></td><td>Pub/Sub- / Notification-Messaging</td></tr>
+        <tr><td><b>CloudWatch</b></td><td>Monitoring &amp; Logging</td></tr>
+        <tr><td><b>IAM</b></td><td>Identity &amp; Access Management</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <div class="mnem">
+        <b>Merksätze:</b> „Statische Website → S3, Logik → Lambda, Daten → DynamoDB, Tür → API Gateway." · „Serverless = keine Serververwaltung, nicht keine Server." · „Ohne CORS blockt der Browser die API-Aufrufe." · „Die Lambda-Rolle darf nur ihre Tabelle (Least Privilege)." · „Pay-per-Use + Auto-Skalierung = cloud-natives Kostenmodell."
+      </div>
+    </section>
+
+  </div>
+  <div class="foot"><span>Rekonstruiert aus öffentlichen AWS-Academy-Quellen · RH Köln</span><span>Seite 2 / 2</span></div>
+</div>
+
+</body>
+</html>
