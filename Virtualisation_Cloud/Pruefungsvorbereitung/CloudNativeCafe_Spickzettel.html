@@ -94,16 +94,19 @@
     <!-- ===== 1 ZIELE & ANFORDERUNGEN ===== -->
     <section>
       <h2 class="v"><span class="n">1 ·</span> Ziele &amp; Anforderungen <span class="w">Gewicht mittel</span></h2>
-      <div class="lead"><b>Café von Frank &amp; Martha</b> (nicht-technisch): soll von „keine Web-Präsenz" zu einer <b>sicheren, skalierbaren, resilienten</b> App – <b>ohne eigene Server</b>, günstig im Leerlauf.</div>
+      <div class="lead"><b>Café von Frank &amp; Martha</b> (nicht-technisch): von „keine Web-Präsenz" zu einer <b>sicheren, skalierbaren, resilienten</b> App – <b>ohne eigene Server</b>, günstig im Leerlauf. <b>Sofía</b> = Entwicklung/Betrieb, <b>Nikhil</b> = Design, AWS-Berater unterstützen.</div>
       <h3>Nutzer / Stakeholder</h3>
       <ul>
-        <li><b>Gäste</b> (anonym): Speisekarte &amp; <b>Tagesangebote</b> ansehen.</li>
-        <li><b>Personal / Sofía:</b> Tages<b>bericht</b> anfordern (Verkäufe).</li>
-        <li><b>Betreiber:</b> wenig Pflege, niedrige Fixkosten.</li>
+        <li><b>Gäste</b> (anonym): Speisekarte &amp; <b>Tagesangebote</b> ansehen – schnell, mobil.</li>
+        <li><b>Personal / Sofía:</b> Tages<b>bericht</b> anfordern (Verkäufe) + Inhalte pflegen.</li>
+        <li><b>Betreiber:</b> minimale Pflege, niedrige Fixkosten, kein eigenes RZ.</li>
       </ul>
-      <h3>Kernfunktionen (funktional)</h3>
+      <h3>Funktionale Anforderungen (FR)</h3>
       <ul>
-        <li>Menü anzeigen · Tagesangebote (gefiltert) · Report auslösen · (später: Login, Bestellung, Benachrichtigung).</li>
+        <li><b>FR1</b> Speisekarte/Produkte anzeigen (alle).</li>
+        <li><b>FR2</b> <b>Tagesangebote</b> gefiltert anzeigen („on offer").</li>
+        <li><b>FR3</b> Tages<b>bericht</b> anfordern → Benachrichtigung (Mail/SMS).</li>
+        <li><b>FR4</b> (geplant) Login, Bestellung, Bezahlung. <span class="ann">A</span></li>
       </ul>
       <h3>Nicht-funktionale Anforderungen <b>mit Zielwerten</b> <span class="ann">A</span></h3>
       <table>
@@ -111,12 +114,14 @@
         <tr><td>Verfügbarkeit</td><td>≥ 99,9 % / Monat (≈ 43 min Ausfall)</td></tr>
         <tr><td>Antwortzeit</td><td>p95 &lt; 300 ms (Menü laden)</td></tr>
         <tr><td>Last / Spitze</td><td>~50 Req/s normal, 500 Req/s mittags – ohne Eingriff</td></tr>
+        <tr><td>Skalierbarkeit</td><td>automatisch, Scale-to-Zero nachts</td></tr>
         <tr><td>Kosten</td><td>≈ 0 € im Leerlauf (Pay-per-Use)</td></tr>
-        <tr><td>Haltbarkeit</td><td>S3 99,999999999 % (11×9)</td></tr>
+        <tr><td>Haltbarkeit</td><td>S3/DynamoDB 99,999999999 % (11×9)</td></tr>
         <tr><td>Wiederanlauf</td><td>RTO ≤ 1 h · RPO ≤ 24 h</td></tr>
+        <tr><td>Wartbarkeit</td><td>Deploy per IaC &lt; 10 min, Rollback möglich</td></tr>
         <tr><td>Datenschutz</td><td>EU-Region, DSGVO-konform</td></tr>
       </table>
-      <p class="key"><span class="why">Priorität begründet:</span> Café-Last schwankt stark (Mittagsspitze, nachts fast null) → <b>Elastizität + niedrige Fixkosten</b> zählen am meisten → Serverless statt Dauerbetrieb.</p>
+      <p class="key"><span class="why">Priorität begründet:</span> Café-Last schwankt stark (Mittagsspitze, nachts fast null) → <b>Elastizität + niedrige Fixkosten</b> zuerst, dann <b>Verfügbarkeit</b>. <b>Konsistenz nachrangig:</b> das Menü darf Sekunden „alt" sein → <b>eventual consistency</b> genügt (CAP: hier eher AP als CP).</p>
     </section>
 
     <!-- ===== 2 ARCHITEKTUR & CLOUD-NATIVE ===== -->
@@ -149,35 +154,52 @@
         <tr><th>Dienst</th><th>Rolle / warum gewählt</th></tr>
         <tr><td><b>S3</b></td><td>statische Website (HTML/JS/CSS); <span class="why">billig, hochverfügbar, kein Server</span>. <i>PaaS</i></td></tr>
         <tr><td><b>CloudFront</b></td><td>CDN am Edge; <span class="why">Latenz + Caching nah am Nutzer</span>. <span class="ann">A</span></td></tr>
+        <tr><td><b>Route 53</b></td><td>DNS + Health-Check/Failover für die Domain. <span class="ann">A</span></td></tr>
         <tr><td><b>API GW</b></td><td>„Haustür": REST, TLS, CORS, Drosselung, AuthN. <i>PaaS</i></td></tr>
         <tr><td><b>Lambda</b></td><td>Logik als Funktionen; <span class="why">Auto-Scale, Pay-per-Use</span>. <b>FaaS</b></td></tr>
         <tr><td><b>DynamoDB</b></td><td>NoSQL Menü/Produkte; <span class="why">serverlos, schnell per Schlüssel</span>. <i>PaaS</i></td></tr>
         <tr><td><b>RDS</b></td><td>relationale Verkaufsdaten f. Report (im VPC). <i>PaaS</i></td></tr>
         <tr><td><b>SNS</b></td><td>Pub/Sub; <span class="why">entkoppelt Report von Web-Request</span>.</td></tr>
         <tr><td><b>Cognito</b></td><td>Nutzer-Login/Token (spätere Stufe). <span class="ann">A</span></td></tr>
+        <tr><td><b>KMS</b></td><td>verwaltet Verschlüsselungs-Schlüssel (SSE).</td></tr>
+        <tr><td><b>CloudWatch</b></td><td>Logs, Metriken, Alarme; X-Ray für Tracing.</td></tr>
       </table>
-      <h3>Cloud-native-Einordnung</h3>
+      <h3>Datenmodell (DynamoDB, zugriffsmuster-getrieben)</h3>
+      <ul>
+        <li><b>Tabelle <code>FoodProducts</code></b>, Partition-Key <code>product_id</code>; Attribute <code>product_name_str</code>, <code>price_in_cents_int</code> (Preis in <b>Cent</b>, Decimal→Int), <code>category</code>, <code>special</code>.</li>
+        <li><b>GSI <code>special_GSI</code></b> (Key <code>special</code>) → Angebote per <b>Query</b> statt teurem Scan.</li>
+        <li><span class="why">Warum NoSQL:</span> feste, einfache Zugriffsmuster (Liste + Angebote), keine Joins → schnell &amp; serverlos.</li>
+      </ul>
+      <div class="sketch">FoodProducts  (PK: product_id)
+  product_name_str, price_in_cents_int,
+  category, special = "on_offer" | null
+GSI special_GSI (PK: special)   <span class="c"># nur Angebote</span></div>
+      <h3>Cloud-native-Einordnung (12-Faktor-nah)</h3>
       <ul>
         <li><b>Serverless/FaaS + managed PaaS</b>, <b>kein IaaS</b> (keine EC2; Ausnahme RDS im VPC).</li>
-        <li><b>Zustandslos</b>, managed, event-getrieben, Pay-per-Use → erfüllt NIST &amp; cloud-native-Prinzipien. <b>Public Cloud</b>.</li>
+        <li><b>Zustandslos</b>, Config über Umgebung/SSM, Logs als Stream (CloudWatch), <b>wegwerfbar</b> (jederzeit neu startbar), event-getrieben, Pay-per-Use → erfüllt NIST &amp; cloud-native. <b>Public Cloud</b>.</li>
       </ul>
       <h3>Netzwerk &amp; Edge</h3>
       <ul>
-        <li><b>Region</b> eu-central-1 (Frankfurt) <span class="ann">A</span> – <span class="why">Nähe zu DE-Nutzern + DSGVO</span>; managed Dienste laufen über <b>mehrere AZ</b>.</li>
-        <li><b>Öffentlich:</b> CloudFront/S3-Website + API-Gateway (HTTPS). <b>Privat:</b> RDS in privaten Subnetzen (keine öffentl. IP), DynamoDB nur über IAM. <b>Am Rand:</b> CloudFront-CDN, Route 53 DNS, optional WAF.</li>
+        <li><b>Region</b> eu-central-1 (Frankfurt) <span class="ann">A</span> – <span class="why">Nähe zu DE-Nutzern + DSGVO</span>; managed Dienste über <b>mehrere AZ</b>.</li>
+        <li><b>VPC:</b> öffentliche Subnetze (nur NAT/Edge) + <b>private Subnetze</b> für RDS; <b>VPC-Endpoints</b> für DynamoDB/S3 (ohne Internet); <b>Security Groups/NACLs</b> als Firewall.</li>
+        <li><b>Öffentlich:</b> CloudFront/S3-Website + API-Gateway (HTTPS). <b>Privat:</b> RDS, DynamoDB (nur per IAM). <b>Am Rand:</b> CloudFront-CDN, Route 53 DNS, optional WAF.</li>
       </ul>
       <h3>Zustand (State)</h3>
       <ul>
-        <li>Lambdas <b>stateless</b> → beliebig parallelisierbar. Zustand in <b>DynamoDB/S3</b>; Nutzer-Session als <b>Token</b> (Cognito), nicht im Server.</li>
+        <li>Lambdas <b>stateless</b> → beliebig parallelisierbar, keine Session-Affinität. Zustand in <b>DynamoDB/S3</b>; Nutzer-Session als <b>Token</b> (Cognito/JWT).</li>
+        <li><b>Idempotenz:</b> Schreib-/Report-Aufrufe idempotent → Retries unschädlich.</li>
       </ul>
       <h3>Ausfallsicherheit (HA ≠ DR)</h3>
       <ul>
-        <li><b>HA</b> = Normalbetrieb ohne Unterbrechung bei <b>Einzelausfall</b> (managed Multi-AZ-Redundanz). <b>DR</b> = Wiederanlauf nach <b>Katastrophe</b> (Region-Ausfall) über Backups/2. Region.</li>
-        <li><b>AZ-Ausfall:</b> transparent überstanden (S3/DynamoDB/Lambda/API-GW regional redundant). <b>Region-Totalausfall:</b> nur mit DR – PITR/Backups, Cross-Region-Kopie; Ziel <b>RTO ≤ 1 h, RPO ≤ 24 h</b>. <span class="ann">A</span></li>
+        <li><b>HA</b> = Normalbetrieb ohne Unterbrechung bei <b>Einzelausfall</b> (managed Multi-AZ). <b>DR</b> = Wiederanlauf nach <b>Katastrophe</b> (Region-Ausfall).</li>
+        <li><b>HA-Mittel:</b> S3/DynamoDB/Lambda/API-GW regional über AZ redundant; RDS <b>Multi-AZ</b> + Read-Replica; Lambda-<b>Retries</b> + <b>DLQ</b>.</li>
+        <li><b>DR-Mittel:</b> DynamoDB <b>PITR</b>/Backups/<b>Global Tables</b>, S3 <b>Versioning</b> + Cross-Region-Replikation, Route 53 <b>Failover</b>; Ziel <b>RTO ≤ 1 h, RPO ≤ 24 h</b>. <span class="ann">A</span></li>
       </ul>
-      <h3>Patterns &amp; Microservices-Security</h3>
+      <h3>Microservices-Zerlegung &amp; Patterns</h3>
       <ul>
-        <li><b>Patterns:</b> Static-Site+API, API-Gateway/BFF, <b>Event-driven</b> (SNS), Trennung Lesepfad (Menü) / Schreibpfad (Report).</li>
+        <li><b>Services (bounded contexts):</b> Menü-/Produkt-Service · Report-Service · (später) Auth-Service – je eigene Lambda(s) + Daten, <b>lose gekoppelt</b> über API/SNS.</li>
+        <li><b>Patterns:</b> Static-Site+API, API-Gateway/<b>BFF</b>, <b>Event-driven/Fan-out</b> (SNS), <b>CQRS</b>-Trennung Lese- (Menü)/Schreibpfad (Report), <b>Retry+Backoff</b>, <b>Circuit-Breaker</b>, Strangler-Fig (Migration).</li>
         <li><b>MS-Security:</b> jede Lambda <b>eigene Least-Privilege-Rolle</b>; API Gateway einziger Eingang; <b>kein</b> direkter DB-Zugriff von außen.</li>
       </ul>
       <div class="sketch">def lambda_handler(event, ctx):
