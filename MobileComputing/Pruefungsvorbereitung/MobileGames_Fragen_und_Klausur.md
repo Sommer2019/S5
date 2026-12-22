@@ -181,7 +181,8 @@ Restrisiko, und was ändern wir.
    ECDH, HKDF, ChaCha20, HMAC-SHA256) und jedes Event signiert (Schnorr, BIP-340); die Relays
    gelten als nicht vertrauenswürdig und müssen es auch nicht sein.
 3. *Was schlechter ist:* Metadaten bei fremden Relay-Betreibern, IP-Adresse für den Gegner bei P2P,
-   kein zentrales Sperren oder Löschen, Bestenliste nicht fälschungssicher.
+   Löschen auf fremden Relays nicht erzwingbar, Sperrliste der Admins wirkt nur in der App,
+   Bestenliste nicht fälschungssicher.
 4. *Ehrliche Schwachstellen:* Schlüssel im Klartext in SharedPreferences; auf Android aus der
    ANDROID_ID abgeleitet (64 Bit); Auto Backup nicht ausgeschlossen.
 5. *Maßnahmenplan:* Android Keystore bzw. `flutter_secure_storage`; zufälliger Schlüssel mit Export

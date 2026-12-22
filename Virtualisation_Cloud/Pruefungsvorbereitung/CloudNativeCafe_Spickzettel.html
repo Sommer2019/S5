@@ -186,6 +186,8 @@
 <ul>
 <li><b>CloudWatch:</b> Fehlerrate, Latenz (p95), Drosselung, Dauer je Lambda. <b>X-Ray:</b> wo im Aufruf geht Zeit verloren?</li>
 <li><b>SLO:</b> 99,9 % der Menüabrufe erfolgreich → Fehlerbudget 0,1 %. Alarm, wenn es zu schnell verbraucht wird. Kein Bericht bis 23 Uhr → Alarm an Sofía. <span class="a">A</span></li>
+<li><b>Logs:</b> als JSON mit Anfrage-ID, damit ein Aufruf über Gateway und Lambda verfolgbar ist; nach 30 Tagen löschen. <span class="a">A</span></li>
+<li><b>Überlast:</b> Das Gateway antwortet mit 429, der Browser wartet kurz und versucht es erneut (Backoff).</li>
 <li><b>Kostenalarm:</b> AWS Budgets meldet, wenn ein Fehler oder Angriff die Aufrufe hochtreibt; die Drosselung begrenzt den Schaden. <span class="a">A</span></li>
 <li><b>Notfallübung:</b> Backup regelmäßig zurückspielen und die Zeit messen, sonst ist die RTO nur geraten. <span class="a">A</span></li>
 </ul>

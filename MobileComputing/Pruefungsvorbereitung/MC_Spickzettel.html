@@ -86,6 +86,7 @@
 <tr><td>Android</td><td>Foreground Service, Widgets (<code>AppWidgetProvider</code>), zweites Display (<code>Presentation</code>), Gamepad</td></tr>
 <tr><td>iOS</td><td>Keychain übersteht eine Neuinstallation, WidgetKit über App Group; kein Dauerdienst im Hintergrund</td></tr>
 <tr><td>Web</td><td>ohne Installation ausprobieren; keine Widgets, kein Hintergrund</td></tr>
+<tr><td>Desktop</td><td>gleiche App mit Maus und Tastatur, großer Bildschirm</td></tr>
 <tr><td>Linux</td><td>WebRTC bricht ohne PulseAudio ab → vorher prüfen, sonst Relay</td></tr>
 </table>
 
@@ -118,6 +119,7 @@
 <ul>
 <li><b>Verbindung halten:</b> Ping alle 10 s; 90 s Stille = „Gegner hat das Spiel verlassen“. Relay-Heartbeat 30 s.</li>
 <li><b>Reihenfolge:</b> Sequenznummern gelten über beide Wege, auch beim Wechsel. Über 64 KB immer Relay, in Stücken zu 24 000 Byte.</li>
+<li><b>Zuschauen:</b> Der Freund verbindet sich mit dem Gerät des Spielers. Es schickt alle bisherigen Züge und danach jeden neuen.</li>
 <li><b>Flüchtig</b> (Relay speichert nicht): Einladung, Züge, Präsenz. <b>Gespeichert:</b> Chat, Bestenliste, Profil-Backup.</li>
 <li><b>Bestenliste ohne Server:</b> Einträge signiert, Plausibilitätsgrenzen, Zufall aus einem Seed → Partie nachspielbar. Manipulation wird erschwert, nicht verhindert.</li>
 </ul>
@@ -125,7 +127,7 @@
 <h2 class="g">Lebenszyklus</h2>
 <svg viewBox="0 0 372 44" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="2" y="14" width="54" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="29.0" y="24.9" text-anchor="middle" font-weight="700">resumed</text><rect x="80" y="14" width="52" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="106.0" y="24.9" text-anchor="middle" font-weight="700">inactive</text><rect x="156" y="14" width="48" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="180.0" y="24.9" text-anchor="middle" font-weight="700">hidden</text><rect x="228" y="14" width="48" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="252.0" y="24.9" text-anchor="middle" font-weight="700">paused</text><rect x="306" y="14" width="56" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="334.0" y="24.9" text-anchor="middle" font-weight="700">detached</text><line x1="56" y1="22" x2="78" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="132" y1="22" x2="154" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="204" y1="22" x2="226" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="276" y1="22" x2="304" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="144" y="9" fill="#3f8a4f" font-size="7" text-anchor="middle" font-weight="700">onHide: Spielstand speichern</text><text x="4" y="40" fill="#3f8a4f" font-size="7" text-anchor="start" font-weight="700">onResume: Relays neu verbinden</text><text x="228" y="40" fill="#c25a44" font-size="7" text-anchor="start" font-weight="700">ab hier darf das OS beenden</text></svg>
 <ul>
-<li><b>Anruf oder App weg:</b> <code>onHide</code> schreibt den Stand in die Prefs, <code>initState</code> lädt ihn beim Start. Überlebt Prozessende, Wegwischen und Neustart.</li>
+<li><b>Anruf oder App weg:</b> <code>onHide</code> speichert den Stand, <code>initState</code> lädt ihn beim Start. Überlebt Prozessende und Wegwischen.</li>
 <li><b>Warum nicht <code>savedInstanceState</code>?</b> Hilft nur, wenn das <b>System</b> den Prozess beendet, nicht beim Wegwischen.</li>
 <li><b><code>onResume</code>:</b> Relays neu verbinden, weil iOS Sockets im Hintergrund ohne Meldung kappt.</li>
 <li><b>Rotation:</b> <code>configChanges</code> im Manifest, die Activity startet nicht neu. Ab 560 dp Breite Seitenleiste statt Spalte.</li>
@@ -151,7 +153,8 @@
 <tr><td>Bestwerte</td><td>lokal + öffentlich</td><td>signiert</td></tr>
 </table>
 <ul>
-<li><b>Szenario 3:</b> Zugangs-, temporäre und permanente Daten auf dem Gerät. <b>Vorteil:</b> voll offline. <b>Risiko:</b> Verlust, Diebstahl → verschlüsseltes Backup, Umzug per QR-Code.</li>
+<li><b>Szenario 3:</b> Zugangs-, temporäre und permanente Daten auf dem Gerät. <b>Vorteil:</b> voll offline. <b>Risiko:</b> Verlust, Diebstahl → verschlüsseltes Backup.</li>
+<li><b>Neues Handy:</b> Das alte zeigt den Schlüssel als QR-Code, das neue übernimmt ihn. Name und Freunde kommen aus dem Backup auf den Relays.</li>
 <li><b>Kein SQLite:</b> keine Beziehungen, keine Abfragen über viele Datensätze. Lohnt erst bei durchsuchbarem Chatverlauf.</li>
 </ul>
 
@@ -175,7 +178,7 @@
 <li><b>Identität:</b> Schlüsselpaar (secp256k1) statt Passwort. Jede Nachricht ist signiert (Schnorr), Fälschen fällt auf.</li>
 <li><b>NIP-44:</b> ECDH ergibt ein gemeinsames Geheimnis → HKDF leitet Schlüssel ab, 32 Byte Zufalls-Nonce je Nachricht → ChaCha20 verschlüsselt → HMAC-SHA256 erkennt Änderungen. Padding verbirgt die Länge.</li>
 <li><b>Relay sieht</b> nur Metadaten: wer mit wem, wann, IP. <b>Gegner</b> sieht bei P2P die IP.</li>
-<li><b>Spam:</b> höchstens 5 Nachrichten in 10 s, Blockieren, Melden, Zuschauen nur für Freunde.</li>
+<li><b>Spam und Missbrauch:</b> höchstens 5 Nachrichten in 10 s, Zuschauen nur für Freunde. Blockieren wirkt auf dem eigenen Gerät. Admins veröffentlichen eine signierte Sperrliste, der jede App folgt.</li>
 </ul>
 <table>
 <thead><tr><th>Schwachstelle</th><th>Folge</th><th>Verbesserung</th></tr></thead>
@@ -186,7 +189,7 @@
 <tr><td>Metadaten sichtbar</td><td>Profilbildung möglich</td><td>offenlegen, eigenes Relay</td></tr>
 </table>
 <ul>
-<li><b>Besser als ein klassischer Server:</b> keine zentrale Datenbank, die jemand stehlen kann, keine Passwörter. <b>Schlechter:</b> kein zentrales Sperren oder Löschen.</li>
+<li><b>Besser als ein klassischer Server:</b> keine zentrale Datenbank, die jemand stehlen kann, keine Passwörter. <b>Schlechter:</b> Löschen auf fremden Relays lässt sich nicht erzwingen, die Sperrliste wirkt nur in der App.</li>
 <li><b>DSGVO:</b> Public Key ist ein Pseudonym, also personenbezogen. Minimiert: keine E-Mail, keine Telefonnummer, kein Tracking.</li>
 <li><b>Kein Certificate Pinning:</b> Der Inhalt ist E2E-verschlüsselt, das Relay gilt ohnehin als nicht vertrauenswürdig; Pinning bräche bei jedem Zertifikatswechsel.</li>
 <li><b>Keine 2FA:</b> Der Schlüssel ist ein Besitzfaktor. Sinnvoll wäre Biometrie zur Freigabe aus dem Keystore.</li>
@@ -233,7 +236,7 @@
 <li><b>Gut gelaufen:</b> eine Codebasis, Logik ohne Flutter, Netz mit Fakes testbar.</li>
 <li><b>Nächstes Mal:</b> Schlüssel von Anfang an im Keystore, ViewModels, Löschfunktion, Tests auf echten Geräten.</li>
 <li><b>Ausblick:</b> UnifiedPush statt Dauerdienst, optionaler TURN-Server, Release in beiden Stores.</li>
-<li><b>Geld verdienen (nicht umgesetzt):</b> Freemium, Basis frei, einmaliger „Supporter“-Kauf. Android: Play Billing, Kauf in 3 Tagen bestätigen, sonst Erstattung. iOS: StoreKit 2. Prüfung über Server oder RevenueCat.</li>
+<li><b>Geld verdienen (nicht umgesetzt):</b> Basis frei, einmaliger „Supporter“-Kauf. Android: Play Billing, in 3 Tagen bestätigen, sonst Erstattung. iOS: StoreKit 2.</li>
 </ul>
 </div>
 </body>
