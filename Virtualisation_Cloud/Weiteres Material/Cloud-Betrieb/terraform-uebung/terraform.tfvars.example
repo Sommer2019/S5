@@ -1,0 +1,5 @@
+# Kopieren nach terraform.tfvars und anpassen:
+#   cp terraform.tfvars.example terraform.tfvars
+
+kennung    = "mustermann42"
+aws_region = "eu-central-1"

@@ -1,0 +1,6 @@
+# State niemals ins Repository einchecken - kann sensible Werte enthalten
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars

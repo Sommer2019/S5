@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     SVG mit fester Logikbreite 680 liegt in einem horizontal scrollbaren Bereich mit Mindestbreite 600 px, damit die Beschriftung auf dem Handy lesbar bleibt; Höhe über aspect-ratio.
+     Pfeilspitzen mit fester Farbe statt context-stroke (fehlt in älteren Safari-Versionen).
+     Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. Inhalt unverändert.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: SVG ohne Mindestbreite, unter 600 px Breite (der alten Mindestbreite) eigenes Layout (die drei Antennen fließen in mittige Zeilen, Beschriftung näher an der Zeichnung, Legende darunter; viewBox-Breite = CSS-Breite, also Schrift 12/14 px bei jeder Breite; ab etwa 430 px zwei Antennen nebeneinander, die dritte mittig darunter); kein Seitwärts-Scrollen mehr.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antennengewinn beim Empfangen</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#8a897f;--surface-0:#f7f6f2;--surface-1:#efede6;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.24);--border-stronger:rgba(0,0,0,.4);--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#85b7eb;--text-success:#3b6d11;--text-warning:#854f0b;--text-danger:#a32d2d;--radius:8px;--p:var(--text-primary);--s:var(--text-secondary);--t:var(--text-secondary);--b:var(--border)}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#2c2c2a;--surface-2:#242423;--border:rgba(255,255,255,.13);--border-strong:rgba(255,255,255,.26);--border-stronger:rgba(255,255,255,.4);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#378add;--text-success:#97c459;--text-warning:#ef9f27;--text-danger:#f09595}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5}
+main{max-width:760px;margin:24px auto;padding:20px 24px;background:var(--surface-2);border:.5px solid var(--border);border-radius:12px}
+h1{font-size:20px;font-weight:500;margin:0 0 8px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 18px;padding:10px 12px;background:var(--surface-1);border-radius:var(--radius)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:4px 10px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{accent-color:#534AB7;cursor:pointer}
+b,strong{font-weight:500}
+svg .t{font:14px system-ui,sans-serif;fill:var(--text-primary)}
+svg .ts{font:12px system-ui,sans-serif;fill:var(--text-secondary)}
+svg .th{font:500 14px system-ui,sans-serif;fill:var(--text-primary)}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .c-purple{fill:#EEEDFE;stroke:#534AB7}
+svg .c-teal{fill:#9FE1CB;stroke:#0F6E56}
+[data-theme=dark] svg .c-purple{fill:#3C3489;stroke:#AFA9EC}[data-theme=dark] svg .c-teal{fill:#085041;stroke:#5DCAA5}
+
+/* v2: robuste Bedienung und Layout (Erscheinungsbild wie Original) */
+main{min-width:0}
+main .row{flex-wrap:wrap}
+main .row label{flex:0 0 auto}
+main .row input[type=range]{flex:1 1 140px;min-width:0;width:auto}
+main .row span{flex:0 0 auto}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;min-height:24px;margin:0;padding:0;background:transparent;accent-color:#534AB7}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#534AB7;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#534AB7;border:0}
+input[type=range]:focus-visible{outline:2px solid var(--border-accent);outline-offset:2px}
+main button{min-height:32px;padding:6px 12px;white-space:nowrap}
+main .m{min-width:0;overflow-wrap:anywhere}
+.scrollx{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.scrollx>canvas,.scrollx>svg{display:block}
+.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 24px 24px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+@media (max-width:600px){main{margin:12px auto;padding:16px 14px}main .row label{flex:1 1 100%;min-width:0}main .two{grid-template-columns:1fr}.kurs-foot{padding:8px 14px 16px}}
+</style>
+<style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<main>
+<h1>Antennengewinn beim Empfangen</h1>
+<p class="hint">Eine Antenne mit Gewinn hat in ihrer Hauptrichtung eine größere Fangfläche (3 dB = doppelt so groß), in anderen Richtungen eine kleinere. Weggedreht kann sie schlechter sein als ein einfacher Rundstrahler.</p>
+<div class="scrollx"><svg id="kursSvg" viewBox="0 0 680 290" role="img" style="width:100%;height:auto;aspect-ratio:680/290"><title>Antennengewinn beim Empfang</title><desc>Drei Roboterantennen empfangen Wellen von links: Rundstrahler mit normaler Fangfläche, Richtantenne zur Basisstation mit doppelter Fangfläche, weggedrehte Richtantenne mit kleiner Fangfläche.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="ts" x="20" y="24">Welle kommt von der Basisstation (links)</text>
+<g class="kurs-ant">
+<line x1="20" y1="100" x2="58" y2="100" class="arr" marker-end="url(#arrow)"/><line x1="20" y1="120" x2="58" y2="120" class="arr" marker-end="url(#arrow)"/><line x1="20" y1="140" x2="58" y2="140" class="arr" marker-end="url(#arrow)"/>
+<circle class="c-purple" cx="140" cy="120" r="42" stroke-width="0.5" opacity="0.8"/>
+<rect class="c-teal" x="72" y="100" width="8" height="40" rx="2" stroke-width="0.5"/>
+<circle cx="140" cy="120" r="4" fill="var(--p)"/>
+<text class="th" x="120" y="200" text-anchor="middle">Rundstrahler, 0 dBi</text>
+<text class="ts" x="120" y="220" text-anchor="middle">Fangfläche 1×</text>
+<text class="ts" x="120" y="238" text-anchor="middle">hört überall gleich gut</text>
+</g>
+<g class="kurs-ant">
+<line x1="240" y1="100" x2="278" y2="100" class="arr" marker-end="url(#arrow)"/><line x1="240" y1="120" x2="278" y2="120" class="arr" marker-end="url(#arrow)"/><line x1="240" y1="140" x2="278" y2="140" class="arr" marker-end="url(#arrow)"/>
+<ellipse class="c-purple" cx="335" cy="120" rx="52" ry="30" stroke-width="0.5" opacity="0.8"/>
+<circle class="c-purple" cx="392" cy="120" r="9" stroke-width="0.5" opacity="0.8"/>
+<rect class="c-teal" x="282" y="80" width="8" height="80" rx="2" stroke-width="0.5"/>
+<circle cx="382" cy="120" r="4" fill="var(--p)"/>
+<text class="th" x="340" y="200" text-anchor="middle">3 dBi, zur Station gedreht</text>
+<text class="ts" x="340" y="220" text-anchor="middle">Fangfläche 2× = +3 dB</text>
+<text class="ts" x="340" y="238" text-anchor="middle">seitlich und hinten weniger</text>
+</g>
+<g class="kurs-ant">
+<line x1="460" y1="100" x2="498" y2="100" class="arr" marker-end="url(#arrow)"/><line x1="460" y1="120" x2="498" y2="120" class="arr" marker-end="url(#arrow)"/><line x1="460" y1="140" x2="498" y2="140" class="arr" marker-end="url(#arrow)"/>
+<circle class="c-purple" cx="531" cy="120" r="9" stroke-width="0.5" opacity="0.8"/>
+<ellipse class="c-purple" cx="592" cy="120" rx="52" ry="30" stroke-width="0.5" opacity="0.8"/>
+<rect class="c-teal" x="508" y="111" width="8" height="18" rx="2" stroke-width="0.5"/>
+<circle cx="540" cy="120" r="4" fill="var(--p)"/>
+<text class="th" x="570" y="200" text-anchor="middle">3 dBi, weggedreht</text>
+<text class="ts" x="570" y="220" text-anchor="middle">Fangfläche klein</text>
+<text class="ts" x="570" y="238" text-anchor="middle">schlechter als Rundstrahler</text>
+</g>
+<g class="kurs-leg"><rect class="c-purple" x="150" y="262" width="14" height="10" rx="2" stroke-width="0.5"/><text class="ts" x="170" y="271">Empfangsrichtwirkung</text></g>
+<g class="kurs-leg"><rect class="c-teal" x="340" y="262" width="8" height="10" rx="2" stroke-width="0.5"/><text class="ts" x="354" y="271">wirksame Fangfläche (Eimer)</text></g>
+</svg></div>
+<script>/* Handy: unter 600 px Breite viewBox-Breite = CSS-Breite (Schrift 12/14 px), die drei Antennen fließen in Zeilen
+   (so viele nebeneinander wie passen, jede Zeile mittig), Legende darunter */
+(function(){var sv=document.getElementById('kursSvg'),box=sv.parentNode,last='';
+function flow(els,LW,y,gap,center){var it=[],i,j,bb,row=[],out=y;
+ for(i=0;i<els.length;i++){bb=els[i].getBBox();it.push({e:els[i],b:bb});}
+ function put(){if(!row.length)return;var w=-gap,top=1e9,bot=-1e9;row.forEach(function(r){w+=r.b.width+gap;top=Math.min(top,r.b.y);bot=Math.max(bot,r.b.y+r.b.height);});
+  var x=center?(LW-w)/2:20;row.forEach(function(r){r.e.setAttribute('transform','translate('+(x-r.b.x)+','+(out-top)+')');x+=r.b.width+gap;});out+=bot-top;row=[];}
+ for(j=0;j<it.length;j++){var rw=-gap;row.forEach(function(r){rw+=r.b.width+gap;});
+  if(row.length&&rw+gap+it[j].b.width>LW-(center?20:40)){put();out+=center?18:8;}row.push(it[j]);}
+ put();return out;}
+function lay(){var cw=box.clientWidth;if(cw<2)return;var narrow=cw<600,LW=Math.round(cw),key=narrow?'n'+LW:'w';if(key===last)return;last=key;
+ var ant=sv.querySelectorAll('.kurs-ant'),leg=sv.querySelectorAll('.kurs-leg'),tt=sv.querySelectorAll('.kurs-ant text'),i,bb,y;
+ for(i=0;i<tt.length;i++){if(narrow)tt[i].setAttribute('transform','translate(0,-16)');else tt[i].removeAttribute('transform');}
+ if(!narrow){for(i=0;i<ant.length;i++)ant[i].removeAttribute('transform');for(i=0;i<leg.length;i++)leg[i].removeAttribute('transform');
+  sv.setAttribute('viewBox','0 0 680 290');sv.style.aspectRatio='680/290';return;}
+ y=flow(ant,LW,44,24,true)+20;y=Math.ceil(flow(leg,LW,y,24,false)+4);sv.setAttribute('viewBox','0 0 '+LW+' '+y);sv.style.aspectRatio=LW+'/'+y;}
+var raf=0;function k(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;lay()})}
+lay();if(window.ResizeObserver)new ResizeObserver(k).observe(box);window.addEventListener('resize',k);})();</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP03 A2 – Linkbudget und Rauschen<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body>
+</html>

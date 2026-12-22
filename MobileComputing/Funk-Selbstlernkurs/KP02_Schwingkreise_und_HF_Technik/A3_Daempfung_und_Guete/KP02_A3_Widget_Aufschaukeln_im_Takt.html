@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-29: neu, ohne Lernfassung. Wasserbild des gedämpften Schwingkreises mit Antrieb: zwei Tanks (Kondensator), Schwungrad (Spule), Engstelle (Widerstand, ihre Weite folgt Q)
+     und Pumpe (Quelle). Modell q'' + (ω₀/Q)·q' + ω₀²·q = ω₀²·F·cos(ωt) mit F = 1/30 (Q = 30 im Takt füllt den Tank), RK4 in Schritten von 5 ms, Zeitlupe 1 s je Eigenschwingung.
+     Zeigt das Hochschaukeln im Takt, die Schwebung außer Takt (Schub hilft / bremst), die Bilanz Pumpe gegen Engstelle und die Endwertkurve über f/f₀ mit halber Leistung.
+     Fachprüfung 2026-11-29 eingearbeitet: Leistungsbalken über genau eine Schwingung gemittelt (vorher 1-s-Tiefpass, Beschriftung sprang weit unter der Resonanz um), Beschriftung als Leistung;
+     Statuszeile mit vier Stufen (genau im Takt, innerhalb Δf, bis 1,5 Δf daneben „kleiner als im Takt“, weiter daneben „klein“); Δf-Band aus der Leistung in der Engstelle (∝ Strom², exakt Breite f₀/Q)
+     statt aus der Pegelamplitude, Linie „halbe Leistung“ entfällt; Zeitangaben in Eigenschwingungen statt Sekunden (stimmen auch im Zeitraffer); Kachel nennt den Bandrand 0,5 Δf.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnungen ohne Mindestbreite, unter 560 px eigenes Layout (320 breit: Wasserbild schmaler mit Beschriftung in zwei Zeilen und Leistungsbalken darunter,
+     Zeitplot und Endwertkurve mit umbrochenen Bildunterschriften, Schrift 13/14 px); Simulation unverändert; im schmalen Modus höchstens 320 px breit und mittig, damit die Schrift bei 430–560 px nicht wächst; kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Regler-Beschriftungen als „label for“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aufschaukeln im Takt</title><style>:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-1:#f3f2ee;--surface-2:#fff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.28);--radius:8px}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-1:#2c2c2a;--surface-2:#1f1e1d;--border:rgba(255,255,255,.12);--border-strong:rgba(255,255,255,.3)}
+*{box-sizing:border-box}
+body{box-sizing:content-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:720px;margin:28px auto;padding:0 18px;color:var(--text-primary);background:var(--surface-2);line-height:1.5}
+h1{font-size:20px;font-weight:500;margin:0 0 6px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 14px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+button{font:inherit;font-size:13px;min-height:32px;padding:6px 12px;border:0.5px solid var(--border-strong);border-radius:var(--radius);background:transparent;color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+button[aria-pressed=true]{background:#7F77DD;color:#fff;border-color:#7F77DD}
+input[type=range]{-webkit-appearance:none;appearance:none;accent-color:#7F77DD;min-width:0;height:24px;margin:0;padding:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(136,135,128,.3)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#7F77DD;border:0;margin-top:-6px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(136,135,128,.3)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#7F77DD;border:0}
+input[type=range]:focus-visible{outline:2px solid #7F77DD;outline-offset:2px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:13px;color:var(--text-secondary);flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 20px;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:8px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
+.tile{background:var(--surface-1);border-radius:var(--radius);padding:8px 10px;min-width:0;overflow-wrap:anywhere}
+.tile .k{font-size:12px;color:var(--text-secondary)}.tile .v{font-size:18px;font-weight:500}
+.st{font-size:14px;margin:0 0 8px;min-height:1.5em}
+.tl{font-size:12px;color:var(--text-muted);margin:2px 0 0}
+.cv{overflow-x:auto}
+canvas{display:block;width:100%;height:auto;margin:0 auto}
+@media (max-width:600px){.g2{grid-template-columns:1fr}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:#7F77DD}</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>Aufschaukeln im Takt</h1>
+<p class="hint">Im Takt 1,00 kommt jeder Schub der Pumpe im richtigen Moment, und die Schwingung schaukelt sich hoch. Verstell den Takt: Mal hilft der Schub, mal bremst er, die Schwingung schwebt erst und bleibt dann klein. Je größer Q, desto höher der Endwert und desto enger der passende Takt.</p>
+<h2 class="sr-only">Wasserbild eines gedämpften Schwingkreises mit Pumpe als Quelle: Hochschaukeln im richtigen Takt und Schwebung im falschen Takt.</h2>
+<div style="padding:0.5rem 0">
+<div class="bar">
+<button id="bP" aria-pressed="true">Pumpe an</button><button id="bF" aria-pressed="false">Zeitraffer ×3</button><button id="bN">Neu starten</button>
+</div>
+<div class="g2">
+<div class="row"><label for="sQ" style="min-width:110px">Güte Q</label><input type="range" id="sQ" min="3" max="30" step="1" value="15" style="flex:1"><span id="oQ" style="min-width:40px;color:var(--text-primary)"></span></div>
+<div class="row"><label for="sR" style="min-width:110px">Takt f/f₀</label><input type="range" id="sR" min="0.5" max="1.5" step="0.01" value="1" style="flex:1"><span id="oR" style="min-width:40px;color:var(--text-primary)"></span></div>
+</div>
+<div class="tiles">
+<div class="tile"><div class="k">Abstand zum Eigentakt (Bandrand: 0,5 Δf)</div><div class="v" id="rR"></div></div>
+<div class="tile"><div class="k">Endwert (Tank voll = 100 %)</div><div class="v" id="rA"></div></div>
+<div class="tile"><div class="k">Schübe, die helfen (letzte 3 Schwingungen)</div><div class="v" id="rH"></div></div>
+<div class="tile"><div class="k">Nachklingen τ = Q/π</div><div class="v" id="rT"></div></div>
+</div>
+<p class="st" id="st" aria-live="polite"></p>
+<div class="cv"><canvas id="cw" role="img" aria-label="Wasserbild: zwei Tanks, Schwungrad, Engstelle und Pumpe"></canvas></div>
+<p class="tl" id="tl"></p>
+<div class="cv" style="margin-top:6px"><canvas id="cz" role="img" aria-label="Verlauf von Pegel und Schub der letzten 12 Eigenschwingungen"></canvas></div>
+<div class="cv" style="margin-top:6px"><canvas id="ck" role="img" aria-label="Endwert der Schwingung über dem Takt der Pumpe"></canvas></div>
+</div>
+<script>
+const g=id=>document.getElementById(id);
+// Canvas: logische Zeichenfläche w×h (unter 560 px Bereichsbreite nw×nh, eigenes schmales Layout, dann höchstens nw px breit und mittig), Pixelgröße aus CSS-Breite × devicePixelRatio; Neuzeichnen bei Größenänderung.
+function setup(c,w,h,nw,nh){const x=c.getContext('2d');
+ x.fit=function(){const d=window.devicePixelRatio||1,p=c.parentElement,cb=(p?p.getBoundingClientRect().width:0)||c.getBoundingClientRect().width||w,n=nw&&cb<560,cw=n?Math.min(cb,nw):cb,W=n?nw:w,H=n?nh:h,s=cw/W,pw=Math.round(cw*d),ph=Math.round(cw*H/W*d);x.W=W;x.H=H;c.style.maxWidth=n?nw+'px':'';c.style.aspectRatio=W+' / '+H;if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}x.setTransform(d*s,0,0,d*s,0,0);return x;};
+ return x.fit();}
+function watch(c,x,redraw){let pend=false;function go(){pend=false;x.fit();redraw();}function req(){if(!pend){pend=true;requestAnimationFrame(go);}}
+ if(window.ResizeObserver){const o=new ResizeObserver(req);o.observe(c);if(c.parentElement)o.observe(c.parentElement);}else{window.addEventListener('resize',req);}}
+const c1=setup(g('cw'),680,255,320,368),c2=setup(g('cz'),680,215,320,256),c3=setup(g('ck'),680,205,320,242);
+// Text mit Zeilenumbruch an Wortgrenzen (schmales Layout); gibt die y-Position der nächsten Zeile zurück
+function wrap(c,s,x,y,mw,lh){let l='';s.split(' ').forEach(w=>{const t=l?l+' '+w:w;if(l&&c.measureText(t).width>mw){c.fillText(l,x,y);y+=lh;l=w}else l=t});if(l)c.fillText(l,x,y);return y+lh}
+function theme(){const cs=getComputedStyle(document.body);return{TP:cs.getPropertyValue('--text-primary').trim()||'#444',TS:cs.getPropertyValue('--text-secondary').trim()||'#888',S1:cs.getPropertyValue('--surface-1').trim()||'#f3f2ee'}}
+const BL='#378ADD',PU='#7F77DD',PK='#D4537E',TE='#1D9E75',GR='#888780';
+// Normiert: Eigenschwingung 1 s (ω₀ = 2π/s), Pegel 1 = Tank voll. F = 1/30: Endwert im Takt = F·Q, bei Q = 30 also voller Tank.
+const W0=2*Math.PI,F=1/30,WIN=12,DT=0.005;
+let q=0,v=0,ph=0,t=0,on=true,fast=false,pin=0,plo=0,ein=0,elo=0,hist=[],cum=[];
+const fm=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
+function set(id,s){const e=g(id);if(e.textContent!==s)e.textContent=s}
+function par(){return{Q:+g('sQ').value,r:+g('sR').value}}
+function amp(r,Q){return F/Math.sqrt(Math.pow(1-r*r,2)+Math.pow(r/Q,2))}
+function acc(q,v,p,Q){return -W0/Q*v-W0*W0*q+(on?W0*W0*F*Math.cos(p):0)}
+function step(h,Q,r){const w=W0*r;
+ const k1q=v,k1v=acc(q,v,ph,Q),k2q=v+h/2*k1v,k2v=acc(q+h/2*k1q,v+h/2*k1v,ph+w*h/2,Q),
+  k3q=v+h/2*k2v,k3v=acc(q+h/2*k2q,v+h/2*k2v,ph+w*h/2,Q),k4q=v+h*k3v,k4v=acc(q+h*k3q,v+h*k3v,ph+w*h,Q);
+ q+=h/6*(k1q+2*k2q+2*k3q+k4q);v+=h/6*(k1v+2*k2v+2*k3v+k4v);ph=(ph+w*h)%(2*Math.PI);t+=h;
+ // Leistung der Pumpe u·i und Verlust in der Engstelle R·i², aufsummiert; gemittelt wird in mean() über genau eine Schwingung
+ ein+=(on?W0*W0*F*Math.cos(ph)*v:0)*h;elo+=W0/Q*v*v*h;cum.push({t,ein,elo});while(cum.length&&cum[0].t<t-2.1)cum.shift();}
+function mean(r){const P=on?1/r:1;let k=0;while(k<cum.length-1&&cum[k].t<t-P)k++;const e=cum[k];
+ if(e&&t-e.t>P/2){pin=(ein-e.ein)/(t-e.t);plo=(elo-e.elo)/(t-e.t)}else{pin=plo=0}}
+function wheel(c,x,y,r,a){c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#B4B2A9';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle='#444441';c.lineWidth=2.5;c.beginPath();c.arc(0,0,r,0,7);c.stroke();for(let k=0;k<4;k++){c.rotate(Math.PI/4);c.beginPath();c.moveTo(-r,0);c.lineTo(r,0);c.stroke()}c.restore()}
+function arrow(c,x,y,d,L,col,lw){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(x-d*L,y);c.lineTo(x+d*L,y);c.moveTo(x+d*L-d*7,y-6);c.lineTo(x+d*L,y);c.lineTo(x+d*L-d*7,y+6);c.stroke()}
+// Schmal (320 breit): Tanks und Rohr schmaler, Beschriftungen in zwei Zeilen, die Leistungsbalken unter dem Bild, Schrift 1 px größer
+function drawW(T,Q){const c=c1,N=c.W!==680,F1=N?'13px sans-serif':'12px sans-serif',F2=N?'14px sans-serif':'13px sans-serif';c.clearRect(0,0,c.W,c.H);
+ const P=N?{o0:8,i0:58,i1:262,o1:312,wl:10,wr:262,ww:48,ex:142,ew:40,wx:100,px:220,r:20,ar:[67,132,190,252],tc:160}:{o0:30,i0:120,i1:560,o1:650,wl:32,wr:562,ww:86,ex:300,ew:80,wx:210,px:470,r:22,ar:[150,268,415,530],tc:340};
+ const yb=215,pt=yb-22,cy=yb-11,top=45,qc=Math.max(-1.1,Math.min(1.1,q)),hl=85+70*qc,hr=85-70*qc;
+ c.fillStyle=BL;c.fillRect(P.wl,yb-hl,P.ww,hl);c.fillRect(P.wr,yb-hr,P.ww,hr);c.fillRect(P.wl+P.ww,pt,P.wr-P.wl-P.ww,22);
+ c.strokeStyle=GR;c.lineWidth=3;c.beginPath();c.moveTo(P.o0,top);c.lineTo(P.o0,yb);c.lineTo(P.o1,yb);c.lineTo(P.o1,top);c.moveTo(P.i0,top);c.lineTo(P.i0,pt);c.lineTo(P.i1,pt);c.lineTo(P.i1,top);c.stroke();
+ // Engstelle: offene Weite 4 px (Q = 3) bis 18 px (Q = 30) von 22 px
+ const hn=4+14*(Q-3)/27,b=(22-hn)/2;c.fillStyle=GR;c.fillRect(P.ex,pt,P.ew,b);c.fillRect(P.ex,yb-b,P.ew,b);
+ // Strom i = dq/dt: positiv fließt das Wasser nach links in den Tank +q
+ const s=Math.min(1,Math.abs(v)/W0);if(s>0.02){const d=v>0?-1:1,L=3+7*s;c.save();c.globalAlpha=0.35+0.65*s;c.strokeStyle='#fff';c.lineWidth=2;
+  P.ar.forEach(x=>{c.beginPath();c.moveTo(x-d*L,cy-6);c.lineTo(x+d*L,cy);c.lineTo(x-d*L,cy+6);c.stroke()});c.restore()}
+ wheel(c,P.wx,cy,P.r,2.2*q);
+ const u=on?Math.cos(ph):0,help=u*v>0,col=!on?GR:(help?TE:PK);
+ c.fillStyle=T.S1;c.beginPath();c.arc(P.px,cy,P.r,0,7);c.fill();c.strokeStyle=col;c.lineWidth=2.5;c.stroke();
+ if(on&&Math.abs(u)>0.1)arrow(c,P.px,cy,u>0?-1:1,16*Math.abs(u),col,3);
+ c.font=F2;c.textAlign='center';c.fillStyle=col;c.fillText(!on?'Pumpe aus':(help?'Schub hilft':'Schub bremst'),P.px,pt-38);
+ c.fillStyle=T.TS;c.font=F1;
+ if(N){c.textAlign='left';c.fillText('Tank +q',P.o0,yb+22);c.textAlign='right';c.fillText('Tank −q',P.o1,yb+22);c.textAlign='center';c.fillText('Engstelle = Widerstand',P.ex+P.ew/2,yb+22);
+  c.fillText('Schwungrad = Spule',P.wx,yb+40);c.fillText('Pumpe = Quelle',P.px,yb+40)}
+ else{c.fillText('Tank +q',75,yb+28);c.fillText('Tank −q',605,yb+28);c.fillText('Schwungrad = Spule',210,yb+28);c.fillText('Engstelle = Widerstand',340,yb+28);c.fillText('Pumpe = Quelle',470,yb+28)}
+ c.fillText('Pegelunterschied = Spannung am Kondensator',P.tc,24);
+ // Bilanz: gibt die Pumpe so viel, wie die Engstelle nimmt, bleibt die Schwingung gleich groß (1 = Bestwert im Takt bei diesem Q)
+ const ref=W0*W0*W0*F*F*Q/2,bx=N?10:140,bw=N?300:400,b1=N?308:72,b2=N?348:116;c.textAlign='left';c.fillStyle=T.TP;c.font=F2;
+ const t1=pin>=0?'Leistung, die die Pumpe gibt (Mittel über eine Schwingung)':'Pumpe bremst: Leistung negativ (Mittel über eine Schwingung)',t2='Leistung, die in der Engstelle zu Wärme wird';
+ if(N){wrap(c,t1,bx,284,bw,16);wrap(c,t2,bx,342,bw,16)}else{c.fillText(t1,bx,66);c.fillText(t2,bx,110)}
+ c.fillStyle='rgba(136,135,128,0.2)';c.fillRect(bx,b1,bw,12);c.fillRect(bx,b2,bw,12);
+ c.fillStyle=pin>=0?TE:PK;c.fillRect(bx,b1,bw*Math.min(Math.abs(pin)/ref,1),12);c.fillStyle=GR;c.fillRect(bx,b2,bw*Math.min(plo/ref,1),12);}
+// Schmal (320 breit): Achse 56 … 310, Bildunterschrift in zwei Zeilen, Schrift 13 px
+function drawZ(T,Q,r){const c=c2,N=c.W!==680;c.clearRect(0,0,c.W,c.H);
+ const x0=N?56:60,x1=N?310:660,ym=75,A=55,yu=152,Au=12,ys=172,TX=s=>x1-(x1-x0)*(t-s)/WIN,cl=x=>Math.max(-1.2,Math.min(1.2,x));
+ c.strokeStyle=GR;c.lineWidth=1;c.beginPath();c.moveTo(x0,ym);c.lineTo(x1,ym);c.moveTo(x0,yu);c.lineTo(x1,yu);c.stroke();
+ c.font=N?'13px sans-serif':'12px sans-serif';
+ if(on){const a=Math.min(amp(r,Q),1.2)*A;c.strokeStyle=T.TS;c.setLineDash([5,4]);c.beginPath();c.moveTo(x0,ym-a);c.lineTo(x1,ym-a);c.moveTo(x0,ym+a);c.lineTo(x1,ym+a);c.stroke();c.setLineDash([]);
+  c.fillStyle=T.TS;c.textAlign='left';c.fillText('Endwert',x0+4,ym-a-4)}
+ for(let k=1;k<hist.length;k++){const p=hist[k-1],n=hist[k];c.fillStyle=p.h>0?TE:(p.h<0?PK:'rgba(136,135,128,0.35)');c.fillRect(TX(p.t),ys,TX(n.t)-TX(p.t)+0.5,7)}
+ c.strokeStyle=PK;c.lineWidth=1.5;c.beginPath();hist.forEach(p=>c.lineTo(TX(p.t),yu-Au*p.u));c.stroke();
+ c.strokeStyle=PU;c.lineWidth=2;c.beginPath();hist.forEach(p=>c.lineTo(TX(p.t),ym-A*cl(p.q)));c.stroke();
+ c.fillStyle=T.TS;c.textAlign='right';c.fillText('Pegel q',x0-6,ym+4);c.fillText('Schub',x0-6,yu+4);c.fillText('hilft?',x0-6,ys+7);
+ for(let k=0;k<=4;k++){const s=WIN*k/4,xx=x1-(x1-x0)*s/WIN;c.strokeStyle=GR;c.beginPath();c.moveTo(xx,ys+9);c.lineTo(xx,ys+13);c.stroke();
+  c.textAlign=k===0?'right':(k===4?'left':'center');c.fillText(k===0?'jetzt':'−'+fm(s,0),xx,ys+26)}
+ if(N){c.textAlign='right';c.fillText('Zeit in Eigenschwingungen',x1,216);c.textAlign='left';wrap(c,'Streifen: grün = Schub hilft, rot = Schub bremst',8,236,c.W-16,16)}
+ else{c.textAlign='right';c.fillText('Zeit in Eigenschwingungen · Streifen: grün = Schub hilft, rot = Schub bremst',x1,212)}}
+// Schmal (320 breit): Achse 40 … 308, „Takt der Pumpe“ und die Erklärung von Punkt/Ring in eigenen Zeilen, Schrift 13 px
+function drawK(T,Q,r){const c=c3,Nk=c.W!==680;c.clearRect(0,0,c.W,c.H);
+ const x0=Nk?40:60,x1=Nk?308:660,yb=165,H=135,RM=1.2,X=a=>x0+(x1-x0)*(a-0.5),Y=a=>yb-H*Math.min(a,RM)/RM;
+ let am=0;const N=600,av=[];for(let k=0;k<=N;k++){const a=amp(0.5+k/N,Q);av.push(a);if(a>am)am=a}
+ // Band: Leistung in der Engstelle (∝ Strom²) über der Hälfte, exakt rl … rl + 1/Q, also Breite f₀/Q
+ const [lo,hi]=band(Q);c.fillStyle='rgba(127,119,221,0.15)';c.fillRect(X(lo),25,X(hi)-X(lo),yb-25);
+ c.font=Nk?'13px sans-serif':'12px sans-serif';c.textAlign='center';c.fillStyle=PU;c.fillText('Δf = f₀/Q (über halber Leistung)',X((lo+hi)/2),20);
+ c.strokeStyle=GR;c.lineWidth=1;c.beginPath();c.moveTo(x0,yb);c.lineTo(x1,yb);c.moveTo(x0,yb);c.lineTo(x0,25);c.stroke();
+ c.setLineDash([2,4]);c.beginPath();c.moveTo(x0,Y(1));c.lineTo(x1,Y(1));c.stroke();c.setLineDash([]);
+ c.fillStyle=T.TS;c.textAlign='right';c.fillText('Tank voll',x1,Y(1)-4);
+ c.strokeStyle=PU;c.lineWidth=2.5;c.beginPath();av.forEach((a,k)=>c.lineTo(X(0.5+k/N),Y(a)));c.stroke();
+ c.strokeStyle=PK;c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(X(r),25);c.lineTo(X(r),yb);c.stroke();c.setLineDash([]);
+ c.fillStyle=PK;c.beginPath();c.arc(X(r),Y(amp(r,Q)),5,0,7);c.fill();
+ const w=on?W0*r:W0,now=Math.sqrt(q*q+v*v/(w*w));c.strokeStyle=T.TP;c.lineWidth=2;c.beginPath();c.arc(X(r),Y(now),7,0,7);c.stroke();
+ c.fillStyle=T.TS;c.textAlign='center';[0.5,0.75,1,1.25,1.5].forEach(a=>c.fillText(fm(a,a===1?0:(a===0.75||a===1.25?2:1)),X(a),yb+16));
+ if(Nk){c.textAlign='right';c.fillText('Takt der Pumpe f/f₀',x1,yb+33);c.textAlign='left';wrap(c,'Punkt: Endwert bei diesem Takt · Ring: Schwingung jetzt',8,yb+53,c.W-16,16)}
+ else{c.textAlign='left';c.fillText('Punkt: Endwert bei diesem Takt · Ring: Schwingung jetzt',x0,yb+34);
+ c.textAlign='right';c.fillText('Takt der Pumpe f/f₀',x1,yb+34)}
+ c.save();c.translate(16,95);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText('Endwert',0,0);c.restore();}
+function band(Q){const lo=Math.sqrt(1+1/(4*Q*Q))-1/(2*Q);return[lo,lo+1/Q]}
+function draw(){const T=theme(),{Q,r}=par(),dr=r-1,[bl,bh]=band(Q);mean(r);
+ set('oQ',String(Q));set('oR',fm(r,2));
+ set('rR',Math.abs(dr)<0.005?'0 % (im Takt)':fm(Math.abs(dr)*100,0)+' % = '+fm(Math.abs(Q*dr),1)+' Δf');
+ set('rA',fm(amp(r,Q)*100,0)+' %');set('rT',fm(Q/Math.PI,1)+' Perioden');
+ let n=0,hp=0;for(let k=hist.length-1;k>=0&&hist[k].t>t-3;k--){if(hist[k].h){n++;if(hist[k].h>0)hp++}}
+ set('rH',!on?'Pumpe aus':(n?fm(100*hp/n,0)+' %':'–'));
+ set('st',!on?'Pumpe aus: Niemand schiebt nach, die Schwingung klingt in der Engstelle ab (nach τ noch 37 %).':
+  Math.abs(dr)<0.005?'Genau im Takt: Jeder Schub hilft. Die Schwingung wächst, bis die Engstelle so viel nimmt, wie die Pumpe gibt.':
+  (r>=bl&&r<=bh?'Im Takt (innerhalb Δf): Die meisten Schübe helfen. Die Schwingung wächst, bis die Engstelle so viel nimmt, wie die Pumpe gibt.':
+  (Math.abs(Q*dr)<=1.5?'Knapp neben dem Takt: Mehr Schübe helfen als bremsen. Die Schwingung bleibt kleiner als im Takt.':
+  'Außer Takt: Mal hilft der Schub, mal bremst er. Nach dem Einschwingen (Schwebung) bleibt die Schwingung klein.')));
+ set('tl','Zeitlupe: Eine Eigenschwingung dauert hier '+(fast?'⅓ s (Zeitraffer)':'1 s')+'.');
+ drawW(T,Q);drawZ(T,Q,r);drawK(T,Q,r);}
+let last=0;function loop(ts){const dt=last?Math.min(Math.max((ts-last)/1000,0),0.1):0;last=ts;
+ if(dt>0){const {Q,r}=par();let s=dt*(fast?3:1);while(s>1e-9){const h=Math.min(DT,s);step(h,Q,r);s-=h}
+  const u=on?Math.cos(ph):0;hist.push({t,q,u,h:on?(u*v>=0?1:-1):0});while(hist.length&&hist[0].t<t-WIN)hist.shift()}
+ draw();requestAnimationFrame(loop)}
+g('bP').onclick=()=>{on=!on;g('bP').setAttribute('aria-pressed',on)};
+g('bF').onclick=()=>{fast=!fast;g('bF').setAttribute('aria-pressed',fast)};
+g('bN').onclick=()=>{q=v=ph=pin=plo=ein=elo=0;hist=[];cum=[];on=true;g('bP').setAttribute('aria-pressed',true)};
+['sQ','sR'].forEach(i=>g(i).addEventListener('input',draw));draw();
+watch(g('cw'),c1,draw);watch(g('cz'),c2,draw);watch(g('ck'),c3,draw);
+requestAnimationFrame(loop);
+</script>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP02 A3 – Dämpfung und Güte<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

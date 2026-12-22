@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Knöpfe min. 32 px hoch (Polsterung 6/12 px), Slider 24 px hoch mit 18-px-Griff; Canvas-Höhe als data-h statt festem height-Attribut
+     (Breite × devicePixelRatio, ResizeObserver wie bisher); Fußzeile. Modell, Zahlen und Texte unverändert.
+     Kapazitäts-Balken: unter 560 px Canvas-Breite stehen die Beschriftungen über den Balken statt in einer 200-px-Spalte; Einheit nicht mehr über dem letzten Tick; Rohr-Bild unter 420 px mit schmaleren Kästen und 11-px-Schrift.
+     Fachhinweise 2026-11-28: „Zwei Ströme lohnen sich … noch viel bringt“ erst ab 1,25-facher Kapazität; von 1,05 bis 1,25 heißt es „bringen etwas, aber wenig“ (vorher schon ab 1,05, z. B. 1,07 bei 0 dB).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Kanal-Knöpfe mit aria-pressed; negative Werte mit „−“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parallele Kanäle: Singulärwerte und MIMO-Kapazität</title>
+<style>
+:root{--text-primary:#1f2328;--text-secondary:#59636e;--text-danger:#c62828;--text-accent:#0c447c;--surface-0:#ffffff;--surface-1:#f3f4f6;--border:#d0d7de;--border-strong:#afb8c1;--bg-accent:#e6f1fb;--border-accent:#378ADD;--radius:8px;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#e6edf3;--text-secondary:#9da7b3;--text-danger:#ff8a80;--text-accent:#b5d4f4;--surface-0:#0d1117;--surface-1:#161b22;--border:#30363d;--border-strong:#484f58;--bg-accent:#0c447c;--border-accent:#85B7EB}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--surface-0);color:var(--text-primary)}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:20px;font-weight:500;margin:0 0 4px}
+.try{color:var(--text-secondary);font-size:14px;margin:0 0 12px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;min-height:32px;border-radius:var(--radius);border:1px solid var(--border-strong);background:transparent;color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#378ADD;margin-top:-7px;border:2px solid var(--surface-0)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#378ADD;border:2px solid var(--surface-0)}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="wrap">
+<h1>Aus dem gemischten Kanal werden parallele Rohre</h1>
+<p class="try">Klick dich durch die vier Situationen und beobachte, wie aus dem Kreis eine Ellipse wird: Ihre zwei Halbachsen sind die Stärken der beiden Rohre (Moden). Vergleich dann unten 1 Strom mit 2 Strömen. Dreh das SNR herunter auf 0 dB und klick auf „Freie Sicht, Antennen dicht“: Wann lohnt sich der zweite Strom nicht mehr?</p>
+<h2 class="sr-only">Singulärwertzerlegung und MIMO-Kapazität: Die Kanalmatrix wird in zwei parallele Kanäle unterschiedlicher Stärke zerlegt, die Leistung lässt sich aufteilen und die Kapazität mit einem Strom vergleichen.</h2>
+<style>
+#a3w .a3b{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#a3w .a3b button{font-size:13px;padding:6px 12px}
+#a3w .a3b button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+#a3w .a3c{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 16px;margin-bottom:10px}
+#a3w .a3c label{font-size:13px;color:var(--text-secondary);display:block;margin-bottom:2px}
+#a3w .a3c b{color:var(--text-primary);font-weight:500}
+#a3w .a3p{background:var(--surface-1);border-radius:12px;padding:8px;min-width:0}
+#a3w .a3p p{font-size:12px;color:var(--text-secondary);margin:2px 4px 6px}
+#a3w .a3g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+#a3w .a3v{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:10px}
+#a3w .a3v div{background:var(--surface-1);border-radius:var(--radius);padding:8px 10px;min-width:0;overflow-wrap:anywhere}
+#a3w .a3v span{display:block;font-size:12px;color:var(--text-secondary)}
+#a3w .a3v strong{font-size:17px;font-weight:500}
+#a3w canvas{display:block;width:100%}
+#a3w input[type=range]{width:100%}
+</style>
+<div id="a3w">
+<div class="a3b" id="a3-pre"></div>
+<div class="a3c">
+ <div><label for="a3-snr">Gesamt-SNR am Empfänger: <b id="a3-lsnr"></b></label><input id="a3-snr" type="range" min="0" max="30" step="1" value="20"></div>
+ <div><label for="a3-p">Leistungsanteil für Mode 1: <b id="a3-lp"></b></label><input id="a3-p" type="range" min="0" max="100" step="1" value="50">
+  <div class="a3b" style="margin:6px 0 0"><button type="button" id="a3-eq">Gleich verteilen (50/50)</button><button type="button" id="a3-wf">Optimal verteilen</button></div></div>
+</div>
+<div class="a3g">
+ <div class="a3p"><p>Was der Kanal mit allen Sendevektoren macht: Kreis wird Ellipse</p><canvas id="a3-e" data-h="250" style="height:250px"></canvas></div>
+ <div class="a3p"><p>Nach Präcodierung (V) und Kombinieren (Uᴴ): zwei getrennte Rohre</p><canvas id="a3-r" data-h="250" style="height:250px"></canvas></div>
+</div>
+<div class="a3p" style="margin-top:10px"><p>Kapazität pro Hertz (Shannon-Obergrenze)</p><canvas id="a3-b" data-h="190" style="height:190px"></canvas></div>
+<div class="a3v">
+ <div><span>Stärke Mode 1 (σ₁)</span><strong id="a3-o1">–</strong></div>
+ <div><span>Stärke Mode 2 (σ₂)</span><strong id="a3-o2">–</strong></div>
+ <div><span>SNR Mode 1</span><strong id="a3-o3">–</strong></div>
+ <div><span>SNR Mode 2</span><strong id="a3-o4">–</strong></div>
+ <div><span>2 Ströme</span><strong id="a3-o5">–</strong></div>
+ <div><span>1 Strom (alles auf Mode 1)</span><strong id="a3-o6">–</strong></div>
+</div>
+<p id="a3-msg" style="font-size:14px;margin:10px 0 0;color:var(--text-secondary)"></p>
+</div>
+<script>
+(function(){
+var root=document.getElementById('a3w');function $(i){return document.getElementById('a3-'+i);}
+var BL='#378ADD',CO='#D85A30',TE='#1D9E75',GR='#888780';
+var SN=$('snr'),PS=$('p'),pend=false,act='refl',H=[[1,0.3],[-0.4,0.9]];
+var PRE=[['refl','Halle mit Regalen',[[1,0.3],[-0.4,0.9]]],['sep','Getrennte Wege',[[1,0],[0,1]]],['dicht','Freie Sicht, Antennen dicht',[[1,0.95],[0.9,1]]],['r1','Rang eins',[[1,0.8],[0.5,0.4]]]];
+function fm(x,n){var v=Number(x.toFixed(n));if(Object.is(v,-0)||v===0)v=0;return v.toFixed(n).replace('.',',').replace('-','−');}
+function db(x){return x<=1e-9?'−∞ dB':((x>=1?'+':'')+fm(10*Math.log10(x),1)+' dB');}
+function css(v,fb){var x=getComputedStyle(root).getPropertyValue(v).trim();return x||fb;}
+function lg2(x){return Math.log(x)/Math.LN2;}
+PRE.forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p[1];b.setAttribute('data-k',p[0]);b.addEventListener('click',function(){act=p[0];H=p[2];req();});$('pre').appendChild(b);});
+function svd(H){var a=H[0][0],b=H[0][1],c=H[1][0],d=H[1][1];
+ var p=a*a+c*c,q=a*b+c*d,r=b*b+d*d,tr=p+r,de=Math.sqrt(Math.max(0,(p-r)*(p-r)/4+q*q)),l1=tr/2+de,l2=Math.max(0,tr/2-de);
+ var v1=Math.abs(q)>1e-12?[q,l1-p]:(p>=r?[1,0]:[0,1]);var n=Math.hypot(v1[0],v1[1]);v1=[v1[0]/n,v1[1]/n];var v2=[-v1[1],v1[0]];
+ var s1=Math.sqrt(l1),s2=Math.sqrt(l2),u1=[(a*v1[0]+b*v1[1])/s1,(c*v1[0]+d*v1[1])/s1],u2;
+ if(s2>1e-6){u2=[(a*v2[0]+b*v2[1])/s2,(c*v2[0]+d*v2[1])/s2];}else{u2=[-u1[1],u1[0]];}
+ return{s1:s1,s2:s2,v1:v1,v2:v2,u1:u1,u2:u2};}
+function cv(c){if(!c.getAttribute('data-h'))c.setAttribute('data-h',c.getAttribute('height'));var r=window.devicePixelRatio||1,w=Math.max(200,c.clientWidth||0),h=+c.getAttribute('data-h');
+ if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);}c.style.height=h+'px';var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return[x,w,h];}
+function arr(c,x1,y1,x2,y2,col,lw,dash){c.setLineDash(dash?[5,4]:[]);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);var a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<4)return;var z=Math.min(9,L*0.4);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-z*Math.cos(a-0.4),y2-z*Math.sin(a-0.4));c.lineTo(x2-z*Math.cos(a+0.4),y2-z*Math.sin(a+0.4));c.closePath();c.fill();}
+function ell(S){var a=cv($('e')),c=a[0],w=a[1],h=a[2],ts=css('--text-secondary','#666');
+ var cx=w/2,cy=h/2+4,s=Math.min(w,h-30)/2/2.05;c.strokeStyle=css('--border','#ccc');c.lineWidth=1;
+ c.beginPath();c.moveTo(cx-2*s,cy);c.lineTo(cx+2*s,cy);c.moveTo(cx,cy-2*s);c.lineTo(cx,cy+2*s);c.stroke();
+ c.setLineDash([4,4]);c.strokeStyle=GR;c.beginPath();c.arc(cx,cy,s,0,2*Math.PI);c.stroke();c.setLineDash([]);
+ c.strokeStyle=TE;c.lineWidth=2;c.beginPath();for(var i=0;i<=120;i++){var t=i/120*2*Math.PI,x=Math.cos(t),y=Math.sin(t),X=H[0][0]*x+H[0][1]*y,Y=H[1][0]*x+H[1][1]*y;if(i===0)c.moveTo(cx+X*s,cy-Y*s);else c.lineTo(cx+X*s,cy-Y*s);}c.stroke();
+ arr(c,cx,cy,cx+S.v1[0]*s,cy-S.v1[1]*s,BL,1.2,true);arr(c,cx,cy,cx+S.v2[0]*s,cy-S.v2[1]*s,CO,1.2,true);
+ arr(c,cx,cy,cx+S.s1*S.u1[0]*s,cy-S.s1*S.u1[1]*s,BL,2.6,false);if(S.s2>0.02)arr(c,cx,cy,cx+S.s2*S.u2[0]*s,cy-S.s2*S.u2[1]*s,CO,2.6,false);
+ c.font='11px sans-serif';c.fillStyle=ts;c.fillText('gestrichelt: Kreis = alle Sendevektoren (Länge 1)',6,h-20);c.fillStyle=TE;c.fillText('grün: was davon ankommt',6,h-6);
+ c.fillStyle=BL;c.font='12px sans-serif';c.fillText('Mode 1: σ₁ = '+fm(S.s1,2),6,14);c.fillStyle=CO;c.fillText('Mode 2: σ₂ = '+fm(S.s2,2),6,30);}
+function rohre(S,snr1,snr2,c1,c2,p1){var a=cv($('r')),c=a[0],w=a[1],h=a[2],tp=css('--text-primary','#222'),ts=css('--text-secondary','#666');
+ var nar=w<420,bw=nar?44:54,bx=nar?6:8,cx=nar?28:35,fs=nar?'11px sans-serif':'12px sans-serif',xl=nar?56:70,xr=w-xl,ys=[h*0.38,h*0.72],ss=[S.s1,S.s2],cols=[BL,CO],pw=[p1,1-p1],sn=[snr1,snr2],cc=[c1,c2];
+ c.strokeStyle=tp;c.lineWidth=1.2;c.strokeRect(bx,h*0.2,bw,h*0.67);c.strokeRect(w-bx-bw,h*0.2,bw,h*0.67);
+ c.fillStyle=tp;c.font=fs;c.textAlign='center';c.fillText('Sender',cx,h*0.2-20);c.fillText('(V)',cx,h*0.2-6);c.fillText('Empfänger',w-cx,h*0.2-20);c.fillText('(Uᴴ)',w-cx,h*0.2-6);c.textAlign='left';
+ for(var k=0;k<2;k++){var th=Math.max(1,Math.min(56,ss[k]*30));c.fillStyle=cols[k];c.globalAlpha=0.12+0.6*pw[k];c.fillRect(xl,ys[k]-th/2,xr-xl,th);c.globalAlpha=1;c.strokeStyle=cols[k];c.lineWidth=1;c.strokeRect(xl,ys[k]-th/2,xr-xl,th);
+  c.fillStyle=cols[k];c.font=fs;c.fillText('Mode '+(k+1)+': '+fm(100*pw[k],0)+' % Leistung',xl+4,ys[k]-th/2-6);
+  c.fillStyle=tp;c.fillText('SNR '+db(sn[k])+' → '+fm(cc[k],2)+' bit/s/Hz',xl+4,ys[k]+th/2+15);}
+ c.fillStyle=ts;c.font='11px sans-serif';c.fillText('Rohrdicke ∝ σ, Füllung ∝ Leistungsanteil',8,h-4);}
+function bars(vals){var a=cv($('b')),c=a[0],w=a[1],h=a[2],tp=css('--text-primary','#222'),ts=css('--text-secondary','#666');
+ var nar=w<560,L=nar?8:200,R=66,mx=Math.max(1,Math.ceil(Math.max(vals[0][1],vals[1][1],vals[2][1])/2)*2);
+ c.strokeStyle=css('--border','#ccc');c.lineWidth=1;c.font='11px sans-serif';c.fillStyle=ts;
+ for(var g=0;g<=mx;g+=Math.max(1,mx/4)){var x=L+g/mx*(w-L-R);c.beginPath();c.moveTo(x,6);c.lineTo(x,h-24);c.stroke();c.fillText(fm(g,0),x-4,h-10);}
+ c.fillText('bit/s/Hz',w-R+16,h-10);
+ vals.forEach(function(v,i){var rh=(h-40)/3,y=14+i*rh,bh=nar?rh-26:rh-14,by=nar?y+12:y,bw=Math.max(0,v[1]/mx*(w-L-R));c.fillStyle=v[2];c.fillRect(L,by,bw,bh);c.fillStyle=tp;c.font='12px sans-serif';if(nar)c.fillText(v[0],L,y+6);else c.fillText(v[0],6,y+bh/2+4);c.fillText(fm(v[1],2),L+bw+6,by+bh/2+4);});}
+function wf(S,snr){var g1=S.s1*S.s1,g2=S.s2*S.s2;if(g2<1e-9)return 1;var mu=(snr+1/g1+1/g2)/2,p2=mu-1/g2;if(p2<=0)return 1;return (mu-1/g1)/snr;}
+function draw(){pend=false;var M=$('msg');try{
+ var S=svd(H),snr=Math.pow(10,+SN.value/10),p1=+PS.value/100;
+ Array.prototype.forEach.call($('pre').children,function(b){b.classList.toggle('on',b.getAttribute('data-k')===act);b.setAttribute('aria-pressed',b.getAttribute('data-k')===act);});
+ $('lsnr').textContent=SN.value+' dB (linear '+fm(snr,snr<10?1:0)+')';$('lp').textContent=fm(100*p1,0)+' % / '+fm(100-100*p1,0)+' %';
+ var snr1=S.s1*S.s1*p1*snr,snr2=S.s2*S.s2*(1-p1)*snr,c1=lg2(1+snr1),c2=lg2(1+snr2),cm=c1+c2,cs=lg2(1+S.s1*S.s1*snr);
+ var po=wf(S,snr),co=lg2(1+S.s1*S.s1*po*snr)+lg2(1+S.s2*S.s2*(1-po)*snr);
+ ell(S);rohre(S,snr1,snr2,c1,c2,p1);
+ bars([['1 Strom (alles auf Mode 1)',cs,GR],['2 Ströme (deine Aufteilung)',cm,TE],['2 Ströme (optimal verteilt)',co,BL]]);
+ $('o1').textContent=fm(S.s1,2);$('o2').textContent=fm(S.s2,2);$('o3').textContent=db(snr1);$('o4').textContent=db(snr2);
+ $('o5').textContent=fm(cm,2)+' bit/s/Hz';$('o6').textContent=fm(cs,2)+' bit/s/Hz';
+ var r=cm/cs;M.style.color='var(--text-secondary)';
+ if(S.s2<0.02)M.textContent='Rang eins: Es gibt nur einen Mode. Leistung auf Mode 2 ist verschenkt, ein Strom ist hier die einzige sinnvolle Wahl.';
+ else if(p1>0.99)M.textContent='Alle Leistung auf Mode 1: Das ist ein einzelner, gebündelter Strom (Beamforming wie in A1). Mode 2 bleibt ungenutzt.';
+ else if(p1<0.01)M.textContent='Alle Leistung auf Mode 2, dem schwächeren Rohr: Das ist fast immer die schlechteste Wahl.';
+ else if(Math.round(r*100)>=125)M.textContent='Zwei Ströme lohnen sich: '+fm(r,2)+'-fache Kapazität gegenüber einem Strom. Beide Moden sind stark genug, dass die halbe Leistung pro Mode noch viel bringt.';
+ else if(r>=1.05)M.textContent='Zwei Ströme bringen etwas, aber wenig: '+fm(r,2)+'-fache Kapazität gegenüber einem Strom. Das SNR reicht nicht, damit beide Moden mit geteilter Leistung viel bringen.';
+ else if(r>0.98)M.textContent='Fast kein Unterschied: Der zweite Mode bringt ungefähr so viel, wie die halbierte Leistung auf Mode 1 kostet.';
+ else M.textContent='Zwei Ströme sind hier schlechter ('+fm(r,2)+'-fach): Der zweite Mode ist zu schwach, die Leistung fehlt auf Mode 1. Optimal verteilen gibt Mode 2 wenig oder nichts.';
+ }catch(e){M.style.color='var(--text-danger, #E24B4A)';M.textContent='Fehler im Widget: '+(e&&e.message?e.message:e);}}
+function req(){if(!pend){pend=true;requestAnimationFrame(draw);}}
+SN.addEventListener('input',req);PS.addEventListener('input',req);
+$('eq').addEventListener('click',function(){PS.value=50;req();});
+$('wf').addEventListener('click',function(){var S=svd(H),snr=Math.pow(10,+SN.value/10);PS.value=String(Math.round(100*wf(S,snr)));req();});
+if(window.ResizeObserver){new ResizeObserver(req).observe(root);}else{window.addEventListener('resize',req);}
+draw();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP08 A3 – SVD und MIMO-Kapazität<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

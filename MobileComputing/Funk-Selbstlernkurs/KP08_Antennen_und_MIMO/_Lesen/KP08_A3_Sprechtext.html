@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- Erzeugt von _Werkzeug/build.js. Nicht von Hand ändern, sondern neu bauen. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprechtext: SVD und MIMO-Kapazität</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#76756f;--surface-0:#f4f3ef;--surface-1:#ffffff;--surface-2:#ecebe6;--border:rgba(0,0,0,.12);--accent:#534AB7;--accent-bg:#EEEDFE;--radius:10px;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#94938b;--surface-0:#1c1c1b;--surface-1:#262624;--surface-2:#2f2f2d;--border:rgba(255,255,255,.14);--accent:#AFA9EC;--accent-bg:#2c2850}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;overflow-wrap:break-word}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 48px}
+header h1{font-size:26px;font-weight:600;margin:0 0 6px}
+header .kicker{font-size:13px;color:var(--text-muted);margin:0 0 2px}
+header p{color:var(--text-secondary);margin:0 0 8px;max-width:72ch}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 26px}
+nav.toc a{font-size:13px;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:4px 10px;text-decoration:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+nav.toc a:hover{text-decoration:underline}
+section{margin:0 0 30px}
+section h2{font-size:19px;font-weight:600;margin:0 0 10px;padding-top:8px}
+section h2 span{color:var(--text-muted);font-weight:500;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-decoration:none;color:inherit;min-width:0}
+.card:hover,.card:focus-within{border-color:var(--accent)}
+.card b{font-weight:600;font-size:15px;color:var(--text-primary)}
+.card b small{color:var(--text-muted);font-weight:500;margin-right:6px}
+.card p{margin:0;font-size:13.5px;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{font-size:12.5px;color:var(--text-muted);margin-top:auto}
+.card a.main{color:inherit;text-decoration:none}
+.card a.main::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.card a.main:focus-visible{outline:none}
+.card:has(a.main:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.kind{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--text-muted);text-transform:uppercase}
+.card.widget{border:1.5px solid var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.card.widget .kind{color:var(--accent)}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px;text-transform:none;letter-spacing:0}
+.card.pic{padding:0;overflow:hidden}
+.card.pic img{display:block;width:100%;height:160px;object-fit:cover;object-position:top;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.card.pic .txt{display:flex;flex-direction:column;gap:4px;padding:10px 16px 12px}
+footer{margin-top:36px;font-size:13px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:12px}
+a{color:var(--accent)}
+.kurs-foot{margin:36px 0 0;padding:12px 0 8px;border-top:1px solid var(--border);font-size:13px;color:var(--text-muted)}
+main.read{max-width:780px}
+.doc{font-size:16px;line-height:1.6}
+.doc h2{font-size:21px;font-weight:600;margin:28px 0 8px}
+.doc h3{font-size:18px;font-weight:600;margin:24px 0 6px}
+.doc h4,.doc h5{font-size:16px;font-weight:600;margin:20px 0 6px}
+.doc p{margin:0 0 12px}
+.doc ul,.doc ol{margin:0 0 12px;padding-left:24px}
+.doc li{margin:2px 0}
+.doc li>ul,.doc li>ol{margin:2px 0 4px}
+.doc hr{border:0;border-top:1px solid var(--border);margin:22px 0}
+.doc code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--surface-2);border-radius:4px;padding:1px 4px}
+.doc pre{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.45;margin:0 0 14px}
+.doc pre code{background:none;padding:0;font-size:inherit}
+.doc blockquote{margin:0 0 12px;padding:4px 14px;border-left:3px solid var(--accent);color:var(--text-secondary)}
+.doc .tbl{overflow-x:auto;margin:0 0 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1)}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--border);min-width:7em}
+.doc th{background:var(--surface-2);font-weight:600}
+.doc tr:last-child td{border-bottom:0}
+.doc strong{font-weight:650}
+.speech p{margin:0 0 14px}
+.kurs-foot .rel{margin:8px 0 0;line-height:1.9}
+.kurs-foot .rel a{margin-right:14px;display:inline-block}
+.kurs-foot .src{margin:6px 0 0;font-size:12px}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main class="read">
+<header><p class="kicker">KP08 · A3 SVD und MIMO-Kapazität</p><h1>Sprechtext: SVD und MIMO-Kapazität</h1></header>
+<div class="doc speech">
+<p>Abschnitt drei: Singulärwerte und MIMO-Kapazität. Im letzten Abschnitt haben wir gesehen, dass zwei Datenströme im Kanal gemischt werden und dass man sie mit der Inversen wieder trennen kann, solange ihre Fingerabdrücke verschieden genug sind. Offen blieb die Frage aus der Präsenzfrage des Kapitels: Woran erkennen wir, ob ein zweiter Layer wirklich tragfähig ist? Und wie viel bringt er überhaupt? Genau das klärt dieser Abschnitt.</p>
+<p>Das Bild im Kopf ist das Wasserbild aus Kapitel zwei. Stell dir vor, zwischen dem Funkmast und dem Roboter liegt ein Gewirr aus Rohren, das alles miteinander vermischt. Die Singulärwertzerlegung ist ein Trick, mit dem man dieses Gewirr in einzelne, saubere Rohre zerlegt, die nebeneinander herlaufen und sich nicht mehr berühren. Jedes Rohr hat seine eigene Dicke. Ein dickes Rohr ist ein starker Kanal, ein dünnes Rohr ein schwacher. Diese Dicken heißen Singulärwerte. Damit das funktioniert, muss der Sender seine Signale passend vorsortieren, das nennt man präcodieren. Und der Empfänger muss passend zusammenfassen, das nennt man kombinieren.</p>
+<p>Jetzt zum Widget. Links siehst du einen gestrichelten Kreis. Er steht für alle möglichen Sendevektoren mit der Leistung eins. Die grüne Kurve zeigt, was davon beim Roboter ankommt. Aus dem Kreis wird eine Ellipse. Die lange Halbachse ist die Stärke von Mode eins, die kurze Halbachse die Stärke von Mode zwei. Klick auf Halle mit Regalen: Die Ellipse ist fast ein Kreis, beide Moden sind ungefähr gleich stark. Klick auf Freie Sicht, Antennen dicht: Die Ellipse wird zu einer langen, flachen Zigarre. Mode eins ist sehr stark, Mode zwei fast null. Und bei Rang eins ist die Ellipse nur noch ein Strich. Rechts siehst du die beiden Rohre. Ihre Dicke ist der Singulärwert, ihre Füllung der Anteil der Sendeleistung. Unten vergleichen die Balken einen einzigen Strom, bei dem die ganze Leistung auf Mode eins geht, mit zwei Strömen. Dreh dabei das SNR herunter und schau, wann sich der zweite Strom nicht mehr lohnt.</p>
+<p>Jetzt die Formeln in Worten. Die erste Formel ist die Singulärwertzerlegung: H gleich U mal Sigma mal V hoch H. Jede Kanalmatrix lässt sich so zerlegen: erst eine Drehung, dann ein Strecken entlang zweier fester Richtungen, dann noch eine Drehung. Sigma enthält die Streckfaktoren, also die Singulärwerte. V ist die Präcodierung beim Sender, U hoch H das Kombinieren beim Empfänger. Wenn beide Seiten das machen, sieht jeder Datenstrom nur noch sein eigenes Rohr. Die Zahl der Singulärwerte, die nicht null sind, ist genau der Rang aus dem letzten Abschnitt. Eine wichtige Falle: Ein Singulärwert ist ein Amplitudenfaktor. Für die Leistung, und damit für das SNR, zählt sein Quadrat. Ist ein Singulärwert halb so groß wie der andere, ist das SNR auf diesem Rohr nicht halb, sondern ein Viertel so groß, also sechs dB weniger. Die Grenze: Der Sender muss den Kanal kennen, um richtig zu präcodieren. Den bekommt er nur über Rückmeldungen vom Endgerät, das ist das Thema des nächsten Abschnitts. Und weil sich der Kanal mit Frequenz und Zeit ändert, gibt es eine Zerlegung pro Unterträger, die immer wieder neu bestimmt werden muss.</p>
+<p>Die zweite Formel ist die Kapazität mehrerer paralleler Rohre. Für jedes Rohr gilt die Shannon-Formel aus Kapitel drei: Kapazität pro Hertz gleich Logarithmus zur Basis zwei von eins plus SNR des Rohrs. Die Kapazitäten der Rohre werden einfach addiert. Der Haken: Die Sendeleistung ist begrenzt. Wer zwei Ströme sendet, muss die Leistung aufteilen. Bei gleicher Aufteilung bekommt jedes Rohr die Hälfte, also drei dB weniger SNR. Zahlenbeispiel mit einem Gesamt-SNR von hundert, das sind zwanzig dB, und zwei gleich starken Rohren mit Singulärwert eins. Jedes Rohr bekommt ein SNR von fünfzig. Logarithmus zur Basis zwei von einundfünfzig ist etwa fünf Komma sechs sieben. Mal zwei ergibt etwa elf Komma drei vier Bit pro Sekunde und Hertz. Ein einzelner Strom mit der ganzen Leistung hätte nur Logarithmus von hunderteins, das sind etwa sechs Komma sechs sechs. Zwei Ströme bringen hier also etwa das eins Komma sieben fache. Jetzt dasselbe mit einem schwachen zweiten Rohr, Singulärwert null Komma eins. Dessen SNR ist null Komma null eins mal fünfzig, also null Komma fünf. Das bringt nur null Komma fünf acht Bit. Zusammen mit dem ersten Rohr sind das etwa sechs Komma zwei sechs, also weniger als ein einzelner Strom. Die halbe Leistung fehlt dem guten Rohr mehr, als das schwache Rohr bringt. Deshalb verteilt man die Leistung klug: viel auf starke Rohre, wenig oder nichts auf schwache. Das nennt man Wasserfüllen, und der Knopf Optimal verteilen im Widget macht genau das. Fallen: Im Logarithmus steht das SNR immer linear, nie in dB. Es ist der Logarithmus zur Basis zwei, nicht zur Basis zehn. Und das Ergebnis ist pro Hertz. Für Bit pro Sekunde muss man noch mit der Bandbreite malnehmen. Grenze: Das ist die Shannon-Obergrenze, keine echte Nutzdatenrate, genau wie in Kapitel drei. Sie setzt voraus, dass der Kanal bekannt ist und die Moden wirklich unabhängig sind.</p>
+<p>Zusammenfassung: Die Singulärwertzerlegung zerlegt den gemischten MIMO-Kanal in parallele Rohre. Ihre Stärken sind die Singulärwerte. Mehrere Ströme lohnen sich, wenn mehrere Rohre ausreichend stark sind und das SNR hoch genug ist. Bei schwachem zweitem Rohr oder niedrigem SNR ist ein einzelner, gebündelter Strom besser. Antennenzahl allein entscheidet also nicht, sondern Rang und Stärke der Moden.</p>
+<p>Jetzt die Aufgaben. Drei Fragen zum Antippen: Wie viel schwächer ist das SNR auf Mode zwei, wenn sein Singulärwert halb so groß ist? Was macht die Präcodierung V? Und was bringt bei niedrigem SNR und schwachem zweitem Mode mehr? Dann die Rechenaufgabe von den Folien: Gegeben sind zwei orthogonale Einheitskanäle, also zwei gleich starke, unabhängige Rohre, eine gleiche Leistungsverteilung und ein lineares Gesamt-SNR von zehn. Welche Kapazität pro Bandbreite ergibt sich mit zwei Kanälen? Wie groß ist sie mit einem Kanal bei gleicher Gesamtleistung? Gib Differenz und Verhältnis an, und begründe Modellwahl, Rechenweg und Gültigkeitsgrenzen. Viel Erfolg!</p></div>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP08 A3 – SVD und MIMO-Kapazität<div class="rel">Zum selben Abschnitt: <a href="../A3_SVD_und_MIMO_Kapazitaet/KP08_A3_Widget_Parallele_Kanaele.html">Widget: Parallele Kanäle: Singulärwerte und MIMO-Kapazität</a><a href="KP08_A3_Notizen.html">Notizen</a></div><div class="src">Aufbereitet aus KP08_A3_Sprechtext.txt</div><a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+</body></html>

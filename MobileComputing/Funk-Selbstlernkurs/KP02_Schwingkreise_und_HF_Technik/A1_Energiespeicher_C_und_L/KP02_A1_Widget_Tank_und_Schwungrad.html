@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas ohne feste width/height-Attribute, Pixelgröße aus CSS-Breite × devicePixelRatio (ResizeObserver), Zeichnung bleibt in 320×200-Logik;
+     Zweispalten-Raster klappt unter 600 px auf eine Spalte, Slider ohne Mindestbreite (min-width:0), Slider 24 px / Griff 18 px, Knöpfe min. 32 px;
+     Dunkelmodus repariert: body nutzt var(--surface-2), Canvas-Textfarben werden zur Zeichenzeit gelesen; Fußzeile ergänzt.
+     Animationsschleife (Schwungrad) unverändert; Modell, Zahlen und Texte unverändert.
+     Runde 2: „Pegel = u“ steht immer rechts neben der Pegellinie (gemessen); reicht der Platz nicht (breiter Tank), senkrecht an der Linie statt im Tank.
+     Fachkorrektur 2026-11-28: „Spannung steigt linear“ → halbe Breite = doppelte Spannung (u ∝ 1/C, linear nur in q); Tankbreite ∝ C gezeichnet (60·C statt 30 + 55·C);
+     Schwungrad dreht mit dem Strom i statt mit di/dt (i wächst mit di/dt, bei di/dt = 0 gleichmäßige Drehung).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Spulenenergie ½·L·i² aus dem Strom i im Rad statt aus der Stromänderung; „i = … mA“ am Rad; Aufgabensatz und Hinweis um „Änderung 0: Rad dreht weiter, Energie bleibt“ ergänzt.
+     Fachprüfung Konzept 2026-11-28: Gegenspannung L·di/dt mit Vorzeichen (fällt i, ist sie negativ, z. B. −400 mV); Hinweis um „Fällt i, …“ ergänzt.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Regler-Beschriftungen als „label for“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kondensator als Tank, Spule als Schwungrad</title><style>:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-1:#f3f2ee;--surface-2:#fff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.28);--radius:8px}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-1:#2c2c2a;--surface-2:#1f1e1d;--border:rgba(255,255,255,.12);--border-strong:rgba(255,255,255,.3)}
+*{box-sizing:border-box}
+body{box-sizing:content-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:720px;margin:28px auto;padding:0 18px;color:var(--text-primary);background:var(--surface-2);line-height:1.5}
+h1{font-size:20px;font-weight:500;margin:0 0 6px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 14px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+button{font:inherit;font-size:13px;min-height:32px;padding:6px 12px;border:0.5px solid var(--border-strong);border-radius:var(--radius);background:transparent;color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{-webkit-appearance:none;appearance:none;accent-color:#7F77DD;min-width:0;height:24px;margin:0;padding:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(136,135,128,.3)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#7F77DD;border:0;margin-top:-6px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(136,135,128,.3)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#7F77DD;border:0}
+input[type=range]:focus-visible{outline:2px solid #7F77DD;outline-offset:2px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:0.5rem 0}
+.g2>div{min-width:0}
+.row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary)}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.tile{background:var(--surface-1);border-radius:var(--radius);padding:8px 10px;min-width:0;overflow-wrap:anywhere}
+canvas{display:block;width:100%;height:auto}
+@media (max-width:600px){.g2{grid-template-columns:1fr}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:#7F77DD}</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>Kondensator als Tank, Spule als Schwungrad</h1>
+<p class="hint">Mach den Tank schmaler bei gleicher Wassermenge: Die Spannung steigt, halbe Breite ergibt doppelte Spannung. Verdopple die Wassermenge: Die Energie vervierfacht sich. Rechts: doppelte Stromänderung ergibt doppelte Gegenspannung. Stell die Stromänderung auf 0: keine Gegenspannung, aber das Rad dreht weiter und behält seine Energie.</p>
+<h2 class="sr-only">Kondensator als Tank und Spule als Schwungrad mit Schiebereglern für Kapazität, Ladung, Induktivität und Stromänderung.</h2>
+<div class="g2">
+<div>
+<div style="font-size:14px;font-weight:500;margin-bottom:6px">Kondensator = Tank</div>
+<canvas id="cv1"></canvas>
+<div class="row"><label for="sC" style="min-width:120px">Tankbreite (C)</label><input type="range" id="sC" min="0.5" max="4" step="0.5" value="1" style="flex:1"><span id="oC" style="min-width:48px;color:var(--text-primary)"></span></div>
+<div class="row"><label for="sQ" style="min-width:120px">Wassermenge (q)</label><input type="range" id="sQ" min="0" max="4" step="0.25" value="1" style="flex:1"><span id="oQ" style="min-width:48px;color:var(--text-primary)"></span></div>
+<div class="tiles">
+<div class="tile"><div style="font-size:12px;color:var(--text-secondary)">Spannung u = q/C</div><div id="rU" style="font-size:20px;font-weight:500"></div></div>
+<div class="tile"><div style="font-size:12px;color:var(--text-secondary)">Energie ½·C·u²</div><div id="rW" style="font-size:20px;font-weight:500"></div></div>
+</div>
+</div>
+<div>
+<div style="font-size:14px;font-weight:500;margin-bottom:6px">Spule = Schwungrad</div>
+<canvas id="cv2"></canvas>
+<div class="row"><label for="sL" style="min-width:120px">Schwere des Rads (L)</label><input type="range" id="sL" min="1" max="10" step="1" value="2" style="flex:1"><span id="oL" style="min-width:48px;color:var(--text-primary)"></span></div>
+<div class="row"><label for="sI" style="min-width:120px">Stromänderung in 1 ns</label><input type="range" id="sI" min="0" max="40" step="5" value="10" style="flex:1"><span id="oI" style="min-width:48px;color:var(--text-primary)"></span></div>
+<div class="tiles">
+<div class="tile"><div style="font-size:12px;color:var(--text-secondary)">Gegenspannung L·di/dt</div><div id="rUL" style="font-size:20px;font-weight:500"></div></div>
+<div class="tile"><div style="font-size:12px;color:var(--text-secondary)">Energie ½·L·i² (i im Rad)</div><div id="rWL" style="font-size:20px;font-weight:500"></div></div>
+</div>
+</div>
+</div>
+<div id="note" style="font-size:13px;color:var(--text-secondary);margin-top:8px"></div>
+<script>
+const g=id=>document.getElementById(id);
+// Canvas: logische Zeichenfläche w×h, Pixelgröße aus CSS-Breite × devicePixelRatio; Anpassung bei Größenänderung.
+function setup(c,w,h){const x=c.getContext('2d');c.style.aspectRatio=w+' / '+h;
+ x.fit=function(){const d=window.devicePixelRatio||1,cw=c.getBoundingClientRect().width||w,s=cw/w,pw=Math.round(cw*d),ph=Math.round(cw*h/w*d);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}x.setTransform(d*s,0,0,d*s,0,0);return x;};
+ return x.fit();}
+function watch(c,x,redraw){let pend=false;function go(){pend=false;x.fit();redraw();}function req(){if(!pend){pend=true;requestAnimationFrame(go);}}
+ if(window.ResizeObserver){new ResizeObserver(req).observe(c);}else{window.addEventListener('resize',req);}}
+const c1=setup(g('cv1'),320,200),c2=setup(g('cv2'),320,200);
+const W='#378ADD',GR='#888780',PU='#7F77DD',CO='#D85A30';
+function fmt(x,d){return x.toFixed(d).replace('.',',')}
+let ang=0,cur=0,dir=1; // cur: Strom i im Rad (mA), Drehzahl ∝ i
+function draw(){
+const sc=getComputedStyle(document.body).getPropertyValue('--text-secondary').trim()||'#888';
+const C=+g('sC').value,q=+g('sQ').value,L=+g('sL').value,di=+g('sI').value;
+const u=q/C,Wc=0.5*C*u*u;
+g('oC').textContent=fmt(C,1)+' pF';g('oQ').textContent=fmt(q,2)+' pC';
+g('rU').textContent=fmt(u,2)+' V';g('rW').textContent=fmt(Wc,2)+' pJ';
+const uL=dir*L*1e-9*(di*1e-3)/1e-9*1000,WL=0.5*L*1e-9*Math.pow(cur*1e-3,2)*1e12; // Energie aus dem Strom i im Rad, nicht aus di/dt
+g('oL').textContent=L+' nH';g('oI').textContent=di+' mA';
+g('rUL').textContent=(uL<0?'−':'')+fmt(Math.abs(uL),0)+' mV'; /* Vorzeichen: steigt i, positiv; fällt i, negativ */g('rWL').textContent=fmt(WL,2)+' pJ';
+const c=c1;c.clearRect(0,0,320,200);
+const tw=60*C,x0=160-tw/2,yb=170,hmax=140;let h=Math.min(u*35,hmax);
+c.fillStyle=W;c.fillRect(x0,yb-h,tw,h);
+c.strokeStyle=GR;c.lineWidth=3;c.beginPath();c.moveTo(x0,25);c.lineTo(x0,yb);c.lineTo(x0+tw,yb);c.lineTo(x0+tw,25);c.stroke();
+if(u*35>hmax){c.fillStyle=CO;c.font='12px sans-serif';c.textAlign='center';c.fillText('Tank läuft über',160,18)}
+c.strokeStyle=PU;c.lineWidth=2;c.beginPath();c.moveTo(x0+tw+14,yb);c.lineTo(x0+tw+14,yb-h);c.stroke();
+c.fillStyle=PU;c.font='13px sans-serif';c.textAlign='left';
+{const lx=x0+tw+14,lw=c.measureText('Pegel = u').width;
+ if(lx+6+lw<=316){c.fillText('Pegel = u',lx+6,yb-h/2+4);}
+ else{const cy=yb-Math.max(h,lw+6)/2;c.save();c.translate(lx+5,cy);c.rotate(-Math.PI/2);c.textAlign='center';c.textBaseline='top';c.fillText('Pegel = u',0,0);c.restore();}}
+c.fillStyle=sc;c.font='12px sans-serif';c.textAlign='center';c.fillText('breiter Tank = großes C',160,192);
+const d=c2;d.clearRect(0,0,320,200);
+d.fillStyle=W;d.fillRect(10,85,300,30);d.strokeStyle=GR;d.lineWidth=2;d.strokeRect(10,85,300,30);
+const r=30+L*3;
+d.save();d.translate(160,100);d.rotate(ang);d.fillStyle='#B4B2A9';d.beginPath();d.arc(0,0,r,0,7);d.fill();
+d.strokeStyle='#444441';d.lineWidth=3;d.beginPath();d.arc(0,0,r,0,7);d.stroke();
+for(let k=0;k<4;k++){d.rotate(Math.PI/4);d.beginPath();d.moveTo(-r,0);d.lineTo(r,0);d.stroke()}
+d.restore();
+d.fillStyle=CO;d.font='13px sans-serif';d.textAlign='center';
+d.fillText(di>0?'Gegenspannung bremst die Änderung':'konstanter Strom: keine Gegenspannung',160,30);
+d.fillStyle=sc;d.font='12px sans-serif';d.fillText('schweres Rad = großes L',160,192);
+d.fillStyle=PU;d.font='13px sans-serif';d.textAlign='right';d.fillText('i = '+fmt(cur,0)+' mA',310,76);
+g('note').textContent='Probier: gleiche Wassermenge, Tank schmaler machen → Spannung steigt (halbe Breite = doppelte Spannung, u ∝ 1/C; linear ist u nur in q). Wassermenge verdoppeln → Energie vervierfacht sich (Quadrat). Rechts: doppelt so schnelle Stromänderung → doppelte Gegenspannung. Fällt i, ist L·di/dt negativ (−): Die Spule bremst dann das Abfallen. Stromänderung 0 → keine Gegenspannung, aber i bleibt: Das Rad dreht weiter, die Energie ½·L·i² bleibt.';
+}
+// i ändert sich um di je 1 ns (Zeitraffer 1 ns = 60 Bilder); bei di = 0 bleibt i und das Rad dreht gleichmäßig weiter.
+// Zwischen 0 und 60 mA kehrt die Änderung um, damit das Rad sichtbar bleibt (i springt nie).
+function loop(){const di=+g('sI').value;cur+=dir*di/60;if(cur>=60){cur=60;dir=-1}else if(cur<=0){cur=0;dir=1}ang+=cur*0.004;draw();requestAnimationFrame(loop)}
+['sC','sQ','sL','sI'].forEach(i=>g(i).addEventListener('input',draw));
+watch(g('cv1'),c1,draw);watch(g('cv2'),c2,draw);
+loop();
+</script>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP02 A1 – Energiespeicher C und L<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Szenen-Canvas (Logikbreite 680) liegt in einem horizontal scrollbaren Container mit min-width 600 px, damit die Beschriftung auf dem Handy lesbar bleibt statt auf 6 px zu schrumpfen.
+     Slider 24 px hoch, Knöpfe min-height 32 px, box-sizing border-box; Kennwerte-Raster bricht unter 480 px auf eine Spalte um.
+     Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. Modell, Texte und Bedienung unverändert.
+     Fachkorrektur 2026-11-28: 5GC-Kasten „AMF, SMF – Steuerung“ / „UPF – Daten“ (vorher „AMF – Steuerung“ / „SMF / UPF – Daten“; die SMF ist Kontrollebene).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnung ohne Mindestbreite, unter 600 px Breite (alte Mindestbreite) eigenes Layout, Canvas dort höchstens 360 px breit und mittig (Logikbreite 320: Türme links, LTE- und 5G-Kern untereinander, Datennetz dazwischen, Legende zweizeilig, Schrift 13–14); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Knöpfe NSA/SA mit aria-pressed.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NSA oder SA: Welcher Kern steht hinter dem 5G-Funk?</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;
+--border:rgba(0,0,0,.15);--border-strong:rgba(0,0,0,.3);--radius:8px;
+--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#378add;--bg-success:#eaf3de;--text-success:#3b6d11;
+--bg-warning:#faeeda;--text-warning:#854f0b;--bg-danger:#fcebeb;--text-danger:#a32d2d;--accent:#534ab7;--track:#d3d1c7}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1a;--surface-1:#2c2c2a;--surface-2:#262624;
+--border:rgba(255,255,255,.15);--border-strong:rgba(255,255,255,.3);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#85b7eb;
+--bg-success:#27500a;--text-success:#c0dd97;--bg-warning:#633806;--text-warning:#fac775;--bg-danger:#791f1f;--text-danger:#f7c1c1;--accent:#afa9ec;--track:#5f5e5a}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}.hint{color:var(--text-secondary);font-size:14px;margin:0 0 16px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);margin-top:-7px;border:none}
+input[type=range]::-moz-range-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:none}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%}
+@media (max-width:480px){.kurs-kv{grid-template-columns:minmax(0,1fr)!important}.kurs-kv>span:nth-child(odd){margin-top:6px}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="wrap">
+<h1>NSA oder SA: Welcher Kern steht hinter dem 5G-Funk?</h1><p class="hint">Schalte zwischen NSA und SA um und verfolge Steuerung (gestrichelt) und Nutzdaten (durchgezogen). Lass dann die LTE-Zelle ausfallen: In welchem Modus bleibt der Roboter verbunden?</p>
+<h2 class="sr-only">Campusnetz von oben: Ein Roboter verbindet sich im Modus NSA über LTE-Anker und LTE-Kern oder im Modus SA über NR und 5G-Kern; Steuer- und Nutzdatenwege werden gezeigt, die LTE-Zelle kann ausfallen.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;">
+  <button id="a1-nsa" type="button">NSA (EN-DC)</button>
+  <button id="a1-sa" type="button">SA</button>
+  <label style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-secondary);margin-left:8px;cursor:pointer;">
+    <input type="checkbox" id="a1-fail"> LTE-Zelle fällt aus
+  </label>
+</div>
+<div class="kurs-scroll"><canvas id="a1-cv" data-h="330" style="width:100%;display:block;"></canvas></div>
+<p id="a1-err" style="color:var(--text-danger);font-size:13px;margin:4px 0 0;"></p>
+<div class="kurs-kv" style="display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 12px;font-size:14px;margin:8px 0 0;">
+  <span style="color:var(--text-secondary);">Anzeige im Gerät</span><span id="a1-r0"></span>
+  <span style="color:var(--text-secondary);">Steueranker</span><span id="a1-r1"></span>
+  <span style="color:var(--text-secondary);">Nutzdatenweg</span><span id="a1-r2"></span>
+  <span style="color:var(--text-secondary);">Regeln für Dienstgüte</span><span id="a1-r3"></span>
+  <span style="color:var(--text-secondary);">Zustand</span><span id="a1-r4" style="font-weight:500;"></span>
+</div>
+<span id="a1-ct" style="color:var(--text-primary);display:none"></span><span id="a1-cs" style="color:var(--text-secondary);display:none"></span>
+<script>
+(function(){
+var cv=document.getElementById('a1-cv'),err=document.getElementById('a1-err');
+var mode='nsa',fail=false,t0=performance.now(),pending=false;
+var LH=parseFloat(cv.getAttribute('data-h')),FZ=0;
+var bN=document.getElementById('a1-nsa'),bS=document.getElementById('a1-sa'),cb=document.getElementById('a1-fail');
+function col(id){return getComputedStyle(document.getElementById(id)).color;}
+var P='#7F77DD',A='#EF9F27',R='#E24B4A',G='#9a9890';
+/* Geometrie: GW = breites Layout (Logikbreite 680, wie bisher), GN = schmales Layout unter 600 px (Canvas dann höchstens 360 px breit)
+   (Logikbreite 320: Türme links, Kerne untereinander rechts, Datennetz dazwischen, Legende zweizeilig, Schrift +1). */
+var GW={LW:680,LH:LH,FZ:0,ROB:[78,172],ENB:[235,92],GNB:[235,258],R1:[100,166],R2:[100,178],
+ E:[380,28,155,96],F:[380,196,155,96],D:[560,150,108,60],
+ nC:[380,70],nD:[380,108],nL:[380,104],nX:[[535,108],[548,108],[560,172]],sC:[380,236],sD:[380,276],sX:[[535,276],[548,276],[560,190]],
+ lost:[78,232,'center'],leg:[[20,318],[140,318]]};
+var GN={LW:320,LH:384,FZ:1,ROB:[34,168],ENB:[96,70],GNB:[96,262],R1:[56,162],R2:[56,174],
+ E:[150,14,162,100],F:[150,220,162,100],D:[178,144,110,46],
+ nC:[150,56],nD:[150,94],nL:[150,90],nX:[[245,114],[245,144]],sC:[150,260],sD:[150,300],sX:[[245,220],[245,190]],
+ lost:[4,226,'left'],leg:[[20,348],[20,370]]};
+var g=GW;
+function paths(){
+ var R1=g.R1,R2=g.R2,ENB=g.ENB,GNB=g.GNB;
+ if(mode==='nsa'){return {
+  ctl:[[R1,ENB,g.nC]],
+  dat:[[R2,GNB,g.nD],[R1,ENB,g.nL],g.nX]};}
+ return {ctl:[[R1,GNB,g.sC]],dat:[[R2,GNB,g.sD],null,g.sX]};
+}
+function plen(p){var L=0;for(var i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L;}
+function pat(p,s){var L=plen(p)*s;for(var i=1;i<p.length;i++){var d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(L<=d){var f=d?L/d:0;return [p[i-1][0]+f*(p[i][0]-p[i-1][0]),p[i-1][1]+f*(p[i][1]-p[i-1][1])];}L-=d;}return p[p.length-1];}
+function line(c,p,color,w,dash){c.save();c.strokeStyle=color;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();c.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)c.lineTo(p[i][0],p[i][1]);c.stroke();c.restore();}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function txt(c,s,x,y,color,size,bold,al){c.fillStyle=color;c.font=(bold?'500 ':'400 ')+size+'px sans-serif';c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s,x,y);}
+function tower(c,p,label,active,broken,T){var x=p[0],y=p[1];var cl=active?T:G;c.save();c.strokeStyle=cl;c.lineWidth=2;c.beginPath();c.moveTo(x-12,y+22);c.lineTo(x,y-14);c.lineTo(x+12,y+22);c.moveTo(x-7,y+6);c.lineTo(x+7,y+6);c.stroke();
+ c.beginPath();c.arc(x,y-14,7,-2.4,-0.7);c.stroke();c.beginPath();c.arc(x,y-14,13,-2.4,-0.7);c.stroke();c.restore();
+ txt(c,label,x,y+36,active?T:G,12+FZ,false);
+ if(broken){c.save();c.strokeStyle=R;c.lineWidth=4;c.beginPath();c.moveTo(x-18,y-20);c.lineTo(x+18,y+20);c.moveTo(x+18,y-20);c.lineTo(x-18,y+20);c.stroke();c.restore();}}
+function corebox(c,x,y,w,h,title,l1,l2,active,T,S){c.save();c.fillStyle=active?'rgba(127,119,221,0.10)':'rgba(150,150,150,0.06)';c.strokeStyle=active?P:G;c.lineWidth=1.2;c.setLineDash(active?[]:[4,4]);rr(c,x,y,w,h,8);c.fill();c.stroke();c.restore();
+ txt(c,title,x+w/2,y+16,active?T:G,13+FZ,true);txt(c,l1,x+12,y+40,active?S:G,12+FZ,false,'left');txt(c,l2,x+12,y+62,active?S:G,12+FZ,false,'left');
+ if(!active)txt(c,'nicht beteiligt',x+w/2,y+h-12,G,11+FZ,false);}
+function draw(now){
+ pending=false;
+ try{
+ var T=col('a1-ct'),S=col('a1-cs');
+ /* schmal unter der alten Mindestbreite 600 px; dann Canvas höchstens 360 px breit (mittig), damit die Schrift 11–14 px bleibt */
+ var pw=cv.parentNode.clientWidth||680,nar=pw<600,w=nar?Math.min(pw,360):pw,sw=nar?w+'px':'100%';
+ if(cv.style.width!==sw){cv.style.width=sw;cv.style.marginLeft=cv.style.marginRight=nar?'auto':'';}
+ g=nar?GN:GW;FZ=g.FZ;
+ var sc=w/g.LW,h=g.LH*sc,dpr=window.devicePixelRatio||1,ROB=g.ROB,ENB=g.ENB,GNB=g.GNB,E=g.E,F=g.F,D=g.D;
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px';}
+ var c=cv.getContext('2d');c.setTransform(dpr*sc,0,0,dpr*sc,0,0);c.clearRect(0,0,g.LW,g.LH);
+ var nsa=mode==='nsa',dead=nsa&&fail;
+ corebox(c,E[0],E[1],E[2],E[3],'LTE-Kern (EPC)','MME – Steuerung','S-GW / P-GW – Daten',nsa,T,S);
+ corebox(c,F[0],F[1],F[2],F[3],'5G-Kern (5GC)','AMF, SMF – Steuerung','UPF – Daten',!nsa,T,S);
+ c.save();c.strokeStyle=S;c.lineWidth=1;rr(c,D[0],D[1],D[2],D[3],8);c.stroke();c.restore();
+ txt(c,'Datennetz /',D[0]+D[2]/2,D[1]+D[3]/2-10,T,12+FZ,true);txt(c,'Anwendung',D[0]+D[2]/2,D[1]+D[3]/2+10,T,12+FZ,true);
+ tower(c,ENB,'LTE-Zelle (eNB)',nsa,fail,T);
+ tower(c,GNB,'NR-Zelle (gNB)',!dead,false,T);
+ var pp=paths(),i;
+ if(!dead){
+  var st=[[2.5,[]],[1.2,[2,3]],[2.5,[]]];
+  for(i=0;i<pp.dat.length;i++){if(pp.dat[i])line(c,pp.dat[i],P,st[i][0],st[i][1]);}
+  for(i=0;i<pp.ctl.length;i++)line(c,pp.ctl[i],A,2,[7,5]);
+  var tt=(now-t0)/1000;
+  for(i=0;i<pp.dat.length;i++){if(!pp.dat[i])continue;for(var k=0;k<3;k++){var q=pat(pp.dat[i],((tt*(i===2?0.9:0.35)+k/3+i*0.17)%1));c.fillStyle=P;c.beginPath();c.arc(q[0],q[1],i===1?3:4.5,0,7);c.fill();}}
+  var qc=pat(pp.ctl[0],(tt*0.2)%1);c.fillStyle=A;c.beginPath();c.arc(qc[0],qc[1],4,0,7);c.fill();
+ } else {
+  line(c,[g.R1,ENB],R,1.5,[3,4]);line(c,[g.R2,GNB],R,1.5,[3,4]);
+  if(g===GN){c.font='500 14px sans-serif';c.fillStyle=getComputedStyle(document.body).backgroundColor;c.fillRect(g.lost[0]-2,g.lost[1]-9,c.measureText('Verbindung weg').width+4,18);}
+  txt(c,'Verbindung weg',g.lost[0],g.lost[1],R,13+FZ,true,g.lost[2]);
+ }
+ var rx=ROB[0],ry=ROB[1];
+ c.save();c.fillStyle='rgba(29,158,117,0.15)';c.strokeStyle='#1D9E75';c.lineWidth=1.5;rr(c,rx-22,ry-14,44,30,6);c.fill();c.stroke();
+ c.beginPath();c.arc(rx-12,ry+20,5,0,7);c.arc(rx+12,ry+20,5,0,7);c.stroke();c.beginPath();c.moveTo(rx,ry-14);c.lineTo(rx,ry-26);c.stroke();c.restore();
+ c.save();c.fillStyle=dead?R:'#1D9E75';rr(c,rx-30,ry-52,60,18,4);c.fill();c.restore();
+ txt(c,dead?'kein Netz':'5G',rx,ry-43,'#ffffff',12,true);
+ txt(c,'Roboter',rx,ry+40,T,12+FZ,false);
+ var L0=g.leg[0],L1=g.leg[1];
+ line(c,[L0,[L0[0]+24,L0[1]]],P,2.5);txt(c,'Nutzdaten',L0[0]+30,L0[1],S,12+FZ,false,'left');
+ line(c,[L1,[L1[0]+24,L1[1]]],A,2,[7,5]);txt(c,'Steuerung (Anmeldung, Mobilität)',L1[0]+30,L1[1],S,12+FZ,false,'left');
+ err.textContent='';
+ }catch(e){err.textContent='Fehler im Widget: '+e.message;}
+}
+function info(){
+ var nsa=mode==='nsa';
+ bN.style.background=nsa?'var(--bg-accent)':'';bS.style.background=nsa?'':'var(--bg-accent)';bN.setAttribute('aria-pressed',nsa);bS.setAttribute('aria-pressed',!nsa);
+ document.getElementById('a1-r0').textContent='„5G“ – in beiden Fällen';
+ document.getElementById('a1-r1').textContent=nsa?'LTE-Zelle → MME im LTE-Kern':'NR-Zelle → AMF im 5G-Kern';
+ document.getElementById('a1-r2').textContent=nsa?'über NR (und LTE) → S-GW/P-GW':'über NR → UPF';
+ document.getElementById('a1-r3').textContent=nsa?'LTE-Regeln: EPS-Bearer mit QCI':'5G-Regeln: QoS-Flows mit 5QI, Slicing möglich';
+ var r4=document.getElementById('a1-r4');
+ if(!fail){r4.textContent='Alles läuft';r4.style.color='var(--text-success)';}
+ else if(nsa){r4.textContent='Anker weg: Der NR-Zweig kann nicht allein weiter, die Verbindung muss neu aufgebaut werden';r4.style.color='var(--text-danger)';}
+ else {r4.textContent='LTE ist gar nicht beteiligt – nichts passiert';r4.style.color='var(--text-success)';}
+}
+function req(){if(!pending){pending=true;requestAnimationFrame(loop);}}
+function loop(now){draw(now);req();}
+bN.addEventListener('click',function(){mode='nsa';info();});
+bS.addEventListener('click',function(){mode='sa';info();});
+cb.addEventListener('change',function(){fail=cb.checked;info();});
+info();req();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP11 A1 – NSA und SA<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Die zwei Diagramme stehen unter 600 px untereinander statt in zwei zu schmalen Spalten; Steuerzeilen umbrechbar; Slider 24 px hoch mit 18-px-Griff, Knöpfe min. 32 px.
+     Canvas: ResizeObserver + rAF-Entprellung, Größe aus getBoundingClientRect × devicePixelRatio.
+     Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. Modell, Zahlen und Texte unverändert. 
+     Runde 2: Zeitachse mit festen fünf Marken, Beschriftungen gemessen und im Canvas gehalten – die letzte Marke zeigt wieder „100 ms“ (Einheit war rechts abgeschnitten).
+     Fachkorrektur 2026-11-28: Kachel „Schwundeinbrüche pro Sekunde“ rechnet 2·|f_D| (mit cos θ) wie die Kurve, bei 90° also ≈ 0; Hinweis ergänzt: Echos aus anderen Richtungen bringen auch beim Querfahren Schwund.
+     Fachhinweise 2026-11-28: Überschrift „Echo von vorn“ → „Echo aus der Gegenrichtung“ (passt zu 2·f_D für jedes θ).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Pegelkurve mit mindestens 16 Punkten je Schwundperiode (vorher fest 1000 Punkte, bei 150 km/h und 28 GHz Aliasing); Regler-Beschriftungen als „label for“, aria-pressed an den Frequenzknöpfen.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doppler und Schwund durch Bewegung</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#8a897f;--surface-0:#f7f6f2;--surface-1:#efede6;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.24);--border-stronger:rgba(0,0,0,.4);--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#85b7eb;--text-success:#3b6d11;--text-warning:#854f0b;--text-danger:#a32d2d;--radius:8px;--p:var(--text-primary);--s:var(--text-secondary);--t:var(--text-secondary);--b:var(--border)}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#2c2c2a;--surface-2:#242423;--border:rgba(255,255,255,.13);--border-strong:rgba(255,255,255,.26);--border-stronger:rgba(255,255,255,.4);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#378add;--text-success:#97c459;--text-warning:#ef9f27;--text-danger:#f09595}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5}
+main{max-width:760px;margin:24px auto;padding:20px 24px;background:var(--surface-2);border:.5px solid var(--border);border-radius:12px}
+h1{font-size:20px;font-weight:500;margin:0 0 8px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 18px;padding:10px 12px;background:var(--surface-1);border-radius:var(--radius)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:4px 10px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{accent-color:#534AB7;cursor:pointer}
+b,strong{font-weight:500}
+svg .t{font:14px system-ui,sans-serif;fill:var(--text-primary)}
+svg .ts{font:12px system-ui,sans-serif;fill:var(--text-secondary)}
+svg .th{font:500 14px system-ui,sans-serif;fill:var(--text-primary)}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .c-purple{fill:#EEEDFE;stroke:#534AB7}
+svg .c-teal{fill:#9FE1CB;stroke:#0F6E56}
+[data-theme=dark] svg .c-purple{fill:#3C3489;stroke:#AFA9EC}[data-theme=dark] svg .c-teal{fill:#085041;stroke:#5DCAA5}
+
+/* v2: robuste Bedienung und Layout (Erscheinungsbild wie Original) */
+main{min-width:0}
+main .row{flex-wrap:wrap}
+main .row label{flex:0 0 auto}
+main .row input[type=range]{flex:1 1 140px;min-width:0;width:auto}
+main .row span{flex:0 0 auto}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;min-height:24px;margin:0;padding:0;background:transparent;accent-color:#534AB7}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#534AB7;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#534AB7;border:0}
+input[type=range]:focus-visible{outline:2px solid var(--border-accent);outline-offset:2px}
+main button{min-height:32px;padding:6px 12px;white-space:nowrap}
+main .m{min-width:0;overflow-wrap:anywhere}
+.scrollx{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.scrollx>canvas,.scrollx>svg{display:block}
+.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 24px 24px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+@media (max-width:600px){main{margin:12px auto;padding:16px 14px}main .row label{flex:1 1 100%;min-width:0}main .two{grid-template-columns:1fr}.kurs-foot{padding:8px 14px 16px}}
+</style>
+<style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<main>
+<h1>Doppler und Schwund durch Bewegung</h1>
+<p class="hint">Stell 7 km/h ein und schalte zwischen 3,5 und 28 GHz: Die Einbrüche kommen achtmal dichter. Dreh den Winkel auf 90°: Der Doppler wird null, die Schwankung langsam. Im Modell liegt das Echo genau gegenüber. Echos aus anderen Richtungen bringen auch beim Querfahren Schwund.</p>
+<style>
+.row{display:flex;align-items:center;gap:12px;margin:0 0 8px;flex-wrap:wrap}
+.row label{font-size:13px;color:var(--text-secondary);min-width:190px}
+.row input{flex:1}.row span{font-size:13px;min-width:80px;text-align:right}
+.fb button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;margin:6px 0}
+.cap{font-size:12px;color:var(--text-secondary);margin:0 0 2px}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0 4px}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:8px 12px}
+.m .l{font-size:12px;color:var(--text-secondary)}.m .v{font-size:19px;font-weight:500}.m .s{font-size:11px;color:var(--text-muted)}
+</style>
+<h2 class="sr-only">Doppler durch Bewegung: Geschwindigkeit, Trägerfrequenz und Einfallswinkel bestimmen die Frequenzverschiebung und wie schnell der Pegel schwankt.</h2>
+<div class="row"><label for="v">Geschwindigkeit</label><input type="range" id="v" min="0" max="150" step="1" value="7"><span id="vO"></span></div>
+<div class="row fb"><label>Trägerfrequenz</label><button data-f="700" aria-pressed="false">700 MHz</button><button data-f="3500" class="on" aria-pressed="true">3,5 GHz</button><button data-f="28000" aria-pressed="false">28 GHz</button></div>
+<div class="row"><label for="th">Fahrtrichtung zur Welle (θ)</label><input type="range" id="th" min="0" max="180" step="5" value="0"><span id="thO"></span></div>
+<div class="two">
+<div><div class="cap">Von oben: Welle und Fahrtrichtung</div><canvas id="g" style="width:100%;height:170px;display:block"></canvas></div>
+<div><div class="cap">Pegel am Roboter über 100 ms (direkter Weg + Echo aus der Gegenrichtung)</div><canvas id="p" style="width:100%;height:170px;display:block"></canvas></div>
+</div>
+<div class="met">
+<div class="m"><div class="l">Doppler bei diesem Winkel</div><div class="v" id="mD"></div><div class="s">f_D = v/λ · cos θ</div></div>
+<div class="m"><div class="l">Größter Doppler (θ = 0°)</div><div class="v" id="mM"></div><div class="s">v/λ</div></div>
+<div class="m"><div class="l">Wellenlänge</div><div class="v" id="mL"></div><div class="s">λ = c/f</div></div>
+<div class="m"><div class="l">Schwundeinbrüche pro Sekunde</div><div class="v" id="mS"></div><div class="s">bei Gegen-Echo ≈ 2·v/λ·|cos&nbsp;θ|</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+const fmt=(v,n=0)=>(v<0?'−':'')+Math.abs(v).toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
+let F=3500;
+function setup(cv){const r=cv.getBoundingClientRect(),p=devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*p));cv.height=Math.max(1,Math.round(r.height*p));const g=cv.getContext('2d');g.setTransform(p,0,0,p,0,0);g.font='12px sans-serif';return [g,r.width,r.height];}
+function draw(){const kmh=+$('v').value,th=+$('th').value,v=kmh/3.6,lam=3e8/(F*1e6),fm=v/lam,fd=fm*Math.cos(th*Math.PI/180);
+ $('vO').textContent=kmh+' km/h';$('thO').textContent=th+'°';
+ $('mD').textContent=fmt(Math.abs(fd)<1e-9?0:fd,fd!==0&&Math.abs(fd)<10?1:0)+' Hz';$('mM').textContent=fmt(fm,fm<10?1:0)+' Hz';
+ $('mL').textContent=lam>=0.1?fmt(lam*100,0)+' cm':fmt(lam*1000,1)+' mm';$('mS').textContent='≈ '+fmt(2*Math.abs(fd),0)+' pro s';
+ const tx=css('--text-secondary'),pr=css('--text-primary');
+ let [g,W,H]=setup($('g'));const cx=W*0.55,cy=H*0.55;
+ g.strokeStyle='#378ADD';g.globalAlpha=.5;for(let i=0;i<6;i++){const x=W*0.08+i*14;g.beginPath();g.moveTo(x,cy-45);g.lineTo(x,cy+45);g.stroke();}g.globalAlpha=1;
+ g.fillStyle='#378ADD';g.fillText('Welle von der Station',4,16);
+ g.strokeStyle='#378ADD';g.lineWidth=1.5;g.beginPath();g.moveTo(W*0.08+80,cy);g.lineTo(cx-14,cy);g.stroke();
+ const an=Math.PI-th*Math.PI/180,len=Math.min(60,W*0.3);
+ g.fillStyle='#EF9F27';g.fillRect(cx-10,cy-7,20,14);
+ g.strokeStyle='#D85A30';g.fillStyle='#D85A30';g.lineWidth=2.5;const ex=cx+len*Math.cos(an),ey=cy-len*Math.sin(an);g.beginPath();g.moveTo(cx,cy);g.lineTo(ex,ey);g.stroke();
+ const a2=Math.atan2(ey-cy,ex-cx);g.beginPath();g.moveTo(ex,ey);g.lineTo(ex-9*Math.cos(a2-0.4),ey-9*Math.sin(a2-0.4));g.lineTo(ex-9*Math.cos(a2+0.4),ey-9*Math.sin(a2+0.4));g.fill();
+ g.fillStyle=pr;g.fillText(th<60?'fährt auf die Station zu':th>120?'fährt weg':'fährt quer',cx-50,H-8);
+ [g,W,H]=setup($('p'));const l=40,r=8,t=8,b=24,T=0.1,X=s=>l+s/T*(W-l-r),Y=v=>H-b-v/2*(H-t-b);
+ g.strokeStyle=css('--border');g.fillStyle=tx;[0,1,2].forEach(v=>{g.beginPath();g.moveTo(l,Y(v));g.lineTo(W-r,Y(v));g.stroke();g.fillText(v,l-12,Y(v)+4);});
+ g.textAlign='center';for(let k=0;k<=4;k++){const s=k*0.025,lb=fmt(s*1000,0)+' ms',hw=g.measureText(lb).width/2;g.fillText(lb,Math.min(Math.max(X(s),hw+1),W-hw-1),H-6);}g.textAlign='left';
+ const a=0.8;g.strokeStyle='#534AB7';g.lineWidth=2;g.beginPath();const N=Math.max(1000,Math.ceil(Math.abs(2*fd)*T*16));for(let i=0;i<=N;i++){const s=T*i/N;const ph=2*Math.PI*2*fd*s;const m=Math.hypot(1+a*Math.cos(ph),a*Math.sin(ph));i?g.lineTo(X(s),Y(m)):g.moveTo(X(s),Y(m));}g.stroke();}
+document.querySelectorAll('.fb button').forEach(b=>b.onclick=()=>{F=+b.dataset.f;document.querySelectorAll('.fb button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});draw();});
+$('v').oninput=draw;$('th').oninput=draw;const kursRedraw=(()=>{let raf=0;return()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw();});};})();
+if(window.ResizeObserver){const ro=new ResizeObserver(kursRedraw);document.querySelectorAll('canvas').forEach(c=>ro.observe(c));}
+window.addEventListener('resize',kursRedraw);draw();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP03 A4 – Frequenzselektivität und Doppler<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body>
+</html>

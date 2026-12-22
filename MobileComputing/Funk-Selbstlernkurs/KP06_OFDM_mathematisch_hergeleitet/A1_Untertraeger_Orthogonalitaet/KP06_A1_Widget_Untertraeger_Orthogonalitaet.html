@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Neuzeichnen per ResizeObserver (zusätzlich zu resize), Regler-Zeilen umbrechbar, Raster unter 600 px einspaltig,
+     Slider 24 px mit 18-px-Griff, Beschriftungen im Canvas bei schmaler Breite umgebrochen statt abgeschnitten, Titel ohne Kürzel, Fußzeile; Modell und Texte unverändert.
+     Beschriftung „längstes Echo“ an der Seitenwand über die Echo-Linien gesetzt (war durchgestrichen).
+     Runde 2: Spektrum und Projektion bekommen über der Zeichnung eine eigene Zeile für ihre Beschriftung (Canvas entsprechend höher);
+     „Funkmast“, „längstes Echo“ und „Roboter“ weichen Linien, Wänden und einander aus (Kandidatenpositionen, gewählt per measureText); Zeitachsen-Legende 3 px tiefer.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Projektion zeigt auch den Imaginärteil (gestrichelt), Überschrift sagt es; „(Roboter mit der Maus ziehen)“ entfernt, Halle per Tab erreichbar,
+     Pfeiltasten verschieben den Roboter; Kachel „Symboldauer (T_u, bei 1 Träger T_s)“; Regler mit Label verbunden; Achse mit Minuszeichen „−“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“; Datei hieß KP06_A1_Widget.html. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unterträger und Orthogonalität</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#888780;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.22);--surface-1:#f4f3ef;--surface-2:#fff;--radius:8px;--text-success:#3B6D11;--text-danger:#A32D2D;--text-warning:#854F0B;--font-mono:Consolas,"DejaVu Sans Mono",monospace}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.28);--surface-1:#2a2a28;--surface-2:#1f1f1d;--text-success:#97C459;--text-danger:#F09595;--text-warning:#EF9F27} [data-theme=dark] body{background:#1a1a19}
+body{font-family:system-ui,"Segoe UI",sans-serif;color:var(--text-primary);max-width:740px;margin:24px auto;padding:0 16px;font-size:15px}
+h1{font-size:20px;font-weight:500;margin:0 0 6px} .hint{font-size:14px;color:var(--text-secondary);line-height:1.6;margin:0 0 16px}
+button{font:inherit;font-size:13px;background:transparent;color:var(--text-primary);border:.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 10px;cursor:pointer}
+button:hover{background:var(--surface-1)} input[type=range]{accent-color:#7F77DD}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+*{box-sizing:border-box}
+button{min-height:32px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;min-width:0;cursor:pointer}
+input[type=range]:focus{outline:none}
+input[type=range]:focus-visible{outline:2px solid #7F77DD;outline-offset:2px;border-radius:4px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#7F77DD;margin-top:-6px;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#7F77DD;border:0}
+.kurs-scroll{overflow-x:auto}
+.kurs-scroll>canvas{display:block}
+@media (max-width:600px){.kurs-grid{grid-template-columns:1fr!important}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:inherit}
+@media (max-width:480px){.row>:first-child:not(button){flex:1 0 100%}}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>KP06 A1 – Unterträger und Orthogonalität</h1>
+<p class="hint"><b>So probierst du es aus:</b> Zieh den Roboter nah an den Funkmast und lass den Regler auf 1 Unterträger: Der Empfänger-Balken wird fast ganz rot. Schieb dann die Anzahl Unterträger hoch und beobachte, wie der rote Anteil schrumpft. Stell zum Schluss den unteren Regler auf etwa 1,3: Die Nullstellen treffen nicht mehr, die Fläche in der Projektion hebt sich nicht mehr auf.</p>
+<h2 class="sr-only">Interaktive Halle mit Roboter und Echos</h2>
+<style>
+.lbl{font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.row input[type=range]{flex:1 1 140px!important;min-width:0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:8px 0 4px}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:8px 10px;min-width:0;overflow-wrap:anywhere}
+.m .k{font-size:12px;color:var(--text-secondary)}
+.m .v{font-size:19px;font-weight:500}
+.cap{font-size:13px;font-weight:500;margin:14px 0 4px}
+canvas{width:100%;display:block}
+#hall:focus{outline:none}
+#hall:focus-visible{outline:2px solid #7F77DD;outline-offset:2px}
+</style>
+<div class="cap" style="margin-top:4px">Halle von oben</div>
+<canvas id="hall" style="height:220px" tabindex="0" role="img" aria-label="Halle von oben: Roboter mit den Pfeiltasten verschieben"></canvas>
+<div class="mgrid">
+<div class="m"><div class="k">Längster Umweg</div><div class="v" id="mUmweg">-</div></div>
+<div class="m"><div class="k">Echo-Verzögerung (τ)</div><div class="v" id="mTau">-</div></div>
+<div class="m"><div class="k">Symboldauer (T_u, bei 1 Träger T_s)</div><div class="v" id="mTu">-</div></div>
+<div class="m"><div class="k">Trägerabstand (Δf)</div><div class="v" id="mDf">-</div></div>
+<div class="m"><div class="k">Gestörter Anteil</div><div class="v" id="mIsi">-</div></div>
+</div>
+<div class="row"><label for="sN" class="lbl" style="min-width:210px">Anzahl Unterträger (N), Bandbreite fest 20 MHz</label><input type="range" min="0" max="11" step="1" value="0" id="sN" style="flex:1"><span id="oN" style="font-weight:500;min-width:44px;text-align:right">1</span></div>
+<div class="cap">Zeitachse beim Roboter</div>
+<canvas id="time" style="height:150px"></canvas>
+<div class="cap">Spektrum von drei Nachbarträgern</div>
+<div class="row"><label for="sS" class="lbl" style="min-width:210px">Trägerabstand im Verhältnis zu 1 / Nutzdauer</label><input type="range" min="1" max="1.5" step="0.01" value="1" id="sS" style="flex:1"><span id="oS" style="font-weight:500;min-width:44px;text-align:right">1,00</span></div>
+<canvas id="spec" style="height:182px"></canvas>
+<div class="cap">Empfänger projiziert: Träger 1 mal Träger 2 über eine Nutzdauer (Realteil durchgezogen, Imaginärteil gestrichelt)</div>
+<canvas id="proj" style="height:152px"></canvas>
+<div class="mgrid">
+<div class="m"><div class="k">Übersprechen vom Nachbarträger</div><div class="v" id="mX">-</div></div>
+<div class="m"><div class="k">Zustand</div><div class="v" id="mState" style="font-size:16px">-</div></div>
+</div>
+<script>
+function kursFit(cv,LW,LH){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,cw=r.width,ch=r.height;if(cw<2){cw=LW;ch=LH}if(ch<2){ch=cw*LH/LW;cv.style.height=ch+'px'}var w=Math.max(1,Math.round(cw*d)),h=Math.max(1,Math.round(ch*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var g=cv.getContext('2d');g.setTransform(w/LW,0,0,h/LH,0,0);g.clearRect(0,0,LW,LH);return g}
+function kursWatch(els,fn){var raf=0,k=function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;fn()})};if(window.ResizeObserver){var ro=new ResizeObserver(k);els.forEach(function(e){ro.observe(e)})}window.addEventListener('resize',k);if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',k)}}
+const B=20e6,c=3e8,L=120,Hh=40;
+const P='#7F77DD',T='#1D9E75',PK='#D4537E',RD='#E24B4A',GR='#639922',GY='#888780',AM='#BA7517';
+const cs=getComputedStyle(document.documentElement);
+const tp=()=>cs.getPropertyValue('--text-primary').trim()||'#222';
+const ts=()=>cs.getPropertyValue('--text-secondary').trim()||'#666';
+const bd=()=>cs.getPropertyValue('--border-strong').trim()||'#bbb';
+let mast={x:6,y:20},rob={x:40,y:28},N=1,s=1;
+const de=n=>n.toLocaleString('de-DE');
+function fmt(v,d){return v.toFixed(d).replace('.',',')}
+function setup(id){const cv=document.getElementById(id);const r=window.devicePixelRatio||1;const w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;const x=cv.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.font='12px sans-serif';return{x,w,h,cv}}
+function geo(){const d=Math.hypot(mast.x-rob.x,mast.y-rob.y);const imgs=[{x:-mast.x,y:mast.y,w:'x',v:0},{x:2*L-mast.x,y:mast.y,w:'x',v:L},{x:mast.x,y:-mast.y,w:'y',v:0},{x:mast.x,y:2*Hh-mast.y,w:'y',v:Hh}];let best=null;const paths=imgs.map(im=>{const di=Math.hypot(im.x-rob.x,im.y-rob.y);let t;let rp;if(im.w==='x'){t=(im.v-im.x)/(rob.x-im.x);rp={x:im.v,y:im.y+t*(rob.y-im.y)}}else{t=(im.v-im.y)/(rob.y-im.y);rp={x:im.x+t*(rob.x-im.x),y:im.v}}const p={rp,extra:di-d};if(!best||p.extra>best.extra)best=p;return p});return{d,paths,best}}
+let G;
+function drawHall(){const {x,w,h}=setup('hall');const m=14,sx=(w-2*m)/L,sy=(h-2*m-14)/Hh;const X=v=>m+v*sx,Y=v=>m+v*sy;
+x.strokeStyle=GY;x.lineWidth=4;x.strokeRect(X(0),Y(0),L*sx,Hh*sy);
+x.fillStyle=ts();x.fillText('Hallenwand (120 m × 40 m)',X(L)-160,Y(Hh)+14);
+G=geo();
+G.paths.forEach(p=>{const isB=p===G.best;x.strokeStyle=PK;x.globalAlpha=isB?1:0.3;x.lineWidth=isB?2.2:1.2;x.setLineDash([6,4]);x.beginPath();x.moveTo(X(mast.x),Y(mast.y));x.lineTo(X(p.rp.x),Y(p.rp.y));x.lineTo(X(rob.x),Y(rob.y));x.stroke()});
+x.globalAlpha=1;x.setLineDash([]);x.strokeStyle=tp();x.lineWidth=2;x.beginPath();x.moveTo(X(mast.x),Y(mast.y));x.lineTo(X(rob.x),Y(rob.y));x.stroke();
+x.fillStyle=tp();x.beginPath();x.moveTo(X(mast.x)-8,Y(mast.y)+10);x.lineTo(X(mast.x),Y(mast.y)-10);x.lineTo(X(mast.x)+8,Y(mast.y)+10);x.closePath();x.fill();
+const MX=X(mast.x),MY=Y(mast.y),RX=X(rob.x),RY=Y(rob.y),BX=X(G.best.rp.x),BY=Y(G.best.rp.y);
+const strong=[[MX,MY,RX,RY],[MX,MY,BX,BY],[BX,BY,RX,RY],[X(0),Y(0),X(L),Y(0)],[X(L),Y(0),X(L),Y(Hh)],[X(L),Y(Hh),X(0),Y(Hh)],[X(0),Y(Hh),X(0),Y(0)]],faint=[];
+G.paths.forEach(p=>{if(p!==G.best){faint.push([MX,MY,X(p.rp.x),Y(p.rp.y)]);faint.push([X(p.rp.x),Y(p.rp.y),RX,RY])}});
+const boxes=[[MX-9,MY-11,18,22],[RX-11,RY-8,22,16],[X(L)-162,Y(Hh)+3,x.measureText('Hallenwand (120 m × 40 m)').width+4,14]];
+const hit=(sg,b)=>{for(let i=0;i<=40;i++){const px=sg[0]+(sg[2]-sg[0])*i/40,py=sg[1]+(sg[3]-sg[1])*i/40;if(px>=b[0]&&px<=b[0]+b[2]&&py>=b[1]&&py<=b[1]+b[3])return 1}return 0};
+const lab=(t,cands)=>{const tw=x.measureText(t).width;let bs=1e9,bc=cands[0];cands.forEach((c,i)=>{const b=[c[0]-2,c[1]-11,tw+4,14];let sc=i*0.01;
+if(b[0]<0||b[1]<0||b[0]+b[2]>w||b[1]+b[3]>h)sc+=100;strong.forEach(sg=>sc+=10*hit(sg,b));faint.forEach(sg=>sc+=hit(sg,b));
+boxes.forEach(o=>{if(b[0]<o[0]+o[2]&&o[0]<b[0]+b[2]&&b[1]<o[1]+o[3]&&o[1]<b[1]+b[3])sc+=30});if(sc<bs){bs=sc;bc=c}});
+x.fillText(t,bc[0],bc[1]);boxes.push([bc[0]-2,bc[1]-11,tw+4,14])};
+lab('Funkmast',[[MX+10,MY-8],[MX+10,MY+20],[MX-x.measureText('Funkmast').width/2,MY-14],[MX-x.measureText('Funkmast').width/2,MY+24]]);
+const bp=G.best.rp,ew=x.measureText('längstes Echo').width,exs=bp.x>L-1?[BX-88]:bp.x<1?[BX+6]:[BX+6,BX-6-ew,BX-ew/2],eys=bp.y<1?[BY+16,BY+30]:bp.y>Hh-1?[BY-6,BY-20]:[BY-8,BY+18,BY-20,BY+32,BY-34];
+const ec=[];eys.forEach(yy=>exs.forEach(xx=>ec.push([xx,yy])));x.fillStyle=PK;lab('längstes Echo',ec);
+x.fillStyle=AM;x.fillRect(RX-10,RY-7,20,14);x.fillStyle=tp();
+const rw=x.measureText('Roboter').width;lab('Roboter',[[RX+13,RY+4],[RX-13-rw,RY+4],[RX-rw/2,RY-11],[RX-rw/2,RY+20],[RX+13,RY-9],[RX+13,RY+18],[RX-13-rw,RY-9],[RX-13-rw,RY+18],[RX-13-rw,RY-22],[RX+13,RY-22],[RX-rw/2,RY-24],[RX-26-rw,RY-12],[RX-26-rw,RY+4],[RX-30-rw,RY-28],[RX-rw/2-24,RY-36]]);
+const cv=document.getElementById('hall');cv._map={m,sx,sy}}
+function drawTime(){const {x,w,h}=setup('time');const tau=G.best.extra/c,Tu=N/B;const Wt=Math.max(3*Tu,2.5*tau);const l=118,r=w-8,sc=(r-l)/Wt;const rows=[{n:'direkter Pfad',y:12,off:0},{n:'Echo',y:52,off:tau}];
+rows.forEach(rw=>{x.fillStyle=ts();x.fillText(rw.n,4,rw.y+18);let k=Math.floor(-rw.off/Tu)-1;for(;k*Tu+rw.off<Wt;k++){const t0=k*Tu+rw.off,t1=t0+Tu;const a=Math.max(t0,0),b=Math.min(t1,Wt);if(b<=0)continue;x.fillStyle=(k%2+2)%2?T:P;x.globalAlpha=rw.off?0.45:0.85;x.fillRect(l+a*sc,rw.y,Math.max((b-a)*sc-(sc*Tu>4?1:0),0.6),26)}x.globalAlpha=1});
+x.fillStyle=ts();x.fillText('Empfänger',4,108);
+for(let px=0;px<r-l;px++){const t=px/sc;const i1=Math.floor(t/Tu),i2=Math.floor((t-tau)/Tu);x.fillStyle=i1===i2?GR:RD;x.fillRect(l+px,94,1,22)}
+x.strokeStyle=bd();x.beginPath();x.moveTo(l,126);x.lineTo(r,126);x.stroke();
+x.fillStyle=ts();const unit=Wt<5e-6?['ns',1e9]:['µs',1e6];const st=(r-l)<340?2:1;for(let i=0;i<=4;i+=st){const t=Wt*i/4;const lab=Math.round(t*unit[1])+' '+unit[0];if(i===4){x.textAlign='right';x.fillText(lab,r,142);x.textAlign='left'}else x.fillText(lab,l+t*sc-8,142)}
+x.fillStyle=ts();if(r-262<l){x.textAlign='right';x.fillText('grün = sauber, rot = zwei Symbole gemischt',r,89);x.textAlign='left'}else x.fillText('grün = sauber, rot = zwei Symbole gemischt',r-262,89)}
+function sinc(v){return Math.abs(v)<1e-9?1:Math.sin(Math.PI*v)/(Math.PI*v)}
+function hdr(id,base,t){const cv=document.getElementById(id),mc=cv.getContext('2d');mc.font='12px sans-serif';const n=mc.measureText(t).width>cv.clientWidth-8-36-12?2:1,hh=base+(n-1)*14+'px';if(cv.style.height!==hh)cv.style.height=hh;return n}
+function drawSpec(){const pl='Punkte: was die anderen Träger in der Mitte eines Trägers beitragen',nl=hdr('spec',182,pl);const {x,w,h}=setup('spec');const l=36,r=w-8,top=8+14*nl,bot=h-30;const f0=-2,f1=2*s+2.2;const X=f=>l+(f-f0)/(f1-f0)*(r-l),Y=v=>bot-v*(bot-top)/1.05;
+x.strokeStyle=bd();x.beginPath();x.moveTo(l,bot);x.lineTo(r,bot);x.moveTo(l,top);x.lineTo(l,bot);x.stroke();
+x.fillStyle=ts();for(let f=Math.ceil(f0);f<=f1;f++){x.fillText(String(f).replace('-','−'),X(f)-3,bot+14)}x.fillText('Frequenz × Nutzdauer',r-130,bot+27);x.fillText('1',l-12,Y(1)+4);x.fillText('0',l-12,bot+4);
+const cols=[P,PK,T];[0,1,2].forEach(k=>{x.strokeStyle=cols[k];x.lineWidth=2;x.beginPath();for(let px=0;px<=r-l;px++){const f=f0+px/(r-l)*(f1-f0);const v=Math.abs(sinc(f-k*s));px?x.lineTo(l+px,Y(v)):x.moveTo(l+px,Y(v))}x.stroke();x.setLineDash([3,3]);x.strokeStyle=bd();x.lineWidth=1;x.beginPath();x.moveTo(X(k*s),top);x.lineTo(X(k*s),bot);x.stroke();x.setLineDash([])});
+[0,1,2].forEach(k=>{[0,1,2].forEach(j=>{if(j===k)return;const v=Math.abs(sinc(k*s-j*s));x.fillStyle=v<0.01?GR:RD;x.beginPath();x.arc(X(k*s),Y(v),4,0,7);x.fill()})});
+x.fillStyle=ts();if(nl>1){x.fillText('Punkte: was die anderen Träger',l+8,13);x.fillText('in der Mitte eines Trägers beitragen',l+8,27)}else x.fillText(pl,l+8,13)}
+function drawProj(){const pt='grün = positive Fläche, rot = negative Fläche',nl=hdr('proj',152,pt),hd=14*nl-2;const {x,w,h}=setup('proj');const l=36,r=w-8,mid=hd+(h-hd)/2-6,amp=(h-hd)/2-22;const n=r-l;
+for(let px=0;px<n;px++){const t=px/n;const v=Math.cos(2*Math.PI*s*t);x.fillStyle=v>=0?GR:RD;x.globalAlpha=0.35;x.fillRect(l+px,v>=0?mid-v*amp:mid,1,Math.abs(v)*amp)}
+x.globalAlpha=1;x.strokeStyle=tp();x.lineWidth=1.8;x.beginPath();for(let px=0;px<n;px++){const t=px/n;const v=Math.cos(2*Math.PI*s*t);px?x.lineTo(l+px,mid-v*amp):x.moveTo(l,mid-v*amp)}x.stroke();
+x.strokeStyle=P;x.lineWidth=1.6;x.setLineDash([5,4]);x.beginPath();for(let px=0;px<n;px++){const v=Math.sin(2*Math.PI*s*px/n);px?x.lineTo(l+px,mid-v*amp):x.moveTo(l,mid-v*amp)}x.stroke();x.setLineDash([]);
+x.strokeStyle=bd();x.lineWidth=1;x.beginPath();x.moveTo(l,mid);x.lineTo(r,mid);x.moveTo(l,hd+8);x.lineTo(l,h-24);x.moveTo(r-1,hd+8);x.lineTo(r-1,h-24);x.stroke();
+x.fillStyle=ts();x.fillText('0',l-3,h-8);x.fillText('Nutzdauer T_u',r-90,h-8);x.fillText('Zeit',w/2-12,h-8);
+if(nl>1){x.fillText('grün = positive Fläche,',l+8,14);x.fillText('rot = negative Fläche',l+8,28)}else x.fillText(pt,l+8,14)}
+function update(){N=Math.pow(2,+document.getElementById('sN').value);s=+document.getElementById('sS').value;
+document.getElementById('oN').textContent=de(N);document.getElementById('oS').textContent=fmt(s,2);
+drawHall();const tau=G.best.extra/c,Tu=N/B;
+document.getElementById('mUmweg').textContent=fmt(G.best.extra,0)+' m';
+document.getElementById('mTau').textContent=tau<1e-6?Math.round(tau*1e9)+' ns':fmt(tau*1e6,2)+' µs';
+document.getElementById('mTu').textContent=Tu<1e-6?Math.round(Tu*1e9)+' ns':fmt(Tu*1e6,Tu<1e-5?2:1)+' µs';
+const df=B/N;document.getElementById('mDf').textContent=df>=1e6?fmt(df/1e6,df>=1e7?0:1)+' MHz':fmt(df/1e3,1)+' kHz';
+const isi=Math.min(tau/Tu,1);document.getElementById('mIsi').textContent=(isi>=1?'100 %':fmt(isi*100,isi<0.1?1:0)+' %')+(tau>Tu?' ('+fmt(tau/Tu,0)+' Symbole)':'');
+const xt=Math.abs(sinc(s));document.getElementById('mX').textContent=fmt(xt*100,1)+' %';
+const st=document.getElementById('mState');st.textContent=xt<0.005?'orthogonal: Träger trennbar':'verstimmt: Träger stören sich';st.style.color=xt<0.005?'var(--text-success)':'var(--text-danger)';
+drawTime();drawSpec();drawProj()}
+const hc=document.getElementById('hall');let drag=false;
+function mv(e){const rc=hc.getBoundingClientRect();const mp=hc._map;let px=(e.clientX-rc.left-mp.m)/mp.sx,py=(e.clientY-rc.top-mp.m)/mp.sy;rob.x=Math.min(Math.max(px,1),L-1);rob.y=Math.min(Math.max(py,1),Hh-1);if(Math.hypot(rob.x-mast.x,rob.y-mast.y)<2){rob.x=mast.x+2}update()}
+hc.addEventListener('pointerdown',e=>{drag=true;hc.setPointerCapture(e.pointerId);mv(e)});
+hc.addEventListener('pointermove',e=>{if(drag)mv(e)});
+hc.addEventListener('pointerup',()=>drag=false);
+hc.style.cursor='crosshair';
+// Tastatur: Pfeiltasten verschieben den Roboter (2 m, mit Umschalt 10 m)
+hc.addEventListener('keydown',e=>{const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!D)return;e.preventDefault();const st=e.shiftKey?10:2;
+rob.x=Math.min(Math.max(rob.x+D[0]*st,1),L-1);rob.y=Math.min(Math.max(rob.y+D[1]*st,1),Hh-1);if(Math.hypot(rob.x-mast.x,rob.y-mast.y)<2){rob.x=mast.x+2}update()});
+document.getElementById('sN').addEventListener('input',update);
+document.getElementById('sS').addEventListener('input',update);
+kursWatch([hc,document.getElementById('time'),document.getElementById('spec'),document.getElementById('proj')],update);
+update();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP06 A1 – Unterträger und Orthogonalität<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

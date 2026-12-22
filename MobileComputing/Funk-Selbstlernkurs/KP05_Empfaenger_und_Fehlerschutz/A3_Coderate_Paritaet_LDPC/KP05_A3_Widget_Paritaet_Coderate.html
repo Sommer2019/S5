@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas ohne feste Pixelgröße (scharf bei jedem DPR, Neuzeichnen per ResizeObserver), Raster unter 600 px einspaltig,
+     Regler-Zeilen umbrechbar, Slider 24 px mit 18-px-Griff, Knöpfe mind. 32 px hoch, Fußzeile; Modell, Zahlen und Texte unverändert. Titel ohne Kürzel;
+     das Code-Diagramm behält sein Raster (mind. 560 px) und scrollt auf dem Handy seitlich, Klickpositionen bleiben korrekt.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Review 2026-11-28: dauerhafte Zeile „Klick auf ein Bit …“ entfernt (der Aufgabensatz sagt es schon).
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Code-Diagramm ohne Mindestbreite, unter 560 px eigenes Layout (Zeichnung 1:1 in CSS-Pixeln, Bits enger und etwas kleiner, „gekippt“ unter dem Bitnamen, Prüfungskästen zweizeilig, Klicktreffer passend); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Knopfzeile „Bit kippen“ unter dem Diagramm (Tastatur-Alternative zum Klick, aria-pressed = gekippt); Code-Knöpfe mit aria-pressed;
+     Regler mit Label verbunden; Prüfkästen breiter (Text passt), „gekippt“ auch am Desktop unter dem Bitnamen (Diagramm 20 px höher); „FALSCH „repariert““ mit deutschen Anführungszeichen; „gekippt“-Rot aus --text-danger (hell/dunkel).
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code-Rate und Paritätsprüfung</title>
+<style>
+:root{--text-primary:#222;--text-secondary:#5F5E5A;--text-muted:#888780;--text-success:#3B6D11;--text-danger:#A32D2D;--text-warning:#854F0B;
+--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.28);--border-accent:#378ADD;--surface-1:#F4F3EF;--surface-2:#fff;--radius:8px;--page:#fff}
+:root[data-theme=dark]{--text-primary:#ECEBE6;--text-secondary:#B4B2A9;--text-muted:#888780;--text-success:#97C459;--text-danger:#F09595;--text-warning:#EF9F27;
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.32);--border-accent:#85B7EB;--surface-1:#2C2C2A;--surface-2:#1F1F1E;--page:#1F1F1E}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:var(--text-primary);background:var(--page);line-height:1.5}
+h1{font-size:20px;font-weight:500;margin:0 0 6px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 14px}
+button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-2);color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{accent-color:#7F77DD}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+*{box-sizing:border-box}
+button{min-height:32px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;min-width:0;cursor:pointer}
+input[type=range]:focus{outline:none}
+input[type=range]:focus-visible{outline:2px solid #7F77DD;outline-offset:2px;border-radius:4px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#7F77DD;margin-top:-6px;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#7F77DD;border:0}
+.kurs-scroll{overflow-x:auto}
+.kurs-scroll>canvas{display:block}
+@media (max-width:600px){.kurs-grid{grid-template-columns:1fr!important}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:inherit}
+@media (max-width:480px){.row>:first-child:not(button){flex:1 0 100%}}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>KP05 A3 – Code-Rate und Paritätsprüfung</h1>
+<p class="hint">Klick beim Code mit 3 Prüfbits ein Bit an: Das Muster der roten Prüfungen zeigt genau auf dieses Bit. Kipp ein zweites – jetzt repariert der Decoder falsch. Schalte auf 1 Prüfbit: erkannt, aber nicht gefunden; zwei Fehler bleiben unbemerkt. Unten: Code-Rate und Informationsrate.</p>
+<h2 class="sr-only">Interaktives Modell eines kleinen Codes: Bits anklicken, um Übertragungsfehler zu erzeugen; Paritätsprüfungen zeigen erkannte Fehler, der Decoder korrigiert oder fordert Wiederholung an. Dazu Code-Rate und Informationsrate.</h2>
+<style>
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
+.row label{font-size:13px;color:var(--text-secondary)}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:.6rem .8rem;min-width:0;overflow-wrap:anywhere}
+.m .l{font-size:12px;color:var(--text-secondary)}
+.m .n{font-size:18px;font-weight:500}
+</style>
+<div class="row" style="padding-top:.5rem">
+<label>Code:</label>
+<button id="mHam" aria-pressed="true">3 Prüfbits (Hamming 7,4)</button>
+<button id="mPar" aria-pressed="false">1 Prüfbit (einfache Parität)</button>
+<span style="flex:1"></span>
+<button id="newMsg">Neuer Fahrbefehl</button>
+<button id="clr">Fehler löschen</button>
+</div>
+<div class="kurs-scroll"><canvas id="cv" style="width:100%;aspect-ratio:680/290;height:auto;cursor:pointer"></canvas></div>
+<div class="row" id="flipRow" style="margin-top:0"><span style="font-size:13px;color:var(--text-secondary)">Bit kippen:</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+<div class="m"><div class="l">Code-Rate r = K / N</div><div class="n" id="rate"></div></div>
+<div class="m"><div class="l">Syndrom (verletzte Prüfungen)</div><div class="n" id="syn"></div></div>
+<div class="m" style="grid-column:span 2"><div class="l">Decoder</div><div class="n" id="dec" style="font-size:15px"></div></div>
+</div>
+<div style="border-top:0.5px solid var(--border);margin-top:14px;padding-top:10px">
+<div class="row"><label for="rc" style="min-width:240px">Codierte Bitrate auf der Funkstrecke</label><input type="range" id="rc" min="6" max="120" step="2" value="36" style="flex:1 1 140px;min-width:0"><span id="rcv" style="font-size:13px;font-weight:500;min-width:90px;text-align:right"></span></div>
+<div class="row"><label for="rr" style="min-width:240px">Code-Rate (frei gewählt)</label><input type="range" id="rr" min="0.1" max="0.95" step="0.05" value="0.75" style="flex:1 1 140px;min-width:0"><span id="rrv" style="font-size:13px;font-weight:500;min-width:90px;text-align:right"></span></div>
+<div class="m" style="margin-top:6px"><div class="l">Informationsrate = Code-Rate × codierte Rate (vor Fehlern und Wiederholungen)</div><div class="n" id="ri"></div><div style="font-size:12px;color:var(--text-secondary)" id="red"></div></div>
+</div>
+<script>
+function kursFit(cv,LW,LH){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,cw=r.width,ch=r.height;if(cw<2){cw=LW;ch=LH}if(ch<2){ch=cw*LH/LW;cv.style.height=ch+'px'}var w=Math.max(1,Math.round(cw*d)),h=Math.max(1,Math.round(ch*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var g=cv.getContext('2d');g.setTransform(w/LW,0,0,h/LH,0,0);g.clearRect(0,0,LW,LH);return g}
+function kursWatch(els,fn){var raf=0,k=function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;fn()})};if(window.ResizeObserver){var ro=new ResizeObserver(k);els.forEach(function(e){ro.observe(e)})}window.addEventListener('resize',k);if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',k)}}
+(function(){
+var $=function(i){return document.getElementById(i)};
+var f=function(x,n){return x.toFixed(n).replace('.',',')};
+var mode='ham',data=[1,0,1,1],err=[];
+var CODES={ham:{names:['d1','d2','d3','d4','p1','p2','p3'],checks:[[0,1,3,4],[0,2,3,5],[1,2,3,6]],K:4},
+par:{names:['d1','d2','d3','d4','p'],checks:[[0,1,2,3,4]],K:4}};
+function enc(){var c=CODES[mode],x=data.slice();c.checks.forEach(function(ch){var s=0;for(var i=0;i<ch.length-1;i++)s^=x[ch[i]];x.push(s)});return x}
+function css(n,fb){var v=getComputedStyle(document.body).getPropertyValue(n);return (v&&v.trim())||fb}
+var bx=[],by=225,cy=70,cxs=[],LW=680,LH=310,nar=false,stag=false,gy=283,R=20,bw2=55,bh2=16,hit=26;
+function layout(){var c=CODES[mode],N=c.names.length,cw=$('cv').clientWidth;nar=cw>1&&cw<560;LW=nar?cw:680;R=nar?17:20;var mx=nar?24:70;
+bx=[];for(var i=0;i<N;i++)bx.push(mx+i*((LW-2*mx)/(N-1)));hit=Math.min(26,(bx[1]-bx[0])/2);
+var m2=$('cv').getContext('2d');m2.font='12px sans-serif';stag=nar&&(bx[1]-bx[0])<m2.measureText('gekippt').width+6;gy=nar?by+(stag?86:73):by+73;LH=nar?gy+12:310;cxs=[];var M=c.checks.length;
+if(nar){bw2=Math.min(55,(LW-32)/6);bh2=20;for(var j=0;j<M;j++)cxs.push(LW/2+(j-(M-1)/2)*(2*bw2+8))}else{bw2=60;bh2=16;for(var j=0;j<M;j++)cxs.push(M==1?340:170+j*170)}}
+function draw(){
+layout();var c=CODES[mode],tx=enc(),N=tx.length,rx=tx.slice();
+for(var i=0;i<err.length;i++)if(err[i]&&i<N)rx[i]^=1;
+var syn=c.checks.map(function(ch){var s=0;ch.forEach(function(k){s^=rx[k]});return s});
+var cv=$('cv'),ar=LW+'/'+LH;if(cv.style.aspectRatio!==ar)cv.style.aspectRatio=ar;var g=kursFit(cv,LW,LH);
+var txt=css('--text-primary','#222'),sec=css('--text-secondary','#666'),brd=css('--border-strong','#bbb');
+c.checks.forEach(function(ch,j){ch.forEach(function(k){g.strokeStyle=syn[j]?'#E24B4A':brd;g.lineWidth=syn[j]?2:1.2;g.beginPath();g.moveTo(cxs[j],cy+bh2);g.lineTo(bx[k],by-R);g.stroke()})});
+g.font='13px sans-serif';g.textAlign='center';
+c.checks.forEach(function(ch,j){var ok=!syn[j];g.fillStyle=ok?'#E1F5EE':'#FCEBEB';g.strokeStyle=ok?'#0F6E56':'#A32D2D';g.lineWidth=1.5;g.fillRect(cxs[j]-bw2,cy-bh2,2*bw2,2*bh2);g.strokeRect(cxs[j]-bw2,cy-bh2,2*bw2,2*bh2);
+g.fillStyle=ok?'#085041':'#791F1F';if(nar){g.fillText('Prüfung '+(j+1),cxs[j],cy-3);g.fillText(ok?'⊕ = 0 ✓':'⊕ = 1 ✗',cxs[j],cy+14)}else g.fillText('Prüfung '+(j+1)+(ok?': ⊕ = 0 ✓':': ⊕ = 1 ✗'),cxs[j],cy+5)});
+g.fillStyle=sec;g.font='12px sans-serif';g.fillText('Prüfungen (Summe im XOR muss 0 sein)',LW/2,cy-28);
+for(var i=0;i<N;i++){var isP=i>=c.K,flip=rx[i]!=tx[i];
+g.fillStyle=isP?'#EEEDFE':'#E6F1FB';g.strokeStyle=flip?'#E24B4A':(isP?'#534AB7':'#185FA5');g.lineWidth=flip?3:1.5;
+g.beginPath();g.arc(bx[i],by,R,0,7);g.fill();g.stroke();
+g.fillStyle=isP?'#3C3489':'#0C447C';g.font='17px sans-serif';g.fillText(String(rx[i]),bx[i],by+6);
+g.font='12px sans-serif';g.fillStyle=sec;g.fillText(c.names[i],bx[i],by+38);
+if(flip){g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--text-danger').trim();g.fillText('gekippt',bx[i],by+54+(nar&&stag&&i%2?14:0))}}
+g.fillStyle=sec;g.textAlign='left';g.fillText('Infobits (Fahrbefehl)',bx[0]-20,gy);g.textAlign='right';g.fillText('Prüfbits',bx[N-1]+20,gy);
+var K=c.K;$('rate').textContent=K+' / '+N+' = '+f(K/N,2);
+$('syn').textContent='('+syn.join(', ')+')';
+var nerr=0;for(var i=0;i<N;i++)if(rx[i]!=tx[i])nerr++;
+var s=syn.join(''),d=$('dec');
+if(s.indexOf('1')<0){d.textContent=nerr==0?'Alle Prüfungen erfüllt → Befehl angenommen, korrekt.':'Alle Prüfungen erfüllt → Befehl angenommen, aber FALSCH ('+nerr+' Fehler unbemerkt).';d.style.color=nerr==0?'var(--text-success)':'var(--text-danger)'}
+else if(mode=='par'){d.textContent='Fehler erkannt, aber Ort unbekannt → nicht korrigierbar, Wiederholung anfordern.';d.style.color='var(--text-warning)'}
+else{var idx=-1;for(var i=0;i<N;i++){var p=c.checks.map(function(ch){return ch.indexOf(i)>=0?1:0}).join('');if(p==s)idx=i}
+var y=rx.slice();if(idx>=0)y[idx]^=1;var ok=true;for(var i=0;i<N;i++)if(y[i]!=tx[i])ok=false;
+d.textContent='Muster passt zu Bit '+c.names[idx]+' → umgedreht → '+(ok?'korrekt repariert.':'FALSCH „repariert“ ('+nerr+' Fehler sind zu viele).');d.style.color=ok?'var(--text-success)':'var(--text-danger)'}
+$('mHam').style.borderColor=mode=='ham'?'var(--border-accent)':'';$('mPar').style.borderColor=mode=='par'?'var(--border-accent)':'';
+$('mHam').setAttribute('aria-pressed',mode=='ham');$('mPar').setAttribute('aria-pressed',mode=='par');syncFlip(c,N,rx,tx);
+var rc=+$('rc').value,rr=+$('rr').value;$('rcv').textContent=rc+' Mbit/s';$('rrv').textContent=f(rr,2);
+$('ri').textContent=f(rc*rr,1)+' Mbit/s';$('red').textContent='Redundanz: '+f((1-rr)*100,0)+' % der gesendeten Bits sind Prüfinformation';
+}
+function flipBit(i){err[i]=err[i]?0:1;draw()}
+// Tastatur-Alternative zum Klick auf ein Bit: ein Knopf je Bit, aria-pressed = gekippt
+function syncFlip(c,N,rx,tx){var row=$('flipRow'),bs=row.querySelectorAll('button');
+if(bs.length!==N||row.getAttribute('data-mode')!==mode){for(var j=0;j<bs.length;j++)row.removeChild(bs[j]);row.setAttribute('data-mode',mode);
+for(var i=0;i<N;i++){var b=document.createElement('button');b.type='button';b.textContent=c.names[i];b.style.minWidth='44px';b.onclick=(function(k){return function(){flipBit(k)}})(i);row.appendChild(b)}bs=row.querySelectorAll('button')}
+for(var i=0;i<N;i++){var fl=rx[i]!=tx[i];bs[i].setAttribute('aria-pressed',fl);bs[i].style.borderColor=fl?'#E24B4A':''}}
+$('cv').addEventListener('click',function(e){var r=$('cv').getBoundingClientRect(),sx=LW/r.width,x=(e.clientX-r.left)*sx,y=(e.clientY-r.top)*sx;
+for(var i=0;i<bx.length;i++){if(Math.hypot(x-bx[i],y-by)<hit){flipBit(i);return}}});
+$('mHam').onclick=function(){mode='ham';err=[];draw()};$('mPar').onclick=function(){mode='par';err=[];draw()};
+$('newMsg').onclick=function(){data=[0,0,0,0].map(function(){return Math.random()<0.5?1:0});err=[];draw()};
+$('clr').onclick=function(){err=[];draw()};
+['rc','rr'].forEach(function(i){$(i).addEventListener('input',draw)});
+draw();kursWatch([$('cv')],draw);
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP05 A3 – Coderate, Parität, LDPC<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas ohne feste Pixelgröße (scharf bei jedem DPR, Neuzeichnen per ResizeObserver), Raster unter 600 px einspaltig,
+     Regler-Zeilen umbrechbar, Slider 24 px mit 18-px-Griff, Knöpfe mind. 32 px hoch, Fußzeile; Modell, Zahlen und Texte unverändert. Titel ohne Kürzel;
+     das Glockenkurven-Diagramm behält sein Raster (mind. 560 px) und scrollt auf dem Handy seitlich.
+     Runde 2: Ist das Diagramm breiter als der Bildschirm, steht es anfangs mittig auf dem Messpunkt r und folgt ihm beim Schieben von r.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Glockenkurven-Diagramm ohne Mindestbreite, unter 560 px eigenes Layout (Zeichnung 1:1 in CSS-Pixeln, etwas höher, Glocken-Beschriftung zweizeilig); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Regler mit Label verbunden; negative Werte mit Minuszeichen „−“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harte vs. weiche Entscheidung (LLR)</title>
+<style>
+:root{--text-primary:#222;--text-secondary:#5F5E5A;--text-muted:#888780;--text-success:#3B6D11;--text-danger:#A32D2D;--text-warning:#854F0B;
+--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.28);--border-accent:#378ADD;--surface-1:#F4F3EF;--surface-2:#fff;--radius:8px;--page:#fff}
+:root[data-theme=dark]{--text-primary:#ECEBE6;--text-secondary:#B4B2A9;--text-muted:#888780;--text-success:#97C459;--text-danger:#F09595;--text-warning:#EF9F27;
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.32);--border-accent:#85B7EB;--surface-1:#2C2C2A;--surface-2:#1F1F1E;--page:#1F1F1E}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:var(--text-primary);background:var(--page);line-height:1.5}
+h1{font-size:20px;font-weight:500;margin:0 0 6px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 14px}
+button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-2);color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{accent-color:#7F77DD}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+*{box-sizing:border-box}
+button{min-height:32px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;min-width:0;cursor:pointer}
+input[type=range]:focus{outline:none}
+input[type=range]:focus-visible{outline:2px solid #7F77DD;outline-offset:2px;border-radius:4px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#7F77DD;margin-top:-6px;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#7F77DD;border:0}
+.kurs-scroll{overflow-x:auto}
+.kurs-scroll>canvas{display:block}
+@media (max-width:600px){.kurs-grid{grid-template-columns:1fr!important}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:inherit}
+@media (max-width:480px){.row>:first-child:not(button){flex:1 0 100%}}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>KP05 A2 – Harte vs. weiche Entscheidung (LLR)</h1>
+<p class="hint">Schieb den Empfangswert und vergleiche die Höhe der grünen und orangen Glocke an dieser Stelle; fahr dann den Roboter weg und sieh, wie derselbe Wert an Sicherheit verliert. Unten: Bit 0 wurde dreimal gesendet – die harte Mehrheit irrt, die weiche Summe nicht. „Neu würfeln“ zeigt die Statistik.</p>
+<h2 class="sr-only">Interaktives Modell zur weichen Entscheidung bei BPSK: Empfangswert und Rauschen einstellen, LLR und Wahrscheinlichkeit ablesen, drei Kopien hart und weich kombinieren.</h2>
+<style>
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
+.row label{font-size:13px;color:var(--text-secondary);min-width:230px}
+.row input[type=range]{flex:1 1 140px;min-width:0}
+.row .v{font-size:13px;font-weight:500;min-width:60px;text-align:right}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:.6rem .8rem;min-width:0;overflow-wrap:anywhere}
+.m .l{font-size:12px;color:var(--text-secondary)}
+.m .n{font-size:19px;font-weight:500}
+</style>
+<div style="padding:.5rem 0 0">
+<div class="row"><label for="d">Abstand Roboter–Funkmast</label><input type="range" id="d" min="20" max="300" step="10" value="150"><span class="v" id="dv">150 m</span></div>
+<div class="row"><label>Rauschvarianz am Empfänger (σ²)</label><span style="flex:1"></span><span class="v" id="sv"></span></div>
+<div class="row"><label for="r">Empfangswert (r)</label><input type="range" id="r" min="-2" max="2" step="0.05" value="0.4"><span class="v" id="rv">0,40</span></div>
+</div>
+<div class="kurs-scroll"><canvas id="cv" style="width:100%;aspect-ratio:680/240;height:auto"></canvas></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:4px 0 14px">
+<div class="m"><div class="l">harte Entscheidung</div><div class="n" id="hd">–</div></div>
+<div class="m"><div class="l">Log-Likelihood-Verhältnis (LLR)</div><div class="n" id="llr">–</div></div>
+<div class="m"><div class="l">Sicherheit für dieses Bit</div><div class="n" id="pp">–</div></div>
+</div>
+<div style="border-top:0.5px solid var(--border);padding-top:10px">
+<div style="font-size:14px;font-weight:500;margin-bottom:4px">Redundanz: Bit 0 wurde dreimal gesendet (+1, +1, +1)</div>
+<div class="row"><label for="c1">Empfangswert Kopie 1</label><input type="range" id="c1" min="-2" max="2" step="0.05" value="1.1"><span class="v" id="c1v"></span></div>
+<div class="row"><label for="c2">Empfangswert Kopie 2</label><input type="range" id="c2" min="-2" max="2" step="0.05" value="-0.2"><span class="v" id="c2v"></span></div>
+<div class="row"><label for="c3">Empfangswert Kopie 3</label><input type="range" id="c3" min="-2" max="2" step="0.05" value="-0.1"><span class="v" id="c3v"></span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:8px">
+<div class="m"><div class="l">hart: Mehrheit der drei Einzelbits</div><div class="n" id="maj">–</div></div>
+<div class="m"><div class="l">weich: Summe der drei LLRs</div><div class="n" id="soft">–</div></div>
+</div>
+<div style="margin-top:8px"><button id="rnd">Neu würfeln</button> <span style="font-size:13px;color:var(--text-secondary)" id="stat"></span></div>
+</div>
+<script>
+function kursFit(cv,LW,LH){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,cw=r.width,ch=r.height;if(cw<2){cw=LW;ch=LH}if(ch<2){ch=cw*LH/LW;cv.style.height=ch+'px'}var w=Math.max(1,Math.round(cw*d)),h=Math.max(1,Math.round(ch*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var g=cv.getContext('2d');g.setTransform(w/LW,0,0,h/LH,0,0);g.clearRect(0,0,LW,LH);return g}
+function kursWatch(els,fn){var raf=0,k=function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;fn()})};if(window.ResizeObserver){var ro=new ResizeObserver(k);els.forEach(function(e){ro.observe(e)})}window.addEventListener('resize',k);if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',k)}}
+(function(){
+var $=function(i){return document.getElementById(i)};
+var f=function(x,n){return x.toFixed(n).replace('.',',').replace('-','−')};
+function s2(){var d=+$('d').value;return 0.15*Math.pow(d/60,2)}
+function gauss(){var u=Math.random()||1e-9,v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function css(n,fb){var v=getComputedStyle(document.body).getPropertyValue(n);return (v&&v.trim())||fb}
+function draw(){
+var d=+$('d').value,sg=s2(),r=+$('r').value;
+$('dv').textContent=d+' m';$('sv').textContent=f(sg,2);$('rv').textContent=f(r,2);
+var cv=$('cv'),cw=cv.clientWidth,nar=cw>1&&cw<560,W=nar?cw:680,H=nar?260:240;
+var ar=W+'/'+H;if(cv.style.aspectRatio!==ar)cv.style.aspectRatio=ar;var c=kursFit(cv,W,H);
+var x0=40,x1=W-20,yb=nar?205:185;
+var X=function(v){return x0+(v+2.5)/5*(x1-x0)};
+var pdf=function(v,m){return Math.exp(-(v-m)*(v-m)/(2*sg))/Math.sqrt(2*Math.PI*sg)};
+var pk=pdf(1,1),Y=function(p){return yb-p/pk*135};
+c.clearRect(0,0,W,H);
+var txt=css('--text-secondary','#666'),brd=css('--border-strong','#bbb');
+c.strokeStyle=brd;c.lineWidth=1;c.beginPath();c.moveTo(x0,yb);c.lineTo(x1,yb);c.stroke();
+c.fillStyle=txt;c.font='12px sans-serif';c.textAlign='center';
+[-2,-1,0,1,2].forEach(function(t){c.beginPath();c.moveTo(X(t),yb);c.lineTo(X(t),yb+5);c.stroke();c.fillText(String(t).replace('-','−'),X(t),yb+19)});
+c.textAlign='right';c.fillText('Empfangswert (r)',x1,yb+38);c.textAlign='center';
+c.setLineDash([4,4]);c.beginPath();c.moveTo(X(0),40);c.lineTo(X(0),yb);c.stroke();c.setLineDash([]);
+c.fillText('harte Schwelle',X(0),32);
+function curve(m,col){c.strokeStyle=col;c.lineWidth=2;c.beginPath();for(var i=0;i<=200;i++){var v=-2.5+5*i/200;if(i)c.lineTo(X(v),Y(pdf(v,m)));else c.moveTo(X(v),Y(pdf(v,m)))}c.stroke()}
+curve(1,'#1D9E75');curve(-1,'#D85A30');
+if(nar){c.fillStyle='#1D9E75';c.fillText('Bit 0 gesendet',X(1),Y(pk)-22);c.fillText('(+1)',X(1),Y(pk)-8);
+c.fillStyle='#D85A30';c.fillText('Bit 1 gesendet',X(-1),Y(pk)-22);c.fillText('(−1)',X(-1),Y(pk)-8)}else{
+c.fillStyle='#1D9E75';c.fillText('Bit 0 gesendet (+1)',X(1),Y(pk)-8);
+c.fillStyle='#D85A30';c.fillText('Bit 1 gesendet (−1)',X(-1),Y(pk)-8)}
+var a=pdf(r,1),b=pdf(r,-1);
+c.strokeStyle=css('--text-primary','#222');c.lineWidth=1.5;c.beginPath();c.moveTo(X(r),Math.min(Y(a),Y(b))-4);c.lineTo(X(r),yb);c.stroke();
+c.fillStyle='#1D9E75';c.beginPath();c.arc(X(r),Y(a),5,0,7);c.fill();
+c.fillStyle='#D85A30';c.beginPath();c.arc(X(r),Y(b),5,0,7);c.fill();
+var L=2*r/sg,P0=1/(1+Math.exp(-L));
+$('hd').textContent='Bit '+(r>=0?0:1);
+$('llr').textContent=(L>=0?'+':'−')+f(Math.abs(L),2);
+$('pp').textContent=(L>=0?f(P0*100,1)+' % für Bit 0':f((1-P0)*100,1)+' % für Bit 1');
+var cs=[+$('c1').value,+$('c2').value,+$('c3').value];
+cs.forEach(function(v,k){$('c'+(k+1)+'v').textContent=f(v,2)});
+var nz=cs.filter(function(v){return v>=0}).length;
+$('maj').textContent=nz>=2?'Bit 0 ✓':'Bit 1 ✗';$('maj').style.color=nz>=2?'var(--text-success)':'var(--text-danger)';
+var Ls=(cs[0]+cs[1]+cs[2])*2/sg;
+$('soft').textContent=(Ls>=0?'+':'−')+f(Math.abs(Ls),2)+(Ls>=0?' → Bit 0 ✓':' → Bit 1 ✗');$('soft').style.color=Ls>=0?'var(--text-success)':'var(--text-danger)';
+}
+$('rnd').addEventListener('click',function(){var sd=Math.sqrt(s2()),h=0,w=0;for(var t=0;t<2000;t++){var v=[1+sd*gauss(),1+sd*gauss(),1+sd*gauss()];if(v.filter(function(x){return x>=0}).length<2)h++;if(v[0]+v[1]+v[2]<0)w++}
+['c1','c2','c3'].forEach(function(i){$(i).value=Math.max(-2,Math.min(2,1+sd*gauss()))});
+$('stat').textContent='bei diesem Rauschen, 2000 Versuche: hart '+f(h/20,1)+' % falsch, weich '+f(w/20,1)+' % falsch';draw()});
+['d','r','c1','c2','c3'].forEach(function(i){$(i).addEventListener('input',draw)});
+function seeR(center){var sc=$('cv').parentNode,vw=sc.clientWidth,cw=$('cv').clientWidth;if(cw<=vw+1)return;
+var x=(40+(+$('r').value+2.5)/5*620)*cw/680,m=40;
+if(center)sc.scrollLeft=x-vw/2;else if(x<sc.scrollLeft+m)sc.scrollLeft=x-m;else if(x>sc.scrollLeft+vw-m)sc.scrollLeft=x-vw+m}
+$('r').addEventListener('input',function(){seeR(false)});
+var lastW=-1;function onSize(){draw();var w=$('cv').parentNode.clientWidth;if(w!==lastW){lastW=w;seeR(true)}}
+onSize();kursWatch([$('cv')],onSize);
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP05 A2 – Weiche Entscheidung (LLR)<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

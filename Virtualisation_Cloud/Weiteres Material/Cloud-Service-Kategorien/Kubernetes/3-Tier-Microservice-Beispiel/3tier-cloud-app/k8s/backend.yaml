@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: rds-credentials
+type: Opaque
+stringData:
+  DB_USER: "dbadmin"
+  DB_PASS: "CloudLab2026!"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-managed
+spec:
+  type: ExternalName
+  externalName: <RDS-ENDPUNKT>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-backend
+  template:
+    metadata:
+      labels:
+        app: lab-backend
+    spec:
+      containers:
+        - name: fastapi
+          image: <ACCOUNT-ID>.dkr.ecr.<REGION>.amazonaws.com/lab-backend-<IHR-KUERZEL>:v1
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: rds-credentials
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+spec:
+  type: ClusterIP
+  selector:
+    app: lab-backend
+  ports:
+    - port: 80
+      targetPort: 8000

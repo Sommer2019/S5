@@ -1,0 +1,42 @@
+<?php
+// URL aus Bausteinen zusammensetzen
+$ip_base = "169.254";
+$ip_end  = "169.254";
+$meta_url = "http://{$ip_base}.{$ip_end}/latest";
+
+// 1. IMDSv2 Token abrufen
+$ch = curl_init("{$meta_url}/api/token");
+curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "PUT");
+curl_setopt($ch, CURLOPT_HTTPHEADER, ["X-aws-ec2-metadata-token-ttl-seconds: 21600"]);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+$token = curl_exec($ch);
+curl_close($ch);
+
+// Hilfsfunktion zum Abrufen der Metadaten mit Token
+function getMetadata($url, $token) {
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ["X-aws-ec2-metadata-token: {$token}"]);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+    $result = curl_exec($ch);
+    curl_close($ch);
+    return $result ?: "Unbekannt";
+}
+
+// 2. Instance-ID und Availability Zone auslesen
+$instance_id = getMetadata("{$meta_url}/meta-data/instance-id", $token);
+$az          = getMetadata("{$meta_url}/meta-data/placement/availability-zone", $token);
+?>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>AWS Elastic Beanstalk Info</title>
+</head>
+<body>
+    <h1>Hallo aus der AWS Cloud (via Elastic Beanstalk)!</h1>
+    <p><b>Server (Instance-ID):</b> <?= htmlspecialchars($instance_id) ?></p>
+    <p><b>Rechenzentrum (AZ):</b> <?= htmlspecialchars($az) ?></p>
+</body>
+</html>

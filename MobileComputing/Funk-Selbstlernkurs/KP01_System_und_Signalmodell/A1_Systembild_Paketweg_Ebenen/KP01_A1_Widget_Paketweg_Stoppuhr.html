@@ -1,0 +1,295 @@
+<!doctype html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas rendert in CSS-Breite × devicePixelRatio (ResizeObserver, rAF-entprellt), Zeichnung bleibt in 900-px-Logik;
+     auf schmalen Fenstern liegen die Zeichnungen in einem horizontal scrollbaren Container (min-width 640 px) statt unleserlich zu schrumpfen.
+     Tabelle in eigenem Scrollbereich, Slider 24 px / Griff 18 px, Knöpfe min. 32 px, Fußzeile ergänzt.
+     Dunkelmodus 2026-11-28: Farben als CSS-Variablen (hell unverändert, dunkel per prefers-color-scheme), Canvas liest sie beim Zeichnen und zeichnet beim Wechsel neu.
+     Modell, Zahlen und Texte unverändert.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnungen ohne Mindestbreite, unter 640 px Canvas-Breite eigenes Layout (Stationen untereinander, Paket läuft senkrecht; Legende der Balken umbrechend); kein Seitwärts-Scrollen mehr.
+     Korrektur 2026-11-29: Szene folgt dem Regler auch während der Animation sofort (Animation zeichnet mit dem aktuellen Modell statt mit dem beim Start).
+     Review 2026-11-29: Warten an der Antenne 0,95 + 0,35 ms je Kamera (Normalfall 20,0 ms wie Notizen); aria-pressed an Richtungs- und Wandknopf.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“; Datei hieß KP01_A1_Widget.html. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Paketweg mit Stoppuhr</title>
+<style>
+:root{color-scheme:light dark;--text:#1c1b22;--bg:#fff;--accent:#5b4bc4;--hint:#555;--muted:#777;--track:#dcd9ee;--btn-border:#b9b2ec;--btn-bg:#f4f2fd;--on-bg:#5b4bc4;--on-fg:#fff;--frame:#e3e0f5;--grid-line:#ddd;--th-bg:#f4f2fd;--hot-bg:#fac775;--hot-fg:#412402;--ok:#2f7d32;--bad:#c9413b;
+ --c-bg:#f7f8f4;--c-air:#fdeee8;--c-air-fg:#993c1d;--c-wire:#e7f5ef;--c-wire-fg:#0f6e56;--c-robot:#f5c4b3;--c-wheel:#666;--c-wall:#9a9890;--c-wall-fg:#444;--c-cam:#d4537e;--c-cam-fg:#993556;
+ --c-lo:#1d9e75;--c-mid:#ba7517;--c-box:#c9eee0;--c-label:#1c1b22;--c-sub:#666;--c-text:#555;--c-axis:#333}
+:root[data-theme=dark]{--text:#ecebe6;--bg:#1f1e1d;--accent:#a89ff0;--hint:#b4b2a9;--muted:#9c9a92;--track:#4a4660;--btn-border:#5a5390;--btn-bg:#2c2a3a;--on-bg:#a89ff0;--on-fg:#1c1b22;--frame:#3d3a4a;--grid-line:#46443f;--th-bg:#2c2a3a;--hot-bg:#8a6416;--hot-fg:#fff3d6;--ok:#6cc070;--bad:#f07a72;
+ --c-bg:#262523;--c-air:#3a2a24;--c-air-fg:#f0a080;--c-wire:#1f3530;--c-wire-fg:#6fd3b4;--c-robot:#5c3426;--c-wheel:#a09e96;--c-wall:#7a7870;--c-wall-fg:#c8c6be;--c-cam:#e8789e;--c-cam-fg:#f08cb0;
+ --c-lo:#3cc896;--c-mid:#e0a040;--c-box:#1d4a3e;--c-label:#ecebe6;--c-sub:#a09e96;--c-text:#b4b2a9;--c-axis:#d8d6cf}
+*{box-sizing:border-box}
+body{box-sizing:content-box;font-family:"Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);max-width:940px;margin:0 auto;padding:16px}
+h1{font-size:20px;color:var(--accent);margin:4px 0 4px}
+p.hint{font-size:14px;color:var(--hint);margin:0 0 12px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px;margin:8px 0 12px;font-size:14px}
+.ctl label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ctl .v{font-weight:600;color:var(--accent)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;padding:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);border:0;margin-top:-6px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
+button{font:inherit;font-size:13px;min-height:32px;padding:6px 12px;border-radius:8px;border:1px solid var(--btn-border);background:var(--btn-bg);color:var(--text);cursor:pointer}
+button.on{background:var(--on-bg);color:var(--on-fg);border-color:var(--on-bg)}
+.cv{overflow-x:auto;margin:6px 0}
+canvas{display:block;width:100%;max-width:900px;height:auto;border:1px solid var(--frame);border-radius:10px}
+#verdict{font-size:16px;font-weight:600;margin:8px 0 4px}
+#explain{font-size:14px;line-height:1.6;margin:0 0 10px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}
+td,th{border:1px solid var(--grid-line);padding:5px 6px;text-align:center}
+th{background:var(--th-bg);font-weight:600}
+td.l{text-align:left;font-weight:600}
+td.hot{background:var(--hot-bg);color:var(--hot-fg);font-weight:600}
+td.big{outline:2px solid var(--bad);outline-offset:-2px}
+.small{font-size:12px;color:var(--muted);margin-top:6px}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--frame);font-size:13px;color:var(--muted)}
+.kurs-foot a{color:var(--accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>Paketweg mit Stoppuhr</h1>
+<p class="hint">Der Roboter meldet ein Hindernis an den Server, der Server schickt „Stopp“ zurück. Stell die Lage auf dem Campus ein und schau, wo die Zeit verloren geht und auf welcher Ebene die Ursache sitzt.</p>
+
+<div class="btns" id="dirBtns">
+ <button data-d="up" class="on" aria-pressed="true">Nur Hinweg (Meldung zum Server)</button>
+ <button data-d="rt" aria-pressed="false">Hin und zurück (Meldung + Stopp)</button>
+</div>
+<div class="ctl">
+ <label>Kameras, die gleichzeitig Video senden: <span class="v" id="vCam"></span><input id="cam" type="range" min="0" max="40" value="3"></label>
+ <label>Auslastung der Glasfaser: <span class="v" id="vGf"></span><input id="gf" type="range" min="0" max="90" value="0" step="5"></label>
+ <label>Bearbeitungszeit am Server: <span class="v" id="vSrv"></span><input id="srv" type="range" min="2" max="30" value="8"></label>
+ <label>Frist für den Roboter: <span class="v" id="vFr"></span><input id="fr" type="range" min="10" max="60" value="25"></label>
+</div>
+<div class="btns"><button id="wall" aria-pressed="false">Betonwand zwischen Roboter und Antenne: aus</button><button id="replay">Nochmal abspielen</button></div>
+
+<div class="cv"><canvas id="scene"></canvas></div>
+<div class="cv"><canvas id="bar"></canvas></div>
+<div id="verdict"></div>
+<div id="explain"></div>
+
+<div class="tw"><table>
+<thead><tr><th style="text-align:left">Ebene</th><th>Roboter</th><th>Antenne</th><th>Glasfaser</th><th>Kernnetz</th><th>Server</th></tr></thead>
+<tbody>
+<tr><td class="l">Anwendung</td><td id="c0_0">erzeugt / nutzt</td><td id="c0_1"></td><td id="c0_2"></td><td id="c0_3"></td><td id="c0_4">wertet aus</td></tr>
+<tr><td class="l">IP / Transport</td><td id="c1_0">adressiert</td><td id="c1_1"></td><td id="c1_2">leitet weiter</td><td id="c1_3">Anker</td><td id="c1_4">empfängt</td></tr>
+<tr><td class="l">RAN-Protokolle</td><td id="c2_0">wartet auf Slot</td><td id="c2_1">verteilt Slots</td><td id="c2_2"></td><td id="c2_3"></td><td id="c2_4"></td></tr>
+<tr><td class="l">Basisband</td><td id="c3_0">moduliert</td><td id="c3_1">demoduliert</td><td id="c3_2"></td><td id="c3_3"></td><td id="c3_4"></td></tr>
+<tr><td class="l">HF und Kanal</td><td id="c4_0">sendet</td><td id="c4_1">empfängt</td><td id="c4_2"></td><td id="c4_3"></td><td id="c4_4"></td></tr>
+</tbody></table></div>
+<div class="small">Gelb = hier sitzt eine Störung. Roter Rahmen = größter Zeitanteil. Zahlen sind Lehrwerte, keine Messung. Kameras belasten vor allem den Uplink; im Downlink wartet der Stopp-Befehl kürzer.</div>
+
+<script>
+// Canvas: logische Zeichenfläche w×h, Pixelgröße aus CSS-Breite × devicePixelRatio; Neuzeichnen bei Größenänderung.
+// Schmal (Canvas unter 640 px): nar(cw,x) liefert ein eigenes Layout {w,h} mit w = CSS-Breite (Schrift in echten px), x.N = true.
+function setup(c,w,h,nar){var x=c.getContext('2d');x.W=w;x.H=h;x.N=false;
+ x.fit=function(){var d=window.devicePixelRatio||1,cw=c.getBoundingClientRect().width||w,L=nar&&cw<640?nar(cw,x):null;x.N=!!L;x.W=L?L.w:w;x.H=L?L.h:h;c.style.aspectRatio=x.W+' / '+x.H;
+  var s=cw/x.W,pw=Math.round(cw*d),ph=Math.round(cw*x.H/x.W*d);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}x.setTransform(d*s,0,0,d*s,0,0);return x;};
+ return x.fit();}
+function watch(c,x,redraw){var pend=false;function go(){pend=false;x.fit();redraw();}function req(){if(!pend){pend=true;requestAnimationFrame(go);}}
+ if(window.ResizeObserver){new ResizeObserver(req).observe(c);}else{window.addEventListener('resize',req);}}
+// Schmal: Stationen untereinander (NY = Höhe von Roboter, Antenne, Glasfaser, Kernnetz, Server), Legende der Balken umbrechend
+var NY=[104,212,346,480,570],LEG=['Funk','Warten an der Antenne','Verarbeitung im RAN','Leitung zum Kernnetz','Server'];
+function legRows(x,W){x.font='12px Segoe UI, sans-serif';var lx=12,ly=98,out=[];LEG.forEach(function(t){var tw=x.measureText(t).width;if(lx>12&&lx+tw+14>W-8){lx=12;ly+=18;}out.push([lx,ly]);lx+=tw+34;});return out;}
+var sc=setup(document.getElementById('scene'),900,250,function(cw){return {w:cw,h:624};}),
+    bc=setup(document.getElementById('bar'),900,120,function(cw,x){var r=legRows(x,cw);return {w:cw,h:r[r.length-1][1]+12};});
+var st={dir:'up',wall:false},last=null;
+var X=[90,300,470,640,810];
+function f1(v){return v.toFixed(1).replace('.',',');}
+// Farben aus den CSS-Variablen (hell/dunkel), zur Zeichenzeit gelesen
+var RS=getComputedStyle(document.documentElement);function K(n){return RS.getPropertyValue('--'+n).trim();}
+function model(){
+ var n=+cam.value,u=+gf.value/100,s=+srv.value;
+ var funk=st.wall?6:0.5, waitUL=0.95+0.35*n, waitDL=1+0.03*n, ran=1.5, line=6+2/(1-u);
+ var seg=[{n:'Funk',v:funk,c:'#f0997b',st:[0,1]},{n:'Warten an der Antenne',v:waitUL,c:'#ed93b1',st:[1,1]},{n:'Verarbeitung im RAN',v:ran,c:'#afa9ec',st:[1,1]},{n:'Leitung zum Kernnetz',v:line,c:'#5dcaa5',st:[1,3]},{n:'Server',v:s,c:'#85b7eb',st:[4,4]}];
+ if(st.dir==='rt'){seg.push({n:'Leitung zurück',v:line,c:'#5dcaa5',st:[3,1]},{n:'RAN zurück',v:ran,c:'#afa9ec',st:[1,1]},{n:'Warten (Downlink)',v:waitDL,c:'#ed93b1',st:[1,1]},{n:'Funk zurück',v:funk,c:'#f0997b',st:[1,0]});}
+ return {seg:seg,n:n,u:u,s:s};
+}
+function drawScene(m,pos){
+ last={m:m,pos:pos};
+ if(sc.N){drawSceneN(m,pos);return;}
+ var x=sc;x.clearRect(0,0,900,250);
+ x.fillStyle=K('c-bg');x.fillRect(0,0,900,250);
+ x.font='13px Segoe UI, sans-serif';x.textAlign='center';
+ // Funkzone
+ x.fillStyle=K('c-air');x.fillRect(40,40,300,140);x.fillStyle=K('c-air-fg');x.fillText('Funk (Luft)',195,58);
+ x.fillStyle=K('c-wire');x.fillRect(360,40,500,140);x.fillStyle=K('c-wire-fg');x.fillText('Leitungen und Rechner',610,58);
+ // Roboter
+ x.fillStyle=K('c-robot');x.strokeStyle=K('c-air-fg');x.fillRect(70,95,40,30);x.strokeRect(70,95,40,30);x.fillRect(78,80,24,15);x.strokeRect(78,80,24,15);
+ x.fillStyle=K('c-wheel');x.beginPath();x.arc(78,130,6,0,7);x.arc(102,130,6,0,7);x.fill();
+ // Wand
+ if(st.wall){x.fillStyle=K('c-wall');x.fillRect(190,70,16,90);x.fillStyle=K('c-wall-fg');x.fillText('Wand',198,175);}
+ // Antenne
+ x.strokeStyle=K('c-air-fg');x.lineWidth=2.5;x.beginPath();x.moveTo(285,150);x.lineTo(300,85);x.lineTo(315,150);x.stroke();x.lineWidth=1;
+ x.fillStyle=K('c-robot');x.fillRect(293,68,14,22);x.strokeRect(293,68,14,22);
+ // Kameras
+ x.fillStyle=K('c-cam');for(var i=0;i<Math.min(m.n,40);i++){var cx=230+(i%10)*9, cy=150+Math.floor(i/10)*8; x.fillRect(cx,cy,6,5);}
+ if(m.n>0){x.fillStyle=K('c-cam-fg');x.fillText(m.n+' Kameras',275,198);}
+ // Glasfaser
+ var load=m.u; x.strokeStyle=load>0.6?K('bad'):(load>0.3?K('c-mid'):K('c-lo'));x.lineWidth=4+load*8;
+ x.beginPath();x.moveTo(318,110);x.lineTo(612,110);x.stroke();x.lineWidth=1;
+ x.fillStyle=K('c-wire-fg');x.fillText('Glasfaser '+Math.round(load*100)+' % ausgelastet',470,98);
+ // Kernnetz
+ x.fillStyle=K('c-box');x.strokeStyle=K('c-wire-fg');x.fillRect(620,78,40,64);x.strokeRect(620,78,40,64);
+ for(var k=0;k<3;k++){x.beginPath();x.moveTo(626,94+k*16);x.lineTo(654,94+k*16);x.stroke();}
+ x.strokeStyle=K('c-lo');x.lineWidth=4;x.beginPath();x.moveTo(662,110);x.lineTo(780,110);x.stroke();x.lineWidth=1;
+ // Server
+ x.fillStyle=K('c-box');x.strokeStyle=K('c-wire-fg');x.fillRect(782,86,56,38);x.strokeRect(782,86,56,38);
+ x.beginPath();x.moveTo(810,124);x.lineTo(810,134);x.moveTo(796,136);x.lineTo(824,136);x.stroke();
+ if(m.s>15){x.fillStyle=K('bad');x.fillText('überlastet',810,80);}
+ var lab=['Roboter','Antenne','Glasfaser','Kernnetz','Server'],sub=['Endgerät (UE)','RAN','Transport','Core','Datennetz'];
+ x.font='600 13px Segoe UI, sans-serif';x.fillStyle=K('c-label');
+ var lx=[90,300,470,640,810];for(var j=0;j<5;j++){x.fillText(lab[j],lx[j],220);}
+ x.font='12px Segoe UI, sans-serif';x.fillStyle=K('c-sub');for(j=0;j<5;j++){x.fillText(sub[j],lx[j],236);}
+ // Paket
+ x.fillStyle='#ef9f27';x.strokeStyle='#854f0b';x.beginPath();x.arc(pos.x,pos.y,8,0,7);x.fill();x.stroke();
+ x.font='600 15px Segoe UI, sans-serif';x.fillStyle=K('accent');x.textAlign='left';x.fillText('Stoppuhr: '+f1(pos.t)+' ms',40,26);
+ x.textAlign='right';x.fillStyle=K('c-text');x.font='13px Segoe UI, sans-serif';x.fillText(st.dir==='up'?'Uplink: Roboter → Server':'Uplink hin, Downlink zurück',860,26);
+}
+// Schmales Layout: dieselben Bauteile, untereinander (Symbole links bei cx, Beschriftung rechts ab lx); Paket läuft senkrecht
+function drawSceneN(m,pos){
+ var x=sc,W=x.W,H=x.H,cx=50,lx=100,j;
+ x.clearRect(0,0,W,H);x.fillStyle=K('c-bg');x.fillRect(0,0,W,H);
+ x.fillStyle=K('c-air');x.fillRect(8,56,W-16,244);x.fillStyle=K('c-wire');x.fillRect(8,306,W-16,H-314);
+ x.font='13px Segoe UI, sans-serif';x.textAlign='right';x.fillStyle=K('c-air-fg');x.fillText('Funk (Luft)',W-16,74);x.fillStyle=K('c-wire-fg');x.fillText('Leitungen und Rechner',W-16,324);
+ x.textAlign='left';
+ // Roboter
+ x.save();x.translate(cx-90,NY[0]-110);x.fillStyle=K('c-robot');x.strokeStyle=K('c-air-fg');x.fillRect(70,95,40,30);x.strokeRect(70,95,40,30);x.fillRect(78,80,24,15);x.strokeRect(78,80,24,15);
+ x.fillStyle=K('c-wheel');x.beginPath();x.arc(78,130,6,0,7);x.arc(102,130,6,0,7);x.fill();x.restore();
+ // Wand
+ if(st.wall){x.fillStyle=K('c-wall');x.fillRect(cx-32,144,64,16);x.fillStyle=K('c-wall-fg');x.fillText('Wand',lx,157);}
+ // Antenne
+ x.save();x.translate(cx-300,NY[1]-110);x.strokeStyle=K('c-air-fg');x.lineWidth=2.5;x.beginPath();x.moveTo(285,150);x.lineTo(300,85);x.lineTo(315,150);x.stroke();x.lineWidth=1;
+ x.fillStyle=K('c-robot');x.fillRect(293,68,14,22);x.strokeRect(293,68,14,22);x.restore();
+ // Kameras
+ x.fillStyle=K('c-cam');for(var i=0;i<Math.min(m.n,40);i++){x.fillRect(lx+(i%10)*9,NY[1]+26+Math.floor(i/10)*8,6,5);}
+ if(m.n>0){x.fillStyle=K('c-cam-fg');x.fillText(m.n+' Kameras',lx,NY[1]+80);}
+ // Glasfaser
+ var load=m.u;x.strokeStyle=load>0.6?K('bad'):(load>0.3?K('c-mid'):K('c-lo'));x.lineWidth=4+load*8;
+ x.beginPath();x.moveTo(cx,NY[1]+42);x.lineTo(cx,NY[3]-34);x.stroke();x.lineWidth=1;
+ x.fillStyle=K('c-wire-fg');x.fillText('Glasfaser '+Math.round(load*100)+' % ausgelastet',lx,NY[2]+30);
+ // Kernnetz
+ x.save();x.translate(cx-640,NY[3]-110);x.fillStyle=K('c-box');x.strokeStyle=K('c-wire-fg');x.fillRect(620,78,40,64);x.strokeRect(620,78,40,64);
+ for(var k=0;k<3;k++){x.beginPath();x.moveTo(626,94+k*16);x.lineTo(654,94+k*16);x.stroke();}x.restore();
+ x.strokeStyle=K('c-lo');x.lineWidth=4;x.beginPath();x.moveTo(cx,NY[3]+34);x.lineTo(cx,NY[4]-26);x.stroke();x.lineWidth=1;
+ // Server
+ x.save();x.translate(cx-810,NY[4]-110);x.fillStyle=K('c-box');x.strokeStyle=K('c-wire-fg');x.fillRect(782,86,56,38);x.strokeRect(782,86,56,38);
+ x.beginPath();x.moveTo(810,124);x.lineTo(810,134);x.moveTo(796,136);x.lineTo(824,136);x.stroke();x.restore();
+ if(m.s>15){x.fillStyle=K('bad');x.fillText('überlastet',lx,NY[4]+30);}
+ var lab=['Roboter','Antenne','Glasfaser','Kernnetz','Server'],sub=['Endgerät (UE)','RAN','Transport','Core','Datennetz'];
+ x.font='600 13px Segoe UI, sans-serif';x.fillStyle=K('c-label');for(j=0;j<5;j++){x.fillText(lab[j],lx,NY[j]-4);}
+ x.font='12px Segoe UI, sans-serif';x.fillStyle=K('c-sub');for(j=0;j<5;j++){x.fillText(sub[j],lx,NY[j]+12);}
+ // Paket: pos.k = Stationsnummer (0 … 4, gebrochen)
+ var kk=Math.max(0,Math.min(4,pos.k)),i0=Math.min(3,Math.floor(kk)),py=NY[i0]+(NY[i0+1]-NY[i0])*(kk-i0);
+ x.fillStyle='#ef9f27';x.strokeStyle='#854f0b';x.beginPath();x.arc(cx,py,8,0,7);x.fill();x.stroke();
+ x.font='600 15px Segoe UI, sans-serif';x.fillStyle=K('accent');x.fillText('Stoppuhr: '+f1(pos.t)+' ms',12,24);
+ x.fillStyle=K('c-text');x.font='13px Segoe UI, sans-serif';x.fillText(st.dir==='up'?'Uplink: Roboter → Server':'Uplink hin, Downlink zurück',12,44);
+}
+function drawBar(m){
+ var x=bc,tot=0;m.seg.forEach(function(s){tot+=s.v;});
+ var fr=+document.getElementById('fr').value, max=Math.max(tot,fr)*1.08, W=x.N?x.W-24:840, x0=x.N?12:30;
+ x.clearRect(0,0,x.W,x.H);x.font='12px Segoe UI, sans-serif';
+ var cur=x0,big=0;m.seg.forEach(function(s,i){if(s.v>m.seg[big].v)big=i;});
+ m.seg.forEach(function(s,i){var w=s.v/max*W;x.fillStyle=s.c;x.fillRect(cur,20,w,34);if(i===big){x.strokeStyle=K('bad');x.lineWidth=2;x.strokeRect(cur+1,21,w-2,32);x.lineWidth=1;}cur+=w;});
+ var fx=x0+fr/max*W;x.strokeStyle=K('bad');x.setLineDash([5,4]);x.beginPath();x.moveTo(fx,10);x.lineTo(fx,64);x.stroke();x.setLineDash([]);
+ x.fillStyle=K('bad');x.textAlign='center';var ft='Frist '+fr+' ms',fw=x.measureText(ft).width/2;x.fillText(ft,x.N?Math.max(x0+fw,Math.min(x.W-4-fw,fx)):fx,76);
+ x.fillStyle=K('c-axis');x.textAlign='left';x.fillText('0 ms',x0,76);
+ // Legende
+ var lx=x0,ly=98,seen={};m.seg.forEach(function(s){var key={'Funk zurück':'Funk','RAN zurück':'Verarbeitung im RAN','Leitung zurück':'Leitung zum Kernnetz','Warten (Downlink)':'Warten an der Antenne'}[s.n]||s.n;if(seen[key])return;seen[key]=1;if(x.N&&lx>x0&&lx+x.measureText(key).width+14>x.W-8){lx=x0;ly+=18;}x.fillStyle=s.c;x.fillRect(lx,ly-9,10,10);x.fillStyle=K('c-axis');var t=key;x.fillText(t,lx+14,ly);lx+=x.measureText(t).width+34;});
+ return {tot:tot,fr:fr,big:m.seg[big]};
+}
+function cells(m,r){
+ for(var a=0;a<5;a++)for(var b=0;b<5;b++){var c=document.getElementById('c'+a+'_'+b);c.classList.remove('hot');c.classList.remove('big');}
+ if(st.wall){hot(4,0);hot(4,1);}
+ if(m.n>=15){hot(2,1);}
+ if(m.u>=0.5){hot(1,2);}
+ if(m.s>15){hot(0,4);}
+ var bigmap={'Funk':[4,1],'Funk zurück':[4,1],'Warten an der Antenne':[2,1],'Warten (Downlink)':[2,1],'Verarbeitung im RAN':[2,1],'RAN zurück':[2,1],'Leitung zum Kernnetz':[1,2],'Leitung zurück':[1,2],'Server':[0,4]};
+ var p=bigmap[r.big.n];document.getElementById('c'+p[0]+'_'+p[1]).classList.add('big');
+ function hot(a,b){document.getElementById('c'+a+'_'+b).classList.add('hot');}
+}
+function explain(m,r){
+ var t=[];
+ if(st.wall)t.push('Hinter der Wand ist das Signal schwach: Pakete müssen wiederholt werden, der Funk dauert 6 statt 0,5 ms (HF und Kanal).');
+ if(m.n>=15)t.push((st.wall?'Dazu wartet sein Paket auf einen Slot, weil ':'Das Signal des Roboters ist gut, trotzdem wartet sein Paket auf einen Slot, weil ')+m.n+' Kameras dieselben Funkressourcen wollen (RAN-Protokolle). Signalstärke ist nicht gleich zugeteilte Ressourcen.');
+ if(m.u>=0.5)t.push('Die Glasfaser ist '+Math.round(m.u*100)+' % ausgelastet, Pakete stehen in der Warteschlange (IP / Transport). Bessere Funktechnik würde hier nichts bringen.');
+ if(m.s>15)t.push('Der Server braucht '+m.s+' ms. Das Netz ist unschuldig, die Ursache liegt in der Anwendung.');
+ if(!t.length)t.push('Normalfall: Der Funk ist mit 0,5 ms der kleinste Anteil. Die meiste Zeit vergeht in Leitung und Server. Ende-zu-Ende zählt der ganze Weg.');
+ if(st.dir==='rt')t.push('Die Reaktionszeit ist Hinweg + Server + Rückweg (später RTT genannt): Jede Störung auf dem Weg kann doppelt bremsen.');
+ document.getElementById('explain').textContent=t.join(' ');
+ var v=document.getElementById('verdict');v.textContent='Gesamt: '+f1(r.tot)+' ms – '+(r.tot<=r.fr?'Frist eingehalten':'Frist verpasst, der Roboter bremst zu spät')+' (größter Anteil: '+r.big.n+')';
+ v.style.color=r.tot<=r.fr?'var(--ok)':'var(--bad)';
+}
+var raf=null,live=null;// live = aktuelles Modell (Regler); die laufende Animation zeichnet die Szene damit
+function animate(m){
+ if(raf)cancelAnimationFrame(raf);
+ var tot=0;m.seg.forEach(function(s){tot+=s.v;});var t0=null,speed=45;
+ function posAt(t){var acc=0;for(var i=0;i<m.seg.length;i++){var s=m.seg[i];if(t<=acc+s.v||i===m.seg.length-1){var r=s.v?Math.min((t-acc)/s.v,1):1;var a=X[s.st[0]],b=X[s.st[1]];return {x:a+(b-a)*r,y:110,k:s.st[0]+(s.st[1]-s.st[0])*r};}acc+=s.v;}return {x:X[0],y:110,k:0};}
+ function step(ts){if(!t0)t0=ts;var t=Math.min((ts-t0)/speed,tot);var p=posAt(t);p.t=t;drawScene(live||m,p);if(t<tot)raf=requestAnimationFrame(step);else raf=null;}
+ raf=requestAnimationFrame(step);
+}
+function update(anim){
+ vCam.textContent=cam.value;vGf.textContent=gf.value+' %';vSrv.textContent=srv.value+' ms';vFr.textContent=fr.value+' ms';
+ var m=model(),r=drawBar(m);cells(m,r);explain(m,r);live=m;
+ if(anim)animate(m);else if(raf){drawScene(m,last.pos);}else{var tot=r.tot;drawScene(m,{x:st.dir==='up'?X[4]:X[0],y:110,k:st.dir==='up'?4:0,t:tot});}
+}
+var cam=document.getElementById('cam'),gf=document.getElementById('gf'),srv=document.getElementById('srv'),fr=document.getElementById('fr');
+var vCam=document.getElementById('vCam'),vGf=document.getElementById('vGf'),vSrv=document.getElementById('vSrv'),vFr=document.getElementById('vFr');
+[cam,gf,srv,fr].forEach(function(e){e.addEventListener('input',function(){update(false);});e.addEventListener('change',function(){update(true);});});
+document.getElementById('wall').addEventListener('click',function(){st.wall=!st.wall;this.textContent='Betonwand zwischen Roboter und Antenne: '+(st.wall?'an':'aus');this.classList.toggle('on',st.wall);this.setAttribute('aria-pressed',st.wall);update(true);});
+document.getElementById('replay').addEventListener('click',function(){update(true);});
+document.querySelectorAll('#dirBtns button').forEach(function(b){b.addEventListener('click',function(){st.dir=b.dataset.d;document.querySelectorAll('#dirBtns button').forEach(function(o){o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b);});if(st.dir==='rt'&&+fr.value<45)fr.value=45;if(st.dir==='up'&&+fr.value===45)fr.value=25;update(true);});});
+update(true);
+// Neuzeichnen bei Größenänderung (läuft gerade eine Animation, zeichnet deren nächster Frame ohnehin neu)
+watch(document.getElementById('scene'),sc,function(){if(last&&!raf)drawScene(last.m,last.pos);});
+watch(document.getElementById('bar'),bc,function(){drawBar(model());});
+// Hell/Dunkel-Wechsel: Canvas mit den neuen Farben neu zeichnen (laufende Animation liest sie im nächsten Frame)
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){drawBar(model());if(last&&!raf)drawScene(last.m,last.pos);});}catch(e){}
+</script>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP01 A1 – Systembild, Paketweg und Ebenen<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

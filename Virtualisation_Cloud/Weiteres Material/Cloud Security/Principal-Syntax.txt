@@ -1,0 +1,11 @@
+
+I
+
+
+########## Princial Notation für Bucket Level Policy   
+
+"Principal": {"AWS": "arn:aws:iam::198758256763:user/student-max"}
+
+
+
+

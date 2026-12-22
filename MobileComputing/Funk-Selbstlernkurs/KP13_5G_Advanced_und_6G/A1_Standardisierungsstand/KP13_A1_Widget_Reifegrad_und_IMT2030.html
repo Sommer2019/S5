@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Zeitachsen-Canvas in scrollbarem Container mit 560 px Mindestbreite (Legende und Jahreszahlen bleiben auf dem Handy lesbar).
+     Szenario-Raster unter 600 px zweispaltig statt dreispaltig; Slider 24 px hoch, Knöpfe mind. 32 px; box-sizing global.
+     ResizeObserver auf dem Canvas; Fußzeile mit Kapitel und Link zur Übersicht.
+     Runde 2: Szenario-Knöpfe (lila/grün) über CSS-Variablen mit dunklen Varianten desselben Farbtons statt fester heller Hintergründe im Dunkelmodus.
+     Fachhinweise 2026-11-28: Szenario mit vollem ITU-Namen „Hyper Reliable and Low-Latency Communication“ (HRLLC, ITU-R M.2160) auf Knopf und in der Beschreibung.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeitachse ohne Mindestbreite, unter 560 px eigenes Layout (Release-Namen über den Balken, Markentexte darunter, Jahreszahlen jedes zweite Jahr, Legende umbrechend, Canvas höher); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Marke „ASN.1 / OpenAPI 03/2029“ im breiten Layout am rechten Rand begrenzt (wurde bei etwa 608–645 px abgeschnitten).
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reifegrad prüfen: Standard, Gerät, Netz</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f1efe8;--surface-1:#f7f6f2;--surface-2:#ffffff;
+--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;--bg-neutral:#f1efe8;
+--bg-danger:#FCEBEB;--text-danger:#A32D2D;--bg-warning:#FAEEDA;--text-warning:#854F0B;--bg-success:#EAF3DE;--text-success:#3B6D11;
+--bg-accent:#E6F1FB;--text-accent:#185FA5;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#242423;--surface-2:#2c2c2a;
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.28);--bg-neutral:#2c2c2a;
+--bg-danger:#501313;--text-danger:#F09595;--bg-warning:#412402;--text-warning:#FAC775;--bg-success:#173404;--text-success:#97C459;
+--bg-accent:#042C53;--text-accent:#85B7EB}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 18px 0;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+body{margin:0;padding:24px;background:var(--surface-1);min-width:0;color:var(--text-primary);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.6}
+main{max-width:760px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.hint{color:var(--text-secondary);font-size:14px;margin:0 0 20px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-0)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 8px;height:36px;min-width:0;max-width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;min-width:0;max-width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-primary);margin-top:-7px;border:2px solid var(--surface-1)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-primary);border:2px solid var(--surface-1)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>Reifegrad prüfen: Standard, Gerät, Netz</h1>
+<p class="hint">Schieb den Stichtag und wähle ein Angebot: Wann ist der Standard fertig, und warum sind Gerät und Netz trotzdem noch offen? Klick dann auf die sechs IMT-2030-Szenarien.</p>
+<h2 class="sr-only">Zeitachse der 3GPP-Releases 18 bis 21 und IMT-2030 mit verschiebbarem Stichtag, Ampeln für Standard, Gerät und Netz zu einem Anbieterversprechen sowie die sechs IMT-2030-Nutzungsszenarien mit Campusbeispiel.</h2>
+<style>
+.a1-row{display:flex;align-items:center;gap:12px;margin:0 0 .75rem;flex-wrap:wrap}
+.a1-lab{font-size:14px;color:var(--text-secondary)}
+.a1-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:.25rem 0 1.5rem}
+.a1-card{border-radius:12px;padding:.7rem .9rem;border:0.5px solid var(--border)}
+.a1-card h3{font-size:14px;font-weight:500;margin:0 0 4px}
+.a1-card p{font-size:13px;line-height:1.5;margin:0}
+.a1-sc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:.25rem 0 .75rem}
+.a1-sc button{text-align:left;padding:8px 10px;font-size:13px;line-height:1.35;border-radius:var(--radius);min-height:58px}
+.a1-sc button small{display:block;font-size:11px;margin-top:3px}
+:root{--a1-old-bg:#EEEDFE;--a1-old-tx:#3C3489;--a1-old-bd:#AFA9EC;--a1-new-bg:#E1F5EE;--a1-new-tx:#085041;--a1-new-bd:#5DCAA5}
+:root[data-theme=dark]{--a1-old-bg:#26215C;--a1-old-tx:#CECBF6;--a1-old-bd:#7F77DD;--a1-new-bg:#04342C;--a1-new-tx:#9FE1CB;--a1-new-bd:#1D9E75}
+.a1-sc .a1-old,.a1-sc .a1-old:hover{background:var(--a1-old-bg);color:var(--a1-old-tx);border:0.5px solid var(--a1-old-bd)}
+.a1-sc .a1-new,.a1-sc .a1-new:hover{background:var(--a1-new-bg);color:var(--a1-new-tx);border:0.5px solid var(--a1-new-bd)}
+.a1-sc button.a1-on{outline:2px solid var(--text-primary);outline-offset:1px}
+.a1-sc button{min-width:0;overflow-wrap:anywhere}
+@media (max-width:600px){.a1-sc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="a1-row">
+  <span class="a1-lab">Stichtag</span>
+  <input type="range" id="a1-t" min="0" max="107" step="1" value="46" style="flex:1;min-width:200px" aria-label="Stichtag">
+  <span id="a1-tout" style="font-size:14px;font-weight:500;min-width:110px">November 2026</span>
+</div>
+<div class="kurs-scroll" style="position:relative;width:100%"><canvas id="a1-tl" data-h="262" style="width:100%;height:262px;display:block"></canvas></div>
+<p id="a1-err" style="font-size:13px;color:var(--text-danger);margin:4px 0"></p>
+<div class="a1-row" style="margin-top:.5rem">
+  <span class="a1-lab">Angebot prüfen</span>
+  <select id="a1-claim" style="flex:1;min-width:240px">
+    <option value="0">Router „kann 5G-Advanced (Release 18)“</option>
+    <option value="1">RedCap-Sensoren für die Halle</option>
+    <option value="2">KI-gestützte Strahlauswahl im Funknetz</option>
+    <option value="3">„6G-Campusnetz ab 2027“</option>
+    <option value="4">„Funk nach 6G-Standard erkennt Personen (ISAC)“</option>
+  </select>
+</div>
+<div class="a1-cards">
+  <div class="a1-card" id="a1-c0"><h3 id="a1-h0">Standard (3GPP)</h3><p id="a1-p0"></p></div>
+  <div class="a1-card" id="a1-c1"><h3 id="a1-h1">Gerät (Endgerät, Chipsatz)</h3><p id="a1-p1"></p></div>
+  <div class="a1-card" id="a1-c2"><h3 id="a1-h2">Netz (Campus-Basisstation)</h3><p id="a1-p2"></p></div>
+</div>
+<div class="a1-row" style="margin-bottom:.25rem"><span class="a1-lab">IMT-2030: sechs Nutzungsszenarien (lila = aus 5G weiterentwickelt, grün = neu)</span></div>
+<div class="a1-sc" id="a1-sc">
+  <button class="a1-old" data-i="0">Immersive Communication<small>aus 5G: eMBB</small></button>
+  <button class="a1-old" data-i="1">Hyper Reliable and Low-Latency Communication<small>aus 5G: URLLC</small></button>
+  <button class="a1-old" data-i="2">Massive Communication<small>aus 5G: mMTC</small></button>
+  <button class="a1-new" data-i="3">Ubiquitous Connectivity<small>neu</small></button>
+  <button class="a1-new" data-i="4">AI and Communication<small>neu</small></button>
+  <button class="a1-new" data-i="5">Integrated Sensing and Communication<small>neu</small></button>
+</div>
+<div class="a1-card" style="margin-bottom:1rem"><h3 id="a1-sct"></h3><p id="a1-scp"></p></div>
+<script>
+(function(){
+var M=function(y,m){return (y-2023)*12+(m-1);};
+var TODAY=M(2026,11), T1=107;
+var MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+var bars=[
+ {n:'Rel-18  5G-Advanced',s:-8,e:M(2024,6),c:'#7F77DD'},
+ {n:'Rel-19  5G-Advanced',s:M(2024,1),e:M(2025,12),c:'#7F77DD'},
+ {n:'Rel-20  5G-Adv. + 6G-Studien',s:M(2025,6),e:M(2027,6),c:'#7F77DD'},
+ {n:'Rel-21  erste 6G-Norm',s:M(2027,6),e:M(2029,3),c:'#1D9E75'},
+ {n:'IMT-2030  ITU-Bewertung',s:M(2029,1),e:M(2030,12),c:'#1D9E75'}
+];
+function capPlan(r,t){ r[3]=r[0]; if(r[2]>TODAY){ r[4]=true; r[0]=Math.min(r[0],1); r[1]='Laut Plan: '+r[1]+' Plantermine sind keine Zusage.'; } return r; }
+function sixG(t){
+ if(t>=M(2029,3)) return capPlan([2,'Release 21 vollständig eingefroren (ASN.1/OpenAPI 03/2029): erste 6G-Spezifikation.',M(2029,3)],t);
+ if(t>=M(2028,12)) return capPlan([1,'Release 21 funktional eingefroren (12/2028), Protokollcodierung ASN.1/OpenAPI noch offen.',M(2028,12)],t);
+ if(t>=M(2027,6)) return capPlan([0,'Release 21 in Arbeit: es gibt noch keine normative 6G-Spezifikation.',M(2027,6)],t);
+ return [0,'Nur 6G-Studien in Release 20. Ergebnis sind Berichte, keine Norm.',0];
+}
+var claims=[
+ {std:function(t){return t>=M(2024,6)?[2,'Release 18 ist eingefroren (Mitte 2024). Die Spezifikation existiert.',M(2024,6)]:[1,'Release 18 ist noch in Arbeit.',0];},
+  dev:'Datenblatt verlangen: welche Release-18-Funktionen genau? Die Release-Nummer allein garantiert keine Funktion.',
+  net:'Die Software der Campus-Basisstation muss dieselben Funktionen unterstützen und freischalten.'},
+ {std:function(t){return [2,'RedCap ist seit Release 17 spezifiziert und in Release 18 erweitert.',0];},
+  dev:'Geräteklasse, Bandbreite und Antennenzahl im Datenblatt prüfen: passt das zum Sensor?',
+  net:'Die Basisstation muss RedCap-Geräte zulassen (Software und Konfiguration).'},
+ {std:function(t){ if(t>=M(2025,12)) return [2,'Erste KI-Funktionen (u. a. Strahlverwaltung) sind in Release 19 normativ, eingefroren 12/2025. Release 18 hatte nur eine Studie.',M(2025,12)];
+   if(t>=M(2024,6)) return [1,'Release 18 enthält nur eine Studie (Bericht). Die Normarbeit läuft in Release 19.',M(2024,6)];
+   return [0,'Nur Forschung und Studie, noch nichts spezifiziert.',0];},
+  dev:'Welche Funktion genau, welches Modell, welche Rückfallebene? Nachweis gegen eine Vergleichsmessung ohne KI.',
+  net:'Gilt das Modell für diese Halle? Daten, Validierung und Rückfall im Betrieb klären.'},
+ {std:sixG, dev:null, net:null},
+ {std:sixG, dev:null, net:null}
+];
+var sc=[
+ ['Immersive Communication','Weiterentwicklung von eMBB. Campus: XR-Brille für Fernwartung an der Maschine. Prüfen: Datenrate und Latenz gleichzeitig, pro Nutzer, unter Last.'],
+ ['Hyper Reliable and Low-Latency Communication','Weiterentwicklung von URLLC. Campus: Not-Halt-Befehl an den Roboter. Prüfen: Ausfallrate bei fester Frist (Perzentil, nicht Mittelwert), eine Richtung oder Rundlauf angeben.'],
+ ['Massive Communication','Weiterentwicklung von mMTC. Campus: Tausende Sensoren in Halle und Lager. Prüfen: Geräte pro Fläche, Energie pro Nutzbit, Batterielaufzeit.'],
+ ['Ubiquitous Connectivity','Neu. Campus: Außengelände und Zufahrt ohne eigene Zelle, eventuell über Satellit (NTN). Prüfen: Versorgungswahrscheinlichkeit in einem festgelegten Gebiet statt „überall“.'],
+ ['AI and Communication','Neu. KI steuert das Netz, und das Netz stellt Daten und Rechenleistung für KI bereit. Campus: Lastvorhersage, Strahlwahl. Prüfen: Gewinn gegen eine faire Vergleichsmessung, Rückfallverfahren.'],
+ ['Integrated Sensing and Communication','Neu. Campus: Funk erkennt Roboter und Personen in der Halle. Prüfen: Auflösung und Genauigkeit getrennt, Ressourcenverbrauch, Datenschutz.']
+];
+var cv=document.getElementById('a1-tl'), ctx=cv.getContext('2d'), H=+cv.getAttribute('data-h');
+var tIn=document.getElementById('a1-t'), cIn=document.getElementById('a1-claim'), err=document.getElementById('a1-err');
+var pend=false, sel=1;
+function css(v,f){var x=getComputedStyle(document.body).getPropertyValue(v).trim();return x||f;}
+function lvlStyle(el,h,l,label){
+ var m=[['--bg-danger','--text-danger','nicht gegeben'],['--bg-warning','--text-warning','prüfen / in Arbeit'],['--bg-success','--text-success','gegeben']][l];
+ el.style.background='var('+m[0]+')'; el.style.borderColor='var('+m[1]+')'; h.style.color='var('+m[1]+')';
+ h.textContent=label+' – '+m[2];
+}
+function draw(){
+ pend=false;
+ try{
+  var dpr=window.devicePixelRatio||1, W=cv.clientWidth||680;
+  if(W<560){ drawNarrow(W,dpr); update(+tIn.value); err.textContent=''; return; }
+  if(cv.style.height!==H+'px') cv.style.height=H+'px';
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  var txt=css('--text-primary','#222'), sub=css('--text-secondary','#666'), bd=css('--border-strong','rgba(0,0,0,.25)');
+  var L=Math.min(200,W*0.32), R=W-12, x=function(m){return L+(m/T1)*(R-L);};
+  var t=+tIn.value;
+  ctx.fillStyle='rgba(136,135,128,0.13)'; ctx.fillRect(x(TODAY),22,R-x(TODAY),202);
+  ctx.font='11px sans-serif'; ctx.textBaseline='middle';
+  for(var y=2023;y<=2031;y++){var xx=x(M(y,1)); ctx.strokeStyle=bd; ctx.lineWidth=0.5; ctx.beginPath(); ctx.moveTo(xx,22); ctx.lineTo(xx,224); ctx.stroke(); ctx.fillStyle=sub; ctx.textAlign='left'; ctx.fillText(String(y),xx+3,12);}
+  bars.forEach(function(b,i){
+   var yy=34+i*40, x0=x(Math.max(0,b.s)), x1=x(b.e), xs=Math.min(Math.max(x(t),x0),x1);
+   ctx.fillStyle=txt; ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillText(b.n,4,yy+7);
+   ctx.fillStyle=b.c; ctx.fillRect(x0,yy,xs-x0,14);
+   ctx.strokeStyle=b.c; ctx.lineWidth=1.5; ctx.strokeRect(x0+0.75,yy+0.75,x1-x0-1.5,12.5);
+  });
+  var y21=34+3*40;
+  [[M(2028,12),'Funktional eingefroren 12/2028',-1],[M(2029,3),'ASN.1 / OpenAPI 03/2029',1]].forEach(function(mk){
+   var xx=x(mk[0]); ctx.fillStyle=txt; ctx.beginPath(); ctx.moveTo(xx,y21-3); ctx.lineTo(xx+4,y21+7); ctx.lineTo(xx,y21+17); ctx.lineTo(xx-4,y21+7); ctx.fill();
+   ctx.font='11px sans-serif'; ctx.fillStyle=sub; var w=ctx.measureText(mk[1]).width, lx=mk[2]<0?xx-6-w:Math.min(xx+6,W-2-w); ctx.textAlign='left'; ctx.fillText(mk[1],lx,mk[2]<0?y21-10:y21+27);
+  });
+  var y19=34+40, x19=x(M(2025,12)); ctx.fillStyle=txt; ctx.beginPath(); ctx.moveTo(x19,y19-3); ctx.lineTo(x19+4,y19+7); ctx.lineTo(x19,y19+17); ctx.lineTo(x19-4,y19+7); ctx.fill();
+  ctx.font='11px sans-serif'; ctx.fillStyle=sub; ctx.textAlign='left'; ctx.fillText('eingefroren 12/2025',x19+7,y19+27);
+  var xt=x(TODAY); ctx.strokeStyle=sub; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(xt,22); ctx.lineTo(xt,224); ctx.stroke();
+  var xS=x(t); ctx.strokeStyle='#D85A30'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(xS,20); ctx.lineTo(xS,226); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillStyle=sub;
+  ctx.fillText('heute (Stand Okt./Nov. 2026)',Math.min(xt+4,R-170),234);
+  ctx.fillStyle=txt; ctx.fillText('Legende:',4,252);
+  ctx.fillStyle='#7F77DD'; ctx.fillRect(64,246,14,10); ctx.fillStyle=sub; ctx.fillText('bis Stichtag erledigt',82,252);
+  ctx.strokeStyle='#7F77DD'; ctx.lineWidth=1.5; ctx.strokeRect(205,246.5,14,9); ctx.fillText('noch offen',223,252);
+  ctx.fillStyle='rgba(136,135,128,0.25)'; ctx.fillRect(300,246,14,10); ctx.fillStyle=sub; ctx.fillText('nach heute = nur Plan',318,252);
+  ctx.strokeStyle='#D85A30'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(465,251); ctx.lineTo(485,251); ctx.stroke(); ctx.setLineDash([]); ctx.fillText('Stichtag',490,252);
+  update(t);
+  err.textContent='';
+ }catch(e){err.textContent='Fehler im Widget: '+e.message;}
+}
+function drawNarrow(W,dpr){
+ // schmales Layout: Namen über den Balken, Marken-Texte unter den Balken, Legende umbrechend
+ var txt=css('--text-primary','#222'), sub=css('--text-secondary','#666'), bd=css('--border-strong','rgba(0,0,0,.25)');
+ var L=8, R=W-8, x=function(m){return L+(m/T1)*(R-L);}, t=+tIn.value;
+ var ann=[0,1,0,2,0], rows=[], y=24;
+ for(var i=0;i<5;i++){ rows.push(y+13); y=y+13+14+ann[i]*13+9; }
+ var top=18, bot=y-4;
+ ctx.font='12px sans-serif';
+ var leg=[['t','Legende:'],['f','bis Stichtag erledigt'],['o','noch offen'],['p','nach heute = nur Plan'],['d','Stichtag']], lx=L, ly=bot+29, pos=[];
+ leg.forEach(function(it){ var w=(it[0]==='t'?0:(it[0]==='d'?26:18))+ctx.measureText(it[1]).width; if(lx>L&&lx+w>R){lx=L; ly+=18;} pos.push([lx,ly]); lx+=w+14; });
+ var Hn=Math.ceil(ly+10);
+ if(cv.style.height!==Hn+'px') cv.style.height=Hn+'px';
+ cv.width=Math.round(W*dpr); cv.height=Math.round(Hn*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,W,Hn);
+ var halo=css('--surface-1','#fff');
+ function put(s,xx,al,yy){ var w=ctx.measureText(s).width, l=al==='right'?xx-w:xx; l=Math.max(L,Math.min(l,R-w)); ctx.textAlign='left'; ctx.lineJoin='round'; ctx.strokeStyle=halo; ctx.lineWidth=3; ctx.strokeText(s,l,yy); ctx.fillText(s,l,yy); }
+ function dia(xx,yb){ ctx.fillStyle=txt; ctx.beginPath(); ctx.moveTo(xx,yb-3); ctx.lineTo(xx+4,yb+7); ctx.lineTo(xx,yb+17); ctx.lineTo(xx-4,yb+7); ctx.fill(); }
+ ctx.fillStyle='rgba(136,135,128,0.13)'; ctx.fillRect(x(TODAY),top,R-x(TODAY),bot-top);
+ ctx.font='11px sans-serif'; ctx.textBaseline='middle';
+ var step=(x(12)-x(0))<34?2:1;
+ for(var yr=2023;yr<=2031;yr++){var xx=x(M(yr,1)); ctx.strokeStyle=bd; ctx.lineWidth=0.5; ctx.beginPath(); ctx.moveTo(xx,top); ctx.lineTo(xx,bot); ctx.stroke(); if((yr-2023)%step===0){ctx.fillStyle=sub; ctx.textAlign='left'; ctx.fillText(String(yr),xx+3,9);}}
+ bars.forEach(function(b,i){
+  var yy=rows[i], x0=x(Math.max(0,b.s)), x1=x(b.e), xs=Math.min(Math.max(x(t),x0),x1);
+  ctx.fillStyle=b.c; ctx.fillRect(x0,yy,xs-x0,14);
+  ctx.strokeStyle=b.c; ctx.lineWidth=1.5; ctx.strokeRect(x0+0.75,yy+0.75,x1-x0-1.5,12.5);
+ });
+ var y19=rows[1], x19=x(M(2025,12)); dia(x19,y19);
+ var y21=rows[3], xa=x(M(2028,12)), xb=x(M(2029,3)); dia(xa,y21); dia(xb,y21);
+ var xt=x(TODAY); ctx.strokeStyle=sub; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(xt,top); ctx.lineTo(xt,bot); ctx.stroke();
+ var xS=x(t); ctx.strokeStyle='#D85A30'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(xS,top-2); ctx.lineTo(xS,bot+2); ctx.stroke(); ctx.setLineDash([]);
+ ctx.font='12px sans-serif'; ctx.fillStyle=txt; bars.forEach(function(b,i){ put(b.n,L,'left',rows[i]-7); });
+ ctx.font='11px sans-serif'; ctx.fillStyle=sub; put('eingefroren 12/2025',x19+7,'left',y19+22);
+ put('Funktional eingefroren 12/2028',xa-6,'right',y21+22); put('ASN.1 / OpenAPI 03/2029',xb+6,'left',y21+35);
+ ctx.font='12px sans-serif'; ctx.fillStyle=sub; put('heute (Stand Okt./Nov. 2026)',xt+4,'left',bot+11);
+ leg.forEach(function(it,k){
+  var px=pos[k][0], py=pos[k][1];
+  if(it[0]==='t'){ ctx.fillStyle=txt; ctx.fillText(it[1],px,py); return; }
+  if(it[0]==='f'){ ctx.fillStyle='#7F77DD'; ctx.fillRect(px,py-6,14,10); }
+  else if(it[0]==='o'){ ctx.strokeStyle='#7F77DD'; ctx.lineWidth=1.5; ctx.strokeRect(px,py-5.5,14,9); }
+  else if(it[0]==='p'){ ctx.fillStyle='rgba(136,135,128,0.25)'; ctx.fillRect(px,py-6,14,10); }
+  else { ctx.strokeStyle='#D85A30'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(px,py-1); ctx.lineTo(px+20,py-1); ctx.stroke(); ctx.setLineDash([]); }
+  ctx.fillStyle=sub; ctx.fillText(it[1],px+(it[0]==='d'?26:18),py);
+ });
+}
+function update(t){
+ var yy=2023+Math.floor(t/12), mm=t%12;
+ document.getElementById('a1-tout').textContent=MON[mm]+' '+yy;
+ var c=claims[+cIn.value], s=c.std(t).slice();
+ lvlStyle(document.getElementById('a1-c0'),document.getElementById('a1-h0'),s[0],'Standard (3GPP)');
+ document.getElementById('a1-p0').textContent=s[1];
+ var d,n;
+ if(s[4]&&s[3]===2){ d=[1,'Laut Plan wären danach erste Geräte möglich. Verfügbarkeit ist nicht zugesagt.']; n=[1,'Laut Plan danach Netzausbau möglich. Wann der Hersteller liefert, ist offen.']; }
+ else if(s[0]===2){ d=[1,c.dev||'Nachweis verlangen: welche Funktion, welches Release, welche Messbedingungen?']; n=[1,c.net||'Netzsoftware muss die Funktion unterstützen; Ausbau am Campus planen.']; }
+ else if(s[0]===1){ d=[0,'Frühestens nach dem Einfrieren und der Implementierung. Bis dahin höchstens Prototyp oder Vorserie.']; n=[0,'Ein Netz kann nur ausrollen, was spezifiziert und implementiert ist. Bis dahin Testaufbau.']; }
+ else { d=[0,'Kein Gerät kann eine Norm erfüllen, die es noch nicht gibt. Höchstens Forschungsprototyp.']; n=[0,'„6G“ heißt hier höchstens Vorstandard oder Testnetz. Nachfragen, was genau geliefert wird.']; }
+ lvlStyle(document.getElementById('a1-c1'),document.getElementById('a1-h1'),d[0],'Gerät');
+ document.getElementById('a1-p1').textContent=d[1];
+ lvlStyle(document.getElementById('a1-c2'),document.getElementById('a1-h2'),n[0],'Netz am Campus');
+ document.getElementById('a1-p2').textContent=n[1];
+}
+function req(){ if(!pend){pend=true; requestAnimationFrame(draw);} }
+function pick(i){ sel=i; var bs=document.querySelectorAll('#a1-sc button'); for(var k=0;k<bs.length;k++){bs[k].classList.toggle('a1-on',k===i);} document.getElementById('a1-sct').textContent=sc[i][0]; document.getElementById('a1-scp').textContent=sc[i][1]; }
+tIn.addEventListener('input',req); cIn.addEventListener('change',req); window.addEventListener('resize',req);
+if(window.ResizeObserver){new ResizeObserver(req).observe(cv);}
+document.querySelectorAll('#a1-sc button').forEach(function(b){b.addEventListener('click',function(){pick(+b.getAttribute('data-i'));});});
+pick(1); draw();
+})();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP13 A1 Standardisierungsstand<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

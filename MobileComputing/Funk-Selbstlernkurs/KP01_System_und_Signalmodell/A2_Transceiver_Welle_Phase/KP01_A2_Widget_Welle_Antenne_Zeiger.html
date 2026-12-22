@@ -1,0 +1,189 @@
+<!doctype html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas rendert in CSS-Breite × devicePixelRatio (ResizeObserver, rAF-entprellt), Zeichnung bleibt in 900-px-Logik;
+     auf schmalen Fenstern liegen die Zeichnungen in einem horizontal scrollbaren Container (min-width 640 px) statt unleserlich zu schrumpfen.
+     Slider 24 px / Griff 18 px, Knöpfe min. 32 px, Fußzeile ergänzt.
+     Dunkelmodus 2026-11-28: Farben als CSS-Variablen (hell unverändert, dunkel per prefers-color-scheme), Canvas liest sie beim Zeichnen und zeichnet beim Wechsel neu.
+     Modell, Zahlen und Texte unverändert.
+     Fachhinweise 2026-11-28: Fangfläche statt „mehr Verlust unterwegs“ (Freiraum dämpft nicht frequenzabhängig).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnungen ohne Mindestbreite, unter 640 px Canvas-Breite eigenes Layout (Lineal über die volle Breite, Antennenplatte darunter; Zeitbild oben, Zeigerbild darunter, Legende zweizeilig); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: negative dB-Werte mit „−“ (U+2212).
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“; Datei hieß KP01_A2_Widget.html. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Welle, Antenne und Zeiger</title>
+<style>
+:root{color-scheme:light dark;--text:#1c1b22;--bg:#fff;--accent:#5b4bc4;--hint:#555;--muted:#777;--track:#dcd9ee;--btn-border:#b9b2ec;--btn-bg:#f4f2fd;--on-bg:#5b4bc4;--on-fg:#fff;--frame:#e3e0f5;--ok:#2f7d32;--bad:#c9413b;
+ --c-axis:#999;--c-text:#555;--c-label:#333;--c-plate:#fdf6e3;--c-plate-edge:#ba7517;--c-orange:#d85a30;--c-warn-fg:#993c1d;--c-zero:#ccc;--c-grid:#ddd;--c-green:#1d9e75}
+:root[data-theme=dark]{--text:#ecebe6;--bg:#1f1e1d;--accent:#a89ff0;--hint:#b4b2a9;--muted:#9c9a92;--track:#4a4660;--btn-border:#5a5390;--btn-bg:#2c2a3a;--on-bg:#a89ff0;--on-fg:#1c1b22;--frame:#3d3a4a;--ok:#6cc070;--bad:#f07a72;
+ --c-axis:#8a8880;--c-text:#b4b2a9;--c-label:#d8d6cf;--c-plate:#3a3020;--c-plate-edge:#e0a040;--c-orange:#f08a5d;--c-warn-fg:#f0a080;--c-zero:#55534e;--c-grid:#48463f;--c-green:#3cc896}
+*{box-sizing:border-box}
+body{box-sizing:content-box;font-family:"Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);max-width:940px;margin:0 auto;padding:16px}
+h1{font-size:20px;color:var(--accent);margin:4px 0 4px}
+h2{font-size:17px;color:var(--accent);margin:22px 0 4px}
+p.hint{font-size:14px;color:var(--hint);margin:0 0 10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px;margin:8px 0;font-size:14px}
+.ctl label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.v{font-weight:600;color:var(--accent)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;padding:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);border:0;margin-top:-6px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+button{font:inherit;font-size:13px;min-height:32px;padding:6px 12px;border-radius:8px;border:1px solid var(--btn-border);background:var(--btn-bg);color:var(--text);cursor:pointer}
+.cv{overflow-x:auto;margin:6px 0}
+canvas{display:block;width:100%;max-width:900px;height:auto;border:1px solid var(--frame);border-radius:10px}
+.out{font-size:15px;line-height:1.6;margin:6px 0}
+.out b{color:var(--accent)}
+.small{font-size:12px;color:var(--muted)}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--frame);font-size:13px;color:var(--muted)}
+.kurs-foot a{color:var(--accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>Vom Bit zur Welle: Wellenlänge, Antennen und Zeiger</h1>
+
+<h2>1. Frequenz → Wellenlänge → Antennenfeld</h2>
+<p class="hint">Schieb die Frequenz und beobachte, wie die Welle kürzer wird und wie viele Antennenelemente (Abstand λ/2) auf eine Platte von 10 cm × 10 cm passen.</p>
+<div class="btns" id="pre"><button data-f="0.7">700 MHz</button><button data-f="3.5">3,5 GHz</button><button data-f="3.7">3,7 GHz (Campusnetz)</button><button data-f="28">28 GHz</button></div>
+<div class="ctl"><label>Trägerfrequenz: <span class="v" id="vf"></span><input id="f" type="range" min="0.5" max="30" step="0.1" value="3.5"></label></div>
+<div class="cv"><canvas id="cw"></canvas></div>
+<div class="out" id="ow"></div>
+
+<h2>2. Direktes Signal + Echo: Zeiger addieren</h2>
+<p class="hint">Ein Echo von der Hallenwand trifft mit dem direkten Signal zusammen (gleiche Frequenz). Ändere Stärke und Phasenversatz des Echos und beobachte Summe, Zeiger und Leistung.</p>
+<div class="btns"><button id="gl">gleichphasig, gleich stark</button><button id="ge">gegenphasig, gleich stark</button><button id="ha">gegenphasig, halb so stark</button></div>
+<div class="ctl">
+ <label>Stärke des Echos (Amplitude, direktes Signal = 1): <span class="v" id="va"></span><input id="a" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+ <label>Phasenversatz des Echos: <span class="v" id="vp"></span><input id="p" type="range" min="0" max="360" step="5" value="90"></label>
+</div>
+<div class="cv"><canvas id="cz"></canvas></div>
+<div class="out" id="oz"></div>
+<div class="small">Leistung wächst mit dem Quadrat der Amplitude. Zeiger addieren gilt für Wellen gleicher Frequenz mit fester Phasenbeziehung (kohärent).</div>
+
+<script>
+// Canvas: logische Zeichenfläche w×h, Pixelgröße aus CSS-Breite × devicePixelRatio; Neuzeichnen bei Größenänderung.
+// Schmal (Canvas unter 640 px): nar(cw,x) liefert ein eigenes Layout {w,h} mit w = CSS-Breite (Schrift in echten px), x.N = true.
+function setup(c,w,h,nar){var x=c.getContext('2d');x.W=w;x.H=h;x.N=false;
+ x.fit=function(){var d=window.devicePixelRatio||1,cw=c.getBoundingClientRect().width||w,L=nar&&cw<640?nar(cw,x):null;x.N=!!L;x.W=L?L.w:w;x.H=L?L.h:h;c.style.aspectRatio=x.W+' / '+x.H;
+  var s=cw/x.W,pw=Math.round(cw*d),ph=Math.round(cw*x.H/x.W*d);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}x.setTransform(d*s,0,0,d*s,0,0);return x;};
+ return x.fit();}
+function watch(c,x,redraw){var pend=false;function go(){pend=false;x.fit();redraw();}function req(){if(!pend){pend=true;requestAnimationFrame(go);}}
+ if(window.ResizeObserver){new ResizeObserver(req).observe(c);}else{window.addEventListener('resize',req);}}
+// Farben aus den CSS-Variablen (hell/dunkel), zur Zeichenzeit gelesen
+var RS=getComputedStyle(document.documentElement);function K(n){return RS.getPropertyValue('--'+n).trim();}
+function fmt(v,n){return v.toFixed(n).replace('.',',').replace('-','−');}
+// Schmal: Lineal oben, Antennenplatte darunter; Zeitbild oben, Zeigerbild darunter
+var cw=setup(document.getElementById('cw'),900,270,function(w){return {w:w,h:466};}), cz=setup(document.getElementById('cz'),900,300,function(w){return {w:w,h:522};});
+var f=document.getElementById('f');
+function drawW(){
+ var fg=+f.value, lam=30/fg; // cm: c/f = 3e8/(f*1e9) m = 30/f cm
+ document.getElementById('vf').textContent=fmt(fg,1)+' GHz';
+ var x=cw,N=x.N;x.clearRect(0,0,x.W,x.H);x.font='13px Segoe UI, sans-serif';
+ // Lineal 0..50 cm über 560 px (schmal: über die ganze Breite)
+ var x0=N?24:30,W=N?x.W-48:560,s=W/50,ps=N?0.25:1;
+ x.strokeStyle=K('c-axis');x.beginPath();x.moveTo(x0,200);x.lineTo(x0+W,200);x.stroke();
+ x.fillStyle=K('c-text');x.textAlign='center';
+ for(var c=0;c<=50;c+=10){x.beginPath();x.moveTo(x0+c*s,196);x.lineTo(x0+c*s,204);x.stroke();x.fillText(c+' cm',x0+c*s,220);}
+ x.fillText('Abstand (cm)',x0+W/2,240);
+ // Welle
+ x.strokeStyle=K('accent');x.lineWidth=2;x.beginPath();
+ for(var px=0;px<=W;px+=ps){var cm=px/s;var y=110-55*Math.sin(2*Math.PI*cm/lam);if(px===0)x.moveTo(x0+px,y);else x.lineTo(x0+px,y);}x.stroke();x.lineWidth=1;
+ // λ markieren
+ // Klammer ab λ > 40 px im 560-px-Lineal (schmal dieselbe Grenze, Text bleibt im Bild)
+ if(lam*(560/50)>40&&lam<=50){var a=x0,b=x0+lam*s;{x.strokeStyle=K('bad');x.beginPath();x.moveTo(a,40);x.lineTo(b,40);x.moveTo(a,34);x.lineTo(a,46);x.moveTo(b,34);x.lineTo(b,46);x.stroke();x.fillStyle=K('bad');var lt='eine Wellenlänge = '+fmt(lam,1)+' cm',lh=x.measureText(lt).width/2;x.fillText(lt,N?Math.max(8+lh,Math.min(x.W-8-lh,(a+b)/2)):(a+b)/2,28);}}
+ else{x.fillStyle=K('bad');x.textAlign='left';var l1='eine Wellenlänge = '+fmt(lam,lam<2?2:1)+' cm',l2=lam>50?' (länger als das Lineal)':' (sehr kurz)';
+  if(N&&x.measureText(l1+l2).width>x.W-x0-8){x.fillText(l1,x0,22);x.fillText(l2.trim(),x0,40);}else x.fillText(l1+l2,x0,28);}
+ // Antennenplatte 10x10 cm, rechts, Maßstab 15 px/cm
+ var px0=N?Math.round((x.W-150)/2):650,py0=N?262:40,S=15;x.fillStyle=K('c-plate');x.strokeStyle=K('c-plate-edge');x.fillRect(px0,py0,150,150);x.strokeRect(px0,py0,150,150);
+ var d=lam/2,n=Math.floor(10/d+1e-9);
+ if(n>=1){var off=(10-(n-1)*d)/2;x.fillStyle=K('c-orange');for(var i=0;i<n;i++)for(var j=0;j<n;j++){var r=Math.max(1.5,Math.min(6,d*S*0.25));x.beginPath();x.arc(px0+(off+i*d)*S,py0+(off+j*d)*S,r,0,7);x.fill();}}
+ else{x.fillStyle=K('c-warn-fg');x.textAlign='center';x.fillText('λ/2 = '+fmt(d,1)+' cm',px0+75,py0+70);x.fillText('passt nicht drauf',px0+75,py0+88);}
+ x.fillStyle=K('c-label');x.textAlign='center';x.fillText('Antennenplatte 10 cm × 10 cm',px0+75,py0+172);
+ x.fillText((n>=1?n*n:0)+' Elemente',px0+75,py0+190);
+ document.getElementById('ow').textContent='λ = c / f = 3·10⁸ m/s / ('+fmt(fg,1)+'·10⁹ 1/s) = '+fmt(lam/100,4)+' m ≈ '+fmt(lam,lam<2?2:1)+' cm.  Halbe Wellenlänge (typische Antennengröße und -abstand): '+fmt(d,d<2?2:1)+' cm.  Höhere Frequenz → kürzere Welle → kleinere Antennen → mehr Elemente pro Fläche, aber jede kleine Antenne fängt weniger Leistung auf.';
+}
+document.querySelectorAll('#pre button').forEach(function(b){b.addEventListener('click',function(){f.value=b.dataset.f;drawW();});});
+f.addEventListener('input',drawW);
+
+var A=document.getElementById('a'),P=document.getElementById('p');
+function drawZ(){
+ var a=+A.value,ph=+P.value*Math.PI/180;
+ document.getElementById('va').textContent=fmt(a,2);document.getElementById('vp').textContent=P.value+'°';
+ var x=cz,N=x.N;x.clearRect(0,0,x.W,x.H);x.font='13px Segoe UI, sans-serif';
+ // Zeitbild links (schmal: oben)
+ var x0=N?16:30,W=N?x.W-32:520,yc=N?160:150,H=55;
+ x.strokeStyle=K('c-zero');x.beginPath();x.moveTo(x0,yc);x.lineTo(x0+W,yc);x.stroke();
+ function wave(amp,phi,col,dash,lw){x.strokeStyle=col;x.lineWidth=lw;x.setLineDash(dash);x.beginPath();for(var px=0;px<=W;px++){var t=px/W*2;var y=yc-H*amp*Math.cos(2*Math.PI*t+phi);if(px===0)x.moveTo(x0+px,y);else x.lineTo(x0+px,y);}x.stroke();x.setLineDash([]);x.lineWidth=1;}
+ wave(1,0,K('c-green'),[6,4],1.5);wave(a,ph,K('c-orange'),[6,4],1.5);
+ var re=1+a*Math.cos(ph),im=a*Math.sin(ph),R=Math.sqrt(re*re+im*im),phR=Math.atan2(im,re);
+ wave(R,phR,K('accent'),[],2.5);
+ x.fillStyle=K('c-text');x.textAlign='center';x.fillText('Zeit (zwei Perioden)',x0+W/2,yc+H*2+20);
+ x.textAlign='left';x.fillStyle=K('c-green');x.fillText('direktes Signal',x0,N?20:22);x.fillStyle=K('c-orange');x.fillText('Echo',N?x0+x.measureText('direktes Signal').width+16:x0+120,N?20:22);x.fillStyle=K('accent');x.fillText('Summe (an der Antenne)',N?x0:x0+180,N?38:22);
+ // Zeigerbild rechts (schmal: unten, senkrechte Achse kürzer)
+ var cx=N?x.W/2:720,cy=N?410:150,sc=55,hx=N?Math.min(130,x.W/2-8):130,vy=N?80:130;
+ x.strokeStyle=K('c-grid');x.beginPath();x.moveTo(cx-hx,cy);x.lineTo(cx+hx,cy);x.moveTo(cx,cy-vy);x.lineTo(cx,cy+vy);x.stroke();
+ x.beginPath();x.arc(cx,cy,sc,0,7);x.stroke();
+ function arrow(x1,y1,x2,y2,col,lw){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();var an=Math.atan2(y2-y1,x2-x1);if(Math.hypot(x2-x1,y2-y1)>6){x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(an-0.4),y2-9*Math.sin(an-0.4));x.lineTo(x2-9*Math.cos(an+0.4),y2-9*Math.sin(an+0.4));x.fill();}x.lineWidth=1;}
+ arrow(cx,cy,cx+sc,cy,K('c-green'),2);
+ arrow(cx+sc,cy,cx+sc+a*sc*Math.cos(ph),cy-a*sc*Math.sin(ph),K('c-orange'),2);
+ arrow(cx,cy,cx+re*sc,cy-im*sc,K('accent'),3);
+ x.fillStyle=K('c-text');x.textAlign='center';x.fillText('Zeiger: Pfeile aneinanderhängen',cx,N?cy-92:22);x.fillText('waagerecht I, senkrecht Q',cx,N?cy+102:290);
+ var Pw=R*R,dB=Pw>1e-6?10*Math.log10(Pw):null;
+ document.getElementById('oz').textContent='Summenzeiger: Länge '+fmt(R,2)+' (Amplitude).  Leistung relativ zum direkten Signal: '+fmt(R,2)+'² = '+fmt(Pw,2)+(dB===null?' → Auslöschung':' → '+(dB>=0?'+':'')+fmt(dB,1)+' dB')+'.  '+(Pw>1.5?'Verstärkung (Berg trifft Berg).':(Pw<0.5?'Abschwächung bis Auslöschung (Berg trifft Tal).':'Mittlerer Fall.'));
+}
+A.addEventListener('input',drawZ);P.addEventListener('input',drawZ);
+document.getElementById('gl').addEventListener('click',function(){A.value=1;P.value=0;drawZ();});
+document.getElementById('ge').addEventListener('click',function(){A.value=1;P.value=180;drawZ();});
+document.getElementById('ha').addEventListener('click',function(){A.value=0.5;P.value=180;drawZ();});
+drawW();drawZ();
+watch(document.getElementById('cw'),cw,drawW);
+watch(document.getElementById('cz'),cz,drawZ);
+// Hell/Dunkel-Wechsel: Canvas mit den neuen Farben neu zeichnen
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){drawW();drawZ();});}catch(e){}
+</script>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP01 A2 – Transceiver, Welle und Phase<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

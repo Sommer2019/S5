@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Auswahlfeld „Alle drei Werte im selben Versuch?“ darf schrumpfen (vorher 20 px Überbreite bei 320 px).
+     Latenz-Canvas in scrollbarem Container mit 480 px Mindestbreite; Slider 24 px hoch, Knöpfe mind. 32 px, Kacheln umbrechbar; box-sizing global.
+     ResizeObserver auf dem Canvas; Fußzeile mit Kapitel und Link zur Übersicht.
+     Runde 2: Latenz-Canvas 122 statt 110 px hoch; Balken, Ziellinie und Beschriftungen bleiben an ihrer Stelle, die Zeile „Zeitachse 0 … 0,4 ms …“ hat jetzt 10 px Abstand zur Unterkante (vorher Unterlängen abgeschnitten, dicht über den Kacheln).
+     Fachhinweise 2026-11-28: Ausbreitung zum Server mit Glasfaser (≈ 2/3 c = 2·10⁸ m/s) statt c gerechnet und so beschriftet; Text nennt das Warten als ungünstigsten Fall (ganzer Slot), mit Mini-Slots wartet man nur etwa einen Mini-Slot.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Evidenz „verfügbare Fähigkeit“ wird abgefangen (6G ist 2026 kein verfügbarer Standard, Karte rot, Eintrag in der Liste), „normativer Rahmen“ nennt Rel-21; grünes Urteil ergänzt um „prüfbar heißt nicht erfüllt“ mit Verweis auf die Plausibilität unten.
+     Fachprüfung Konzept 2026-11-28: Karte bei Evidenz „Forschungsziel“ rot wie im Sprechtext („nur ein Ziel … bleibt die Karte rot“); Urteil rot „So nicht haltbar:“, sobald eine Größe „verfügbare Fähigkeit“ hat; grünes Urteil: „Ein einzelner Laborversuch ist noch keine Zusage“, Wiederholung „unabhängig und mit fairer Vergleichsbasis“.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Latenz-Balken ohne Mindestbreite, unter 560 px eigenes Layout (Namen über den Balken, Zeitachse über die volle Breite, Achsentext umbrochen, Canvas höher); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Text bei Summe ≤ 0,1 ms nennt den Wert in µs statt pauschal „knapp unter 0,1 ms“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eine 6G-Behauptung prüfen</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f1efe8;--surface-1:#f7f6f2;--surface-2:#ffffff;
+--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;--bg-neutral:#f1efe8;
+--bg-danger:#FCEBEB;--text-danger:#A32D2D;--bg-warning:#FAEEDA;--text-warning:#854F0B;--bg-success:#EAF3DE;--text-success:#3B6D11;
+--bg-accent:#E6F1FB;--text-accent:#185FA5;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#242423;--surface-2:#2c2c2a;
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.28);--bg-neutral:#2c2c2a;
+--bg-danger:#501313;--text-danger:#F09595;--bg-warning:#412402;--text-warning:#FAC775;--bg-success:#173404;--text-success:#97C459;
+--bg-accent:#042C53;--text-accent:#85B7EB}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 18px 0;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+body{margin:0;padding:24px;background:var(--surface-1);min-width:0;color:var(--text-primary);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.6}
+main{max-width:760px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.hint{color:var(--text-secondary);font-size:14px;margin:0 0 20px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-0)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 8px;height:36px;min-width:0;max-width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;min-width:0;max-width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-primary);margin-top:-7px;border:2px solid var(--surface-1)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-primary);border:2px solid var(--surface-1)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>Eine 6G-Behauptung prüfen</h1>
+<p class="hint">Ordne jede der drei Größen ein (Bezug, Evidenz), wähle, ob alles im selben Versuch gemessen wurde, und hake die angegebenen Messbedingungen ab. Spiel danach unten mit Effizienz, Serverentfernung und Numerologie: Passen 1 Tbit/s und 0,1 ms überhaupt zusammen?</p>
+<h2 class="sr-only">Prüfstand für die Behauptung „6G liefert 1 Tbit/s, 0,1 ms und perfekte Abdeckung zugleich“: Größen zerlegen, Bezugsrahmen und Evidenz einordnen, Messbedingungen abhaken, dazu eine Plausibilitätsrechnung für Bandbreite und Latenz.</h2>
+<style>
+.a5-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:.3rem 0 .8rem}
+.a5-card{border-radius:12px;padding:.65rem .8rem;border:0.5px solid var(--border)}
+.a5-card h3{font-size:14px;font-weight:500;margin:0 0 6px}
+.a5-card label{display:block;font-size:12px;color:var(--text-secondary);margin:4px 0 2px}
+.a5-card select{width:100%;font-size:13px;min-width:0}
+.a5-card p{font-size:12px;line-height:1.45;margin:6px 0 0}
+.a5-row{display:flex;align-items:center;gap:10px;margin:0 0 .55rem;flex-wrap:wrap}
+.a5-lab{font-size:14px;color:var(--text-secondary);min-width:150px}
+.a5-out{font-size:14px;font-weight:500;min-width:90px}
+.a5-chk{font-size:13px;color:var(--text-secondary);display:inline-flex;align-items:center;gap:5px;margin-right:12px}
+.a5-h{font-size:15px;font-weight:500;margin:1rem 0 .5rem}
+.a5-box{border-radius:12px;padding:.6rem .85rem;font-size:13px;line-height:1.55;border:0.5px solid var(--border);margin:.4rem 0 .8rem}
+.a5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:.5rem 0}
+.a5-m{background:var(--bg-neutral);border-radius:var(--radius);padding:.5rem .7rem;min-width:0;overflow-wrap:anywhere}
+.a5-m span{display:block;font-size:12px;color:var(--text-secondary);line-height:1.35}
+.a5-m b{display:block;font-size:17px;font-weight:500;margin-top:2px}
+</style>
+<p class="a5-h" style="margin-top:0">Behauptung: „6G liefert 1 Tbit/s, 0,1 ms und perfekte Abdeckung zugleich“</p>
+<div class="a5-cards">
+ <div class="a5-card" id="a5-c0"><h3>Datenrate 1 Tbit/s</h3>
+  <label>Bezug</label><select id="a5-r0"><option value="0">nicht angegeben</option><option value="1">Spitzenrate eines Nutzers</option><option value="2">Summe aller Nutzer im System</option></select>
+  <label>Evidenz</label><select id="a5-e0"><option value="0">Forschungsziel / Vision</option><option value="1">normativer Rahmen (Spezifikation)</option><option value="2">Laborresultat (Einzelversuch)</option><option value="3">verfügbare Fähigkeit (Produkt, Feld)</option></select><p id="a5-p0"></p></div>
+ <div class="a5-card" id="a5-c1"><h3>Latenz 0,1 ms</h3>
+  <label>Bezug</label><select id="a5-r1"><option value="0">nicht angegeben</option><option value="1">eine Richtung, nur Funkstrecke</option><option value="2">Rundlauf Ende zu Ende mit Server</option></select>
+  <label>Evidenz</label><select id="a5-e1"><option value="0">Forschungsziel / Vision</option><option value="1">normativer Rahmen (Spezifikation)</option><option value="2">Laborresultat (Einzelversuch)</option><option value="3">verfügbare Fähigkeit (Produkt, Feld)</option></select><p id="a5-p1"></p></div>
+ <div class="a5-card" id="a5-c2"><h3>„Perfekte“ Abdeckung</h3>
+  <label>Bezug</label><select id="a5-r2"><option value="0">nicht angegeben („überall“)</option><option value="1">Gebiet + Mindestrate + Wahrscheinlichkeit festgelegt</option></select>
+  <label>Evidenz</label><select id="a5-e2"><option value="0">Forschungsziel / Vision</option><option value="1">normativer Rahmen (Spezifikation)</option><option value="2">Laborresultat (Einzelversuch)</option><option value="3">verfügbare Fähigkeit (Produkt, Feld)</option></select><p id="a5-p2"></p></div>
+</div>
+<div class="a5-row"><span class="a5-lab">Alle drei Werte im selben Versuch?</span><select id="a5-same" style="flex:1 1 200px;min-width:0;max-width:100%"><option value="0">unbekannt</option><option value="1">nein, verschiedene Versuche</option><option value="2">ja, gleichzeitig unter denselben Bedingungen</option></select></div>
+<div style="margin:.2rem 0 .3rem;font-size:14px;color:var(--text-secondary)">Messbedingungen angegeben:</div>
+<div id="a5-mc" style="margin-bottom:.4rem">
+ <label class="a5-chk"><input type="checkbox" value="Bandbreite"> Bandbreite</label><label class="a5-chk"><input type="checkbox" value="Sendeleistung"> Leistung</label><label class="a5-chk"><input type="checkbox" value="Antennen"> Antennen</label><label class="a5-chk"><input type="checkbox" value="Entfernung"> Entfernung</label><label class="a5-chk"><input type="checkbox" value="Mobilität"> Mobilität</label><label class="a5-chk"><input type="checkbox" value="Last"> Last</label><label class="a5-chk"><input type="checkbox" value="Hardware"> Hardware</label>
+</div>
+<div class="a5-box" id="a5-ver"><b id="a5-vt"></b><br><span id="a5-vx"></span></div>
+<p class="a5-h">Plausibilität: Passen die drei Zahlen physikalisch zusammen?</p>
+<div class="a5-row"><span class="a5-lab">Spektrale Effizienz (alle Layer)</span><input type="range" id="a5-eta" min="1" max="40" step="1" value="10" style="flex:1;min-width:160px" aria-label="Spektrale Effizienz"><span class="a5-out" id="a5-etao"></span></div>
+<div class="a5-row"><span class="a5-lab">Entfernung zum Server</span><input type="range" id="a5-d" min="0.1" max="50" step="0.1" value="5" style="flex:1;min-width:160px" aria-label="Entfernung zum Server"><span class="a5-out" id="a5-do"></span></div>
+<div class="a5-row"><span class="a5-lab">Numerologie µ</span><input type="range" id="a5-mu" min="0" max="6" step="1" value="3" style="flex:1;min-width:160px" aria-label="Numerologie"><span class="a5-out" id="a5-muo"></span></div>
+<div class="kurs-scroll" style="position:relative;width:100%"><canvas id="a5-cv" data-h="122" style="width:100%;height:122px;display:block"></canvas></div>
+<div class="a5-grid">
+ <div class="a5-m"><span>Nötige Bandbreite B = R/η für 1 Tbit/s</span><b id="a5-B">–</b></div>
+ <div class="a5-m"><span>Wo gibt es so viel Spektrum?</span><b id="a5-band" style="font-size:14px">–</b></div>
+ <div class="a5-m"><span>Ausbreitung zum Server, eine Richtung, Glasfaser (≈ 2/3 c)</span><b id="a5-tp">–</b></div>
+ <div class="a5-m"><span>Ein Slot (14 Symbole) dauert</span><b id="a5-ts">–</b></div>
+</div>
+<p id="a5-pl" style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin:.3rem 0 1rem"></p>
+<p id="a5-err" style="font-size:13px;color:var(--text-danger);margin:2px 0"></p>
+<script>
+(function(){
+var pend=false, err=document.getElementById('a5-err');
+var R=[0,1,2].map(function(i){return document.getElementById('a5-r'+i);}), E=[0,1,2].map(function(i){return document.getElementById('a5-e'+i);});
+var same=document.getElementById('a5-same'), mc=document.querySelectorAll('#a5-mc input'), etaI=document.getElementById('a5-eta'), dI=document.getElementById('a5-d'), muI=document.getElementById('a5-mu');
+var cv=document.getElementById('a5-cv'), ctx=cv.getContext('2d'), H=+cv.getAttribute('data-h');
+function css(v,f){var x=getComputedStyle(document.body).getPropertyValue(v).trim();return x||f;}
+function de(n,k){return n.toFixed(k).replace('.',',');}
+var EV=['nur Ziel, kein Nachweis','Rahmen, aber Messung fehlt','einmal im Labor gezeigt – Bedingungen nennen lassen','im Feld verfügbar und nachprüfbar'];
+var hints=[['Bezug fehlt: pro Nutzer oder Summe im System?','Spitzenrate eines Nutzers: unter besten Bedingungen, nicht die zugesagte Rate.','Summe im System: sagt nichts über den einzelnen Roboter.'],
+ ['Bezug fehlt: eine Richtung oder Rundlauf? Nur Funk oder Ende zu Ende?','Nur Funkstrecke, eine Richtung: Server, Transport und Verarbeitung fehlen.','Ende zu Ende mit Server: die Größe, die die Anwendung spürt.'],
+ ['„Perfekt“ ist nicht messbar: Gebiet, Mindestrate und Erfolgswahrscheinlichkeit festlegen.','Messbar, z. B. „99 % der Hallenfläche mit ≥ 50 Mbit/s bei Volllast“.']];
+function set(el,l){var m=[['--bg-danger','--text-danger'],['--bg-warning','--text-warning'],['--bg-success','--text-success']][l]; el.style.background='var('+m[0]+')'; el.style.borderColor='var('+m[1]+')';}
+function judge(){
+ var miss=[], score=0;
+ for(var i=0;i<3;i++){ var r=+R[i].value, e=+E[i].value, ok=(i===2? r===1 : r>0), l= !ok?0 : (e===3?2:1);
+  if(i===2&&r===0) l=0;
+  if(e===3||e===0) l=0; set(document.getElementById('a5-c'+i),l);
+  document.getElementById('a5-p'+i).textContent=hints[i][r]+' Evidenz: '+(e===3?'6G ist 2026 noch kein verfügbarer Standard: Die erste 6G-Norm kommt frühestens mit Rel-21 (2028/29), Produkte erst danach (siehe Reifegrad, A1)':EV[e]+(e===1?'; eine 6G-Spezifikation gibt es frühestens mit Rel-21 (2028/29)':''))+'.';
+  if(!ok) miss.push(i===0?'Bezug der Datenrate':(i===1?'Bezug der Latenz':'messbare Versorgungsforderung statt „perfekt“'));
+  if(e===3) miss.push((i===0?'Datenrate':(i===1?'Latenz':'Abdeckung'))+': „verfügbare Fähigkeit“ gibt es für 6G 2026 nicht (erste Norm frühestens Rel-21)');
+  if(e<2) miss.push((i===0?'Datenrate':(i===1?'Latenz':'Abdeckung'))+': nur '+(e===0?'Ziel':'Rahmen')+', kein Messergebnis');
+  score+=l; }
+ var s=+same.value; if(s===0) miss.push('Gleichzeitigkeit: im selben Versuch erreicht?'); if(s===1) miss.push('Werte stammen aus verschiedenen Versuchen: „zugleich“ ist nicht belegt');
+ var given=[]; mc.forEach(function(c){if(c.checked)given.push(c.value);}); var all=['Bandbreite','Sendeleistung','Antennen','Entfernung','Mobilität','Last','Hardware'];
+ var lack=all.filter(function(x){return given.indexOf(x)<0;}); if(lack.length) miss.push('Messbedingungen fehlen: '+lack.join(', '));
+ var box=document.getElementById('a5-ver'), t, x;
+ if(miss.length===0){ set(box,2); t='Prüfbar und vergleichbar.'; x='Alle Größen haben einen Bezug, Messergebnisse und gemeinsame Bedingungen. Prüfbar heißt aber nicht erfüllt: Ein einzelner Laborversuch ist noch keine Zusage, und die Plausibilität unten spricht dagegen (1 Tbit/s braucht Sub-THz-Spektrum mit kleiner Reichweite). Jetzt den Versuch unabhängig und mit einer fairen Vergleichsbasis (z. B. heutiges 5G-Campusnetz) wiederholen lassen.'; }
+ else { var nv=E.some(function(el){return +el.value===3;}); set(box, (nv||miss.length>4)?0:1); t= nv?'So nicht haltbar:':(miss.length>4?'So nicht bewertbar – es fehlen Nachweise:':'Fast prüfbar – es fehlt noch:'); x='• '+miss.join('  • '); }
+ document.getElementById('a5-vt').textContent=t; document.getElementById('a5-vx').textContent=x;
+}
+function plaus(){
+ var eta=+etaI.value, d=+dI.value, mu=+muI.value, B=1e12/eta, tp=d*1000/2e8*1e3, ts=1/Math.pow(2,mu);
+ document.getElementById('a5-etao').textContent=eta+' bit/s/Hz'; document.getElementById('a5-do').textContent=de(d,1)+' km';
+ document.getElementById('a5-muo').textContent='µ = '+mu+' ('+15*Math.pow(2,mu)+' kHz)';
+ document.getElementById('a5-B').textContent= B>=1e9? de(B/1e9,B>=1e10?0:1)+' GHz' : de(B/1e6,0)+' MHz';
+ document.getElementById('a5-band').textContent= B<=0.4e9?'FR2-Träger (bis 400 MHz)': (B<=2.2e9?'FR2-2 / mehrere FR2-Träger': 'nur Sub-THz (> 100 GHz) – Reichweite wenige 10 m');
+ document.getElementById('a5-tp').textContent= tp<0.1? de(tp*1000,0)+' µs' : de(tp,2)+' ms';
+ document.getElementById('a5-ts').textContent= ts>=0.1? de(ts,3).replace(/0+$/,'').replace(/,$/,'')+' ms' : de(ts*1000,1)+' µs';
+ var W=cv.clientWidth||680, dpr=window.devicePixelRatio||1, sum=0;
+ var rows=[['Ausbreitung (Glasfaser)',tp,'#7F77DD'],['Warten auf Slot (bis 1 Slot)',ts,'#D85A30'],['Senden (Mini-Slot, 2 Symbole)',ts*2/14,'#1D9E75']];
+ if(W<560){ // schmal: Namen über den Balken, Zeitachse über die volle Breite, Achsentext umbrochen
+  ctx.font='12px sans-serif'; var cap=[], cc=''; 'Zeitachse 0 … 0,4 ms, eine Richtung, ohne Verarbeitung und Server'.split(' ').forEach(function(wd){var ts2=cc?cc+' '+wd:wd; if(ctx.measureText(ts2).width>W-8&&cc){cap.push(cc);cc=wd;}else cc=ts2;}); if(cc)cap.push(cc);
+  var Hn=Math.round(136+(cap.length-1)*15+10); if(cv.style.height!==Hn+'px')cv.style.height=Hn+'px';
+  cv.width=Math.round(W*dpr); cv.height=Math.round(Hn*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,Hn);
+  var txtN=css('--text-primary','#222'), subN=css('--text-secondary','#666'), halo=css('--surface-1','#fff'), Xn=function(v){return 4+Math.min(v,0.4)/0.4*(W-24);};
+  ctx.font='12px sans-serif'; ctx.textBaseline='middle'; ctx.textAlign='left';
+  rows.forEach(function(r,i){ ctx.fillStyle=r[2]; ctx.fillRect(Xn(sum),10+i*36+9,Xn(sum+r[1])-Xn(sum),14); sum+=r[1]; });
+  ctx.strokeStyle='#E24B4A'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(Xn(0.1),2); ctx.lineTo(Xn(0.1),110); ctx.stroke(); ctx.setLineDash([]);
+  ctx.lineJoin='round'; ctx.strokeStyle=halo; ctx.lineWidth=3;
+  rows.forEach(function(r,i){ ctx.strokeText(r[0],4,10+i*36); ctx.fillStyle=txtN; ctx.fillText(r[0],4,10+i*36); });
+  ctx.fillStyle='#E24B4A'; ctx.fillText('Ziel 0,1 ms',Xn(0.1)+4,118);
+  ctx.fillStyle=subN; cap.forEach(function(ln,i){ctx.fillText(ln,4,136+i*15);});
+ } else {
+ if(cv.style.height!==H+'px')cv.style.height=H+'px';
+ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+ var txt=css('--text-primary','#222'), sub=css('--text-secondary','#666'), L=150, Rr=W-20, maxT=0.4, X=function(v){return L+Math.min(v,maxT)/maxT*(Rr-L);};
+ ctx.font='12px sans-serif'; ctx.textBaseline='middle'; ctx.textAlign='left';
+ var y=16;
+ rows.forEach(function(r){ ctx.fillStyle=txt; ctx.fillText(r[0],4,y); ctx.fillStyle=r[2]; ctx.fillRect(X(sum),y-7,X(sum+r[1])-X(sum),14); sum+=r[1]; y+=22; });
+ ctx.strokeStyle='#E24B4A'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(X(0.1),4); ctx.lineTo(X(0.1),H-38); ctx.stroke(); ctx.setLineDash([]);
+ ctx.fillStyle='#E24B4A'; ctx.textAlign='left'; ctx.fillText('Ziel 0,1 ms',X(0.1)+4,H-30);
+ ctx.fillStyle=sub; ctx.textAlign='right'; ctx.fillText('Zeitachse 0 … 0,4 ms, eine Richtung, ohne Verarbeitung und Server',Rr,H-16);
+ }
+ var ok=sum<=0.1;
+ document.getElementById('a5-pl').textContent=(ok?'Ohne Verarbeitung und Server unter 0,1 ms ('+Math.round(sum*1000)+' µs): nur mit Server ganz in der Nähe und sehr kurzen Slots. ':'Schon Ausbreitung plus Warten und Senden sprengen 0,1 ms – Verarbeitung, Server und Wiederholungen sind noch gar nicht dabei. ')+
+  'Das Warten ist hier der ungünstigste Fall (ein ganzer Slot); darf das Gerät mit Mini-Slots an fast jedem Symbol beginnen, wartet es nur etwa einen Mini-Slot. '+
+  '1 Tbit/s braucht bei '+eta+' bit/s/Hz rund '+(B>=1e9?de(B/1e9,0)+' GHz':de(B/1e6,0)+' MHz')+' Bandbreite; so viel gibt es nur weit oben im Spektrum, wo die Reichweite klein ist. Genau dort ist „perfekte Abdeckung“ am schwersten: Die drei Rekordwerte ziehen in verschiedene Richtungen.';
+}
+function draw(){pend=false; try{judge(); plaus(); err.textContent='';}catch(e){err.textContent='Fehler im Widget: '+e.message;}}
+function req(){if(!pend){pend=true;requestAnimationFrame(draw);}}
+R.concat(E).concat([same]).forEach(function(i){i.addEventListener('change',req);}); mc.forEach(function(c){c.addEventListener('change',req);});
+[etaI,dI,muI].forEach(function(i){i.addEventListener('input',req);}); window.addEventListener('resize',req);
+if(window.ResizeObserver){new ResizeObserver(req).observe(cv);}
+draw();
+})();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP13 A5 6G-Behauptung und Herausforderungen<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

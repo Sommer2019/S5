@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Steuerzeilen brechen unter 600 px sauber um (Label eigene Zeile); Diagrammraster minmax(min(280px,100%),1fr); Slider 24 px hoch mit 18-px-Griff, Knöpfe min. 32 px.
+     Canvas: ResizeObserver + rAF-Entprellung, Größe aus getBoundingClientRect × devicePixelRatio.
+     Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. Modell, Zahlen und Texte unverändert.
+     Runde 2: Achsentitel „SNR in dB“ / „Bandbreite in MHz“ in eigener Zeile unter den Tick-Zahlen (unterer Rand 40 px, Canvas 224/208 px statt 210/194 px); „bit/s“ steht über der obersten Gitterlinie (oberer Rand 22 px); Hinweis „+3 dB → …“ endet links vor der Kurve statt sie zu kreuzen.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Raten unter 1 Mbit/s in kbit/s (vorher „0 Mbit/s“ bei sehr kleinem SNR); SNR außerhalb der Achse (−10 … 40 dB) als Pfeil am Rand mit Wert statt als Punkt am Rand;
+     Regler-Beschriftungen als „label for“, aria-pressed am Positionsknopf, negative Pegel mit „−“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shannon-Grenze für den Campus-Roboter</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#8a897f;--surface-0:#f7f6f2;--surface-1:#efede6;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.24);--border-stronger:rgba(0,0,0,.4);--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#85b7eb;--text-success:#3b6d11;--text-warning:#854f0b;--text-danger:#a32d2d;--radius:8px;--p:var(--text-primary);--s:var(--text-secondary);--t:var(--text-secondary);--b:var(--border)}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#2c2c2a;--surface-2:#242423;--border:rgba(255,255,255,.13);--border-strong:rgba(255,255,255,.26);--border-stronger:rgba(255,255,255,.4);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#378add;--text-success:#97c459;--text-warning:#ef9f27;--text-danger:#f09595}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5}
+main{max-width:760px;margin:24px auto;padding:20px 24px;background:var(--surface-2);border:.5px solid var(--border);border-radius:12px}
+h1{font-size:20px;font-weight:500;margin:0 0 8px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 18px;padding:10px 12px;background:var(--surface-1);border-radius:var(--radius)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:4px 10px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{accent-color:#534AB7;cursor:pointer}
+b,strong{font-weight:500}
+svg .t{font:14px system-ui,sans-serif;fill:var(--text-primary)}
+svg .ts{font:12px system-ui,sans-serif;fill:var(--text-secondary)}
+svg .th{font:500 14px system-ui,sans-serif;fill:var(--text-primary)}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .c-purple{fill:#EEEDFE;stroke:#534AB7}
+svg .c-teal{fill:#9FE1CB;stroke:#0F6E56}
+[data-theme=dark] svg .c-purple{fill:#3C3489;stroke:#AFA9EC}[data-theme=dark] svg .c-teal{fill:#085041;stroke:#5DCAA5}
+
+/* v2: robuste Bedienung und Layout (Erscheinungsbild wie Original) */
+main{min-width:0}
+main .row{flex-wrap:wrap}
+main .row label{flex:0 0 auto}
+main .row input[type=range]{flex:1 1 140px;min-width:0;width:auto}
+main .row span{flex:0 0 auto}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;min-height:24px;margin:0;padding:0;background:transparent;accent-color:#534AB7}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#534AB7;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#534AB7;border:0}
+input[type=range]:focus-visible{outline:2px solid var(--border-accent);outline-offset:2px}
+main button{min-height:32px;padding:6px 12px;white-space:nowrap}
+main .m{min-width:0;overflow-wrap:anywhere}
+.scrollx{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.scrollx>canvas,.scrollx>svg{display:block}
+.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 24px 24px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+@media (max-width:600px){main{margin:12px auto;padding:16px 14px}main .row label{flex:1 1 100%;min-width:0}main .two{grid-template-columns:1fr}.kurs-foot{padding:8px 14px 16px}}
+</style>
+<style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<main>
+<h1>Shannon-Grenze für den Campus-Roboter</h1>
+<p class="hint">Schalte die Ecke ein: Das SNR fällt um 20 dB, die Kapazität aber viel weniger (Logarithmus). Zieh die Bandbreite hoch: Bei fester Empfangsleistung (violett) flacht die Kurve ab, bei festem SNR (grün) wächst sie linear. Der Overhead-Regler zeigt die reale Lücke.</p>
+<style>
+.row{display:flex;align-items:center;gap:12px;margin:0 0 7px;flex-wrap:wrap}
+.row label{font-size:13px;color:var(--text-secondary);min-width:200px}
+.row input{flex:1}.row span{font-size:13px;min-width:78px;text-align:right}
+.tg button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px;margin:8px 0}
+.cap{font-size:12px;color:var(--text-secondary);margin:0 0 2px}
+.leg{font-size:12px;color:var(--text-secondary);display:flex;gap:14px;flex-wrap:wrap;margin:0 0 4px}
+.leg i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 4px}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:8px 12px}
+.m .l{font-size:12px;color:var(--text-secondary)}.m .v{font-size:19px;font-weight:500}.m .s{font-size:11px;color:var(--text-muted)}
+</style>
+<h2 class="sr-only">Shannon-Grenze für den Campus-Roboter: Empfangspegel und Bandbreite bestimmen SNR, spektrale Effizienz und Kapazität, dazu ein realistischer Abzug für Overhead.</h2>
+<div class="row"><label for="pr">Empfangspegel am Roboter</label><input type="range" id="pr" min="-100" max="-45" step="1" value="-65"><span id="prO"></span></div>
+<div class="row tg"><label>Roboter-Position</label><button id="ecke" aria-pressed="false">freie Sicht</button></div>
+<div class="row"><label for="b">Bandbreite</label><input type="range" id="b" min="5" max="400" step="5" value="40"><span id="bO"></span></div>
+<div class="row"><label for="oh">Abzug für reale Aufwände</label><input type="range" id="oh" min="0" max="60" step="5" value="35"><span id="ohO"></span></div>
+<div class="two">
+<div><div class="cap">Bits pro Hertz über dem SNR (spektrale Effizienz C/B)</div><canvas id="e" style="width:100%;height:224px;display:block"></canvas></div>
+<div><div class="cap">Kapazität über der Bandbreite</div>
+<div class="leg"><span><i style="background:#534AB7"></i>Empfangsleistung fest</span><span><i style="background:#1D9E75"></i>SNR fest (gedacht)</span></div>
+<canvas id="k" style="width:100%;height:208px;display:block"></canvas></div>
+</div>
+<div class="met">
+<div class="m"><div class="l">Signal-Rausch-Abstand</div><div class="v" id="mS"></div><div class="s" id="mSl">SNR in dB</div></div>
+<div class="m"><div class="l">Bits pro Hertz</div><div class="v" id="mE"></div><div class="s">log₂(1 + SNR), in bit/s/Hz</div></div>
+<div class="m"><div class="l">Kapazität (Obergrenze)</div><div class="v" id="mC"></div><div class="s">C = B · log₂(1 + SNR)</div></div>
+<div class="m"><div class="l">Realistisch nutzbar</div><div class="v" id="mR"></div><div class="s">nach Abzug von Overhead</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+const fmt=(v,n=1)=>(v<0?'−':'')+Math.abs(v).toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
+const rate=v=>v>=1000?fmt(v/1000,2)+' Gbit/s':v>=1?fmt(v,0)+' Mbit/s':fmt(v*1000,0)+' kbit/s';
+let ecke=false;const N0=-174+7;
+function setup(cv){const r=cv.getBoundingClientRect(),p=devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*p));cv.height=Math.max(1,Math.round(r.height*p));const g=cv.getContext('2d');g.setTransform(p,0,0,p,0,0);g.font='12px sans-serif';return [g,r.width,r.height];}
+const snrdB=(pr,B)=>pr-(N0+10*Math.log10(B*1e6));
+const cap=(B,s)=>B*Math.log2(1+Math.pow(10,s/10));
+function draw(){const pr0=+$('pr').value,pr=pr0-(ecke?20:0),B=+$('b').value,oh=+$('oh').value/100;
+ $('prO').textContent=fmt(pr0,0)+' dBm';$('bO').textContent=B+' MHz';$('ohO').textContent=Math.round(oh*100)+' %';
+ const s=snrdB(pr,B),lin=Math.pow(10,s/10),eta=Math.log2(1+lin),C=B*eta;
+ $('mS').textContent=fmt(s)+' dB';$('mSl').textContent='SNR in dB (linear: '+(lin>=10?fmt(lin,0):fmt(lin,2))+')';
+ $('mE').textContent=fmt(eta,2);$('mC').textContent=rate(C);$('mR').textContent=rate(C*(1-oh));
+ const tx=css('--text-secondary'),pr_=css('--text-primary');
+ let [g,W,H]=setup($('e'));let l=34,r=W<420?20:10,t=10,b=40;let X=v=>l+(v+10)/50*(W-l-r),Y=v=>H-b-v/14*(H-t-b);
+ g.strokeStyle=css('--border');g.fillStyle=tx;for(let v=0;v<=14;v+=2){g.beginPath();g.moveTo(l,Y(v));g.lineTo(W-r,Y(v));g.stroke();g.fillText(v,l-18,Y(v)+4);}
+ g.textAlign='center';for(let v=-10;v<=40;v+=10)g.fillText(fmt(v,0),X(v),H-b+16);g.textAlign='right';g.fillText('SNR in dB',W-2,H-4);g.textAlign='left';
+ g.strokeStyle='#534AB7';g.lineWidth=2.2;g.beginPath();for(let i=0;i<=200;i++){const q=-10+50*i/200,v=Math.log2(1+Math.pow(10,q/10));i?g.lineTo(X(q),Y(v)):g.moveTo(X(q),Y(v));}g.stroke();
+ const sc=Math.max(-10,Math.min(40,s)),px=X(sc),py=Y(Math.log2(1+Math.pow(10,sc/10)));g.fillStyle='#D85A30';g.beginPath();
+ if(sc===s){g.arc(px,py,5,0,7);g.fill();}else{const dx=s<sc?-1:1;g.moveTo(px+dx*7,py);g.lineTo(px-dx*3,py-6);g.lineTo(px-dx*3,py+6);g.closePath();g.fill();// SNR außerhalb der Achse: Pfeil am Rand mit Wert
+  g.textAlign=dx<0?'left':'right';g.fillText(fmt(s)+' dB',px-dx*6,py-10);g.textAlign='left';}
+ g.fillStyle=tx;{const lb='+3 dB → etwa +1 bit/s/Hz',xe=X(10*Math.log10(Math.pow(2,11.5)-1))-6;g.textAlign='right';g.fillText(lb,Math.max(xe,l+4+g.measureText(lb).width),Y(11.8));g.textAlign='left';}
+ [g,W,H]=setup($('k'));l=52;t=22;b=40;const Cmax=Math.max(cap(400,snrdB(pr,400)),cap(400,s),C)*1.08;X=v=>l+v/400*(W-l-r);Y=v=>H-b-v/Cmax*(H-t-b);
+ const st=Cmax>4000?1000:Cmax>1500?500:Cmax>600?200:Cmax>250?100:50;
+ g.strokeStyle=css('--border');g.fillStyle=tx;for(let v=0;v<=Cmax;v+=st){g.beginPath();g.moveTo(l,Y(v));g.lineTo(W-r,Y(v));g.stroke();g.fillText(v>=1000?fmt(v/1000,1)+' G':v+' M',l-46,Y(v)+4);}
+ g.textAlign='center';for(let v=0;v<=400;v+=100)g.fillText(v,X(v),H-b+16);g.textAlign='right';g.fillText('Bandbreite in MHz',W-2,H-4);g.textAlign='left';
+ g.strokeStyle='#1D9E75';g.lineWidth=1.6;g.setLineDash([6,4]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(400),Y(cap(400,s)));g.stroke();g.setLineDash([]);
+ g.strokeStyle='#534AB7';g.lineWidth=2.2;g.beginPath();for(let i=1;i<=200;i++){const bb=400*i/200,v=cap(bb,snrdB(pr,bb));i>1?g.lineTo(X(bb),Y(v)):g.moveTo(X(bb),Y(v));}g.stroke();
+ g.fillStyle='#D85A30';g.beginPath();g.arc(X(B),Y(C),5,0,7);g.fill();
+ g.fillStyle=pr_;g.fillText('bit/s',4,12);}
+['pr','b','oh'].forEach(id=>$(id).oninput=draw);
+$('ecke').onclick=()=>{ecke=!ecke;$('ecke').textContent=ecke?'hinter der Ecke (−20 dB)':'freie Sicht';$('ecke').classList.toggle('on',ecke);$('ecke').setAttribute('aria-pressed',ecke);draw();};
+const kursRedraw=(()=>{let raf=0;return()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw();});};})();
+if(window.ResizeObserver){const ro=new ResizeObserver(kursRedraw);document.querySelectorAll('canvas').forEach(c=>ro.observe(c));}
+window.addEventListener('resize',kursRedraw);draw();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP03 A5 – Shannon-Grenze<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Funk-Selbstlernkurs · interaktive Widgets</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f4f3ef;--surface-1:#ffffff;--surface-2:#ecebe6;--border:rgba(0,0,0,.12);--accent:#534AB7;--accent-bg:#EEEDFE;--radius:10px;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#262624;--surface-2:#2f2f2d;--border:rgba(255,255,255,.14);--accent:#AFA9EC;--accent-bg:#2c2850}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 48px}
+header h1{font-size:26px;font-weight:600;margin:0 0 6px}
+header p{color:var(--text-secondary);margin:0 0 8px;max-width:72ch}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 26px}
+nav.toc a{font-size:13px;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:4px 10px;text-decoration:none;white-space:nowrap}
+nav.toc a:hover{text-decoration:underline}
+section{margin:0 0 30px}
+section h2{font-size:19px;font-weight:600;margin:0 0 4px;padding-top:8px}
+section h2 span{color:var(--text-muted);font-weight:500;margin-right:8px}
+.lesson{font-size:13px;color:var(--text-muted);margin:14px 0 6px;text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:6px;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-decoration:none;color:inherit;min-width:0}
+.card:hover{border-color:var(--accent)}
+.card b{font-weight:600;font-size:15px;color:var(--text-primary)}
+.card b small{color:var(--text-muted);font-weight:500;margin-right:6px}
+.card p{margin:0;font-size:13.5px;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+footer{margin-top:36px;font-size:13px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:12px}
+a{color:var(--accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="index.html">← Startseite</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<header>
+<h1>Funk-Selbstlernkurs · interaktive Widgets</h1>
+<p>Kleine Simulationen zu den Konzepten der Mobilfunktechnik: vom Signalmodell über Linkbudget, QAM und OFDM bis zu LTE, 5G NR, 5G-Core und 6G. Jedes Widget ist eine eigenständige HTML-Datei, läuft ohne Internet, auf dem Handy und im Dunkelmodus. Regler bewegen, Knöpfe drücken, hinschauen.</p>
+<p style="font-size:13px">Leitmotiv aller Beispiele ist ein Campusnetz mit fahrenden Robotern und Kameras in einer Werkhalle.</p>
+</header>
+<nav class="toc">
+<a href="#KP01">KP01 System und Signalmodell</a>
+<a href="#KP02">KP02 Schwingkreise und HF-Technik</a>
+<a href="#KP03">KP03 Funkkanal und Linkbudget</a>
+<a href="#KP04">KP04 I/Q und QAM</a>
+<a href="#KP05">KP05 Empfänger und Fehlerschutz</a>
+<a href="#KP06">KP06 OFDM, mathematisch hergeleitet</a>
+<a href="#KP07">KP07 OFDMA und Synchronisation</a>
+<a href="#KP08">KP08 Antennen und MIMO</a>
+<a href="#KP09">KP09 LTE als vollständiges System</a>
+<a href="#KP10">KP10 5G NR im Detail</a>
+<a href="#KP11">KP11 5G-Core und Betrieb</a>
+<a href="#KP12">KP12 Vertiefung, Labor und Transfer</a>
+<a href="#KP13">KP13 5G-Advanced und 6G</a>
+</nav>
+<section id="KP01"><h2><span>KP01</span>System und Signalmodell</h2>
+<div class="lesson">A1 · Systembild, Paketweg, Ebenen</div><div class="grid">
+<a class="card" href="KP01_System_und_Signalmodell/A1_Systembild_Paketweg_Ebenen/KP01_A1_Widget_Paketweg_Stoppuhr.html?back=../../Widgets.html"><b><small>A1</small>Paketweg mit Stoppuhr</b><p>Der Roboter meldet ein Hindernis an den Server, der Server schickt „Stopp“ zurück. Stell die Lage auf dem Campus ein und schau, wo die Zeit verloren geht und auf welcher Ebene die Ursache sitzt.</p></a>
+</div>
+<div class="lesson">A2 · Transceiver, Welle, Phase</div><div class="grid">
+<a class="card" href="KP01_System_und_Signalmodell/A2_Transceiver_Welle_Phase/KP01_A2_Widget_Welle_Antenne_Zeiger.html?back=../../Widgets.html"><b><small>A2</small>Welle, Antenne und Zeiger</b><p>Schieb die Frequenz und beobachte, wie die Welle kürzer wird und wie viele Antennenelemente (Abstand λ/2) auf eine Platte von 10 cm × 10 cm passen.</p></a>
+<a class="card" href="KP01_System_und_Signalmodell/A2_Transceiver_Welle_Phase/KP01_A2_Widget_Transceiver_Kette.html?back=../../Widgets.html"><b><small>A2</small>Transceiver-Kette</b><p>Der Transceiver übersetzt zwischen den Zahlen des Rechners und der Welle in der Luft. Verfolge ein Signal Stufe für Stufe durch die Kette und probiere die drei Grenzen aus: Takt, Linearität des Verstärkers, Dynamikbereich des ADC.</p></a>
+</div>
+<div class="lesson">A3 · dB, dBm, Leistungen addieren</div><div class="grid">
+<a class="card" href="KP01_System_und_Signalmodell/A3_dB_dBm_Leistungen_addieren/KP01_A3_Widget_Pegelkette_Stoerer.html?back=../../Widgets.html"><b><small>A3</small>Pegelkette und Störer</b><p>Stell Sendeleistung, Antennengewinn, Verlust auf der Strecke und Verlust durch die Wand ein. Oben an den Stufen rechnest du in dB (Plus und Minus), darunter steht dieselbe Kette in Milliwatt (Malnehmen).</p></a>
+</div>
+<div class="lesson">A4 · Abtastung und ADC</div><div class="grid">
+<a class="card" href="KP01_System_und_Signalmodell/A4_Abtastung_und_ADC/KP01_A4_Widget_Abtastung_ADC_Fenster.html?back=../../Widgets.html"><b><small>A4</small>Abtastung und ADC-Fenster</b><p>Stell die Frequenz der Schwingung und die Abtastrate ein. Liegt die Frequenz über der halben Abtastrate, sehen die Messpunkte aus wie eine langsamere Schwingung, die es gar nicht gibt.</p></a>
+</div></section>
+<section id="KP02"><h2><span>KP02</span>Schwingkreise und HF-Technik</h2>
+<div class="lesson">A1 · Energiespeicher C und L</div><div class="grid">
+<a class="card" href="KP02_Schwingkreise_und_HF_Technik/A1_Energiespeicher_C_und_L/KP02_A1_Widget_Tank_und_Schwungrad.html?back=../../Widgets.html"><b><small>A1</small>Kondensator als Tank, Spule als Schwungrad</b><p>Mach den Tank schmaler bei gleicher Wassermenge: Die Spannung steigt, halbe Breite ergibt doppelte Spannung. Verdopple die Wassermenge: Die Energie vervierfacht sich. Rechts: doppelte Stromänderung ergibt doppelte Gegenspannung. Stell die Stromänderung auf 0: keine Gegenspannung, aber das Rad dreht weiter und behält seine Energie.</p></a>
+</div>
+<div class="lesson">A2 · LC-Schwingung und Resonanzfrequenz</div><div class="grid">
+<a class="card" href="KP02_Schwingkreise_und_HF_Technik/A2_LC_Schwingung_und_Resonanzfrequenz/KP02_A2_Widget_LC_Schwingung_Resonanzfrequenz.html?back=../../Widgets.html"><b><small>A2</small>LC-Schwingung und Resonanzfrequenz</b><p>Beobachte, wie die Energie zwischen Tank und Schwungrad pendelt und die Summe gleich bleibt. Stell 2 nH und 1 pF ein (Aufgabe) und gib 10 % Parasit dazu: f₀ sinkt nur um etwa 5 %.</p></a>
+</div>
+<div class="lesson">A3 · Dämpfung und Güte</div><div class="grid">
+<a class="card" href="KP02_Schwingkreise_und_HF_Technik/A3_Daempfung_und_Guete/KP02_A3_Widget_Aufschaukeln_im_Takt.html?back=../../Widgets.html"><b><small>A3</small>Aufschaukeln im Takt</b><p>Wasserbild mit Pumpe: Im Takt hilft jeder Schub, und die Schwingung wächst, bis die Engstelle so viel nimmt, wie die Pumpe gibt. Außer Takt hilft mal der Schub und mal bremst er, die Schwingung bleibt klein. Großes Q: höherer Endwert, engerer Takt.</p></a>
+<a class="card" href="KP02_Schwingkreise_und_HF_Technik/A3_Daempfung_und_Guete/KP02_A3_Widget_Guete_Bandbreite_Nachklingen.html?back=../../Widgets.html"><b><small>A3</small>Güte: Bandbreite und Nachklingen</b><p>Zieh Q hoch: Die Kurve wird schmal, Ein- und Ausschwingen dauern länger, Δf · τ bleibt 1/π. Stell 3,5 GHz, Kanal 100 MHz und Q = 100 ein: zwei Drittel des eigenen Kanals fallen unter die halbe Leistung. Verstell den Takt der Quelle: Weit außerhalb von Δf schaukelt sich der Kreis nicht auf, die Hüllkurve schwebt erst und bleibt dann klein.</p></a>
+</div>
+<div class="lesson">A4 · Anpassung, Mischer, Filter</div><div class="grid">
+<a class="card" href="KP02_Schwingkreise_und_HF_Technik/A4_Anpassung_Mischer_Filter/KP02_A4_Widget_Anpassung_Mischer_QAM.html?back=../../Widgets.html"><b><small>A4</small>Funkkette: Anpassung, Mischer, Filter vor der QAM-Entscheidung</b><p>Last auf 50 Ω: nichts kommt zurück. Oszillator verschieben: nur die Differenz landet im Zwischenfrequenz-Filter, die Spiegelfrequenz würde es auch. QPSK → 64-QAM bei gleichem Filterfehler: viel mehr Fehlentscheidungen.</p></a>
+</div></section>
+<section id="KP03"><h2><span>KP03</span>Funkkanal und Linkbudget</h2>
+<div class="lesson">A1 · Mehrweg und Freiraumdämpfung</div><div class="grid">
+<a class="card" href="KP03_Funkkanal_und_Linkbudget/A1_Mehrweg_und_Freiraumdaempfung/KP03_A1_Widget_Freiraumdaempfung_Fangflaeche.html?back=../../Widgets.html"><b><small>A1</small>Freiraumdämpfung: Abstand, Frequenz und Fangfläche</b><p>Schieb den Abstand hin und her: Die Treppe „×2 → +6 dB“ ist überall gleich groß. Schalte die Frequenz um: Die Kurven sind nur nach oben verschoben. Die Kreise unten zeigen den Grund, die kleinere Fangfläche der Antenne.</p></a>
+<a class="card" href="KP03_Funkkanal_und_Linkbudget/A1_Mehrweg_und_Freiraumdaempfung/KP03_A1_Widget_Roboter_Mehrwegpfade.html?back=../../Widgets.html"><b><small>A1</small>Mehrweg am Campus: Roboter hinter der Gebäudeecke</b><p>Schieb den Roboter langsam von links nach rechts. Achte darauf, wann der direkte Weg zur gestrichelten Beugung wird, wie sich die Echos unten verschieben (manche kommen früher an, manche später, die Spreizung wird kleiner) und wie der Empfangspegel fällt.</p></a>
+</div>
+<div class="lesson">A2 · Linkbudget und Rauschen</div><div class="grid">
+<a class="card" href="KP03_Funkkanal_und_Linkbudget/A2_Linkbudget_und_Rauschen/KP03_A2_Widget_Antennengewinn_Fangflaeche.html?back=../../Widgets.html"><b><small>A2</small>Antennengewinn beim Empfangen</b><p>Eine Antenne mit Gewinn hat in ihrer Hauptrichtung eine größere Fangfläche (3 dB = doppelt so groß), in anderen Richtungen eine kleinere. Weggedreht kann sie schlechter sein als ein einfacher Rundstrahler.</p></a>
+<a class="card" href="KP03_Funkkanal_und_Linkbudget/A2_Linkbudget_und_Rauschen/KP03_A2_Widget_Bandbreite_Symbolrate.html?back=../../Widgets.html"><b><small>A2</small>Bandbreite begrenzt die Symbolrate</b><p>Start bei 20 MHz und 20 Mio. Symbolen/s: alles grün. Drück „Bandbreite halbieren“: Die violette Kurve kommt nicht mehr hinterher. Dann „Symbolrate an Bandbreite anpassen“: wieder sauber, aber die Datenrate ist halbiert.</p></a>
+<a class="card" href="KP03_Funkkanal_und_Linkbudget/A2_Linkbudget_und_Rauschen/KP03_A2_Widget_Linkbudget_Treppe.html?back=../../Widgets.html"><b><small>A2</small>Linkbudget als Pegeltreppe</b><p>Links der Kontoauszug (grün Gewinne, rot Verluste), rechts Rauschen + Rauschzahl + benötigtes SNR bis zum Mindestpegel. Stell den Roboter hinter die Ecke: Die Reserve schrumpft auf etwa 1 dB. Zieh dann die Bandbreite hoch: Sie wird negativ.</p></a>
+</div>
+<div class="lesson">A3 · Empfang, Reserve und SINR</div><div class="grid">
+<a class="card" href="KP03_Funkkanal_und_Linkbudget/A3_Empfang_Reserve_und_SINR/KP03_A3_Widget_SINR_Nachbarzelle.html?back=../../Widgets.html"><b><small>A3</small>SNR und SINR: Roboter zwischen zwei Zellen</b><p>Schieb den Roboter Richtung Nachbarzelle: Das SNR bleibt lange gut, das SINR fällt in der Mitte auf etwa 0 dB. Dreh die Auslastung herunter (bei 0 % ist SINR = SNR). Drück „+10 dB Sendeleistung“: Das SNR steigt, das SINR kaum.</p></a>
+</div>
+<div class="lesson">A4 · Frequenzselektivität und Doppler</div><div class="grid">
+<a class="card" href="KP03_Funkkanal_und_Linkbudget/A4_Frequenzselektivitaet_und_Doppler/KP03_A4_Widget_Doppler_Schwund.html?back=../../Widgets.html"><b><small>A4</small>Doppler und Schwund durch Bewegung</b><p>Stell 7 km/h ein und schalte zwischen 3,5 und 28 GHz: Die Einbrüche kommen achtmal dichter. Dreh den Winkel auf 90°: Der Doppler wird null, die Schwankung langsam.</p></a>
+<a class="card" href="KP03_Funkkanal_und_Linkbudget/A4_Frequenzselektivitaet_und_Doppler/KP03_A4_Widget_Zweipfad_Zeiger.html?back=../../Widgets.html"><b><small>A4</small>Echo im Frequenzbild: Zweipfadkanal mit Zeigern</b><p>Verschieb die Frequenz für die Zeiger: Der Echo-Zeiger dreht sich, die Summe wird mal lang (Berg), mal kurz (Tal). Größerer Umweg = Täler enger, stärkeres Echo = Täler tiefer. Mach das Signalband schmal, bis „flach“ erscheint.</p></a>
+</div>
+<div class="lesson">A5 · Shannon-Grenze</div><div class="grid">
+<a class="card" href="KP03_Funkkanal_und_Linkbudget/A5_Shannon_Grenze/KP03_A5_Widget_Shannon_Kapazitaet.html?back=../../Widgets.html"><b><small>A5</small>Shannon-Grenze für den Campus-Roboter</b><p>Schalte die Ecke ein: Das SNR fällt um 20 dB, die Kapazität aber viel weniger (Logarithmus). Zieh die Bandbreite hoch: Bei fester Empfangsleistung (violett) flacht die Kurve ab, bei festem SNR (grün) wächst sie linear. Der Overhead-Regler zeigt die reale Lücke.</p></a>
+</div></section>
+<section id="KP04"><h2><span>KP04</span>I/Q und QAM</h2>
+<div class="lesson">A1 · I/Q-Prinzip</div><div class="grid">
+<a class="card" href="KP04_IQ_und_QAM/A1_IQ_Prinzip/KP04_A1_Widget_IQ_Sender_Empfaenger.html?back=../../Widgets.html"><b><small>A1</small>I/Q-Prinzip: Sender und Empfänger</b><p>Bitpaare anklicken und das lila Funksignal beobachten; dann den Phasenfehler langsam hochdrehen (ab ca. 45° wird die Entscheidung falsch).</p></a>
+</div>
+<div class="lesson">A2 · 16-QAM, Normierung, Gray-Code</div><div class="grid">
+<a class="card" href="KP04_IQ_und_QAM/A2_16QAM_Normierung_Gray/KP04_A2_Widget_16QAM_Normierung_Gray.html?back=../../Widgets.html"><b><small>A2</small>16-QAM: Bits, Normierung, Gray-Mapping</b><p>Punkte anklicken, auf die Farben (Energie) achten, Normierung umschalten und die Bitfolgen entlang der gestrichelten Nachbarlinien vergleichen.</p></a>
+</div>
+<div class="lesson">A3 · Entscheidung, Abstand, Goodput</div><div class="grid">
+<a class="card" href="KP04_IQ_und_QAM/A3_Entscheidung_Abstand_Goodput/KP04_A3_Widget_Rauschen_Entscheidung.html?back=../../Widgets.html"><b><small>A3</small>Rauschen, Entscheidungsgrenzen und Mindestabstand</b><p>Roboter auf ca. 100 m, 16-QAM wählen, dann auf 64-QAM umschalten; danach den Roboter weiter wegziehen.</p></a>
+</div>
+<div class="lesson">A4 · Pulsformung und Bandbreite</div><div class="grid">
+<a class="card" href="KP04_IQ_und_QAM/A4_Pulsformung_Bandbreite/KP04_A4_Widget_Pulsformung_Bandbreite.html?back=../../Widgets.html"><b><small>A4</small>Pulsformung, ISI und Bandbreite</b><p>Orange Kreise treffen die Symbolpunkte; Abtastversatz auf ca. 20 % und α = 0 mit α = 1 vergleichen; Symbolrate oder α erhöhen, bis das Spektrum den Kanal überragt.</p></a>
+</div></section>
+<section id="KP05"><h2><span>KP05</span>Empfänger und Fehlerschutz</h2>
+<div class="lesson">A1 · Rauschen, EVM, Offsets, Matched Filter</div><div class="grid">
+<a class="card" href="KP05_Empfaenger_und_Fehlerschutz/A1_Rauschen_EVM_Offsets_MF/KP05_A1_Widget_Konstellation_Rauschen_Drehung.html?back=../../Widgets.html"><b><small>A1</small>Rauschen, EVM, Phasen-/Frequenzfehler, Matched Filter</b><p>Schieb den Roboter weg und beobachte, ab wann rote (falsch entschiedene) Punkte auftauchen. Stell dann den Phasenfehler auf etwa 20° und danach wieder auf 0°. Gib nun einen kleinen Frequenzversatz ein und drück „Zeit laufen lassen“. Zum Schluss Matched Filter aus (Lehrmodell: pauschal 4 dB weniger SNR) und, wieder an, Timingfehler hoch (Abtastung neben der Pulsmitte) – achte jeweils auf die EVM.</p></a>
+</div>
+<div class="lesson">A2 · Weiche Entscheidung (LLR)</div><div class="grid">
+<a class="card" href="KP05_Empfaenger_und_Fehlerschutz/A2_Weiche_Entscheidung_LLR/KP05_A2_Widget_LLR_weich_vs_hart.html?back=../../Widgets.html"><b><small>A2</small>Harte vs. weiche Entscheidung (LLR)</b><p>Schieb den Empfangswert und vergleiche die Höhe der grünen und orangen Glocke an dieser Stelle; fahr dann den Roboter weg und sieh, wie derselbe Wert an Sicherheit verliert. Unten: Bit 0 wurde dreimal gesendet – die harte Mehrheit irrt, die weiche Summe nicht. „Neu würfeln“ zeigt die Statistik.</p></a>
+</div>
+<div class="lesson">A3 · Coderate, Parität, LDPC</div><div class="grid">
+<a class="card" href="KP05_Empfaenger_und_Fehlerschutz/A3_Coderate_Paritaet_LDPC/KP05_A3_Widget_Paritaet_Coderate.html?back=../../Widgets.html"><b><small>A3</small>Code-Rate und Paritätsprüfung</b><p>Klick beim Code mit 3 Prüfbits ein Bit an: Das Muster der roten Prüfungen zeigt genau auf dieses Bit. Kipp ein zweites – jetzt repariert der Decoder falsch. Schalte auf 1 Prüfbit: erkannt, aber nicht gefunden; zwei Fehler bleiben unbemerkt. Unten: Code-Rate und Informationsrate.</p></a>
+</div>
+<div class="lesson">A4 · CRC, HARQ, AMC, Goodput</div><div class="grid">
+<a class="card" href="KP05_Empfaenger_und_Fehlerschutz/A4_CRC_HARQ_AMC_Goodput/KP05_A4_Widget_AMC_HARQ_Goodput.html?back=../../Widgets.html"><b><small>A4</small>AMC, HARQ und Goodput</b><p>Fahr den Roboter langsam weg: Die anspruchsvollen Schemata brechen zuerst ein, der grüne Bestwert wandert nach links. Vergleiche 16-QAM 3/4 mit 64-QAM 1/2. Unten: Balken anklicken, Pakete mit und ohne Soft Combining senden und die Frist auf 1 Versuch stellen.</p></a>
+</div></section>
+<section id="KP06"><h2><span>KP06</span>OFDM, mathematisch hergeleitet</h2>
+<div class="lesson">A1 · Unterträger und Orthogonalität</div><div class="grid">
+<a class="card" href="KP06_OFDM_mathematisch_hergeleitet/A1_Untertraeger_Orthogonalitaet/KP06_A1_Widget_Untertraeger_Orthogonalitaet.html?back=../../Widgets.html"><b><small>A1</small>Unterträger und Orthogonalität</b><p>So probierst du es aus: Zieh den Roboter nah an den Funkmast und lass den Regler auf 1 Unterträger: Der Empfänger-Balken wird fast ganz rot. Schieb dann die Anzahl Unterträger hoch und beobachte, wie der rote Anteil schrumpft. Stell zum Schluss den unteren Regler auf etwa 1,3: Die Nullstellen treffen nicht mehr, die Fläche in der Projektion hebt sich nicht mehr auf.</p></a>
+</div>
+<div class="lesson">A2 · IFFT und FFT</div><div class="grid">
+<a class="card" href="KP06_OFDM_mathematisch_hergeleitet/A2_IFFT_FFT/KP06_A2_Widget_IFFT_Zeitsamples.html?back=../../Widgets.html"><b><small>A2</small>IFFT: Träger werden zu Zeitsamples</b><p>So probierst du es aus: Klick auf „Lehrbeispiel“ und schieb den Sample-Regler von n = 0 bis 3: Bei n = 0 und 2 heben sich die Zeiger zu null auf. Klick dann einzelne Symbole um (z. B. X[2] auf −j) und beobachte, dass sich jedes Sample ändert.</p></a>
+<a class="card" href="KP06_OFDM_mathematisch_hergeleitet/A2_IFFT_FFT/KP06_A2_Widget_Drehfaktoren.html?back=../../Widgets.html"><b><small>A2</small>Drehfaktoren e^(−j2π·k·n/4)</b><p>So probierst du es aus: Rechne für jeden Summanden der FFT das Produkt k·n aus, stell es am Regler ein und lies den Drehfaktor ab. Jede Einheit von k·n ist eine Vierteldrehung im Uhrzeigersinn: 1 → −j → −1 → +j.</p></a>
+</div>
+<div class="lesson">A3 · Zyklisches Präfix</div><div class="grid">
+<a class="card" href="KP06_OFDM_mathematisch_hergeleitet/A3_Zyklisches_Praefix/KP06_A3_Widget_Zyklisches_Praefix.html?back=../../Widgets.html"><b><small>A3</small>Zyklisches Präfix</b><p>So probierst du es aus: Echo auf 1 Sample, Präfix auf 0: Am Fensteranfang erscheint ein rotes „alt“. Präfix auf 1 und zwischen Kopie und Leerraum umschalten: Leerraum macht es gelb, Kopie macht alles grün. Dann Echo auf 2 oder 3 und das kürzeste Präfix suchen, bei dem alles grün bleibt.</p></a>
+</div>
+<div class="lesson">A4 · Entzerrung: ZF und MMSE</div><div class="grid">
+<a class="card" href="KP06_OFDM_mathematisch_hergeleitet/A4_Entzerrung_ZF_MMSE/KP06_A4_Widget_ZF_und_MMSE.html?back=../../Widgets.html"><b><small>A4</small>Ein Faktor je Träger: ZF und MMSE</b><p>So probierst du es aus: Schieb den Träger-Regler in den Einbruch der lila Kurve (bei den Startwerten k ≈ 24) und vergleiche ZF mit MMSE. Nimm dann einen Träger mit |H| &gt; 1: Dort sind beide fast gleich. Erhöhe zum Schluss die Echo-Verzögerung: Die Einbrüche rücken enger zusammen (alle 1/τ).</p></a>
+</div></section>
+<section id="KP07"><h2><span>KP07</span>OFDMA und Synchronisation</h2>
+<div class="lesson">A1 · OFDMA-Raster und Ressourcen</div><div class="grid">
+<a class="card" href="KP07_OFDMA_und_Synchronisation/A1_OFDMA_Raster_Ressourcen/KP07_A1_Widget_OFDMA_Raster_Campus.html?back=../../Widgets.html"><b><small>A1</small>OFDMA-Raster am Campus</b><p>Zieh die Kamera ganz nach rechts: gleiche Blöcke, aber Modulation und Datenrate fallen. Schieb dann die grauen Symbole auf 0 und danach auf 4 und schalte zum Schluss auf 30 kHz: gleiche Kästchenzahl in halber Zeit, aber doppelte Bandbreite.</p></a>
+</div>
+<div class="lesson">A2 · Pilotgestützte Kanalschätzung</div><div class="grid">
+<a class="card" href="KP07_OFDMA_und_Synchronisation/A2_Pilotgestuetzte_Kanalschaetzung/KP07_A2_Widget_Piloten_Kanalschaetzung.html?back=../../Widgets.html"><b><small>A2</small>Piloten im Raster: Kanal schätzen und dazwischen raten</b><p>Stell die Echo-Verzögerung hoch und beobachte, wie die Schätzung über der Frequenz die Einbrüche verpasst; verkleinere dann den Pilotabstand in Frequenzrichtung. Danach dasselbe mit der Geschwindigkeit und dem Pilotabstand in Zeitrichtung – und behalte den Pilotanteil im Blick.</p></a>
+</div>
+<div class="lesson">A3 · Synchronisation in Zeit und Frequenz</div><div class="grid">
+<a class="card" href="KP07_OFDMA_und_Synchronisation/A3_Synchronisation_Zeit_Frequenz/KP07_A3_Widget_Frequenzversatz_ICI.html?back=../../Widgets.html"><b><small>A3</small>Im Takt bleiben (Frequenz): Versatz, Drehung und Übersprechen</b><p>Erhöhe den Oszillatorfehler langsam und beobachte die Drehung der Konstellation; schalte dann die Korrektur mit Piloten ein – was übrig bleibt, ist das Übersprechen zwischen den Trägern. Vergleiche 15 und 30 kHz beim gleichen Fehler in Hz.</p></a>
+<a class="card" href="KP07_OFDMA_und_Synchronisation/A3_Synchronisation_Zeit_Frequenz/KP07_A3_Widget_Zeitvorlauf_TDD.html?back=../../Widgets.html"><b><small>A3</small>Im Takt bleiben (Zeit): Zeitvorlauf, Schutzzeit und Nachbarzelle</b><p>Schieb die Kamera auf etwa 1 km und schau, ob ihre Ankunft noch ins Präfix-Band passt; schalte dann den Zeitvorlauf ein und erhöhe den Restfehler. Zum Schluss versetze die Nachbarzelle um ein bis drei Symbole und beobachte die rote Störung.</p></a>
+</div>
+<div class="lesson">A4 · PAPR und DFT-spread-OFDM</div><div class="grid">
+<a class="card" href="KP07_OFDMA_und_Synchronisation/A4_PAPR_DFT_spread_OFDM/KP07_A4_Widget_PAPR_DFT_spread.html?back=../../Widgets.html"><b><small>A4</small>Spitzen zähmen: PAPR, Verstärker-Reserve und DFT-spread OFDM</b><p>Stell die Verstärker-Reserve auf etwa 3 dB und vergleiche OFDM mit DFT-spread OFDM: Wie oft wird abgeschnitten, wie viel strahlt neben den Kanal? Erhöhe dann die Reserve, bis bei OFDM kaum noch abgeschnitten wird, und schau auf den Wirkungsgrad.</p></a>
+</div>
+<div class="lesson">A5 · Scheduler: Summe und Fairness</div><div class="grid">
+<a class="card" href="KP07_OFDMA_und_Synchronisation/A5_Scheduler_Summe_Fairness/KP07_A5_Widget_Scheduler_Summe_Fairness.html?back=../../Widgets.html"><b><small>A5</small>Wer bekommt welchen Block? Scheduler zwischen Summe und Fairness</b><p>Starte mit Max-Rate und beobachte, wer verhungert; wechsle dann zu Round Robin und Proportional Fair und vergleiche Summenrate und schwächstes Gerät. Schieb zum Schluss die Mindestrate der Kamera hoch und schau, was das die Summe kostet. Geräte lassen sich auf dem Campus verschieben.</p></a>
+</div></section>
+<section id="KP08"><h2><span>KP08</span>Antennen und MIMO</h2>
+<div class="lesson">A1 · Gewinn bündeln und den Strahl schwenken</div><div class="grid">
+<a class="card" href="KP08_Antennen_und_MIMO/A1_Gewinn_buendeln_und_den_Strahl_schwenken/KP08_A1_Widget_Strahl_schwenken.html?back=../../Widgets.html"><b><small>A1</small>Strahl schwenken: Antennen-Array in der Halle</b><p>Zieh den Roboter in der Halle auf +30° (oder nutze den Regler) und schwenk dann die Strahlrichtung, bis der Roboter grün ist. Beobachte rechts, wie sich die Zeiger der einzelnen Antennen zu einem langen Pfeil aufreihen. Stell danach den Elementabstand auf 0,9 λ und probier die Frequenzen bei gleicher Plattenbreite aus.</p></a>
+</div>
+<div class="lesson">A2 · Matrixkanal und 2×2-MIMO</div><div class="grid">
+<a class="card" href="KP08_Antennen_und_MIMO/A2_Matrixkanal_und_2x2_MIMO/KP08_A2_Widget_Matrixkanal_entmischen.html?back=../../Widgets.html"><b><small>A2</small>Matrixkanal: zwei Ströme mischen und entmischen</b><p>Der Mast sendet zwei Datenströme gleichzeitig auf derselben Frequenz, der Roboter empfängt mit zwei Antennen. Klick dich durch die Situationen oben und beobachte, wie die beiden Pfeile (Fingerabdrücke) zueinander stehen und was rechts unten beim Entmischen mit dem Rauschen passiert. Schieb dann h₁₂ und h₂₂ so, dass die Pfeile genau übereinander liegen.</p></a>
+</div>
+<div class="lesson">A3 · SVD und MIMO-Kapazität</div><div class="grid">
+<a class="card" href="KP08_Antennen_und_MIMO/A3_SVD_und_MIMO_Kapazitaet/KP08_A3_Widget_Parallele_Kanaele.html?back=../../Widgets.html"><b><small>A3</small>Parallele Kanäle: Singulärwerte und MIMO-Kapazität</b><p>Klick dich durch die vier Situationen und beobachte, wie aus dem Kreis eine Ellipse wird: Ihre zwei Halbachsen sind die Stärken der beiden Rohre (Moden). Vergleich dann unten 1 Strom mit 2 Strömen. Dreh das SNR herunter auf 0 dB und klick auf „Freie Sicht, Antennen dicht“: Wann lohnt sich der zweite Strom nicht mehr?</p></a>
+</div>
+<div class="lesson">A4 · Diversität, MU-MIMO, CSI</div><div class="grid">
+<a class="card" href="KP08_Antennen_und_MIMO/A4_Diversitaet_MU_MIMO_CSI/KP08_A4_Widget_Diversitaet_MRC.html?back=../../Widgets.html"><b><small>A4</small>Diversität: zwei Antennen gegen Funklöcher</b><p>Der Roboter fährt durch die Halle, beide Antennen empfangen dieselbe Information. Beobachte, wie die blaue und die orange Kurve zu verschiedenen Zeiten einbrechen und die grüne MRC-Kurve trotzdem oben bleibt. Schieb dann den Antennenabstand auf 0,05 λ und vergleiche die Aussetzer.</p></a>
+</div></section>
+<section id="KP09"><h2><span>KP09</span>LTE als vollständiges System</h2>
+<div class="lesson">A1 · Architektur: Steuerung und Datenweg</div><div class="grid">
+<a class="card" href="KP09_LTE_als_vollstaendiges_System/A1_Architektur_Steuerung_und_Datenweg/KP09_A1_Widget_Steuerung_und_Datenweg.html?back=../../Widgets.html"><b><small>A1</small>Campusnetz: Steuerung und Datenweg</b><p>Schieb den Roboter in Halle B und beobachte, welches Stück des Datenwegs umgeschaltet wird. Lass dann die Steuerzentrale (MME) ausfallen, indem du sie im Bild anklickst: Was läuft weiter, was geht nicht mehr?</p></a>
+</div>
+<div class="lesson">A2 · Funkraster, Wellenform, Ratenbudget</div><div class="grid">
+<a class="card" href="KP09_LTE_als_vollstaendiges_System/A2_Funkraster_Wellenform_Ratenbudget/KP09_A2_Widget_Raster_Abtastrate_Ratenbudget.html?back=../../Widgets.html"><b><small>A2</small>LTE-Raster: Bandbreite, Abtastrate und Ratenbudget</b><p>Schieb die Kanalbandbreite von 1,4 auf 20 MHz und vergleiche die drei Breiten: gestrichelt, farbig und grau. Schalte auf Uplink und schau, wie die Blöcke zusammenrücken. Dreh unten an Code-Rate und Datenanteil und beobachte, wie aus dem Rohbudget eine Obergrenze wird.</p></a>
+</div>
+<div class="lesson">A3 · Zellzugang und Protokollstapel</div><div class="grid">
+<a class="card" href="KP09_LTE_als_vollstaendiges_System/A3_Zellzugang_und_Protokollstapel/KP09_A3_Widget_Protokollstapel_und_Wiederholungen.html?back=../../Widgets.html"><b><small>A3</small>Protokollstapel: ein Kamerapaket auf dem Weg nach unten</b><p>Schieb die Zuteilung pro ms und beobachte, in wie viele Stücke RLC das Paket zerteilt. Klick dann die Fehlerfälle durch: Welche Schicht repariert, und wie lange dauert es?</p></a>
+<a class="card" href="KP09_LTE_als_vollstaendiges_System/A3_Zellzugang_und_Protokollstapel/KP09_A3_Widget_Zellzugang_Schritt_fuer_Schritt.html?back=../../Widgets.html"><b><small>A3</small>Zellzugang: vom Einschalten bis zur IP-Adresse</b><p>Klick dich mit „Nächster Schritt“ durch die Anmeldung und schau, welches Häkchen nach jedem Schritt dazukommt. Verschieb beim Random Access den Abstand und beobachte die Zeitkorrektur (TA).</p></a>
+</div>
+<div class="lesson">A4 · Dienstgüte, Handover, Diagnose</div><div class="grid">
+<a class="card" href="KP09_LTE_als_vollstaendiges_System/A4_Dienstguete_Handover_Diagnose/KP09_A4_Widget_Diagnose_gutes_RSRP_schlechte_Rate.html?back=../../Widgets.html"><b><small>A4</small>Diagnose: gutes RSRP, schlechte Rate</b><p>Würfle einen Fall und klick die Messungen der Reihe nach. Beobachte, welche Stufe der Ratenkette einbricht, und tippe erst dann auf deine Vermutung. Spiel mehrere Fälle durch: Welche Messung trennt „wenig Zuweisung“ von „Transportengpass“?</p></a>
+<a class="card" href="KP09_LTE_als_vollstaendiges_System/A4_Dienstguete_Handover_Diagnose/KP09_A4_Widget_Handover_Hysterese_TTT.html?back=../../Widgets.html"><b><small>A4</small>Handover: Hysterese und Time-to-Trigger</b><p>Stell Hysterese und Time-to-Trigger auf 0 und zähl die unnötigen Wechsel. Dreh dann beide hoch, bis das schlechteste SINR rot wird. Wo liegt der Kompromiss, und verschiebt er sich bei höherer Geschwindigkeit?</p></a>
+</div></section>
+<section id="KP10"><h2><span>KP10</span>5G NR im Detail</h2>
+<div class="lesson">A1 · Numerologie</div><div class="grid">
+<a class="card" href="KP10_5G_NR_im_Detail/A1_Numerologie/KP10_A1_Widget_Numerologie_Echo_Doppler.html?back=../../Widgets.html"><b><small>A1</small>Numerologie wählen: Echo gegen Frequenzfehler</b><p>Schalte µ von 0 bis 3 durch und beobachte Schutzintervall und Übersprechen. Stelle dann 28 GHz ein und mach die Halle kürzer: Welches µ passt jetzt zu beidem?</p></a>
+</div>
+<div class="lesson">A2 · Raster und Datenrate</div><div class="grid">
+<a class="card" href="KP10_5G_NR_im_Detail/A2_Raster_und_Datenrate/KP10_A2_Widget_Kanal_Raster_Datenrate.html?back=../../Widgets.html"><b><small>A2</small>Vom Kanal zur Datenrate</b><p>Wähle Bereich, Trägerabstand und Bandbreite und vergleiche die belegte Rasterbreite mit dem Kanal. Dreh dann an Modulation, Code-Rate und Layern und beobachte, wie viele Kamera-Roboter rechnerisch hineinpassen.</p></a>
+</div>
+<div class="lesson">A3 · Zellzugang bis Datenzuweisung</div><div class="grid">
+<a class="card" href="KP10_5G_NR_im_Detail/A3_Zellzugang_bis_Datenzuweisung/KP10_A3_Widget_Zellzugang_bis_Datenzuweisung.html?back=../../Widgets.html"><b><small>A3</small>Vom Einschalten bis zur Datenzuweisung</b><p>Schieb den Roboter durch die Halle und spiel den Strahlschwenk ab. Geh dann mit „Nächster Schritt“ durch Msg1 bis Msg4, einmal auch mit einem zweiten Roboter. Unten im Slot-Raster: Wie viel Datenanteil kosten mehr DM-RS-Symbole?</p></a>
+</div>
+<div class="lesson">A4 · Energie und Latenz</div><div class="grid">
+<a class="card" href="KP10_5G_NR_im_Detail/A4_Energie_und_Latenz/KP10_A4_Widget_BWP_und_Latenzbudget.html?back=../../Widgets.html"><b><small>A4</small>Energie und Latenz: BWP und Ende-zu-Ende-Budget</b><p>Oben: Schalte zwischen Ruhe und Kamera-Stream und finde die schmalste BWP-Breite, die noch reicht. Unten: Verkürze den Funk mit größerem µ oder Mini-Slot und vergleiche mit „Transport halbieren“. Wo bringt es am meisten?</p></a>
+</div></section>
+<section id="KP11"><h2><span>KP11</span>5G-Core und Betrieb</h2>
+<div class="lesson">A1 · NSA und SA</div><div class="grid">
+<a class="card" href="KP11_5G_Core_und_Betrieb/A1_NSA_und_SA/KP11_A1_Widget_NSA_SA_Kernnetzpfad.html?back=../../Widgets.html"><b><small>A1</small>NSA oder SA: Welcher Kern steht hinter dem 5G-Funk?</b><p>Schalte zwischen NSA und SA um und verfolge Steuerung (gestrichelt) und Nutzdaten (durchgezogen). Lass dann die LTE-Zelle ausfallen: In welchem Modus bleibt der Roboter verbunden?</p></a>
+</div>
+<div class="lesson">A2 · 5G-Core-Funktionen</div><div class="grid">
+<a class="card" href="KP11_5G_Core_und_Betrieb/A2_5G_Core_Funktionen/KP11_A2_Widget_Registrierung_Sitzung_Schutz.html?back=../../Widgets.html"><b><small>A2</small>5G-Kern: von der Anmeldung bis zum Datenpaket</b><p>Klick die Schritte 1 bis 5 der Reihe nach und verfolge, welche Funktion mit welcher spricht. Lass dann einzelne Funktionen ausfallen: Wo bleibt eine neue Anmeldung hängen, und was passiert bei Schritt 5 mit den laufenden Daten? Blende zuletzt die Schutzabschnitte ein: Wo ist das Kamerabild nur noch durch TLS geschützt?</p></a>
+</div>
+<div class="lesson">A3 · QoS-Flows und Slicing</div><div class="grid">
+<a class="card" href="KP11_5G_Core_und_Betrieb/A3_QoS_Flows_und_Slicing/KP11_A3_Widget_QoS_Flows_und_Slicing.html?back=../../Widgets.html"><b><small>A3</small>QoS-Flows und Slicing: Wer kommt zuerst dran?</b><p>Erhöhe die Zahl der Kameras, bis die Robotersteuerung ihr Ziel von 10 ms verfehlt. Schalte dann QoS-Flows ein. Probier danach die drei Slice-Varianten und schieb die Reservierung hoch: Was gewinnt die Steuerung, was verliert das Video?</p></a>
+</div>
+<div class="lesson">A4 · CU/DU/RU und Fronthaul</div><div class="grid">
+<a class="card" href="KP11_5G_Core_und_Betrieb/A4_CU_DU_RU_Fronthaul/KP11_A4_Widget_Split_und_Fronthaul_Rate.html?back=../../Widgets.html"><b><small>A4</small>Aufgeteilte Basisstation: Wie viel fließt im Fronthaul?</b><p>Schieb die Nutzdaten auf null und beobachte den Fronthaul. Erhöhe dann Abtastrate, Bits und Antennenströme: Ab wann reicht ein 10-Gbit/s-Port nicht mehr? Mit dem Häkchen siehst du, was der typische Fehler mit I und Q anrichtet.</p></a>
+</div>
+<div class="lesson">A5 · Edge und Latenzbudget</div><div class="grid">
+<a class="card" href="KP11_5G_Core_und_Betrieb/A5_Edge_und_Latenzbudget/KP11_A5_Widget_Edge_Latenz_Diagnosekette.html?back=../../Widgets.html"><b><small>A5</small>Wo wartet das Paket? Edge, Latenzbudget und Diagnosekette</b><p>Vergleiche entfernte Anwendung und Edge im Werk: Welcher Balkenanteil schrumpft? Nimm dann das Häkchen beim installierten Dienst weg. Spiel zum Schluss die Störungen durch und schau, welche Station der Messkette zuerst rot wird.</p></a>
+</div></section>
+<section id="KP12"><h2><span>KP12</span>Vertiefung, Labor und Transfer</h2>
+<div class="lesson">A1 · Bitbudget und Transportblock</div><div class="grid">
+<a class="card" href="KP12_Vertiefung_Labor_und_Transfer/A1_Bitbudget_und_Transportblock/KP12_A1_Widget_Bitbudget_zur_Blockgroesse.html?back=../../Widgets.html"><b><small>A1</small>Vom Bitbudget zur Transportblockgröße</b><p>Schieb die Code-Rate langsam und beobachte, wie das Budget (grauer Pfeil) gleitet, aber die Blockgröße nur in festen Stufen wechselt. Schalte auf 2 Layer und auf 256-QAM: Wann wechselt der Zweig von Tabelle zu Formel?</p></a>
+</div>
+<div class="lesson">A2 · QAM unter Rauschen</div><div class="grid">
+<a class="card" href="KP12_Vertiefung_Labor_und_Transfer/A2_QAM_unter_Rauschen/KP12_A2_Widget_Punktwolke_und_Fehlerrate.html?back=../../Widgets.html"><b><small>A2</small>QAM unter Rauschen: Punktwolke und Fehlerrate</b><p>Schieb das Signal-Rausch-Verhältnis von 0 auf 24 dB und beobachte Punktwolke und rote Fehler. Klick „Ganze Kurve messen“ mit 1 000 und dann mit 100 000 Versuchen: Wo endet die Messung in einer reinen Obergrenze? Schalte „Normierung vergessen“ ein und sieh dir die Kontrollen an.</p></a>
+</div>
+<div class="lesson">A3 · OFDM-Laborversuche</div><div class="grid">
+<a class="card" href="KP12_Vertiefung_Labor_und_Transfer/A3_OFDM_Laborversuche/KP12_A3_Widget_Echo_und_Praefixlaenge.html?back=../../Widgets.html"><b><small>A3</small>OFDM-Labor 1: Echo und Präfixlänge</b><p>Stell die Präfixlänge auf 0, 4 und 16 (Knöpfe) und beobachte rote Fläche, Punktwolke und EVM. Verschieb dann die Echo-Verzögerung: Ab wann wird es wieder rot? Dreh die Echo-Amplitude auf 0,95 und sieh dir den kleinsten Kanalbetrag an.</p></a>
+<a class="card" href="KP12_Vertiefung_Labor_und_Transfer/A3_OFDM_Laborversuche/KP12_A3_Widget_Frequenzversatz_und_ICI.html?back=../../Widgets.html"><b><small>A3</small>OFDM-Labor 2: Frequenzversatz und Übersprechen</b><p>Schieb ε von 0 auf 0,10 und beobachte das Übersprechen auf die Nachbarträger und die Punktwolke. Wechsle zwischen den drei Empfänger-Einstellungen. Wähle dann „bekannten Versatz zurückdrehen“ und schalte den Sampleindex auf „je Symbol neu“: Was passiert mit der Kontrolle?</p></a>
+</div>
+<div class="lesson">A4 · Bandbreite und Uplink-Leistung</div><div class="grid">
+<a class="card" href="KP12_Vertiefung_Labor_und_Transfer/A4_Bandbreite_und_Uplink_Leistung/KP12_A4_Widget_Kamera_Uplink_Bandbreite.html?back=../../Widgets.html"><b><small>A4</small>Kamera-Uplink dimensionieren</b><p>Erhöh die Zahl der Kameras, bis das Angebot rot wird. Verändere dann den Uplink-Zeitanteil und die Effizienz: Welcher Regler senkt die nötige Bandbreite am stärksten?</p></a>
+<a class="card" href="KP12_Vertiefung_Labor_und_Transfer/A4_Bandbreite_und_Uplink_Leistung/KP12_A4_Widget_Uplink_Leistung_Engpass.html?back=../../Widgets.html"><b><small>A4</small>Uplink-Leistung als Engpass</b><p>Schieb die Bandbreite von 20 auf 200 MHz und beobachte: Die violette Fläche wird breiter und flacher, das SNR fällt, die Kapazität steigt aber weiter – nur immer langsamer bis zur gestrichelten Grenze. Stell danach ein niedriges SNR (z. B. 0 dB) ein.</p></a>
+</div>
+<div class="lesson">A5 · Zuverlässigkeit und Entwurf</div><div class="grid">
+<a class="card" href="KP12_Vertiefung_Labor_und_Transfer/A5_Zuverlaessigkeit_und_Entwurf/KP12_A5_Widget_Duplikation_Ausfall.html?back=../../Widgets.html"><b><small>A5</small>Zuverlässigkeit durch Duplikation</b><p>Schalte zwischen „nur Weg 1“ und „Duplikation“ um und zähl die roten Punkte. Schieb dann die gemeinsame Ursache leicht hoch: Wie schnell ist der Vorteil der Duplikation weg?</p></a>
+<a class="card" href="KP12_Vertiefung_Labor_und_Transfer/A5_Zuverlaessigkeit_und_Entwurf/KP12_A5_Widget_Entwurfs_Check.html?back=../../Widgets.html"><b><small>A5</small>Entwurfs-Check einer Funkstrecke</b><p>Schieb den Roboter von 5 m auf 40 m und erhöh die Zahl gleichzeitiger Geräte: Wann fällt die Rate unter 200 Mbit/s? Hake unten ab, was im Entwurf festgelegt ist – erst bei 100 % ist die Zusage prüfbar.</p></a>
+</div>
+<div class="lesson">A6 · Werkzeugkasten: Formeln und Quellen</div><div class="grid">
+<a class="card" href="KP12_Vertiefung_Labor_und_Transfer/A6_Werkzeugkasten_Formeln_und_Quellen/KP12_A6_Widget_Formel_und_Quellen_Werkzeugkasten.html?back=../../Widgets.html"><b><small>A6</small>Werkzeugkasten: Formel, Grenze, Quelle</b><p>Lies die Campus-Frage und wähle die passende Formel – bei einer Frage reicht keine der fünf. Bau dann unten eine Quellenangabe zusammen: Wann ist sie prüfbar?</p></a>
+</div></section>
+<section id="KP13"><h2><span>KP13</span>5G-Advanced und 6G</h2>
+<div class="lesson">A1 · Standardisierungsstand</div><div class="grid">
+<a class="card" href="KP13_5G_Advanced_und_6G/A1_Standardisierungsstand/KP13_A1_Widget_Reifegrad_und_IMT2030.html?back=../../Widgets.html"><b><small>A1</small>Reifegrad prüfen: Standard, Gerät, Netz</b><p>Schieb den Stichtag und wähle ein Angebot: Wann ist der Standard fertig, und warum sind Gerät und Netz trotzdem noch offen? Klick dann auf die sechs IMT-2030-Szenarien.</p></a>
+</div>
+<div class="lesson">A2 · RedCap, NTN, Energie</div><div class="grid">
+<a class="card" href="KP13_5G_Advanced_und_6G/A2_RedCap_NTN_Energie/KP13_A2_Widget_Geraeteklasse_und_Energie.html?back=../../Widgets.html"><b><small>A2</small>Geräteklasse und Energie pro Nutzbit</b><p>Teil 1: Wähle ein Campus-Gerät und probiere die drei Geräteklassen. Teil 2: Schieb den Verkehrsbedarf, wechsle das Leistungsmodell und schalte die Zusatzoption bei 400 und bei 1100 Mbit/s ein.</p></a>
+<a class="card" href="KP13_5G_Advanced_und_6G/A2_RedCap_NTN_Energie/KP13_A2_Widget_Satellit_Laufzeit_Doppler.html?back=../../Widgets.html"><b><small>A2</small>Satellit über dem Außengelände: Laufzeit und Doppler</b><p>Schieb den Erhebungswinkel von 90° auf 10° und beobachte Entfernung, Laufzeit und Doppler. Vergleiche dann den Vorlauf mit dem zyklischen Präfix und probier GEO aus.</p></a>
+</div>
+<div class="lesson">A3 · ISAC: Sensing und Auflösung</div><div class="grid">
+<a class="card" href="KP13_5G_Advanced_und_6G/A3_ISAC_Sensing_Aufloesung/KP13_A3_Widget_ISAC_Aufloesung_Genauigkeit.html?back=../../Widgets.html"><b><small>A3</small>ISAC in der Halle: Auflösung und Genauigkeit</b><p>Stell die Person 1 m hinter den Roboter und schieb die Bandbreite von 100 MHz auf 1 GHz: Wann werden zwei Buckel daraus? Ändere dann das SNR: Was passiert mit den Punkten, was mit der Trennbarkeit?</p></a>
+</div>
+<div class="lesson">A4 · KI und Forschungskandidaten</div><div class="grid">
+<a class="card" href="KP13_5G_Advanced_und_6G/A4_KI_und_Forschungskandidaten/KP13_A4_Widget_Forschungskandidaten.html?back=../../Widgets.html"><b><small>A4</small>Forschungskandidaten: Sub-THz, RIS, Cell-free</b><p>Teil 1: Wechsle zwischen 3,7 und 140 GHz und zwischen gleichem Gewinn und gleicher Fläche. Teil 2: Schalte die RIS ein und aus. Teil 3: Fahr den Roboter zur Hallenmitte und schalte Cell-free ein.</p></a>
+<a class="card" href="KP13_5G_Advanced_und_6G/A4_KI_und_Forschungskandidaten/KP13_A4_Widget_KI_Strahlwahl.html?back=../../Widgets.html"><b><small>A4</small>Lernende Strahlwahl in der Halle</b><p>Vergleiche die drei Verfahren. Schalte dann „Halle umgebaut“ ein: Wo werden die Punkte rot? Probiere danach das Rückfallverfahren und das Nachtrainieren.</p></a>
+</div>
+<div class="lesson">A5 · 6G: Behauptung und Herausforderungen</div><div class="grid">
+<a class="card" href="KP13_5G_Advanced_und_6G/A5_6G_Behauptung_und_Herausforderungen/KP13_A5_Widget_6G_Behauptung_pruefen.html?back=../../Widgets.html"><b><small>A5</small>Eine 6G-Behauptung prüfen</b><p>Ordne jede der drei Größen ein (Bezug, Evidenz), wähle, ob alles im selben Versuch gemessen wurde, und hake die angegebenen Messbedingungen ab. Spiel danach unten mit Effizienz, Serverentfernung und Numerologie: Passen 1 Tbit/s und 0,1 ms überhaupt zusammen?</p></a>
+</div></section>
+<footer>73 Widgets · Stand 2026-11-29 · entstanden beim Durcharbeiten der Kapitel KP01–KP13.</footer>
+</main><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+</body></html>

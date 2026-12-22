@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Laufzeitantwort-Canvas in scrollbarem Container mit 360 px Mindestbreite (greift nur unter 390 px); die Messpunkt-Beschriftung bricht bei schmalem Plot in zwei Zeilen um.
+     Slider 24 px hoch, Knöpfe mind. 32 px, Kacheln umbrechbar; box-sizing global.
+     ResizeObserver auf beiden Canvas-Elementen; Fußzeile mit Kapitel und Link zur Übersicht.
+     Fachkorrektur 2026-11-28: Text bei zwei Buckeln an den Vergleich Abstand gegen c/(2B) gekoppelt (getrennt wird schon ab ≈ 0,83·c/(2B)); bei Abstand < c/(2B) jetzt „knapp unter der Nennauflösung … trennen sich gerade noch“, bei Gleichheit „genau so groß“.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Profil-Zeichnung ohne Mindestbreite, unter 560 px weniger Teilstriche auf der Entfernungsachse (mind. 30–40 px Abstand); kein Seitwärts-Scrollen mehr.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISAC in der Halle: Auflösung und Genauigkeit</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f1efe8;--surface-1:#f7f6f2;--surface-2:#ffffff;
+--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;--bg-neutral:#f1efe8;
+--bg-danger:#FCEBEB;--text-danger:#A32D2D;--bg-warning:#FAEEDA;--text-warning:#854F0B;--bg-success:#EAF3DE;--text-success:#3B6D11;
+--bg-accent:#E6F1FB;--text-accent:#185FA5;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#242423;--surface-2:#2c2c2a;
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.28);--bg-neutral:#2c2c2a;
+--bg-danger:#501313;--text-danger:#F09595;--bg-warning:#412402;--text-warning:#FAC775;--bg-success:#173404;--text-success:#97C459;
+--bg-accent:#042C53;--text-accent:#85B7EB}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 18px 0;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+body{margin:0;padding:24px;background:var(--surface-1);min-width:0;color:var(--text-primary);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.6}
+main{max-width:760px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.hint{color:var(--text-secondary);font-size:14px;margin:0 0 20px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-0)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 8px;height:36px;min-width:0;max-width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;min-width:0;max-width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-primary);margin-top:-7px;border:2px solid var(--surface-1)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-primary);border:2px solid var(--surface-1)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>ISAC in der Halle: Auflösung und Genauigkeit</h1>
+<p class="hint">Stell die Person 1 m hinter den Roboter und schieb die Bandbreite von 100 MHz auf 1 GHz: Wann werden zwei Buckel daraus? Ändere dann das SNR: Was passiert mit den Punkten, was mit der Trennbarkeit?</p>
+<h2 class="sr-only">ISAC in der Halle: Basisstation misst Echos von Roboter und Person; Regler für Abstand, Abstand der beiden Ziele, Bandbreite, Signal-Rausch-Abstand und Sensing-Anteil; darunter die ideale Laufzeitantwort über der Entfernung mit Auflösung und Streuung wiederholter Messungen.</h2>
+<style>
+.a3-row{display:flex;align-items:center;gap:10px;margin:0 0 .55rem;flex-wrap:wrap}
+.a3-lab{font-size:14px;color:var(--text-secondary);min-width:170px}
+.a3-out{font-size:14px;font-weight:500;min-width:92px}
+.a3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:.6rem 0 .5rem}
+.a3-m{background:var(--bg-neutral);border-radius:var(--radius);padding:.55rem .75rem;min-width:0;overflow-wrap:anywhere}
+.a3-m span{display:block;font-size:12px;color:var(--text-secondary);line-height:1.35}
+.a3-m b{display:block;font-size:19px;font-weight:500;margin-top:2px}
+.a3-v{border-radius:12px;padding:.55rem .85rem;font-size:13px;line-height:1.5;margin:.3rem 0 1rem;border:0.5px solid var(--border)}
+</style>
+<div class="a3-row"><span class="a3-lab">Abstand Basisstation → Roboter</span><input type="range" id="a3-r1" min="3" max="40" step="0.5" value="15" style="flex:1;min-width:170px" aria-label="Abstand Roboter"><span class="a3-out" id="a3-r1o"></span></div>
+<div class="a3-row"><span class="a3-lab">Person steht dahinter, Abstand</span><input type="range" id="a3-dr" min="0.1" max="4" step="0.05" value="1" style="flex:1;min-width:170px" aria-label="Abstand Person zum Roboter"><span class="a3-out" id="a3-dro"></span></div>
+<div class="a3-row"><span class="a3-lab">Bandbreite</span><input type="range" id="a3-b" min="20" max="1000" step="10" value="100" style="flex:1;min-width:170px" aria-label="Bandbreite"><span class="a3-out" id="a3-bo"></span></div>
+<div class="a3-row"><span class="a3-lab">SNR des Echos bei 5 % Sensing-Anteil</span><input type="range" id="a3-s" min="0" max="30" step="1" value="10" style="flex:1;min-width:170px" aria-label="SNR"><span class="a3-out" id="a3-so"></span></div>
+<div class="a3-row"><span class="a3-lab">Anteil der Ressourcen für Sensing</span><input type="range" id="a3-k" min="2" max="50" step="1" value="5" style="flex:1;min-width:170px" aria-label="Sensing-Anteil"><span class="a3-out" id="a3-ko"></span></div>
+<div style="position:relative;width:100%"><canvas id="a3-hall" data-h="120" style="width:100%;height:120px;display:block"></canvas></div>
+<div class="kurs-scroll" style="position:relative;width:100%"><canvas id="a3-prof" data-h="230" style="width:100%;height:230px;display:block"></canvas></div>
+<p id="a3-err" style="font-size:13px;color:var(--text-danger);margin:2px 0"></p>
+<div class="a3-grid">
+ <div class="a3-m"><span>Laufzeit des Roboter-Echos (2R/c)</span><b id="a3-tau">–</b></div>
+ <div class="a3-m"><span>Ideale Auflösung c/(2B)</span><b id="a3-res">–</b></div>
+ <div class="a3-m"><span>Streuung einer Einzelmessung (Faustregel)</span><b id="a3-acc">–</b></div>
+ <div class="a3-m"><span>Datenrate, die übrig bleibt</span><b id="a3-rate">–</b></div>
+</div>
+<div class="a3-v" id="a3-ver"><b id="a3-vt"></b> <span id="a3-vx"></span></div>
+<script>
+(function(){
+var c=3e8;
+var hc=document.getElementById('a3-hall'), hx=hc.getContext('2d'), HH=+hc.getAttribute('data-h');
+var pc=document.getElementById('a3-prof'), px=pc.getContext('2d'), HP=+pc.getAttribute('data-h');
+var I={r1:document.getElementById('a3-r1'),dr:document.getElementById('a3-dr'),b:document.getElementById('a3-b'),s:document.getElementById('a3-s'),k:document.getElementById('a3-k')};
+var err=document.getElementById('a3-err'), pend=false;
+var seed=12345; function rnd(){seed=(seed*1103515245+12345)%2147483648; return seed/2147483648;}
+function gauss(){var u=Math.max(rnd(),1e-9),v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function css(v,f){var x=getComputedStyle(document.body).getPropertyValue(v).trim();return x||f;}
+function de(n,k){return n.toFixed(k).replace('.',',');}
+function setup(cv,ctx,H){var dpr=window.devicePixelRatio||1,W=cv.clientWidth||680;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);return W;}
+function sinc2(x){ if(Math.abs(x)<1e-9) return 1; var a=Math.PI*x; var s=Math.sin(a)/a; return s*s; }
+function fmtM(m){ return m<1? de(m*100,m<0.1?1:0)+' cm' : de(m,2)+' m'; }
+function draw(){
+ pend=false;
+ try{
+ var r1=+I.r1.value, dr=+I.dr.value, B=+I.b.value*1e6, snrdB=+I.s.value, k=+I.k.value/100, r2=r1+dr;
+ var res=c/(2*B), gain=10*Math.log10(k/0.05), snrEff=snrdB+gain, snr=Math.pow(10,snrEff/10), acc=res/Math.sqrt(2*snr);
+ document.getElementById('a3-r1o').textContent=de(r1,1)+' m'; document.getElementById('a3-dro').textContent=fmtM(dr);
+ document.getElementById('a3-bo').textContent=(B>=1e9?'1 GHz':Math.round(B/1e6)+' MHz'); document.getElementById('a3-so').textContent=snrdB+' dB';
+ document.getElementById('a3-ko').textContent=Math.round(k*100)+' %';
+ var txt=css('--text-primary','#222'), sub=css('--text-secondary','#666'), bd=css('--border-strong','rgba(0,0,0,.25)');
+ var W=setup(hc,hx,HH), L=40, R=W-20, sx=function(m){return L+m/45*(R-L);};
+ hx.strokeStyle=bd; hx.lineWidth=1; hx.strokeRect(L-20,14,R-L+28,HH-34);
+ hx.font='12px sans-serif'; hx.textBaseline='middle'; hx.fillStyle=sub; hx.textAlign='left'; hx.fillText('Halle von oben (Maßstab: 45 m Breite)',L-16,6);
+ var y0=14+(HH-34)/2;
+ hx.fillStyle='#7F77DD'; hx.beginPath(); hx.moveTo(L-8,y0-12); hx.lineTo(L+6,y0); hx.lineTo(L-8,y0+12); hx.fill();
+ hx.fillStyle=txt; hx.textAlign='left'; hx.fillText('Basisstation',L-14,y0+24);
+ hx.strokeStyle='#7F77DD'; hx.lineWidth=1.5; hx.setLineDash([4,4]); hx.beginPath(); hx.moveTo(L+8,y0-3); hx.lineTo(sx(r1)-8,y0-3); hx.stroke();
+ hx.strokeStyle='#D85A30'; hx.beginPath(); hx.moveTo(sx(r1)-8,y0+3); hx.lineTo(L+8,y0+3); hx.stroke(); hx.setLineDash([]);
+ hx.fillStyle='#1D9E75'; hx.fillRect(sx(r1)-7,y0-7,14,14); hx.fillStyle=txt; hx.textAlign='center'; hx.fillText('Roboter',sx(r1),y0-18);
+ hx.fillStyle='#D4537E'; hx.beginPath(); hx.arc(sx(r2),y0,6,0,2*Math.PI); hx.fill(); hx.fillStyle=txt; hx.fillText('Person',sx(r2)+(dr<2.5?22:0),y0+20);
+ hx.fillStyle=sub; hx.textAlign='left'; hx.fillText('Hinweg (lila) + Echo (rot) = 2R',L+14,HH-12);
+ var W2=setup(pc,px,HP), L2=46, R2=W2-14, T=16, Bt=HP-44;
+ var capTxt=null, capLines=[]; px.font='12px sans-serif';
+ var capFit=function(t){var ls=[],cur='';t.split(' ').forEach(function(wd){var ts=cur?cur+' '+wd:wd;if(px.measureText(ts).width>R2-L2&&cur){ls.push(cur);cur=wd;}else cur=ts;});if(cur)ls.push(cur);return ls;};
+ var capA=capFit('Punkte: 25 Einzelmessungen der Roboter-Entfernung'), capB=capFit('Punkte: 25 Messungen – das Verfahren sieht nur ein Ziel'); T=16+13*(Math.max(capA.length,capB.length)-1);
+ var span=Math.max(6*res,dr+6*res,3), xmin=Math.max(0,(r1+r2)/2-span/2), xmax=xmin+span;
+ var X=function(m){return L2+(m-xmin)/(xmax-xmin)*(R2-L2);}, Y=function(v){return Bt-v*(Bt-T);};
+ px.strokeStyle=bd; px.lineWidth=0.5; px.font='11px sans-serif'; px.fillStyle=sub; px.textBaseline='middle';
+ for(var g=0;g<=1;g+=0.25){px.beginPath();px.moveTo(L2,Y(g));px.lineTo(R2,Y(g));px.stroke();px.textAlign='right';px.fillText(de(g,2),L2-5,Y(g));}
+ var step=span>8?2:(span>4?1:(span>1.6?0.5:(span>0.6?0.2:0.05)));
+ if(W2<560){ var steps=[0.05,0.1,0.2,0.5,1,2,5,10,20], si=steps.indexOf(step); while(si<steps.length-1&&X(xmin+steps[si])-X(xmin)<(steps[si]<1?40:30)) si++; step=steps[si]; } // schmal: weniger Teilstriche
+ for(var t=Math.ceil(xmin/step)*step;t<=xmax+1e-9;t+=step){px.textAlign='center';px.fillText(de(t,step<0.1?2:(step<1?1:0)),X(t),Bt+12);}
+ px.fillText('Entfernung von der Basisstation (m)',(L2+R2)/2,Bt+30);
+ px.save(); px.translate(12,(T+Bt)/2); px.rotate(-Math.PI/2); px.fillText('Ideale Antwort (normiert)',0,0); px.restore();
+ var n=400, mx=0, vals=[];
+ for(var i=0;i<=n;i++){var m=xmin+i/n*(xmax-xmin); var v=sinc2((m-r1)/res)+sinc2((m-r2)/res); vals.push([m,v]); if(v>mx)mx=v;}
+ px.strokeStyle='rgba(29,158,117,0.6)'; px.lineWidth=1; px.setLineDash([3,3]); px.beginPath();
+ for(var a=0;a<=n;a++){var mm=xmin+a/n*(xmax-xmin); var yy=Y(sinc2((mm-r1)/res)/mx); if(a===0)px.moveTo(X(mm),yy); else px.lineTo(X(mm),yy);} px.stroke();
+ px.strokeStyle='rgba(212,83,126,0.6)'; px.beginPath();
+ for(var b=0;b<=n;b++){var m3=xmin+b/n*(xmax-xmin); var y3=Y(sinc2((m3-r2)/res)/mx); if(b===0)px.moveTo(X(m3),y3); else px.lineTo(X(m3),y3);} px.stroke(); px.setLineDash([]);
+ px.strokeStyle='#7F77DD'; px.lineWidth=2.2; px.beginPath(); vals.forEach(function(p,j){var yy=Y(p[1]/mx); if(j===0)px.moveTo(X(p[0]),yy); else px.lineTo(X(p[0]),yy);}); px.stroke();
+ var peaks=0; for(var q=1;q<vals.length-1;q++){ if(vals[q][1]>vals[q-1][1]&&vals[q][1]>=vals[q+1][1]&&vals[q][1]>0.5*mx) peaks++; }
+ var sep=peaks>=2, cen=r1; if(!sep){var bm=0; vals.forEach(function(p){if(p[1]>bm){bm=p[1];cen=p[0];}});}
+ px.strokeStyle='#1D9E75'; px.lineWidth=1; px.beginPath(); px.moveTo(X(r1),T); px.lineTo(X(r1),Bt); px.stroke();
+ px.strokeStyle='#D4537E'; px.beginPath(); px.moveTo(X(r2),T); px.lineTo(X(r2),Bt); px.stroke();
+ seed=777+Math.round(r1*10); px.fillStyle='#D85A30';
+ for(var z=0;z<25;z++){ var est=cen+acc*gauss(); px.globalAlpha=0.7; px.beginPath(); px.arc(X(est),T+6+(z%5)*5,2.6,0,2*Math.PI); px.fill(); } px.globalAlpha=1;
+ px.font='12px sans-serif'; px.fillStyle=sub; px.textAlign='right'; capLines=sep?capA:capB; capLines.forEach(function(ln,ci){px.fillText(ln,R2,T-8-13*(capLines.length-1-ci));});
+ px.strokeStyle=txt; px.lineWidth=1.2; var yb=Bt-12; px.beginPath(); px.moveTo(X(r1),yb); px.lineTo(X(r1+res),yb); px.stroke();
+ px.beginPath(); px.moveTo(X(r1),yb-4); px.lineTo(X(r1),yb+4); px.moveTo(X(r1+res),yb-4); px.lineTo(X(r1+res),yb+4); px.stroke();
+ px.fillStyle=txt; px.textAlign='left'; px.fillText('c/(2B)',X(r1+res)+4,yb);
+ document.getElementById('a3-tau').textContent=de(2*r1/c*1e9,0)+' ns';
+ document.getElementById('a3-res').textContent=fmtM(res);
+ document.getElementById('a3-acc').textContent='± '+fmtM(acc);
+ document.getElementById('a3-rate').textContent=Math.round((1-k)*100)+' %';
+ var v=document.getElementById('a3-ver'), l, t, x;
+ if(sep){l=2;t='Roboter und Person sind getrennt.';x=dr>res?'Der Abstand ('+fmtM(dr)+') ist größer als die Auflösung ('+fmtM(res)+'). ':(dr<res?'Der Abstand ('+fmtM(dr)+') liegt knapp unter der Nennauflösung c/(2B) ('+fmtM(res)+'), die Buckel trennen sich gerade noch. ':'Der Abstand ('+fmtM(dr)+') ist genau so groß wie die Auflösung ('+fmtM(res)+'). ');}
+ else {l=0;t='Ein einziger Buckel: Roboter und Person verschmelzen.';x='Der Abstand ('+fmtM(dr)+') ist kleiner als die Auflösung ('+fmtM(res)+'). Mehr Bandbreite hilft, mehr SNR nicht. ';}
+ x+= sep ? 'Die Lage des Roboters streut nur um ± '+fmtM(acc)+': Genauigkeit hängt vom SNR ab, Auflösung von der Bandbreite. ' : 'Gemeldet wird ein Ziel bei ≈ '+de(cen,2)+' m, also zwischen beiden. Die kleine Streuung (± '+fmtM(acc)+') täuscht: genau, aber falsch. ';
+ x+='Preis: '+Math.round(k*100)+' % der Ressourcen fehlen der Datenübertragung.';
+ var m=[['--bg-danger','--text-danger'],0,['--bg-success','--text-success']][l];
+ v.style.background='var('+m[0]+')'; v.style.borderColor='var('+m[1]+')'; document.getElementById('a3-vt').style.color='var('+m[1]+')';
+ document.getElementById('a3-vt').textContent=t; document.getElementById('a3-vx').textContent=x;
+ err.textContent='';
+ }catch(e){err.textContent='Fehler im Widget: '+e.message;}
+}
+function req(){if(!pend){pend=true;requestAnimationFrame(draw);}}
+Object.keys(I).forEach(function(k){I[k].addEventListener('input',req);}); window.addEventListener('resize',req);
+if(window.ResizeObserver){var ro=new ResizeObserver(req);ro.observe(hc);ro.observe(pc);}
+draw();
+})();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP13 A3 ISAC: Sensing-Auflösung<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

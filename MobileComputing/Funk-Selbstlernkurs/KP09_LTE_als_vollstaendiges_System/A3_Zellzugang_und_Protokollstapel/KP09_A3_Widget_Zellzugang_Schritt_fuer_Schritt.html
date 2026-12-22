@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas in scrollbarem Container mit Mindestbreite 600 px (Schrift auf dem Handy lesbar), Farben aus den CSS-Variablen,
+     ResizeObserver und Reaktion auf Wechsel hell/dunkel; Abstands-Reglerzeile umbrechbar (vorher Überbreite auf dem Handy),
+     Slider 24 px hoch, Knöpfe mind. 32 px; Fußzeile mit Übersichtslink.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnung ohne Mindestbreite, unter 600 px Canvasbreite eigenes Layout (schmale Kopfkästen zweizeilig, Schrittname als eigene Zeile über den Pfeilen, Pfeiltexte im Bild gehalten, logische Breite 300 bis CSS-Breite·6/7, Schrift höchstens 7/6-fach); kein Seitwärts-Scrollen mehr.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zellzugang: vom Einschalten bis zur IP-Adresse</title>
+<style>
+:root{--text-primary:#2c2c2a;--text-secondary:#5f5e5a;--text-muted:#888780;--text-success:#3B6D11;--text-danger:#A32D2D;--text-accent:#185FA5;
+--surface-0:#f6f5f1;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB}
+:root[data-theme=dark]{--text-primary:#e8e6dc;--text-secondary:#b4b2a9;--text-muted:#888780;--text-success:#97C459;--text-danger:#F09595;--text-accent:#85B7EB;
+--surface-0:#1e1e1c;--surface-1:#2a2a28;--surface-2:#323230;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}
+.page{max-width:720px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.tip{font-size:15px;color:var(--text-secondary);margin:0 0 14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{background:transparent;color:var(--text-primary);border:0.5px solid var(--border-strong);border-radius:var(--radius);font-family:inherit}
+button:hover{background:var(--surface-1)}button:active{transform:scale(.98)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;min-width:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-accent);margin-top:-7px;border:2px solid var(--surface-2)}
+input[type=range]::-moz-range-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-accent);border:2px solid var(--surface-2)}
+*{box-sizing:border-box}
+.page{max-width:760px}
+button{min-height:32px}
+.kurs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kurs-row{flex-wrap:wrap}
+.kurs-row input[type=range]{flex:1 1 140px}
+@media (max-width:600px){.kurs-row>.kurs-lab{flex-basis:100%;white-space:normal}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="page">
+<h1>Zellzugang: vom Einschalten bis zur IP-Adresse</h1><p class="tip">Klick dich mit „Nächster Schritt“ durch die Anmeldung und schau, welches Häkchen nach jedem Schritt dazukommt. Verschieb beim Random Access den Abstand und beobachte die Zeitkorrektur (TA).</p>
+<h2 class="sr-only">Schrittweiser Ablauf, wie sich ein Roboter in einer LTE-Zelle anmeldet: Zellsuche, Systeminformation, Random Access, RRC und NAS, als Ablaufdiagramm zwischen Roboter, Basisstation und Kernnetz.</h2>
+<style>
+#a3z-root button{font-size:13px;padding:6px 12px;cursor:pointer}
+#a3z-root .a3z-b{display:inline-block;font-size:12px;padding:3px 8px;border-radius:var(--radius);margin:2px 4px 2px 0;background:var(--surface-1);color:var(--text-secondary);border:0.5px solid var(--border)}
+#a3z-root .a3z-b.on{background:var(--bg-success);color:var(--text-success);border-color:var(--text-success)}
+#a3z-root .a3z-box{background:var(--surface-1);border-radius:var(--radius);padding:10px 12px;font-size:14px;line-height:1.55;color:var(--text-primary)}
+</style>
+<div id="a3z-root" style="padding:0.5rem 0">
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+  <button id="a3z-prev">Zurück</button><button id="a3z-next">Nächster Schritt</button><button id="a3z-reset">Neu einschalten</button>
+  <span id="a3z-step" style="font-size:13px;color:var(--text-secondary)"></span>
+ </div>
+ <div class="kurs-row" style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+  <label for="a3z-d" class="kurs-lab" style="font-size:13px;color:var(--text-secondary);white-space:nowrap">Abstand Roboter – Basisstation</label>
+  <input type="range" id="a3z-d" min="50" max="3000" step="50" value="300" style="flex:1">
+  <span id="a3z-dv" style="font-size:13px;font-weight:500;min-width:60px;color:var(--text-primary)">300 m</span>
+ </div>
+ <div class="kurs-scroll"><canvas id="a3z-cv" data-h="380" style="width:100%;display:block;border-radius:12px;background:var(--surface-1)"></canvas></div>
+ <div style="margin:8px 0" id="a3z-badges"></div>
+ <div class="a3z-box" id="a3z-txt"></div>
+ <div id="a3z-err" style="font-size:13px;color:var(--text-danger)"></div>
+</div>
+<script>
+(function(){
+var W=680,$=function(i){return document.getElementById('a3z-'+i);},cv=$('cv'),ctx=cv.getContext('2d'),H=+cv.getAttribute('data-h'),pend=false,step=0;
+var XW={ue:140,enb:370,core:590},XN={ue:52,enb:152,core:252},X=XW,nr=false,LW=W,HN=500;
+var STEPS=[
+ {n:'Zellsuche',a:[['enb','ue','Sync-Signale (PSS/SSS)',1]],gain:0,t:'Der Roboter hört nur zu. Die Basisstation sendet regelmäßig Synchronisationssignale. Daraus gewinnt der Roboter Zeittakt und Frequenz (Frequenzversatz wie in KP7 korrigieren) und die Zellkennung. Ohne diesen Schritt wüsste er nicht, wo ein OFDM-Symbol anfängt – die FFT würde Unsinn liefern.'},
+ {n:'MIB',a:[['enb','ue','MIB: Bandbreite, Rahmennummer',1]],gain:1,t:'Der Master Information Block ist winzig und sehr robust codiert. Er sagt das Allernötigste: wie breit die Zelle ist und welche Rahmennummer gerade läuft. Erst damit kann der Roboter die weiteren Kanäle überhaupt finden.'},
+ {n:'SIB',a:[['enb','ue','SIB: Zugangsregeln',1]],gain:2,t:'Die System Information Blocks liefern den Rest: Welches Netz ist das, darf ich hier rein, und wann und wo darf ich meinen ersten Uplink-Ruf senden? Bis hierher hat der Roboter noch kein einziges Bit gesendet.'},
+ {n:'Random Access',a:[['ue','enb','Präambel (erster Ruf)',0],['enb','ue','Antwort: TA + erste Zuteilung',0]],gain:3,t:'Jetzt sendet der Roboter zum ersten Mal – eine Präambel, ohne vorher einen Platz zugeteilt bekommen zu haben. Die Basisstation misst, wie spät sie ankommt, und schickt eine Zeitkorrektur zurück: Timing Advance, TA = 2d/c (KP7). Damit kommen seine späteren Symbole im CP-Fenster an.'},
+ {n:'RRC',a:[['ue','enb','RRC-Verbindungswunsch',0],['enb','ue','RRC-Konfiguration',0]],gain:4,t:'Radio Resource Control baut die Funkverbindung auf und konfiguriert sie (Messungen, Schichten, Zustände). Der Roboter wechselt von „Leerlauf“ zu „verbunden“. Das ist Funkzustand – das Kernnetz kennt ihn noch nicht.'},
+ {n:'NAS / EPS',a:[['ue','core','NAS: Anmeldung (eNodeB reicht nur durch)',0],['core','core','MME fragt HSS: Darf er rein?',2],['core','ue','Angenommen: IP-Adresse, Standard-Bearer',0]],gain:5,t:'Non-Access Stratum: Die Anmeldung beim Kernnetz läuft direkt zwischen Roboter und MME – die Basisstation reicht die Nachrichten nur durch. Die MME prüft beim HSS (siehe A1), dann wird der Datenweg eingerichtet und der Roboter bekommt seine IP-Adresse. Erst jetzt kann das Kamerabild fließen.'}
+];
+var BAD=['Takt und Frequenz','Zellparameter','Zugangsregeln','Uplink-Zeitkorrektur','Funkverbindung (RRC)','im Kern bekannt + IP (NAS)'];
+function V(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}function lum(c){var m=c.match(/^#([0-9a-f]{6})$/i);if(m){var h=m[1];return (parseInt(h.slice(0,2),16)+parseInt(h.slice(2,4),16)+parseInt(h.slice(4,6),16))/3;}m=c.match(/\d+/g);return m?(+m[0]+ +m[1]+ +m[2])/3:0;}function dark(){return lum(V('--text-primary')||'#2c2c2a')>140;}
+/* Handy: unter 600 px CSS-Breite eigenes Layout mit Höhe HN; logische Breite 300, ab 350 px CSS-Breite·6/7 (Maßstab höchstens 7/6), Spalten mitgezogen */
+function prep(){var cw=cv.clientWidth||W;nr=cw<600;LW=nr?Math.max(300,cw*6/7):W;X=nr?{ue:XN.ue*LW/300,enb:XN.enb*LW/300,core:XN.core*LW/300}:XW;var HH=nr?HN:H,dpr=window.devicePixelRatio||1,ch=cw*HH/LW;if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.height=ch+'px';}ctx.setTransform(dpr*cw/LW,0,0,dpr*cw/LW,0,0);ctx.clearRect(0,0,LW,HH);return HH;}
+function wrap(t,x,y,mw,lh){var w=t.split(' '),l='',n=0;for(var i=0;i<w.length;i++){var q=l?l+' '+w[i]:w[i];if(l&&ctx.measureText(q).width>mw){ctx.fillText(l,x,y+n*lh);n++;l=w[i];}else l=q;}if(l){ctx.fillText(l,x,y+n*lh);n++;}return n;}
+function ft(t,x,y){if(nr){var w=ctx.measureText(t).width,a=ctx.textAlign,l=a==='center'?x-w/2:(a==='right'?x-w:x),f=ctx.fillStyle;ctx.fillStyle=V('--surface-1')||'#f1efe8';ctx.fillRect(l-2,y-10,w+4,13);ctx.fillStyle=f;}ctx.fillText(t,x,y);}
+function arrow(x1,x2,y,col,dash,lab,tx){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.setLineDash(dash?[6,4]:[]);ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();ctx.setLineDash([]);var d=x2>x1?1:-1;ctx.beginPath();ctx.moveTo(x2,y);ctx.lineTo(x2-9*d,y-5);ctx.lineTo(x2-9*d,y+5);ctx.fill();ctx.fillStyle=tx;ctx.font='12px sans-serif';ctx.textAlign='center';var lx=(x1+x2)/2;if(nr){var hw=ctx.measureText(lab).width/2;lx=Math.max(hw+4,Math.min(LW-4-hw,lx));}ft(lab,lx,y-6);}
+function draw(){
+ var dk=dark(),tx=V('--text-primary')||'#2c2c2a',sb=V('--text-secondary')||'#5f5e5a';var HH=prep();
+ var heads=[['ue','Roboter (UE)','#378ADD'],['enb','Basisstation (eNodeB)','#185FA5'],['core','Kernnetz (MME, HSS)','#7F77DD']];
+ if(nr)heads.forEach(function(h){var x=X[h[0]],p=h[1].indexOf(' (');ctx.fillStyle=h[2];ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-46,6,92,40,6);else ctx.rect(x-46,6,92,40);ctx.fill();ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.font='500 13px sans-serif';ctx.fillText(h[1].slice(0,p),x,22);ctx.font='12px sans-serif';ctx.fillText(h[1].slice(p+1),x,39);ctx.strokeStyle=sb;ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,48);ctx.lineTo(x,HH-6);ctx.stroke();ctx.setLineDash([]);});
+ else heads.forEach(function(h){var x=X[h[0]];ctx.fillStyle=h[2];ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-80,8,160,28,6);else ctx.rect(x-80,8,160,28);ctx.fill();ctx.fillStyle='#ffffff';ctx.font='500 13px sans-serif';ctx.textAlign='center';ctx.fillText(h[1],x,27);ctx.strokeStyle=sb;ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,38);ctx.lineTo(x,H-6);ctx.stroke();ctx.setLineDash([]);});
+ var y=nr?62:56;
+ for(var i=0;i<step;i++){var S=STEPS[i],cur=i===step-1;
+  ctx.fillStyle=cur?tx:sb;ctx.font=(cur?'500 ':'')+'12px sans-serif';ctx.textAlign='left';ft((i+1)+' '+S.n,4,y+4);if(nr)y+=28;
+  S.a.forEach(function(a){var c=cur?(a[0]==='core'||a[1]==='core'?'#7F77DD':'#D85A30'):(dk?'#5f5e5a':'#b4b2a9');var lc=cur?tx:sb;
+   if(a[0]===a[1]){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X.core+18,y,9,-Math.PI/2,Math.PI/2);ctx.stroke();ctx.fillStyle=lc;ctx.font='12px sans-serif';ctx.textAlign='right';ft(a[2],X.core-6,y+4);}
+   else arrow(X[a[0]],X[a[1]],y,c,a[3]===1,a[2],lc);
+   y+=nr?28:27;});
+  y+=nr?-2:4;}
+ if(step===0){ctx.fillStyle=sb;ctx.font='13px sans-serif';ctx.textAlign='center';var t0='Roboter eingeschaltet – er weiß noch nichts über die Zelle. Drück „Nächster Schritt“.';if(nr)wrap(t0,LW/2,150,LW-20,18);else ctx.fillText(t0,W/2,150);}
+ ctx.fillStyle=sb;ctx.font='12px sans-serif';ctx.textAlign='right';ft('gestrichelt = Rundsendung an alle',LW-8,HH-8);
+}
+function ui(){
+ var d=+$('d').value,ta=2*d/3e8*1e6;$('dv').textContent=d+' m';
+ $('step').textContent=step===0?'Schritt 0 von 6':'Schritt '+step+' von 6: '+STEPS[step-1].n;
+ var b=$('badges');b.textContent='';var have=step===0?-1:STEPS[step-1].gain;
+ BAD.forEach(function(t,i){var s=document.createElement('span');s.className='a3z-b'+(i<=have?' on':'');s.textContent=(i<=have?'✓ ':'')+t;b.appendChild(s);});
+ var t=step===0?'Ausgangslage: Der Roboter hat eingeschaltet. Er kennt weder Takt noch Frequenz der Zelle, darf nicht senden und ist im Kernnetz unbekannt.':STEPS[step-1].t;
+ if(step===4)t+=' Bei '+d+' m Abstand: TA = 2 · '+d+' m / (3·10⁸ m/s) = '+ta.toFixed(2).replace('.',',')+' µs. Der Roboter sendet um diese Zeit früher.';
+ $('txt').textContent=t;
+}
+function redraw(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;try{ui();draw();$('err').textContent='';}catch(e){$('err').textContent='Fehler im Widget: '+e.message;}});}
+$('next').onclick=function(){if(step<6)step++;redraw();};
+$('prev').onclick=function(){if(step>0)step--;redraw();};
+$('reset').onclick=function(){step=0;redraw();};
+$('d').oninput=redraw;window.addEventListener('resize',redraw);
+if(window.ResizeObserver){var kursRo=new ResizeObserver(function(){redraw();});[cv].forEach(function(c){kursRo.observe(c);});}
+if(window.matchMedia)try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);}catch(e){}
+redraw();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP09 A3 – Zellzugang und Protokollstapel<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

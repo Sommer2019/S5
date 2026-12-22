@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Beide Canvases in scrollbaren Containern mit Mindestbreite 600 px (Schrift auf dem Handy lesbar), Farben aus den CSS-Variablen,
+     ResizeObserver; Slider 24 px hoch, Knöpfe mind. 32 px; Beschriftungen der Reglerzeilen brechen auf dem Handy in eine eigene Zeile um;
+     Fußzeile mit Übersichtslink.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Start auf dem Zahlenbeispiel aus dem Sprechtext (10 MHz, 16-QAM, 1 Layer, r 0,50, Datenanteil 0,75 → 12,6 Mbit/s) statt r 0,60 (15,1 Mbit/s); die Rechenaufgabe (→ 121 Mbit/s) bleibt zum Selbstrechnen, der Aufgabensatz nennt die Werte zum Prüfen; Goodput-Feld: „?“ im gestrichelten Kasten, Erklärung in eigener Zeile darunter (keine Überlappung mehr).
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnungen ohne Mindestbreite, unter 600 px Canvasbreite eigenes Layout (Raster: Spektrum oben, RB-Paar darunter, lange Texte umbrochen; Ratenbudget: Beschriftung über den Balken), logische Breite 300 bis CSS-Breite·6/7 (Schrift höchstens 7/6-fach); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Regler mit Label verbunden (label for), Umschaltknöpfe mit aria-pressed.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LTE-Raster: Bandbreite, Abtastrate und Ratenbudget</title>
+<style>
+:root{--text-primary:#2c2c2a;--text-secondary:#5f5e5a;--text-muted:#888780;--text-success:#3B6D11;--text-danger:#A32D2D;--text-accent:#185FA5;
+--surface-0:#f6f5f1;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB}
+:root[data-theme=dark]{--text-primary:#e8e6dc;--text-secondary:#b4b2a9;--text-muted:#888780;--text-success:#97C459;--text-danger:#F09595;--text-accent:#85B7EB;
+--surface-0:#1e1e1c;--surface-1:#2a2a28;--surface-2:#323230;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}
+.page{max-width:720px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.tip{font-size:15px;color:var(--text-secondary);margin:0 0 14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{background:transparent;color:var(--text-primary);border:0.5px solid var(--border-strong);border-radius:var(--radius);font-family:inherit}
+button:hover{background:var(--surface-1)}button:active{transform:scale(.98)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;min-width:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-accent);margin-top:-7px;border:2px solid var(--surface-2)}
+input[type=range]::-moz-range-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-accent);border:2px solid var(--surface-2)}
+*{box-sizing:border-box}
+.page{max-width:760px}
+button{min-height:32px}
+.kurs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kurs-row{flex-wrap:wrap}
+.kurs-row input[type=range]{flex:1 1 140px}
+@media (max-width:600px){.kurs-row>.kurs-lab{flex-basis:100%;white-space:normal}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="page">
+<h1>LTE-Raster: Bandbreite, Abtastrate und Ratenbudget</h1><p class="tip">Schieb die Kanalbandbreite von 1,4 auf 20 MHz und vergleiche die drei Breiten: gestrichelt, farbig und grau. Schalte auf Uplink und schau, wie die Blöcke zusammenrücken. Dreh unten an Code-Rate und Datenanteil und beobachte, wie aus dem Rohbudget eine Obergrenze wird. Rechne die Aufgabe zuerst selbst und prüf dann mit 20 MHz, 64-QAM, 2 Layern, r = 0,75 und Datenanteil 0,80.</p>
+<h2 class="sr-only">LTE-Ressourcenraster zum Ausprobieren: Bandbreite, Richtung, Modulation, Layer, Code-Rate und Datenanteil einstellen und sehen, wie belegte Bandbreite, Abtastrate und Ratenbudget sich ändern.</h2>
+<style>
+#a2-root .a2-row{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
+#a2-root .a2-row input[type=range]{flex:1 1 140px}
+@media (max-width:600px){#a2-root .a2-l{flex-basis:100%;min-width:0}}
+#a2-root .a2-l{font-size:13px;color:var(--text-secondary);min-width:118px}
+#a2-root .a2-v{font-size:13px;font-weight:500;color:var(--text-primary);min-width:70px}
+#a2-root button{font-size:13px;padding:6px 12px;cursor:pointer}
+#a2-root button.a2-on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--text-accent)}
+#a2-root .a2-box{background:var(--surface-1);border-radius:var(--radius);padding:8px 12px;font-size:13px;line-height:1.6;color:var(--text-primary)}
+</style>
+<div id="a2-root" style="padding:0.5rem 0">
+ <div class="a2-row"><label class="a2-l" for="a2-bw">Kanalbandbreite</label><input type="range" id="a2-bw" min="0" max="5" step="1" value="3" style="flex:1"><span class="a2-v" id="a2-bwv">10 MHz</span></div>
+ <div class="a2-row"><span class="a2-l">Richtung</span><button id="a2-dl" class="a2-on">Downlink</button><button id="a2-ul">Uplink</button></div>
+ <div class="a2-row"><span class="a2-l">Modulation</span><button id="a2-m2">QPSK</button><button id="a2-m4" class="a2-on">16-QAM</button><button id="a2-m6">64-QAM</button><span class="a2-l" style="min-width:0;margin-left:12px">Layer</span><button id="a2-l1" class="a2-on">1</button><button id="a2-l2">2</button></div>
+ <div class="a2-row"><label class="a2-l" for="a2-r">Code-Rate</label><input type="range" id="a2-r" min="0.30" max="0.93" step="0.01" value="0.50" style="flex:1"><span class="a2-v" id="a2-rv">0,50</span></div>
+ <div class="a2-row"><label class="a2-l" for="a2-eta">Datenanteil</label><input type="range" id="a2-eta" min="0.60" max="0.95" step="0.01" value="0.75" style="flex:1"><span class="a2-v" id="a2-etav">0,75</span></div>
+ <div class="a2-box" id="a2-chain" style="margin:8px 0"></div>
+ <div class="kurs-scroll"><canvas id="a2-cv1" data-h="210" style="width:100%;display:block;border-radius:12px;background:var(--surface-1)"></canvas></div>
+ <div class="a2-box" id="a2-nums" style="margin:8px 0"></div>
+ <div class="kurs-scroll"><canvas id="a2-cv2" data-h="216" style="width:100%;display:block;border-radius:12px;background:var(--surface-1)"></canvas></div>
+ <div class="a2-box" id="a2-cam" style="margin-top:8px"></div>
+ <div id="a2-err" style="font-size:13px;color:var(--text-danger)"></div>
+</div>
+<script>
+(function(){
+var W=680,BW=[1.4,3,5,10,15,20],NRB=[6,15,25,50,75,100],NFFT=[128,256,512,1024,1536,2048];
+var S={bw:3,ul:false,m:4,L:1,r:0.5,eta:0.75};
+var $=function(i){return document.getElementById('a2-'+i);};
+var cv1=$('cv1'),cv2=$('cv2'),c1=cv1.getContext('2d'),c2=cv2.getContext('2d'),H1=+cv1.getAttribute('data-h'),H2=+cv2.getAttribute('data-h'),errEl=$('err'),pend=false;
+function de(x,d){return x.toFixed(d).replace('.',',');}
+function th(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function V(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}function lum(c){var m=c.match(/^#([0-9a-f]{6})$/i);if(m){var h=m[1];return (parseInt(h.slice(0,2),16)+parseInt(h.slice(2,4),16)+parseInt(h.slice(4,6),16))/3;}m=c.match(/\d+/g);return m?(+m[0]+ +m[1]+ +m[2])/3:0;}function dark(){return lum(V('--text-primary')||'#2c2c2a')>140;}
+/* Handy: unter 600 px CSS-Breite eigenes Layout mit Höhe HN; logische Breite NW = 300, ab 350 px CSS-Breite·6/7 (Maßstab höchstens 7/6) */
+var NW=300;function prep(cv,ctx,H,HN){var cw=cv.clientWidth||W,nr=cw<600,LW=nr?Math.max(300,cw*6/7):W,HH=nr?HN:H,dpr=window.devicePixelRatio||1,ch=cw*HH/LW;if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.height=ch+'px';}NW=LW;ctx.setTransform(dpr*cw/LW,0,0,dpr*cw/LW,0,0);ctx.clearRect(0,0,LW,HH);return nr;}
+function wrap(ctx,t,x,y,mw,lh){var w=t.split(' '),l='',n=0;for(var i=0;i<w.length;i++){var q=l?l+' '+w[i]:w[i];if(l&&ctx.measureText(q).width>mw){ctx.fillText(l,x,y+n*lh);n++;l=w[i];}else l=q;}if(l){ctx.fillText(l,x,y+n*lh);n++;}return n;}
+var UC=['#378ADD','#1D9E75','#D85A30'];
+function owner(i,n){if(S.ul){return Math.min(2,Math.floor(i/(n/3)));}var h=(i*7+3)%11;return h<4?0:(h<8?1:2);}
+function draw1(){
+ var dk=dark(),tx=V('--text-primary')||'#2c2c2a',sb=V('--text-secondary')||'#5f5e5a';
+ var nr=prep(cv1,c1,H1,456);
+ var x0=nr?10:20,x1=nr?NW-10:450,mid=(x0+x1)/2,sc=(x1-x0)/34,yg=nr?76:40;
+ var bw=BW[S.bw],n=NRB[S.bw],fs=NFFT[S.bw]*0.015,occ=n*0.18;
+ c1.fillStyle=dk?'#444441':'#e2e0d8';c1.fillRect(mid-fs/2*sc,yg,fs*sc,96);
+ c1.font='12px sans-serif';c1.textAlign='center';c1.fillStyle=sb;
+ var tf='Abtastrate (fₛ) = '+de(fs,2)+' MS/s: so breit ist das Band, das der Wandler sieht';if(nr)wrap(c1,tf,mid,52,x1-x0,15);else c1.fillText(tf,mid,34);
+ c1.strokeStyle=tx;c1.setLineDash([5,4]);c1.lineWidth=1.5;c1.strokeRect(mid-bw/2*sc,yg+16,bw*sc,72);c1.setLineDash([]);
+ for(var i=0;i<n;i++){var f=-occ/2+i*0.18;c1.fillStyle=UC[owner(i,n)];c1.fillRect(mid+f*sc,yg+24,Math.max(0.18*sc-0.6,0.6),56);}
+ var tb='Kanalbandbreite '+de(bw,1).replace(',0','')+' MHz (gestrichelt) · belegt '+de(occ,2).replace(/,?0+$/,'')+' MHz (farbig)';c1.fillStyle=tx;if(nr)wrap(c1,tb,mid,190,x1-x0,15);else c1.fillText(tb,mid,152);
+ var ya=nr?222:170;c1.strokeStyle=sb;c1.lineWidth=1;c1.beginPath();c1.moveTo(x0,ya);c1.lineTo(x1,ya);c1.stroke();
+ c1.fillStyle=sb;for(var k=-15;k<=15;k+=5){var xx=mid+k*sc;c1.beginPath();c1.moveTo(xx,ya-4);c1.lineTo(xx,ya+4);c1.stroke();c1.fillText(String(k).replace('-','−'),xx,ya+18);}
+ c1.fillText('Frequenz relativ zur Trägermitte (MHz)',mid,ya+34);
+ var gx=nr?(NW-148)/2:490,gy=nr?312:46,cw=12,chh=8.5;
+ c1.textAlign='left';c1.fillStyle=tx;c1.fillText('1 RB-Paar = 12 × 14 = 168 RE',gx-6,nr?284:14);c1.fillStyle=sb;c1.fillText('(180 kHz × 1 ms)',gx-6,nr?300:34);c1.fillStyle=tx;
+ for(var r=0;r<12;r++)for(var c=0;c<14;c++){c1.fillStyle=c<7?(dk?'#534AB7':'#7F77DD'):(dk?'#3C3489':'#AFA9EC');c1.fillRect(gx+c*cw,gy+r*chh,cw-1,chh-1);}
+ c1.fillStyle=sb;c1.fillText('Slot 1',gx+14,gy+12*chh+14);c1.fillText('Slot 2',gx+7*cw+14,gy+12*chh+14);
+ c1.fillText('Zeit: 14 Symbole = 1 ms →',gx-6,gy+12*chh+32);
+ c1.save();c1.translate(gx-10,gy+12*chh);c1.rotate(-Math.PI/2);c1.fillText('12 Unterträger',0,0);c1.restore();
+ c1.textAlign='left';c1.font='12px sans-serif';
+ var lg=S.ul?'Farben = drei Roboter · Uplink: jeder bekommt einen zusammenhängenden Block':'Farben = drei Roboter · Downlink: Blöcke dürfen verstreut liegen';
+ c1.fillStyle=sb;if(nr)wrap(c1,lg,x0,16,x1-x0,15);else c1.fillText(lg,x0,14);
+}
+function draw2(){
+ var dk=dark(),tx=V('--text-primary')||'#2c2c2a',sb=V('--text-secondary')||'#5f5e5a';
+ var nr=prep(cv2,c2,H2,284),HH=nr?284:H2;
+ var n=NRB[S.bw],raw=n*12*14*S.m*S.L/1000,cod=raw*S.r,inf=cod*S.eta;
+ var x0=nr?10:210,x1=nr?NW-10:640,sc=(x1-x0)/210;
+ var rows=[['Rohbudget (alle RE, alle Layer)',raw,'#888780'],['nach Code-Rate (codiert → Info)',cod,'#378ADD'],['nach Overhead (Piloten, Steuerung)',inf,'#1D9E75']];
+ c2.font='12px sans-serif';
+ rows.forEach(function(rw,i){var y=nr?22+i*50:18+i*40;c2.fillStyle=tx;if(nr){c2.textAlign='left';c2.fillText(rw[0],x0,y-6);}else{c2.textAlign='right';c2.fillText(rw[0],x0-8,y+17);}c2.fillStyle=rw[2];c2.fillRect(x0,y,Math.max(1,rw[1]*sc),24);c2.textAlign='left';c2.fillStyle=tx;var lab=de(rw[1],rw[1]<10?2:1)+' Mbit/s';var lx=x0+rw[1]*sc+6;if(lx>x1-80){lx=x0+rw[1]*sc-90;c2.fillStyle='#fff';}c2.fillText(lab,lx,y+17);});
+ var y=nr?22+3*50:18+3*40;c2.fillStyle=tx;if(nr){c2.textAlign='left';c2.fillText('Goodput (gemessen)',x0,y-6);}else{c2.textAlign='right';c2.fillText('Goodput (gemessen)',x0-8,y+17);}
+ c2.strokeStyle=sb;c2.setLineDash([4,4]);c2.strokeRect(x0,y,Math.max(1,inf*sc),24);c2.setLineDash([]);
+ var gw=Math.max(1,inf*sc);c2.textAlign='center';c2.fillStyle=sb;c2.font='600 13px sans-serif';c2.fillText('?',x0+Math.max(gw,12)/2,y+17);c2.font='12px sans-serif';
+ c2.textAlign='left';var tg='Goodput ist kleiner: BLER, Protokolle, Transport, Anwendung';if(nr)wrap(c2,tg,x0,y+40,x1-x0,15);else c2.fillText(tg,x0,y+40);
+ var ya=nr?HH-40:HH-24;c2.strokeStyle=sb;c2.beginPath();c2.moveTo(x0,ya);c2.lineTo(x1,ya);c2.stroke();
+ for(var v=0;v<=200;v+=50){var xx=x0+v*sc;c2.beginPath();c2.moveTo(xx,ya-4);c2.lineTo(xx,ya+4);c2.stroke();c2.textAlign='center';c2.fillText(String(v),xx,ya+16);}
+ c2.textAlign='right';c2.fillText('Mbit/s',nr?x1:x0-8,HH-8);
+}
+function text(){
+ var n=NRB[S.bw],sc=n*12,occ=n*0.18,fs=NFFT[S.bw]*0.015,re=n*12*14,bits=re*S.m*S.L,raw=bits/1000,inf=raw*S.r*S.eta;
+ $('bwv').textContent=de(BW[S.bw],1).replace(',0','')+' MHz';$('rv').textContent=de(S.r,2);$('etav').textContent=de(S.eta,2);
+ $('nums').textContent='';
+ var lines=['Ressourcenblöcke: '+n+'  ·  belegte Unterträger: '+n+' · 12 = '+th(sc)+'  ·  belegt: '+th(sc)+' · 15 kHz = '+de(occ,2).replace(/,?0+$/,'')+' MHz','FFT-Länge: '+th(NFFT[S.bw])+'  ·  Abtastrate: '+th(NFFT[S.bw])+' · 15 kHz = '+de(fs,2)+' MS/s  ·  Ressourcenelemente pro ms: '+th(re),'Rohbudget: '+n+' · 12 · 14 · '+S.m+' · '+S.L+' = '+th(bits)+' bit pro ms = '+de(raw,1)+' Mbit/s','Informationsrate (Obergrenze): '+de(raw,1)+' · '+de(S.r,2)+' · '+de(S.eta,2)+' = '+de(inf,1)+' Mbit/s'];
+ lines.forEach(function(l,i){var d=document.createElement('div');d.textContent=l;if(i>=2)d.style.fontWeight='500';$('nums').appendChild(d);});
+ $('chain').textContent=S.ul?'Uplink (DFT-spread OFDM / SC-FDMA): QAM → DFT → Zuordnung auf einen zusammenhängenden RB-Block → IFFT → CP → HF. Die DFT davor senkt die Spitzenleistung (etwa 3 dB weniger PAPR), das schont den Verstärker und den Akku des Roboters.':'Downlink (OFDMA): QAM → IFFT → CP → HF. Die Basisstation darf jedem Gerät beliebige, auch verstreute Blöcke geben; ihre hohe Spitzenleistung verkraftet der große Verstärker am Mast.';
+ var k=Math.floor(inf/8+1e-9);$('cam').textContent='Campus: Ein Roboter-Kamerabild braucht hier angenommen 8 Mbit/s. Das Budget reicht rechnerisch für höchstens '+k+' Kamerabild'+(k===1?'':'er')+' gleichzeitig – eine Obergrenze, keine Zusage.';
+}
+function redraw(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;try{text();draw1();draw2();errEl.textContent='';}catch(e){errEl.textContent='Fehler im Widget: '+e.message;}});}
+function grp(ids,cb){ids.forEach(function(id){$(id).onclick=function(){ids.forEach(function(j){$(j).classList.remove('a2-on');});$(id).classList.add('a2-on');cb(id);redraw();};});}
+// aria-pressed folgt der Klasse a2-on der Umschaltknöpfe
+document.querySelectorAll('#a2-root .a2-row button').forEach(function(b){var s=function(){b.setAttribute('aria-pressed',b.classList.contains('a2-on'));};s();new MutationObserver(s).observe(b,{attributes:true,attributeFilter:['class']});});
+grp(['dl','ul'],function(id){S.ul=id==='ul';});
+grp(['m2','m4','m6'],function(id){S.m=+id[1];});
+grp(['l1','l2'],function(id){S.L=+id[1];});
+$('bw').oninput=function(){S.bw=+this.value;redraw();};
+$('r').oninput=function(){S.r=+this.value;redraw();};
+$('eta').oninput=function(){S.eta=+this.value;redraw();};
+window.addEventListener('resize',redraw);
+if(window.matchMedia)try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);}catch(e){}
+if(window.ResizeObserver){var kursRo=new ResizeObserver(function(){redraw();});[cv1,cv2].forEach(function(c){kursRo.observe(c);});}
+redraw();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP09 A2 – Funkraster, Wellenform, Ratenbudget<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

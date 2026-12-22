@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Slider 24 px hoch (Griff 18 px), Knöpfe mind. 32 px; box-sizing global; Kacheln umbrechbar.
+     Pfad-Skizze liegt in einem horizontal scrollbaren Container mit 440 px Mindestbreite, damit die Kästchen-Beschriftungen auf dem Handy lesbar bleiben.
+     ResizeObserver auf beiden Canvas-Elementen zusätzlich zum Fenster-Resize; Fußzeile mit Kapitel und Link zur Übersicht.
+     Runde 2: „Ausfallwahrscheinlichkeit“ in der Kachel trägt weiche Trennstellen (U+00AD), bricht in schmalen Kacheln also mit Trennstrich an einer Silbengrenze statt mitten im Wort.
+     Fachhinweise 2026-11-28: Pfad-Skizze „Frist: jeder Weg muss sie allein schaffen können“ statt „beide Wege müssen rechtzeitig liefern können“ (eine Kopie genügt).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Pfad-Skizze ohne Mindestbreite; unter 560 px eigenes Layout (Roboter oben, Weg 1 und Weg 2 als zwei Spalten mit Funkzelle über Transport,
+     Steuerung unten, Frist-Zeile umbrochen, Canvas dafür höher); kein Seitwärts-Scrollen mehr.
+     Korrektur 2026-11-29: Kachel „Preis“ sagt wie die Pfad-Skizze „jeder Weg muss die Frist allein schaffen können“ (statt „beide Wege müssen …“).
+     Review 2026-11-29: Zufallsstartwert 19 statt 5 (Standard zählt jetzt 8 statt 19 Gesamtausfälle, Modell 9); Bildunterschrift „Orange“ statt „Hellorange“;
+     Regler mit label for, Knöpfe mit aria-pressed; Minuszeichen U+2212 (auch im Exponenten).
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zuverlässigkeit durch Duplikation</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--text-accent:#185FA5;--text-danger:#A32D2D;--text-success:#3B6D11;--text-warning:#854F0B;
+--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.22);--border-accent:#85B7EB;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB;--bg-warning:#FAEEDA;--radius:8px;--font-sans:system-ui,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=dark]{--text-primary:#eceae4;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#85B7EB;--text-danger:#F09595;--text-success:#97C459;--text-warning:#EF9F27;
+--surface-0:#1f1e1d;--surface-1:#2a2927;--surface-2:#262624;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.26);--border-accent:#378ADD;
+--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F;--bg-warning:#633806}
+*{box-sizing:border-box}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);margin:0;min-width:0}
+.kurs-scroll{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 18px 0;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+main{max-width:760px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:20px;font-weight:500;margin:0 0 6px} p.hint{color:var(--text-secondary);font-size:14px;margin:0 0 18px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:5px 8px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:4px 0;width:100%;max-width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary);margin-top:-7px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>Zuverlässigkeit durch Duplikation</h1>
+<p class="hint">Schalte zwischen „nur Weg 1“ und „Duplikation“ um und zähl die roten Punkte. Schieb dann die gemeinsame Ursache leicht hoch: Wie schnell ist der Vorteil der Duplikation weg?</p>
+<h2 class="sr-only">Duplikation über zwei Übertragungswege: 10 000 Pakete als Raster, Einzelausfälle und Gesamtausfälle, mit gemeinsamer Fehlerursache</h2>
+<style>
+.a5d-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin:0 0 12px}
+.a5d-c label{font-size:13px;color:var(--text-secondary);display:flex;justify-content:space-between;gap:8px}
+.a5d-c label b{font-weight:500;color:var(--text-primary)}
+.a5d-c input[type=range]{width:100%}
+.a5d-b{display:flex;gap:6px;flex-wrap:wrap}.a5d-b button{font-size:13px;padding:6px 10px}
+.a5d-b button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.a5d-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.a5d-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.a5d-k{background:var(--surface-1);border-radius:var(--radius);padding:7px 9px;min-width:0;overflow-wrap:anywhere}
+.a5d-k .t{font-size:12px;color:var(--text-secondary);line-height:1.3}
+.a5d-k .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.a5d-k .s{font-size:11.5px;color:var(--text-muted);line-height:1.3}
+.a5d-cap{font-size:12px;color:var(--text-secondary);margin:2px 0 8px}
+</style>
+<div class="a5d-g">
+  <div class="a5d-c"><label for="a5d-p1">Ausfall Weg 1 (p₁) <b id="a5d-p1v"></b></label><input id="a5d-p1" type="range" min="0" max="0.1" step="0.005" value="0.03"></div>
+  <div class="a5d-c"><label for="a5d-p2">Ausfall Weg 2 (p₂) <b id="a5d-p2v"></b></label><input id="a5d-p2" type="range" min="0" max="0.1" step="0.005" value="0.03"></div>
+  <div class="a5d-c"><label for="a5d-pc">Gemeinsame Ursache (p_g) <b id="a5d-pcv"></b></label><input id="a5d-pc" type="range" min="0" max="0.01" step="0.0005" value="0"></div>
+  <div class="a5d-c"><label>Übertragung</label><div class="a5d-b" id="a5d-mode"><button data-m="0" aria-pressed="false">nur Weg 1</button><button data-m="1" class="on" aria-pressed="true">Duplikation (Weg 1 + 2)</button></div></div>
+</div>
+<div class="kurs-scroll"><canvas id="a5d-sc" data-h="150" style="width:100%;height:150px;display:block"></canvas></div>
+<p class="a5d-cap">Roboter schickt jeden Befehl über zwei Funkzellen und zwei Transportwege zur Steuerung. Gelb markiert: gemeinsame Ursache (z. B. eine Stromversorgung für beide).</p>
+<div class="a5d-row">
+  <div><canvas id="a5d-cv" data-h="300" style="width:100%;height:300px;display:block"></canvas><p class="a5d-cap">10 000 Befehle, ein Kästchen je Befehl. Orange: ein Weg verpasst die Frist, der andere rettet. Rot (vergrößert): Gesamtausfall.</p></div>
+  <div class="a5d-m">
+    <div class="a5d-k"><div class="t">Gesamtausfälle gezählt</div><div class="v" id="a5d-m1"></div><div class="s" id="a5d-m1s"></div></div>
+    <div class="a5d-k"><div class="t">Modellwert</div><div class="v" id="a5d-m2"></div><div class="s" id="a5d-m2s"></div></div>
+    <div class="a5d-k"><div class="t">Erfolg rechtzeitig</div><div class="v" id="a5d-m3"></div><div class="s" id="a5d-m3s"></div></div>
+    <div class="a5d-k"><div class="t">Preis</div><div class="v" id="a5d-m4"></div><div class="s" id="a5d-m4s"></div></div>
+  </div>
+</div>
+<div class="a5d-cap" id="a5d-err" style="color:var(--text-danger)"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById('a5d-'+i)};
+var st={dup:1},NT=10000;
+function rng(s){var a=s>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=rng(19),U1=new Float64Array(NT),U2=new Float64Array(NT),UC=new Float64Array(NT);for(var i=0;i<NT;i++){U1[i]=R();U2[i]=R();UC[i]=R()}
+function fmt(x,d){return Number(x).toLocaleString('de-DE',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).replace('-','−')}
+function sci(x){if(x===0)return '0';var e=Math.floor(Math.log10(x)),m=x/Math.pow(10,e);if(e>=-2)return fmt(x,e>=-1?3:4);return fmt(m,1)+'·10^'+String(e).replace('-','−')}
+function pct(x){return x>=0.01?fmt(x*100,2)+' %':fmt(x*100,3)+' %'}
+function setup(cv,nh){var dpr=window.devicePixelRatio||1,w=cv.clientWidth||320,h=nh||+cv.getAttribute('data-h');cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c:c,w:w,h:h}}
+function col(v){return getComputedStyle(document.body).getPropertyValue(v).trim()||'#888'}
+var pend=false;function sched(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;draw()})}
+['p1','p2','pc'].forEach(function(k){$(k).addEventListener('input',sched)});
+$('mode').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){$('mode').querySelectorAll('button').forEach(function(o){o.classList.remove('on');o.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');st.dup=+b.getAttribute('data-m');sched()})});
+function wrapT(x,t,mw){var ws=t.split(' '),L=[],l='';ws.forEach(function(wd){var tt=l?l+' '+wd:wd;if(l&&x.measureText(tt).width>mw){L.push(l);l=wd}else l=tt});if(l)L.push(l);return L}
+function box(c,x,y,w,h,txt,fill,stroke,tc){c.fillStyle=fill;c.strokeStyle=stroke;c.lineWidth=1.5;c.beginPath();c.rect(x,y,w,h);c.fill();c.stroke();c.fillStyle=tc;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x+w/2,y+h/2)}
+function draw(){try{
+ var p1=+$('p1').value,p2=+$('p2').value,pc=+$('pc').value,dup=st.dup;
+ var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+ var tx=col('--text-primary'),t2=col('--text-secondary'),mu=col('--text-muted');
+ var red=dark?'#F09595':'#E24B4A',amb=dark?'#854F0B':'#FAC775',ok=dark?'#2C2C2A':'#F1EFE8',pur=dark?'#AFA9EC':'#534AB7',purF=dark?'#26215C':'#EEEDFE',gy=dark?'#888780':'#888780',yel=dark?'#EF9F27':'#BA7517';
+ $('p1v').textContent=fmt(p1,3);$('p2v').textContent=fmt(p2,3);$('pcv').textContent=fmt(pc,4);
+ var k=0,single=0,cells=[];
+ for(var i=0;i<NT;i++){var f1=U1[i]<p1,f2=U2[i]<p2,fc=UC[i]<pc,fail,s;
+  if(dup){fail=fc||(f1&&f2);s=!fail&&(f1||f2)}else{fail=fc||f1;s=false}
+  if(fail)k++;if(s)single++;cells.push(fail?2:(s?1:0))}
+ var model=dup?pc+(1-pc)*p1*p2:pc+(1-pc)*p1,indep=p1*p2;
+ $('m1').textContent=fmt(k)+' von 10 000';$('m1s').textContent=single?fmt(single)+' Befehle nur durch den zweiten Weg gerettet':'';
+ $('m2').textContent=sci(model)+' = '+pct(model);$('m2s').textContent=dup?(pc>0?'p_g + (1 − p_g)·p₁·p₂; ohne gemeinsame Ursache '+sci(indep):'p₁ · p₂ (nur weil unabhängig)'):'p_g + (1 − p_g)·p₁';
+ $('m3').textContent=pct(1-model);$('m3s').textContent=dup&&pc>0?'gemeinsame Ursache macht '+fmt(pc/model*100,0)+' % der Ausfälle':'1 − Ausfall­wahr­schein­lich­keit';
+ $('m4').textContent=dup?'doppelte Funklast':'einfache Last';$('m4s').textContent=dup?'jeder Befehl belegt Ressourcen in zwei Zellen; jeder Weg muss die Frist allein schaffen können':'kein Schutz gegen Ausfall des einen Wegs';
+ var scv=$('sc'),scw=scv.clientWidth||320;if(scw<560){var mc=scv.getContext('2d');mc.font='12px sans-serif';var FL=wrapT(mc,'Frist: jeder Weg muss sie allein schaffen können',scw-12);var A=setup(scv,234+15*(FL.length-1)),c=A.c,w=A.w,h=A.h;c.clearRect(0,0,w,h);c.font='12px sans-serif';
+  var bh=28,cw=(w-28)/2,cL=6,cR=cw+22,yR=6,yF=60,yT=124,yS=182,rw=Math.min(cw,120),op2=dup?1:0.3;
+  function ln2(pts,a){c.globalAlpha=a;c.strokeStyle=gy;c.lineWidth=1.5;c.beginPath();c.moveTo(pts[0],pts[1]);for(var j=2;j<pts.length;j+=2)c.lineTo(pts[j],pts[j+1]);c.stroke();c.globalAlpha=1}
+  ln2([w/2,yR+bh,cL+cw/2,yF],1);ln2([w/2,yR+bh,cR+cw/2,yF],op2);ln2([cL+14,yF+bh,cL+14,yT],1);ln2([cR+cw-14,yF+bh,cR+cw-14,yT],op2);ln2([cL+cw/2,yT+bh,w/2,yS],1);ln2([cR+cw/2,yT+bh,w/2,yS],op2);
+  box(c,(w-rw)/2,yR,rw,bh,'Roboter',purF,pur,tx);box(c,cL,yF,cw,bh,'Funkzelle 1',ok,gy,tx);box(c,cL,yT,cw,bh,'Transport 1',ok,gy,tx);
+  c.globalAlpha=op2;box(c,cR,yF,cw,bh,'Funkzelle 2',ok,gy,tx);box(c,cR,yT,cw,bh,'Transport 2',ok,gy,tx);c.globalAlpha=1;box(c,(w-rw)/2,yS,rw,bh,'Steuerung',purF,pur,tx);
+  if(pc>0){c.strokeStyle=yel;c.lineWidth=2;c.setLineDash([5,4]);c.strokeRect(2,yF-8,w-4,yT+bh-yF+16);c.setLineDash([]);c.fillStyle=yel;c.textAlign='center';c.textBaseline='middle';c.fillText('gemeinsame Stromversorgung / Störer',w/2,(yF+bh+yT)/2)}
+  c.fillStyle=mu;c.textAlign='left';c.textBaseline='alphabetic';FL.forEach(function(l,j){c.fillText(l,6,yS+bh+20+15*j)});
+ }else{
+ var A=setup(scv),c=A.c,w=A.w,h=A.h;c.clearRect(0,0,w,h);c.font='12px sans-serif';
+ var bw=Math.min(110,(w-40)/5),bh=30,xs=[6,6+1.25*bw,6+2.55*bw,w-bw-6],y1=20,y2=h-bh-24,ym=(y1+y2)/2;
+ box(c,xs[0],ym-bh/2,bw*0.9,bh,'Roboter',purF,pur,tx);
+ var w2op=dup?1:0.3;
+ c.globalAlpha=1;box(c,xs[1],y1,bw,bh,'Funkzelle 1',ok,gy,tx);box(c,xs[2],y1,bw,bh,'Transport 1',ok,gy,tx);
+ c.globalAlpha=w2op;box(c,xs[1],y2,bw,bh,'Funkzelle 2',ok,gy,tx);box(c,xs[2],y2,bw,bh,'Transport 2',ok,gy,tx);c.globalAlpha=1;
+ box(c,xs[3],ym-bh/2,bw,bh,'Steuerung',purF,pur,tx);
+ function ln(x1,y1_,x2,y2_,a){c.globalAlpha=a;c.strokeStyle=gy;c.lineWidth=1.5;c.beginPath();c.moveTo(x1,y1_);c.lineTo(x2,y2_);c.stroke();c.globalAlpha=1}
+ ln(xs[0]+bw*0.9,ym,xs[1],y1+bh/2,1);ln(xs[0]+bw*0.9,ym,xs[1],y2+bh/2,w2op);ln(xs[1]+bw,y1+bh/2,xs[2],y1+bh/2,1);ln(xs[1]+bw,y2+bh/2,xs[2],y2+bh/2,w2op);ln(xs[2]+bw,y1+bh/2,xs[3],ym,1);ln(xs[2]+bw,y2+bh/2,xs[3],ym,w2op);
+ if(pc>0){var gx=xs[1]+0.5*bw,gw=xs[2]+0.5*bw-gx;c.strokeStyle=yel;c.lineWidth=2;c.setLineDash([5,4]);c.strokeRect(xs[1]-6,y1-8,xs[2]+bw-xs[1]+12,y2+bh-y1+16);c.setLineDash([]);c.fillStyle=yel;c.textAlign='center';c.fillText('gemeinsame Stromversorgung / Störer',(xs[1]+xs[2]+bw)/2,ym)}
+ c.fillStyle=mu;c.textAlign='left';c.fillText('Frist: jeder Weg muss sie allein schaffen können',6,h-8);
+ }
+ var B=setup($('cv'));c=B.c;w=B.w;h=B.h;c.clearRect(0,0,w,h);var S=Math.min(w,h),cs=S/100,ox=(w-S)/2;
+ c.fillStyle=ok;c.fillRect(ox,0,S,S);
+ cells.forEach(function(v,ii){if(v===1){c.fillStyle=amb;c.fillRect(ox+(ii%100)*cs,Math.floor(ii/100)*cs,cs,cs)}});
+ cells.forEach(function(v,ii){if(v===2){var x=ox+(ii%100)*cs+cs/2,y=Math.floor(ii/100)*cs+cs/2;c.fillStyle=red;c.beginPath();c.arc(x,y,Math.max(3.5,cs*1.6),0,7);c.fill()}});
+ $('err').textContent='';
+}catch(ex){$('err').textContent='Fehler im Widget: '+ex.message}}
+window.addEventListener('resize',sched);
+if(window.ResizeObserver){var ro=new ResizeObserver(sched);ro.observe($('sc'));ro.observe($('cv'))}
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sched);
+draw();
+})();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP12 A5 Zuverlässigkeit und Entwurf<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

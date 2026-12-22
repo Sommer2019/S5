@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas in scrollbarem Container mit Mindestbreite 600 px (Schrift auf dem Handy lesbar), Farben aus den CSS-Variablen,
+     ResizeObserver und Reaktion auf Wechsel hell/dunkel; Messprotokoll-Raster (28px 190px 1fr) bricht unter 600 px auf zwei Spalten um
+     (vorher Überbreite bei 320 px); Knöpfe mind. 32 px; Fußzeile mit Übersichtslink.
+     Fachhinweise 2026-11-28: Balken „Raster: alle 100 RB, 64-QAM, 2 Layer“ mit zweiter Zeile „mit Code-Rate 0,85, Datenanteil 0,8“ (137,1 statt roh 201,6 Mbit/s).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Messzeilen zeigen nur Messwert und Bezug „erwartet“, die Deutung erst nach richtigem Tipp oder „Ursache aufdecken“; Ratenkette in sieben Gliedern (Qualität, RB-Anteil, MCS, Layer, BLER, Transport) mit gestricheltem Erwartungswert je Glied (fairer Anteil 33 RB, bei leerem Puffer nur der Bedarf), nur das auffälligste Glied rot; Sendepuffer an der Basisstation im Bild (voll/fast leer); Punktfarben folgen der Kette (30 RB grün, „ausreichend“).
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnung ohne Mindestbreite, unter 600 px Canvasbreite eigenes Layout (Kettenglied-Namen über den Balken, Sendepuffer als liegender Balken darunter, Legende umbrochen in 12 px, logische Breite 300 bis CSS-Breite·6/7, Schrift höchstens 7/6-fach); kein Seitwärts-Scrollen mehr.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnose: gutes RSRP, schlechte Rate</title>
+<style>
+:root{--text-primary:#2c2c2a;--text-secondary:#5f5e5a;--text-muted:#888780;--text-success:#3B6D11;--text-danger:#A32D2D;--text-accent:#185FA5;
+--surface-0:#f6f5f1;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB}
+:root[data-theme=dark]{--text-primary:#e8e6dc;--text-secondary:#b4b2a9;--text-muted:#888780;--text-success:#97C459;--text-danger:#F09595;--text-accent:#85B7EB;
+--surface-0:#1e1e1c;--surface-1:#2a2a28;--surface-2:#323230;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}
+.page{max-width:720px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.tip{font-size:15px;color:var(--text-secondary);margin:0 0 14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{background:transparent;color:var(--text-primary);border:0.5px solid var(--border-strong);border-radius:var(--radius);font-family:inherit}
+button:hover{background:var(--surface-1)}button:active{transform:scale(.98)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;min-width:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-accent);margin-top:-7px;border:2px solid var(--surface-2)}
+input[type=range]::-moz-range-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-accent);border:2px solid var(--surface-2)}
+*{box-sizing:border-box}
+.page{max-width:760px}
+button{min-height:32px}
+.kurs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kurs-row{flex-wrap:wrap}
+.kurs-row input[type=range]{flex:1 1 140px}
+@media (max-width:600px){.kurs-row>.kurs-lab{flex-basis:100%;white-space:normal}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="page">
+<h1>Diagnose: gutes RSRP, schlechte Rate</h1><p class="tip">Würfle einen Fall und klick die Messungen der Reihe nach. Beobachte, welche Stufe der Ratenkette einbricht, und tippe erst dann auf deine Vermutung. Spiel mehrere Fälle durch: Welche Messung trennt „wenig Zuweisung“ von „Transportengpass“?</p>
+<h2 class="sr-only">Diagnose-Spiel: gutes RSRP, schlechte Rate. Eine verdeckte Ursache wird gewürfelt; durch Messungen in sinnvoller Reihenfolge wird die Ratenkette vom Raster bis zum Goodput aufgedeckt und die Ursache eingegrenzt.</h2>
+<style>
+#a4d-root button{font-size:13px;padding:6px 12px;cursor:pointer}
+#a4d-root .a4d-box{background:var(--surface-1);border-radius:var(--radius);padding:8px 12px;font-size:14px;line-height:1.5;color:var(--text-primary)}
+#a4d-root .a4d-r{display:grid;grid-template-columns:28px 190px 1fr;gap:8px;align-items:start;padding:6px 0;border-bottom:0.5px solid var(--border);font-size:13px;color:var(--text-primary)}
+#a4d-root .a4d-dot{width:12px;height:12px;border-radius:50%;margin-top:3px;background:var(--border-strong)}
+#a4d-root .a4d-s{color:var(--text-secondary)}
+#a4d-root .a4d-r>div{min-width:0;overflow-wrap:anywhere}
+@media (max-width:600px){#a4d-root .a4d-r{grid-template-columns:28px minmax(0,1fr)}#a4d-root .a4d-r>div:nth-child(3){grid-column:2}}
+</style>
+<div id="a4d-root" style="padding:0.5rem 0">
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button id="a4d-new">Neuer Fall (Ursache verdeckt)</button><button id="a4d-show">Ursache aufdecken</button></div>
+ <div class="a4d-box" id="a4d-obs"></div>
+ <div style="font-size:13px;color:var(--text-secondary);margin:10px 0 4px">Messfolge – klick die Messungen der Reihe nach:</div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap" id="a4d-btns"></div>
+ <div id="a4d-log" style="margin-top:6px"></div>
+ <div class="kurs-scroll"><canvas id="a4d-cv" data-h="250" style="width:100%;display:block;border-radius:12px;background:var(--surface-1);margin-top:10px"></canvas></div>
+ <div style="font-size:13px;color:var(--text-secondary);margin:10px 0 4px">Deine Vermutung:</div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap" id="a4d-guess"></div>
+ <div class="a4d-box" id="a4d-fb" style="margin-top:8px;min-height:22px"></div>
+ <div id="a4d-err" style="font-size:13px;color:var(--text-danger)"></div>
+</div>
+<script>
+(function(){
+var W=680,$=function(i){return document.getElementById('a4d-'+i);},cv=$('cv'),ctx=cv.getContext('2d'),H=+cv.getAttribute('data-h'),pend=false;
+var G='#639922',A='#EF9F27',R='#E24B4A';
+var M=['1 Pegel (RSRP)','2 Qualität (SINR)','3 Zuweisung an diesen Roboter','4 Nutzung: MCS, Layer, BLER','5 Puffer und Transport'];
+var CAUSES=['Interferenz','Wenig Zuweisung','Niedrige MCS','Wenige Layer','Transportengpass'];
+var C=[
+ {rb:45,cell:92,b:2,r:0.4,L:1,bler:0.10,tr:200,buf:'voll',bh:'40 %, RTT 15 ms',sinr:2,why:'SINR 2 dB trotz −72 dBm: Eine Nachbarzelle stört. Die Linkadaption muss deshalb QPSK mit niedriger Code-Rate und 1 Layer wählen.'},
+ {rb:6,cell:98,b:6,r:0.85,L:2,bler:0.08,tr:200,buf:'voll – Daten warten',bh:'30 %, RTT 12 ms',sinr:21,why:'Funk ist top (SINR 21 dB, 64-QAM, 2 Layer), aber der Roboter bekommt nur 6 RB, obwohl Daten warten. Die Zelle ist mit anderen Bearern höherer Priorität voll (QCI/QoS). Viele belegte RB in der Zelle ≠ viele RB für diesen Roboter.'},
+ {rb:50,cell:94,b:2,r:0.6,L:2,bler:0.25,tr:200,buf:'voll',bh:'35 %, RTT 14 ms',sinr:18,why:'SINR ist gut, aber die BLER ist mit 25 % hoch, und die Linkadaption fällt auf QPSK zurück. Typisch: Der Roboter fährt schnell, die CQI-Meldungen sind veraltet, wenn sie ankommen. Die Ursache liegt in der Linkadaption, nicht in der Störung.'},
+ {rb:30,cell:92,b:6,r:0.75,L:1,bler:0.09,tr:200,buf:'voll',bh:'35 %, RTT 13 ms',sinr:19,why:'SINR und MCS sind gut, aber RI = 1: Die Antennenpfade sind korreliert (KP8, schwaches σ₂). Damit fällt der zweite Layer weg, und die Rate halbiert sich.'},
+ {rb:8,cell:93,b:6,r:0.85,L:2,bler:0.08,tr:10,buf:'fast leer – nichts zu senden',bh:'100 %, RTT 90 ms',sinr:22,why:'Funk ist top, aber der Sendepuffer an der Basisstation ist fast leer: Es kommen gar nicht mehr Daten an. Die Zuweisung ist klein, weil nichts zu senden ist, nicht weil der Scheduler geizt. Engpass: Transportnetz (Backhaul 100 %, RTT 90 ms).'}
+];
+var cur=0,done=0,shown=false,guessed=-1;
+var FAIR=33;
+/* Kette mit Erwartung je Glied. Erwartet: fairer Anteil FAIR RB (bei gemessenem, fast leerem Puffer nur der Bedarf), MCS und Layer passend zum SINR, BLER 10 %, Transport liefert nach, was der Funk tragen kann. */
+function chain(c){var full=100*168*6*0.85*2*0.8/1000,bad=c.sinr<8,aB=bad?c.b*c.r*c.L:10.2,aBR=bad?c.b*c.r:5.1,aL=bad?c.L:2,empty=c.tr<50;
+ var s0=full,s1=s0*aB/10.2,s2=s1*c.rb/100,s3=s2*c.b*c.r/aBR,s4=s3*c.L/aL,s5=s4*(1-c.bler),s6=Math.min(s5,c.tr);
+ var need=Math.min(FAIR,c.tr/(s5/c.rb)),rbExp=(done>=5&&empty)?need:FAIR;
+ var st=[{l:'Raster: 100 RB, 64-QAM, 2 Layer',v:s0,g:s0,m:0},{l:'× Qualität (SINR)',v:s1,g:s0,m:2},{l:'× Anteil zugeteilter RB',v:s2,g:s1*rbExp/100,m:3},
+  {l:'× MCS (Linkadaption)',v:s3,g:s2,m:4},{l:'× Layer (Rang)',v:s4,g:s3,m:4},{l:'× (1 − BLER)',v:s5,g:s4*0.9,m:4},{l:'Transport → Goodput',v:s6,g:empty?s5*FAIR/c.rb:s5,m:5}];
+ var red=-1,worst=0.7;st.forEach(function(e,i){e.q=e.g>0?e.v/e.g:1;if(i>0&&done>=e.m&&e.q<worst){worst=e.q;red=i;}});
+ return {st:st,red:red,full:full,need:need,empty:empty};}
+function rate(c){var f=c.rb*168*c.b*c.r*c.L*0.8/1000*(1-c.bler);return Math.min(f,c.tr);}
+function de(x,d){return x.toFixed(d).replace('.',',');}
+function row(i){var c=C[cur],v,col,s;
+ var k=chain(c),rd=k.red,f='';
+ if(i===0){v='−72 dBm';col=G;s='Versorgung gut. Sagt aber nichts über Störung, Zuweisung oder Transport.';}
+ if(i===1){v=c.sinr+' dB';f='erwartet für 64-QAM mit hoher Code-Rate: etwa 18 dB';col=rd===1?R:G;s=c.sinr<8?'Qualität schlecht trotz hohem Pegel → Störung (Interferenz) wahrscheinlich.':'Qualität gut → Funkstörung ist nicht die Ursache.';}
+ if(i===2){v=c.rb+' von 100 RB für diesen Roboter (Zelle: '+c.cell+' von 100 belegt)';f=(done>=5&&k.empty)?'erwartet: nur etwa '+Math.round(k.need)+' RB – mehr Daten liegen nicht im Puffer':'erwartet: fairer Anteil etwa '+FAIR+' RB (Annahme: 3 aktive Geräte mit Daten)';col=rd===2?R:G;s=c.rb<15?'Sehr wenig Zuweisung. Noch offen: Will der Scheduler nicht (Priorität/Last) oder gibt es nichts zu senden? → Puffer prüfen.':'Zuweisung ausreichend.';}
+ if(i===3){var mod=c.b===2?'QPSK':(c.b===4?'16-QAM':'64-QAM');v=mod+', r = '+de(c.r,2)+', RI = '+c.L+', BLER '+Math.round(c.bler*100)+' %';f='erwartet: MCS und RI passend zum SINR, BLER etwa 10 %';col=(rd>=3&&rd<=5)?R:G;s=c.bler>0.15?'BLER weit über dem Ziel von etwa 10 % → Linkadaption passt nicht zum Kanal.':(c.L<2&&c.sinr>10?'Nur 1 Layer trotz guter Qualität → Kanalrang zu klein (Korrelation).':(c.b===2?'Niedrige MCS als Folge der schlechten Qualität.':'Zuweisung wird gut genutzt.'));}
+ if(i===4){v='Puffer: '+c.buf+' · Backhaul: '+c.bh;col=rd===6?R:G;s=c.tr<50?'Funk könnte mehr, aber es kommen keine Daten nach → Engpass oberhalb des Funks.':'Daten warten an der Basisstation → Engpass liegt im Funk.';}
+ return [v,col,s,f];}
+function V(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}function lum(c){var m=c.match(/^#([0-9a-f]{6})$/i);if(m){var h=m[1];return (parseInt(h.slice(0,2),16)+parseInt(h.slice(2,4),16)+parseInt(h.slice(4,6),16))/3;}m=c.match(/\d+/g);return m?(+m[0]+ +m[1]+ +m[2])/3:0;}function dark(){return lum(V('--text-primary')||'#2c2c2a')>140;}
+/* Handy: unter 600 px CSS-Breite eigenes Layout mit Höhe 450; logische Breite NW = 300, ab 350 px CSS-Breite·6/7 (Maßstab höchstens 7/6) */
+var NW=300;function prep(){var cw=cv.clientWidth||W,nr=cw<600,LW=nr?Math.max(300,cw*6/7):W,HH=nr?450:H,dpr=window.devicePixelRatio||1,ch=cw*HH/LW;if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.height=ch+'px';}NW=LW;ctx.setTransform(dpr*cw/LW,0,0,dpr*cw/LW,0,0);ctx.clearRect(0,0,LW,HH);return nr;}
+function wrap(t,x,y,mw,lh){var w=t.split(' '),l='',n=0;for(var i=0;i<w.length;i++){var q=l?l+' '+w[i]:w[i];if(l&&ctx.measureText(q).width>mw){ctx.fillText(l,x,y+n*lh);n++;l=w[i];}else l=q;}if(l){ctx.fillText(l,x,y+n*lh);n++;}return n;}
+function drawN(tx,sb,k,full,BL){
+ var x0=10,x1=NW-100,sc=(x1-x0)/full;
+ k.st.forEach(function(e,i){var top=i?58+(i-1)*38:0,y=i?top+19:35,shown=done>=e.m;ctx.textAlign='left';ctx.fillStyle=tx;ctx.font='12px sans-serif';ctx.fillText(e.l,x0,top+14);if(i===0){ctx.fillStyle=sb;ctx.fillText('mit Code-Rate 0,85, Datenanteil 0,8',x0,top+29);}
+  if(shown){var bw=Math.max(2,e.v*sc),gw=Math.max(2,e.g*sc);ctx.fillStyle=i===0?'#888780':(i===k.red?R:BL);ctx.fillRect(x0,y,bw,18);
+   if(i>0){ctx.strokeStyle=tx;ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.strokeRect(x0+0.5,y+0.5,gw-1,17);ctx.setLineDash([]);}
+   ctx.fillStyle=i===k.red?R:tx;ctx.font=(i===k.red?'600 ':'')+'12px sans-serif';ctx.fillText(de(e.v,1)+' Mbit/s',x0+Math.max(bw,i>0?gw:0)+6,y+13);ctx.font='12px sans-serif';}
+  else{ctx.strokeStyle=sb;ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.strokeRect(x0,y,x1-x0,18);ctx.setLineDash([]);ctx.fillStyle=sb;ctx.fillText('? noch nicht gemessen',x0+8,y+13);}});
+ /* Sendepuffer an der Basisstation, liegend */
+ var by=296,bw2=150,bh=20,ty=by+20;ctx.textAlign='left';ctx.fillStyle=tx;ctx.font='12px sans-serif';ctx.fillText('Sendepuffer Basisstation',x0,by+14);
+ if(done>=5){var lv=k.empty?0.07:0.9;ctx.fillStyle=BL;ctx.fillRect(x0,ty,bw2*lv,bh);ctx.strokeStyle=tx;ctx.lineWidth=1.5;ctx.strokeRect(x0,ty,bw2,bh);
+  ctx.fillStyle=tx;ctx.font='600 12px sans-serif';ctx.fillText(k.empty?'fast leer':'voll',x0+bw2+8,ty+14);}
+ else{ctx.strokeStyle=sb;ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.strokeRect(x0,ty,bw2,bh);ctx.setLineDash([]);ctx.fillStyle=sb;ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('?',x0+bw2/2,ty+15);ctx.textAlign='left';}
+ ctx.font='12px sans-serif';ctx.fillStyle=sb;var ly=368;ly+=wrap('Ratenkette vom Raster zum Goodput (Obergrenzen-Modell aus A2)',12,ly,NW-24,15)*15+6;
+ ctx.strokeStyle=tx;ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.strokeRect(12.5,ly-9.5,18,9);ctx.setLineDash([]);ly+=wrap('erwartet für diesen Roboter (fairer Anteil, MCS/Layer passend zum SINR, BLER 10 %)',36,ly,NW-48,15)*15+6;
+ ctx.fillStyle=R;ctx.fillRect(12,ly-9,14,9);ctx.fillStyle=sb;ctx.fillText('auffällig',30,ly);
+}
+function draw(){
+ var dk=dark(),tx=V('--text-primary')||'#2c2c2a',sb=V('--text-secondary')||'#5f5e5a',nr=prep();
+ var c=C[cur],k=chain(c),full=k.full,BL='#378ADD';if(nr){drawN(tx,sb,k,full,BL);return;}
+ var x0=220,x1=480,sc=(x1-x0)/full;ctx.font='12px sans-serif';
+ k.st.forEach(function(e,i){var y=8+i*28,shown=done>=e.m;ctx.textAlign='right';ctx.fillStyle=tx;if(i===0){ctx.fillText(e.l,x0-8,y+7);ctx.fillStyle=sb;ctx.font='11px sans-serif';ctx.fillText('mit Code-Rate 0,85, Datenanteil 0,8',x0-8,y+20);ctx.font='12px sans-serif';}else ctx.fillText(e.l,x0-8,y+13);
+  if(shown){var bw=Math.max(2,e.v*sc),gw=Math.max(2,e.g*sc);ctx.fillStyle=i===0?'#888780':(i===k.red?R:BL);ctx.fillRect(x0,y,bw,18);
+   if(i>0){ctx.strokeStyle=tx;ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.strokeRect(x0+0.5,y+0.5,gw-1,17);ctx.setLineDash([]);}
+   ctx.textAlign='left';ctx.fillStyle=i===k.red?R:tx;ctx.font=(i===k.red?'600 ':'')+'12px sans-serif';ctx.fillText(de(e.v,1)+' Mbit/s',x0+Math.max(bw,i>0?gw:0)+6,y+13);ctx.font='12px sans-serif';}
+  else{ctx.strokeStyle=sb;ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.strokeRect(x0,y,x1-x0,18);ctx.setLineDash([]);ctx.textAlign='left';ctx.fillStyle=sb;ctx.fillText('? noch nicht gemessen',x0+8,y+13);}});
+ /* Sendepuffer an der Basisstation */
+ var bx=598,by=40,bw2=44,bh=130;ctx.textAlign='center';ctx.fillStyle=tx;ctx.font='11px sans-serif';ctx.fillText('Sendepuffer',bx+bw2/2,by-20);ctx.fillText('Basisstation',bx+bw2/2,by-7);
+ if(done>=5){var lv=k.empty?0.07:0.9;ctx.fillStyle=BL;ctx.fillRect(bx,by+bh*(1-lv),bw2,bh*lv);ctx.strokeStyle=tx;ctx.lineWidth=1.5;ctx.strokeRect(bx,by,bw2,bh);
+  ctx.fillStyle=tx;ctx.font='600 12px sans-serif';ctx.fillText(k.empty?'fast leer':'voll',bx+bw2/2,by+bh+16);}
+ else{ctx.strokeStyle=sb;ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.strokeRect(bx,by,bw2,bh);ctx.setLineDash([]);ctx.fillStyle=sb;ctx.font='14px sans-serif';ctx.fillText('?',bx+bw2/2,by+bh/2+5);}
+ ctx.font='11px sans-serif';ctx.textAlign='left';ctx.fillStyle=sb;ctx.fillText('Ratenkette vom Raster zum Goodput (Obergrenzen-Modell aus A2)',12,H-24);
+ ctx.strokeStyle=tx;ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.strokeRect(12.5,H-15.5,18,9);ctx.setLineDash([]);ctx.fillText('erwartet für diesen Roboter (fairer Anteil, MCS/Layer passend zum SINR, BLER 10 %)',36,H-7);
+ ctx.fillStyle=R;ctx.fillRect(560,H-15,14,9);ctx.fillStyle=sb;ctx.fillText('auffällig',578,H-7);
+}
+function ui(){
+ var c=C[cur];$('obs').textContent='Beobachtung: Roboter in Halle A lädt eine neue Hallenkarte (Downlink). Pegel stark, Zelle zu '+c.cell+' % belegt – aber nur '+de(rate(c),1)+' Mbit/s statt der benötigten 25 Mbit/s.';
+ var b=$('btns');b.textContent='';M.forEach(function(t,i){var e=document.createElement('button');e.textContent=t;e.disabled=i>done;if(i<done)e.style.opacity='0.6';e.onclick=function(){if(i===done){done++;redraw();}};b.appendChild(e);});
+ var l=$('log');l.textContent='';for(var i=0;i<done;i++){var r=row(i),d=document.createElement('div');d.className='a4d-r';var dot=document.createElement('div');dot.className='a4d-dot';dot.style.background=r[1];var n=document.createElement('div');n.textContent=M[i].slice(2);n.style.fontWeight='500';var v=document.createElement('div');v.textContent=r[0];if(r[3]){var rf=document.createElement('div');rf.className='a4d-s';rf.textContent=r[3];v.appendChild(rf);}if(shown||guessed===cur){var s=document.createElement('div');s.className='a4d-s';s.style.fontStyle='italic';s.textContent='Deutung: '+r[2];v.appendChild(s);}d.appendChild(dot);d.appendChild(n);d.appendChild(v);l.appendChild(d);}
+ var g=$('guess');g.textContent='';CAUSES.forEach(function(t,i){var e=document.createElement('button');e.textContent=t;e.onclick=function(){guessed=i;redraw();};g.appendChild(e);});
+ var fb='';if(shown||guessed>=0){if(guessed>=0&&!shown)fb=(guessed===cur?'Richtig: ':'Noch nicht: ')+(guessed===cur?C[cur].why:(done<5?'Miss weiter – welche Messung unterscheidet die übrigen Ursachen?':'Schau dir das rote Glied der Kette und den Puffer noch einmal an.'));if(shown)fb='Ursache: '+CAUSES[cur]+'. '+C[cur].why;}
+ else fb=done<5?'Tipp: Erst die Funkqualität, dann die Zuweisung, dann deren Nutzung, zuletzt alles oberhalb des Funks.':'Alle Messungen gemacht – welche Zeile ist auffällig?';
+ $('fb').textContent=fb;
+}
+function redraw(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;try{ui();draw();$('err').textContent='';}catch(e){$('err').textContent='Fehler im Widget: '+e.message;}});}
+$('new').onclick=function(){var n=cur;while(n===cur)n=Math.floor(Math.random()*C.length);cur=n;done=0;shown=false;guessed=-1;redraw();};
+$('show').onclick=function(){shown=true;done=5;redraw();};
+window.addEventListener('resize',redraw);
+if(window.ResizeObserver){var kursRo=new ResizeObserver(function(){redraw();});[cv].forEach(function(c){kursRo.observe(c);});}
+if(window.matchMedia)try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);}catch(e){}
+cur=Math.floor(Math.random()*C.length);redraw();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP09 A4 – Dienstgüte, Handover, Diagnose<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

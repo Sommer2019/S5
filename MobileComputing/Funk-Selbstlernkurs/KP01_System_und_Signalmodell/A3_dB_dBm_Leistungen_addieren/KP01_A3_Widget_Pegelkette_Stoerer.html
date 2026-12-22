@@ -1,0 +1,270 @@
+<!doctype html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas rendert in CSS-Breite × devicePixelRatio (ResizeObserver, rAF-entprellt), Zeichnung bleibt in 900-px-Logik;
+     auf schmalen Fenstern liegen die Zeichnungen in einem horizontal scrollbaren Container (min-width 640 px) statt unleserlich zu schrumpfen.
+     Slider 24 px / Griff 18 px, Knöpfe min. 32 px, Fußzeile ergänzt.
+     Dunkelmodus 2026-11-28: Farben als CSS-Variablen (hell unverändert, dunkel per prefers-color-scheme), Canvas liest sie beim Zeichnen und zeichnet beim Wechsel neu.
+     Modell, Zahlen und Texte unverändert.
+     Fachhinweise 2026-11-28: Regler „Verlust durch die Luft“ → „Verlust auf der Strecke“ (Freiraumdämpfung, keine Luftabsorption).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Teil 2 auf feste dBm-Achse (−130 … −20 dBm) statt Vielfache von P₁: ein Störer, richtige Summe (mW addiert, Pfeil „+x dB“) und falsche dBm-Summe als rot gestrichelter Pfeil (läuft links aus der Achse);
+     Start mit 1 Störer statt 2 (Aufgabe 2 × −90 dBm rechnet man selbst); Aufgabensätze Teil 1 („oben/darunter“ statt „links/rechts“) und Teil 2 angepasst.
+     Fachprüfung Konzept 2026-11-28: Zeilenbeschriftung je Modell (unkorreliert „richtig: mW addiert“, kohärent „richtig: Zeiger addiert (Amplituden)“);
+     Marke „n × P₁ (mW addiert, gilt nur unkorreliert)“ unter dem Balken statt quer durch Balken und Etikett (Zeichnung 10 px höher); „Weg durch die Luft“ → „Verlust auf der Strecke“
+     (Aufgabensatz, Stufe 3); bei 1 Störer nur „nichts zu addieren“ statt „1 × P₁ (+10·lg 1 dB)“ und „+0,0 dB“.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnungen ohne Mindestbreite, unter 640 px Canvas-Breite eigenes Layout (Teil 1: Stufen nummeriert, Namen und mW als Liste darunter; Teil 2: Beschriftung über den Balken, Achse alle 20 dB, falsche Rechnung umbrochen); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Teil-1-Achse bis −160 dBm (kleinster Empfangspegel 0 + 0 − 120 − 30 = −150 dBm wurde abgeschnitten); aria-pressed an den Modellknöpfen.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“; Datei hieß KP01_A3_Widget.html. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Pegelkette und Störer</title>
+<style>
+:root{color-scheme:light dark;--text:#1c1b22;--bg:#fff;--accent:#5b4bc4;--hint:#555;--muted:#777;--track:#dcd9ee;--btn-border:#b9b2ec;--btn-bg:#f4f2fd;--on-bg:#5b4bc4;--on-fg:#fff;--frame:#e3e0f5;--ok:#2f7d32;--bad:#c9413b;
+ --c-pale:#afa9ec;--c-grid:#eee;--c-muted:#777;--c-label:#1c1b22;--c-text:#555;--c-green:#1d9e75;--c-green-fg:#0f6e56;--c-tagbg:#fff;--c-axis-fg:#333;--c-cmp:#ddd}
+:root[data-theme=dark]{--text:#ecebe6;--bg:#1f1e1d;--accent:#a89ff0;--hint:#b4b2a9;--muted:#9c9a92;--track:#4a4660;--btn-border:#5a5390;--btn-bg:#2c2a3a;--on-bg:#a89ff0;--on-fg:#1c1b22;--frame:#3d3a4a;--ok:#6cc070;--bad:#f07a72;
+ --c-pale:#5d56a0;--c-grid:#363531;--c-muted:#9c9a92;--c-label:#ecebe6;--c-text:#b4b2a9;--c-green:#3cc896;--c-green-fg:#5fd0aa;--c-tagbg:#1f1e1d;--c-axis-fg:#d8d6cf;--c-cmp:#4a4843}
+*{box-sizing:border-box}
+body{box-sizing:content-box;font-family:"Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);max-width:940px;margin:0 auto;padding:16px}
+h1{font-size:20px;color:var(--accent);margin:4px 0 4px}
+h2{font-size:17px;color:var(--accent);margin:22px 0 4px}
+p.hint{font-size:14px;color:var(--hint);margin:0 0 10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 22px;margin:8px 0;font-size:14px}
+.ctl label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.v{font-weight:600;color:var(--accent)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;padding:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);border:0;margin-top:-6px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+button{font:inherit;font-size:13px;min-height:32px;padding:6px 12px;border-radius:8px;border:1px solid var(--btn-border);background:var(--btn-bg);color:var(--text);cursor:pointer}
+button.on{background:var(--on-bg);color:var(--on-fg);border-color:var(--on-bg)}
+.cv{overflow-x:auto;margin:6px 0}
+canvas{display:block;width:100%;max-width:900px;height:auto;border:1px solid var(--frame);border-radius:10px}
+.out{font-size:15px;line-height:1.65;margin:6px 0;overflow-wrap:anywhere}
+.bad{color:var(--bad)}
+.small{font-size:12px;color:var(--muted)}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--frame);font-size:13px;color:var(--muted)}
+.kurs-foot a{color:var(--accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>Pegelkette und Störer: rechnen in dBm und dB</h1>
+
+<h2>1. Pegelkette: Kamera → Antenne</h2>
+<p class="hint">Stell Sendeleistung, Antennengewinn, Verlust auf der Strecke und Verlust durch die Wand ein. Oben an den Stufen rechnest du in dB (Plus und Minus), darunter steht dieselbe Kette in Milliwatt (Malnehmen).</p>
+<div class="ctl">
+ <label>Sendeleistung der Kamera: <span class="v" id="vtx"></span><input id="tx" type="range" min="0" max="30" value="23"></label>
+ <label>Antennengewinn: <span class="v" id="vg"></span><input id="g" type="range" min="0" max="15" value="8"></label>
+ <label>Verlust auf der Strecke: <span class="v" id="vl"></span><input id="l" type="range" min="60" max="120" value="100"></label>
+ <label>Verlust durch die Wand: <span class="v" id="vw"></span><input id="w" type="range" min="0" max="30" value="10"></label>
+</div>
+<div class="cv"><canvas id="ck"></canvas></div>
+<div class="out" id="ok"></div>
+
+<h2>2. Mehrere Störer gleichzeitig</h2>
+<p class="hint">Rechne zuerst selbst, dann wähle Anzahl, Pegel und Modell. Achte darauf, um wie viel dB die Summe steigt und wo die falsche direkte dBm-Addition landen würde.</p>
+<div class="btns" id="mod"><button data-m="u" class="on" aria-pressed="true">unkorreliert (Leistungen addieren)</button><button data-m="g" aria-pressed="false">kohärent, gleichphasig</button><button data-m="o" aria-pressed="false">kohärent, gegenphasig</button></div>
+<div class="ctl">
+ <label>Anzahl Störer: <span class="v" id="vn"></span><input id="n" type="range" min="1" max="5" value="1"></label>
+ <label>Pegel je Störer: <span class="v" id="vs"></span><input id="s" type="range" min="-110" max="-60" value="-90"></label>
+</div>
+<div class="cv"><canvas id="cs"></canvas></div>
+<div class="out" id="os"></div>
+<div class="small">Leistung wächst mit dem Quadrat der Amplitude: kohärent gleichphasig n gleiche Signale → Amplitude n·a → Leistung n²·P. Gegenphasig wechseln die Vorzeichen ab (+ − + …).</div>
+
+<script>
+// Canvas: logische Zeichenfläche w×h, Pixelgröße aus CSS-Breite × devicePixelRatio; Neuzeichnen bei Größenänderung.
+// Schmal (Canvas unter 640 px): nar(cw,x) liefert ein eigenes Layout {w,h} mit w = CSS-Breite (Schrift in echten px), x.N = true.
+function setup(c,w,h,nar){var x=c.getContext('2d');x.W=w;x.H=h;x.N=false;
+ x.fit=function(){var d=window.devicePixelRatio||1,cw=c.getBoundingClientRect().width||w,L=nar&&cw<640?nar(cw,x):null;x.N=!!L;x.W=L?L.w:w;x.H=L?L.h:h;c.style.aspectRatio=x.W+' / '+x.H;
+  var s=cw/x.W,pw=Math.round(cw*d),ph=Math.round(cw*x.H/x.W*d);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}x.setTransform(d*s,0,0,d*s,0,0);return x;};
+ return x.fit();}
+function watch(c,x,redraw){var pend=false;function go(){pend=false;x.fit();redraw();}function req(){if(!pend){pend=true;requestAnimationFrame(go);}}
+ if(window.ResizeObserver){new ResizeObserver(req).observe(c);}else{window.addEventListener('resize',req);}}
+// Farben aus den CSS-Variablen (hell/dunkel), zur Zeichenzeit gelesen
+var RS=getComputedStyle(document.documentElement);function K(n){return RS.getPropertyValue('--'+n).trim();}
+function fmt(v,n){return v.toFixed(n).replace('.',',').replace('-','−');}
+function sci(mw){if(mw>=0.1)return fmt(mw,mw<10?2:0)+' mW';var e=Math.floor(Math.log10(mw)),m=mw/Math.pow(10,e);var sup={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};var es=String(e).split('').map(function(c){return sup[c];}).join('');return fmt(m,2)+'·10'+es+' mW';}
+// Schmales Layout (Canvas unter 640 px), Schrift in echten px
+function wrapLines(x,t,mw){var ws=t.split(' '),out=[],cur='';ws.forEach(function(w){var c=cur?cur+' '+w:w;if(cur&&x.measureText(c).width>mw){out.push(cur);cur=w;}else cur=c;});if(cur)out.push(cur);return out;}
+var WORST3='5 × (−110 dBm) = −550 dBm: weit links außerhalb, unter einem einzelnen Störer';
+// Teil 1 schmal: Stufen nummeriert, Namen und mW als Liste unter der Zeichnung
+function drawKN(lv,names,steps){
+ var x=ck,W=x.W,H=x.H;x.clearRect(0,0,W,H);x.font='12px Segoe UI, sans-serif';
+ var y0=30,y1=240,top=40,bot=-160;function Y(v){return y0+(top-v)/(top-bot)*(y1-y0);}
+ x.strokeStyle=K('c-grid');x.fillStyle=K('c-muted');x.textAlign='right';
+ for(var v=40;v>=-160;v-=20){x.beginPath();x.moveTo(40,Y(v));x.lineTo(W-6,Y(v));x.stroke();x.fillText(fmt(v,0),34,Y(v)+4);}
+ var slot=(W-46)/4,bw=slot*0.62,gap=slot-bw,x0=44+gap/2;
+ for(var i=0;i<4;i++){var bx=x0+i*slot,mx=bx+bw/2;x.fillStyle=i===3?K('accent'):K('c-pale');x.fillRect(bx,Y(lv[i])-3,bw,6);
+  x.fillStyle=K('c-label');x.textAlign='center';x.font='600 12px Segoe UI, sans-serif';x.fillText(fmt(lv[i],0)+' dBm',mx,Y(lv[i])-9);
+  x.font='600 13px Segoe UI, sans-serif';x.fillText(String(i+1),mx,258);
+  if(i>0){var px=bx-gap/2;x.strokeStyle=i===1?K('c-green'):K('bad');x.lineWidth=2;x.beginPath();x.moveTo(px,Y(lv[i-1]));x.lineTo(px,Y(lv[i]));x.stroke();x.lineWidth=1;x.font='600 12px Segoe UI, sans-serif';var ya=Y(lv[i-1]),yb=Y(lv[i]),ty=Math.abs(ya-yb)>40?(ya+yb)/2:Math.min(Math.max(ya,yb)+18,244),tw=x.measureText(steps[i]).width;x.fillStyle=K('c-tagbg');x.fillRect(px-tw/2-3,ty-11,tw+6,16);x.fillStyle=i===1?K('c-green-fg'):K('bad');x.fillText(steps[i],px,ty+1);}
+  var ly=284+i*20;x.textAlign='left';x.font='600 12px Segoe UI, sans-serif';x.fillStyle=K('c-label');x.fillText(String(i+1),8,ly);
+  x.font='12px Segoe UI, sans-serif';x.fillStyle=K('c-text');x.fillText(names[i],24,ly);x.textAlign='right';x.fillText(sci(Math.pow(10,lv[i]/10)),W-8,ly);
+ }
+ x.textAlign='left';x.fillStyle=K('c-muted');x.fillText('Pegel (dBm)',8,18);
+}
+// Teil 2 schmal: Zeilenbeschriftung und Werte über den Balken, Achse alle 20 dB beschriftet, falsche Rechnung umbrochen
+function drawSN(N,L1,P1,amp,P,Ld,wrong){
+ var x=cs,W=x.W,H=x.H;x.clearRect(0,0,W,H);x.font='13px Segoe UI, sans-serif';
+ var A0=-130,A1=-20,x0=12,Wa=W-24,bh=20;function Xd(v){return x0+(Math.max(A0,Math.min(A1,v))-A0)/(A1-A0)*Wa;}
+ var T1=44,T2=134,yA3=214,gb=x.gb;
+ x.strokeStyle=K('c-grid');x.fillStyle=K('c-muted');x.textAlign='center';x.lineWidth=1;x.font='12px Segoe UI, sans-serif';
+ for(var k=A0;k<=A1;k+=10){x.beginPath();x.moveTo(Xd(k),10);x.lineTo(Xd(k),gb);x.stroke();if(k%20===0)x.fillText(fmt(k,0),Xd(k),gb+16);}
+ x.font='13px Segoe UI, sans-serif';x.fillText('Pegel in dBm (feste Achse)',x0+Wa/2,gb+36);
+ x.textAlign='left';x.font='12px Segoe UI, sans-serif';x.fillStyle=K('c-axis-fg');x.fillText('ein Störer (P₁)',x0,T1-26);
+ x.fillText(st.m==='u'?'richtig: mW addiert':'richtig: Zeiger addiert (Amplituden)',x0,T2-50);
+ x.fillStyle=K('bad');x.fillText('falsch: dBm addiert',x0,yA3-14);
+ // Bezugslinie (Pegel eines Störers) nur durch die Balkenzeilen
+ var xs=Xd(L1);x.strokeStyle=K('c-muted');x.setLineDash([3,3]);x.beginPath();x.moveTo(xs,T1-4);x.lineTo(xs,T1+bh+4);x.moveTo(xs,T2-6);x.lineTo(xs,T2+bh+2);x.moveTo(xs,yA3-8);x.lineTo(xs,yA3+8);x.stroke();x.setLineDash([]);
+ x.fillStyle=K('c-pale');x.fillRect(x0,T1,xs-x0,bh);
+ x.fillStyle=K('c-label');x.font='13px Segoe UI, sans-serif';x.fillText(fmt(L1,0)+' dBm = '+sci(P1),x0,T1-8);
+ if(P>0){var xe=Xd(Ld);x.fillStyle=K('accent');x.fillRect(x0,T2,xe-x0,bh);
+  var vt=fmt(Ld,1)+' dBm = '+fmt(amp*amp,0)+' × P₁ = '+sci(P);x.font='600 13px Segoe UI, sans-serif';if(x.measureText(vt).width>Wa)x.font='600 12px Segoe UI, sans-serif';x.fillStyle=K('c-label');x.textAlign='left';x.fillText(vt,x0,T2-30);
+  var dd=Ld-L1,dt=(dd>=0?'+':'')+fmt(dd,1)+' dB';x.font='600 12px Segoe UI, sans-serif';if(N>1){
+  if(Math.abs(xe-xs)>14){x.strokeStyle=K('c-green');x.fillStyle=K('c-green');x.lineWidth=2;x.beginPath();x.moveTo(xs,T2-9);x.lineTo(xe,T2-9);x.stroke();
+   x.beginPath();x.moveTo(xe,T2-9);x.lineTo(xe-6,T2-13);x.lineTo(xe-6,T2-5);x.fill();x.lineWidth=1;}
+  var dw=x.measureText(dt).width;x.fillStyle=K('c-green-fg');if(Math.abs(xe-xs)>dw+16){x.textAlign='center';x.fillText(dt,(xs+xe)/2,T2-14);}else{x.textAlign='left';x.fillText(dt,Math.min(Math.max(xs,xe)+6,W-4-dw),T2-5);}}
+  if(st.m!=='u'&&N>1){var xc=Xd(L1+10*Math.log10(N)),mt='n × P₁ (mW addiert, gilt nur unkorreliert)';
+   x.strokeStyle=K('c-muted');x.fillStyle=K('c-muted');x.lineWidth=1.5;x.beginPath();x.moveTo(xc,T2+bh+2);x.lineTo(xc,T2+bh+9);x.stroke();x.lineWidth=1;
+   x.beginPath();x.moveTo(xc,T2+bh+2);x.lineTo(xc-4,T2+bh+8);x.lineTo(xc+4,T2+bh+8);x.fill();
+   x.font='12px Segoe UI, sans-serif';var mw=x.measureText(mt).width,mx=Math.max(x0+mw/2,Math.min(W-4-mw/2,xc));x.fillStyle=K('c-tagbg');x.fillRect(mx-mw/2-4,T2+bh+11,mw+8,15);x.fillStyle=K('c-muted');x.textAlign='center';x.fillText(mt,mx,T2+bh+22);}}
+ else{x.fillStyle=K('c-label');x.textAlign='left';x.font='600 13px Segoe UI, sans-serif';x.fillText('0 mW: Auslöschung (−∞ dBm)',x0+8,T2+bh/2+5);}
+ x.font='13px Segoe UI, sans-serif';
+ if(N>1){var out=wrong<A0,xw=Xd(wrong);x.strokeStyle=K('bad');x.fillStyle=K('bad');x.lineWidth=2;x.setLineDash([7,5]);x.beginPath();x.moveTo(xs,yA3);x.lineTo(out?x0+2:xw,yA3);x.stroke();x.setLineDash([]);
+  if(out){x.beginPath();x.moveTo(x0-4,yA3);x.lineTo(x0+8,yA3-6);x.lineTo(x0+8,yA3+6);x.fill();}else{x.beginPath();x.arc(xw,yA3,5,0,7);x.fill();}
+  x.lineWidth=1;x.textAlign='left';x.font='600 13px Segoe UI, sans-serif';
+  wrapLines(x,N+' × ('+fmt(L1,0)+' dBm) = '+fmt(wrong,0)+' dBm'+(out?': weit links außerhalb, unter einem einzelnen Störer':': unter einem einzelnen Störer'),Wa).forEach(function(l,i){x.fillText(l,x0,yA3+20+i*16);});x.font='13px Segoe UI, sans-serif';}
+ else{x.fillStyle=K('c-muted');x.textAlign='left';x.fillText('nur ein Störer: nichts zu addieren',x0,yA3+5);}
+}
+var ck=setup(document.getElementById('ck'),900,300,function(w){return {w:w,h:352};}),
+    cs=setup(document.getElementById('cs'),900,240,function(w,x){x.font='600 13px Segoe UI, sans-serif';x.gb=214+20+(wrapLines(x,WORST3,w-24).length-1)*16+8;return {w:w,h:x.gb+46};});
+var tx=document.getElementById('tx'),g=document.getElementById('g'),l=document.getElementById('l'),w=document.getElementById('w');
+function drawK(){
+ var T=+tx.value,G=+g.value,L=+l.value,Wd=+w.value;
+ document.getElementById('vtx').textContent=fmt(T,0)+' dBm ≈ '+sci(Math.pow(10,T/10));
+ document.getElementById('vg').textContent='+'+G+' dB (×'+fmt(Math.pow(10,G/10),1)+')';
+ document.getElementById('vl').textContent='−'+L+' dB';
+ document.getElementById('vw').textContent='−'+Wd+' dB (×'+fmt(Math.pow(10,-Wd/10),Wd>20?3:2)+')';
+ var lv=[T,T+G,T+G-L,T+G-L-Wd],names=['Kamera sendet','nach Antennengewinn','nach Verlust auf der Strecke','nach der Wand'],steps=['','+'+G+' dB','−'+L+' dB','−'+Wd+' dB'];
+ if(ck.N)drawKN(lv,names,steps);else{
+ var x=ck;x.clearRect(0,0,900,300);x.font='13px Segoe UI, sans-serif';
+ var y0=30,y1=240,top=40,bot=-160;function Y(v){return y0+(top-v)/(top-bot)*(y1-y0);}
+ x.strokeStyle=K('c-grid');x.fillStyle=K('c-muted');x.textAlign='right';
+ for(var v=40;v>=-160;v-=20){x.beginPath();x.moveTo(70,Y(v));x.lineTo(880,Y(v));x.stroke();x.fillText(fmt(v,0)+' dBm',64,Y(v)+4);}
+ var bw=130,gap=70,x0=100;
+ for(var i=0;i<4;i++){var bx=x0+i*(bw+gap);x.fillStyle=i===3?K('accent'):K('c-pale');x.fillRect(bx,Y(lv[i])-3,bw,6);
+  x.fillStyle=K('c-label');x.textAlign='center';x.font='600 13px Segoe UI, sans-serif';x.fillText(fmt(lv[i],0)+' dBm',bx+bw/2,Y(lv[i])-10);
+  x.font='12px Segoe UI, sans-serif';x.fillStyle=K('c-text');x.fillText(names[i],bx+bw/2,262);x.fillText(sci(Math.pow(10,lv[i]/10)),bx+bw/2,280);
+  if(i>0){var px=bx-gap/2;x.strokeStyle=i===1?K('c-green'):K('bad');x.lineWidth=2;x.beginPath();x.moveTo(px,Y(lv[i-1]));x.lineTo(px,Y(lv[i]));x.stroke();x.lineWidth=1;x.font='600 12px Segoe UI, sans-serif';var ty=(Y(lv[i-1])+Y(lv[i]))/2,tw=x.measureText(steps[i]).width;x.fillStyle=K('c-tagbg');x.fillRect(px-tw/2-3,ty-11,tw+6,16);x.fillStyle=i===1?K('c-green-fg'):K('bad');x.fillText(steps[i],px,ty+1);x.font='12px Segoe UI, sans-serif';}
+ }
+ x.textAlign='left';x.fillStyle=K('c-muted');x.fillText('Pegel (dBm)',8,18);
+ }
+ var R=lv[3];
+ document.getElementById('ok').textContent='In dB: '+fmt(T,0)+' + '+G+' − '+L+' − '+Wd+' = '+fmt(R,0)+' dBm.  Linear: '+sci(Math.pow(10,T/10))+' × '+fmt(Math.pow(10,G/10),1)+' × '+sci(Math.pow(10,-L/10)).replace(' mW','')+' × '+fmt(Math.pow(10,-Wd/10),3)+' = '+sci(Math.pow(10,R/10))+'.  Regel: dBm ± dB = dBm.';
+}
+[tx,g,l,w].forEach(function(e){e.addEventListener('input',drawK);});
+
+var st={m:'u'},n=document.getElementById('n'),s=document.getElementById('s');
+function drawS(){
+ var N=+n.value,L1=+s.value,P1=Math.pow(10,L1/10); // mW
+ document.getElementById('vn').textContent=N;document.getElementById('vs').textContent=fmt(L1,0)+' dBm = '+sci(P1);
+ var amp=st.m==='u'?Math.sqrt(N):(st.m==='g'?N:(N%2)),P=amp*amp*P1;
+ var Ld=P>0?10*Math.log10(P):null, wrong=N*L1;
+ if(cs.N)drawSN(N,L1,P1,amp,P,Ld,wrong);else{
+ var x=cs;x.clearRect(0,0,900,240);x.font='13px Segoe UI, sans-serif';
+ // Feste dBm-Achse: Der Pegelregler verschiebt die Balken; richtige Summe (mW addiert) gegen falsche dBm-Summe
+ var A0=-130,A1=-20,x0=150,W=730,bh=24;function Xd(v){return x0+(Math.max(A0,Math.min(A1,v))-A0)/(A1-A0)*W;}
+ var yR1=26,yR2=84,yR3=160;
+ x.strokeStyle=K('c-grid');x.fillStyle=K('c-muted');x.textAlign='center';x.lineWidth=1;
+ for(var k=A0;k<=A1;k+=10){x.beginPath();x.moveTo(Xd(k),16);x.lineTo(Xd(k),182);x.stroke();x.fillText(fmt(k,0),Xd(k),198);}
+ x.fillText('Pegel in dBm (feste Achse)',x0+W/2,222);
+ x.textAlign='right';x.fillStyle=K('c-axis-fg');x.fillText('ein Störer (P₁)',x0-8,yR1+bh/2+5);if(st.m==='u'){x.fillText('richtig: mW addiert',x0-8,yR2+bh/2+5);}else{x.fillText('richtig: Zeiger addiert',x0-8,yR2+bh/2-2);x.fillText('(Amplituden)',x0-8,yR2+bh/2+13);}
+ x.fillStyle=K('bad');x.fillText('falsch: dBm addiert',x0-8,yR3+5);
+ function lab(t,xe,y,col,bold){x.font=(bold?'600 ':'')+'13px Segoe UI, sans-serif';var tw=x.measureText(t).width;
+  if(xe+8+tw<=896){x.textAlign='left';x.fillStyle=col;x.fillText(t,xe+8,y);}
+  else{x.fillStyle=K('c-tagbg');x.fillRect(xe-12-tw,y-13,tw+8,18);x.textAlign='right';x.fillStyle=col;x.fillText(t,xe-8,y);}
+  x.font='13px Segoe UI, sans-serif';}
+ // Bezugslinie: Pegel eines Störers
+ var xs=Xd(L1);x.strokeStyle=K('c-muted');x.setLineDash([3,3]);x.beginPath();x.moveTo(xs,yR1);x.lineTo(xs,yR3+10);x.stroke();x.setLineDash([]);
+ x.fillStyle=K('c-pale');x.fillRect(x0,yR1,xs-x0,bh);
+ lab(fmt(L1,0)+' dBm = '+sci(P1),xs,yR1+bh/2+5,K('c-label'),false);
+ if(P>0){var xe=Xd(Ld);x.fillStyle=K('accent');x.fillRect(x0,yR2,xe-x0,bh);
+  lab(fmt(Ld,1)+' dBm = '+fmt(amp*amp,0)+' × P₁ = '+sci(P),xe,yR2+bh/2+5,K('c-label'),true);
+  var dd=Ld-L1,dt=(dd>=0?'+':'')+fmt(dd,1)+' dB';x.font='600 12px Segoe UI, sans-serif';if(N>1){
+  if(Math.abs(xe-xs)>14){x.strokeStyle=K('c-green');x.fillStyle=K('c-green');x.lineWidth=2;x.beginPath();x.moveTo(xs,yR2-9);x.lineTo(xe,yR2-9);x.stroke();
+   x.beginPath();x.moveTo(xe,yR2-9);x.lineTo(xe-6,yR2-13);x.lineTo(xe-6,yR2-5);x.fill();x.lineWidth=1;}
+  var dw=x.measureText(dt).width;x.fillStyle=K('c-green-fg');if(Math.abs(xe-xs)>dw+16){x.textAlign='center';x.fillText(dt,(xs+xe)/2,yR2-14);}else{x.textAlign='left';x.fillText(dt,Math.max(xs,xe)+6,yR2-5);}}x.font='13px Segoe UI, sans-serif';
+  if(st.m!=='u'&&N>1){var xc=Xd(L1+10*Math.log10(N)),mt='n × P₁ (mW addiert, gilt nur unkorreliert)';
+   // Marke unter dem Balken: kreuzt weder den Balken noch sein Etikett
+   x.strokeStyle=K('c-muted');x.fillStyle=K('c-muted');x.lineWidth=1.5;x.beginPath();x.moveTo(xc,yR2+bh+2);x.lineTo(xc,yR2+bh+9);x.stroke();x.lineWidth=1;
+   x.beginPath();x.moveTo(xc,yR2+bh+2);x.lineTo(xc-4,yR2+bh+8);x.lineTo(xc+4,yR2+bh+8);x.fill();
+   x.font='12px Segoe UI, sans-serif';var mw=x.measureText(mt).width,mx=Math.max(x0+mw/2,Math.min(896-mw/2,xc));x.fillStyle=K('c-tagbg');x.fillRect(mx-mw/2-4,yR2+bh+11,mw+8,15);x.fillStyle=K('c-muted');x.textAlign='center';x.fillText(mt,mx,yR2+bh+22);x.font='13px Segoe UI, sans-serif';}}
+ else{x.fillStyle=K('c-label');x.textAlign='left';x.font='600 13px Segoe UI, sans-serif';x.fillText('0 mW: Auslöschung (−∞ dBm)',x0+8,yR2+bh/2+5);x.font='13px Segoe UI, sans-serif';}
+ // Falsche Rechnung: dBm-Werte direkt addiert, Pfeil nach links (meist weit aus der Achse hinaus)
+ if(N>1){var out=wrong<A0,xw=Xd(wrong);x.strokeStyle=K('bad');x.fillStyle=K('bad');x.lineWidth=2;x.setLineDash([7,5]);x.beginPath();x.moveTo(xs,yR3);x.lineTo(out?x0+2:xw,yR3);x.stroke();x.setLineDash([]);
+  if(out){x.beginPath();x.moveTo(x0-4,yR3);x.lineTo(x0+8,yR3-6);x.lineTo(x0+8,yR3+6);x.fill();}else{x.beginPath();x.arc(xw,yR3,5,0,7);x.fill();}
+  x.lineWidth=1;x.textAlign='left';x.font='600 13px Segoe UI, sans-serif';
+  x.fillText(N+' × ('+fmt(L1,0)+' dBm) = '+fmt(wrong,0)+' dBm'+(out?': weit links außerhalb, unter einem einzelnen Störer':': unter einem einzelnen Störer'),x0+14,yR3-8);x.font='13px Segoe UI, sans-serif';}
+ else{x.fillStyle=K('c-muted');x.textAlign='left';x.fillText('nur ein Störer: nichts zu addieren',x0+14,yR3+5);}
+ }
+ var t='Summe: '+(P>0?sci(P)+' = '+fmt(Ld,1)+' dBm, Anstieg '+(Ld-L1>=0?'+':'')+fmt(Ld-L1,1)+' dB gegenüber einem Störer.':'0 (Auslöschung).');
+ if(N===1)t='Ein Störer, nichts zu addieren: Summe = P₁ = '+sci(P1)+' = '+fmt(L1,1)+' dBm.';
+ else if(st.m==='u')t+='  Unkorreliert: Phasen zufällig, Verstärkung und Auslöschung mitteln sich heraus → mittlere Leistungen addieren: '+N+' × P₁ (+10·lg '+N+' dB).';
+ else if(st.m==='g')t+='  Kohärent gleichphasig: Amplituden addieren sich ('+N+'·a), Leistung (n·a)² = '+(N*N)+' × P₁.';
+ else if(st.m==='o')t+='  Kohärent gegenphasig: Zeiger heben sich paarweise auf'+(N%2?', einer bleibt übrig.':'.');
+ if(N>1)t+='  Falsch wäre die direkte dBm-Addition: '+N+' × ('+fmt(L1,0)+') = '+fmt(wrong,0)+' dBm, also viel weniger als ein einzelner Störer – unmöglich.';
+ document.getElementById('os').textContent=t;
+}
+n.addEventListener('input',drawS);s.addEventListener('input',drawS);
+document.querySelectorAll('#mod button').forEach(function(b){b.addEventListener('click',function(){st.m=b.dataset.m;document.querySelectorAll('#mod button').forEach(function(o){o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b);});drawS();});});
+drawK();drawS();
+watch(document.getElementById('ck'),ck,drawK);
+watch(document.getElementById('cs'),cs,drawS);
+// Hell/Dunkel-Wechsel: Canvas mit den neuen Farben neu zeichnen
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){drawK();drawS();});}catch(e){}
+</script>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP01 A3 – dB, dBm und Leistungen addieren<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

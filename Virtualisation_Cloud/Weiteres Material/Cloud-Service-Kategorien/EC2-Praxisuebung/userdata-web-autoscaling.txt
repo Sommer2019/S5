@@ -1,0 +1,32 @@
+#!/bin/bash
+dnf update -y
+dnf install -y httpd
+systemctl start httpd
+systemctl enable httpd
+
+# URL aus Bausteinen zusammensetzen (umgeht Copy-Paste-Filter)
+IP_BASE="169.254"
+IP_END="169.254"
+META_URL="http://${IP_BASE}.${IP_END}/latest"
+
+# AWS Metadaten abrufen (IMDSv2)
+TOKEN=$(curl -s --connect-timeout 2 -X PUT "${META_URL}/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+INSTANCE_ID=$(curl -s --connect-timeout 2 -H "X-aws-ec2-metadata-token: $TOKEN" "${META_URL}/meta-data/instance-id")
+AZ=$(curl -s --connect-timeout 2 -H "X-aws-ec2-metadata-token: $TOKEN" "${META_URL}/meta-data/placement/availability-zone")
+
+# Webseite generieren
+cat <<EOF > /var/www/html/index.html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>AWS EC2 Info</title>
+</head>
+<body>
+    <h1>Hallo aus der AWS Cloud!</h1>
+    <p><b>Server (Instance-ID):</b> $INSTANCE_ID</p>
+    <p><b>Rechenzentrum (AZ):</b> $AZ</p>
+</body>
+</html>
+EOF
+

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas ohne feste width/height-Attribute, Pixelgröße aus CSS-Breite × devicePixelRatio (ResizeObserver, rAF-entprellt), Zeichnung bleibt in 680-px-Logik;
+     auf schmalen Fenstern liegen die Zeichnungen in einem horizontal scrollbaren Container (min-width 560 px) statt unleserlich zu schrumpfen.
+     Zweispalten-Raster klappen unter 600 px auf eine Spalte, Slider min-width:0 / 24 px / Griff 18 px, Knöpfe min. 32 px mit aria-pressed-Zustand (QPSK/16/64-QAM);
+     Dunkelmodus repariert: body nutzt var(--surface-2), Canvas-Textfarben werden zur Zeichenzeit gelesen; Fußzeile ergänzt. Modell, Zahlen und Texte unverändert.
+     Runde 2: Balkenbeschriftungen im Mischerbild werden gemessen und innerhalb des Canvas gehalten („Differenz 100 MHz“ nicht mehr links angeschnitten).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnungen ohne Mindestbreite, unter 560 px eigenes Layout (320 breit: Anpassung mit Werten unter dem Kabel, Mischer-Achse ohne „GHz“ je Strich und Bewertung in eigener Zeile,
+     QAM-Punktewolke oben, Werte und Erklärung umbrochen darunter, Schrift 13/14 px); im schmalen Modus höchstens 320 px breit und mittig, damit die Schrift bei 430–560 px nicht wächst; kein Seitwärts-Scrollen mehr.
+     Korrektur 2026-11-29: Rahmen von Kabel und Last mit Linienstärke 1 (erbte vorher die Stärke der Hin-/Rücklinie aus dem vorigen Zeichnen, bei Z_L = 50 Ω 10 px dick).
+     Review 2026-11-29: Verstärker-Effizienz 50 % × 10^(−Reserve/20) wie KP01 A2 und KP07 A4 (vorher 60 − 6 · Reserve); Regler-Beschriftungen als „label for“; negative Werte (Γ, dB) mit „−“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Funkkette: Anpassung, Mischer, Filter vor der QAM-Entscheidung</title><style>:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-1:#f3f2ee;--surface-2:#fff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.28);--radius:8px}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-1:#2c2c2a;--surface-2:#1f1e1d;--border:rgba(255,255,255,.12);--border-strong:rgba(255,255,255,.3)}
+*{box-sizing:border-box}
+body{box-sizing:content-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:720px;margin:28px auto;padding:0 18px;color:var(--text-primary);background:var(--surface-2);line-height:1.5}
+h1{font-size:20px;font-weight:500;margin:0 0 6px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 14px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+button{font:inherit;font-size:13px;min-height:32px;padding:6px 12px;border:0.5px solid var(--border-strong);border-radius:var(--radius);background:transparent;color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+button[aria-pressed=true]{background:#7F77DD;color:#fff;border-color:#7F77DD}
+input[type=range]{-webkit-appearance:none;appearance:none;accent-color:#7F77DD;min-width:0;height:24px;margin:0;padding:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(136,135,128,.3)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#7F77DD;border:0;margin-top:-6px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(136,135,128,.3)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#7F77DD;border:0}
+input[type=range]:focus-visible{outline:2px solid #7F77DD;outline-offset:2px}
+.row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);min-width:0}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 20px;font-size:13px;color:var(--text-secondary)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.cv{overflow-x:auto}
+canvas{display:block;width:100%;height:auto;margin:0 auto}
+@media (max-width:600px){.g2{grid-template-columns:1fr}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:#7F77DD}</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>Funkkette: Anpassung, Mischer, Filter vor der QAM-Entscheidung</h1>
+<p class="hint">Last auf 50 Ω: nichts kommt zurück. Oszillator verschieben: nur die Differenz landet im Zwischenfrequenz-Filter, die Spiegelfrequenz würde es auch. QPSK → 64-QAM bei gleichem Filterfehler: viel mehr Fehlentscheidungen.</p>
+<h2 class="sr-only">Drei Teile: Reflexion bei Fehlanpassung, Mischer mit Summen- und Differenzfrequenz, und QAM-Punkte mit Filterfehler und Verstärkerreserve.</h2>
+<div style="padding:0.5rem 0">
+<div style="font-size:14px;font-weight:500">1 · Anpassung: Kabel 50 Ω an Last (Antenne)</div>
+<div class="row" style="margin:6px 0"><label for="sZ" style="min-width:120px">Lastimpedanz Z_L</label><input type="range" id="sZ" min="5" max="250" step="5" value="100" style="flex:1"><span id="oZ" style="min-width:56px;color:var(--text-primary)"></span></div>
+<div class="cv"><canvas id="ca"></canvas></div>
+<div style="font-size:14px;font-weight:500;margin-top:14px">2 · Mischer: Funksignal × Oszillator</div>
+<div class="g2" style="margin:6px 0">
+<div class="row"><label for="sR" style="min-width:90px">Funksignal</label><input type="range" id="sR" min="3.3" max="3.8" step="0.05" value="3.5" style="flex:1"><span id="oR" style="min-width:64px;color:var(--text-primary)"></span></div>
+<div class="row"><label for="sO" style="min-width:90px">Oszillator</label><input type="range" id="sO" min="3.0" max="3.75" step="0.05" value="3.4" style="flex:1"><span id="oO" style="min-width:64px;color:var(--text-primary)"></span></div>
+</div>
+<div class="cv"><canvas id="cm"></canvas></div>
+<div style="font-size:14px;font-weight:500;margin-top:14px">3 · Filter und Verstärker vor der QAM-Entscheidung</div>
+<div class="btns"><button id="m4" aria-pressed="false">QPSK</button><button id="m16" aria-pressed="true">16-QAM</button><button id="m64" aria-pressed="false">64-QAM</button></div>
+<div class="g2">
+<div class="row"><label for="sI" style="min-width:120px">Filter zu schmal (ISI)</label><input type="range" id="sI" min="0" max="10" step="1" value="3" style="flex:1"><span id="oI" style="min-width:30px;color:var(--text-primary)"></span></div>
+<div class="row"><label for="sP" style="min-width:120px">Verstärker-Reserve</label><input type="range" id="sP" min="0" max="6" step="1" value="3" style="flex:1"><span id="oP" style="min-width:40px;color:var(--text-primary)"></span></div>
+</div>
+<div class="cv" style="margin-top:6px"><canvas id="cq"></canvas></div>
+</div>
+<script>
+const g=id=>document.getElementById(id);
+// Canvas: logische Zeichenfläche w×h (unter 560 px Bereichsbreite nw×nh, eigenes schmales Layout, dann höchstens nw px breit und mittig), Pixelgröße aus CSS-Breite × devicePixelRatio; Neuzeichnen bei Größenänderung.
+function setup(c,w,h,nw,nh){const x=c.getContext('2d');
+ x.fit=function(){const d=window.devicePixelRatio||1,p=c.parentElement,cb=(p?p.getBoundingClientRect().width:0)||c.getBoundingClientRect().width||w,n=nw&&cb<560,cw=n?Math.min(cb,nw):cb,W=n?nw:w,H=n?nh:h,s=cw/W,pw=Math.round(cw*d),ph=Math.round(cw*H/W*d);x.W=W;x.H=H;c.style.maxWidth=n?nw+'px':'';c.style.aspectRatio=W+' / '+H;if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}x.setTransform(d*s,0,0,d*s,0,0);return x;};
+ return x.fit();}
+function watch(c,x,redraw){let pend=false;function go(){pend=false;x.fit();redraw();}function req(){if(!pend){pend=true;requestAnimationFrame(go);}}
+ if(window.ResizeObserver){const o=new ResizeObserver(req);o.observe(c);if(c.parentElement)o.observe(c.parentElement);}else{window.addEventListener('resize',req);}}
+const cax=setup(g('ca'),680,90,320,184),cmx=setup(g('cm'),680,120,320,138),cqx=setup(g('cq'),680,260,320,445);
+// Text mit Zeilenumbruch an Wortgrenzen (schmales Layout); gibt die y-Position der nächsten Zeile zurück
+function wrap(c,s,x,y,mw,lh){let l='';s.split(' ').forEach(w=>{const t=l?l+' '+w:w;if(l&&c.measureText(t).width>mw){c.fillText(l,x,y);y+=lh;l=w}else l=t});if(l)c.fillText(l,x,y);return y+lh}
+function theme(){const cs=getComputedStyle(document.body);return{TS:cs.getPropertyValue('--text-secondary').trim()||'#888',TP:cs.getPropertyValue('--text-primary').trim()||'#444'}}
+const PU='#7F77DD',PK='#D4537E',TE='#1D9E75',GR='#888780',CO='#D85A30',BL='#378ADD';
+const fm=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
+function A(){
+const {TS,TP}=theme();
+const Z=+g('sZ').value,G=(Z-50)/(Z+50),r=G*G,tr=1-r;g('oZ').textContent=Z+' Ω';
+// Schmal (320 breit): Kabel kürzer, die Werte stehen unter dem Bild statt rechts daneben, Schrift 1 px größer
+const c=cax,N=c.W!==680,F1=N?'13px sans-serif':'12px sans-serif',kw=N?190:330,lx=N?220:360,lw=N?80:90,tx=N?20:470,ty=N?[112,134,156,176]:[25,45,65,82];c.clearRect(0,0,c.W,c.H);
+c.fillStyle='rgba(136,135,128,0.2)';c.fillRect(20,30,kw,30);c.strokeStyle=GR;c.lineWidth=1;c.strokeRect(20,30,kw,30);
+c.fillStyle=TS;c.font=F1;c.textAlign='center';c.fillText('Kabel 50 Ω',20+kw/2,50);
+c.strokeStyle=GR;c.strokeRect(lx,25,lw,40);c.fillText('Last '+Z+' Ω',lx+lw/2,50);
+c.strokeStyle=BL;c.lineWidth=2+8*tr;c.beginPath();c.moveTo(40,18);c.lineTo(kw,18);c.stroke();
+c.fillStyle=BL;c.textAlign='left';c.fillText('hin: 100 %',40,12);
+if(r>0.001){c.strokeStyle=PK;c.lineWidth=1+10*r;c.beginPath();c.moveTo(kw,75);c.lineTo(40,75);c.stroke();c.fillStyle=PK;c.fillText('zurück: '+fm(r*100,1)+' %',40,88)}
+c.fillStyle=TP;c.textAlign='left';c.font=N?'14px sans-serif':'13px sans-serif';
+c.fillText('Γ = '+fm(G,3),tx,ty[0]);c.fillText('reflektiert |Γ|² = '+fm(r*100,1)+' %',tx,ty[1]);
+c.fillText('kommt an: '+fm(tr*100,1)+' % ('+fm(10*Math.log10(Math.max(tr,1e-6)),2)+' dB)',tx,ty[2]);
+c.fillStyle=TS;c.font=F1;c.fillText(Math.abs(G)<0.01?'angepasst: nichts kommt zurück':'',tx,ty[3]);
+}
+function M(){
+const {TS}=theme();
+const R=+g('sR').value,O=+g('sO').value,d=Math.abs(R-O),s=R+O,img=2*O-R;
+g('oR').textContent=fm(R,2)+' GHz';g('oO').textContent=fm(O,2)+' GHz';
+// Schmal (320 breit): Achse 16 … 296, Teilstriche ohne „GHz“ (nur bei 8), Bewertung in eigener Zeile oben, Bild 18 tiefer
+const c=cmx,N=c.W!==680;c.clearRect(0,0,c.W,c.H);
+const x0=N?16:30,x1=N?296:660,X=f=>x0+(x1-x0)*f/8,yb=90;
+c.font=N?'13px sans-serif':'12px sans-serif';if(N){c.fillStyle=TS;c.textAlign='left';c.fillText(d<=0.4?'Differenz liegt im Filter: gut':'Differenz außerhalb des Filters',x0,13)}
+c.save();if(N)c.translate(0,18);
+c.strokeStyle=GR;c.lineWidth=1;c.beginPath();c.moveTo(x0,yb);c.lineTo(x1,yb);c.stroke();
+c.fillStyle=TS;c.textAlign='center';for(let f=0;f<=8;f+=1)c.fillText(N&&f<8?String(f):f+' GHz',X(f),yb+16);
+c.fillStyle='rgba(29,158,117,0.18)';c.fillRect(X(0),20,X(0.4)-X(0),yb-20);c.fillStyle=TE;c.textAlign='left';c.fillText('Zwischenfrequenz-Filter',X(0)+2,14);
+function bar(f,h,col,lab){c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.moveTo(X(f),yb);c.lineTo(X(f),yb-h);c.stroke();c.fillStyle=col;c.textAlign='center';const hw=c.measureText(lab).width/2;c.fillText(lab,Math.min(Math.max(X(f),2+hw),c.W-2-hw),yb-h-6)}
+bar(d,55,TE,'Differenz '+(d<1?fm(d*1000,0)+' MHz':fm(d,2)+' GHz'));bar(s,55,CO,'Summe '+fm(s,2)+' GHz');
+if(img>0&&Math.abs(img-R)>0.01){c.setLineDash([4,3]);c.strokeStyle=PK;c.lineWidth=2;c.beginPath();c.moveTo(X(img),yb);c.lineTo(X(img),yb-30);c.stroke();c.setLineDash([]);c.fillStyle=PK;c.fillText('Spiegel '+fm(img,2),X(img),yb-34+0)}
+if(!N){c.fillStyle=TS;c.textAlign='right';c.fillText(d<=0.4?'Differenz liegt im Filter: gut':'Differenz außerhalb des Filters',x1,14)}
+c.restore();}
+let Mq=16;['m4','m16','m64'].forEach(id=>g(id).onclick=()=>{Mq=+id.slice(1);['m4','m16','m64'].forEach(o=>g(o).setAttribute('aria-pressed',o===id));Q()});
+let seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function gauss(){let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function Q(){
+const {TS,TP}=theme();
+seed=7;const isi=+g('sI').value,bo=+g('sP').value;g('oI').textContent=isi;g('oP').textContent=bo+' dB';
+const m=Math.sqrt(Mq),lv=[];for(let k=0;k<m;k++)lv.push(2*k-m+1);
+const norm=Math.sqrt(2*(Mq-1)/3);
+const sat=1.0+0.12*bo,eff=Math.round(50*Math.pow(10,-bo/20));
+// Schmal (320 breit): Punktewolke oben in der Mitte, Werte und Erklärung darunter (umbrochen), Schrift 1 px größer
+const c=cqx,N=c.W!==680;c.clearRect(0,0,c.W,c.H);
+const cx=N?160:140,cy=N?112:130,S=95,P=v=>v/norm*S/1.45;
+c.strokeStyle=GR;c.lineWidth=1;c.setLineDash([3,3]);
+for(let k=1;k<m;k++){const t=P(lv[k]-1);c.beginPath();c.moveTo(cx+t,cy-S);c.lineTo(cx+t,cy+S);c.stroke();c.beginPath();c.moveTo(cx-S,cy+t);c.lineTo(cx+S,cy+t);c.stroke()}
+c.setLineDash([]);
+let err=0,n=0;
+for(let rep=0;rep<12;rep++)for(const a of lv)for(const b of lv){
+let I=a/norm,Qv=b/norm;
+const pa=lv[Math.floor(rnd()*m)]/norm,pb=lv[Math.floor(rnd()*m)]/norm;
+I+=0.035*isi*pa+0.03*gauss();Qv+=0.035*isi*pb+0.03*gauss();
+const amp=Math.hypot(I,Qv),lim=sat;if(amp>lim*0.82){const k=(lim*0.82+(amp-lim*0.82)*0.25)/amp;I*=k;Qv*=k}
+const dec=v=>{let best=lv[0],bd=1e9;for(const l of lv){const dd=Math.abs(v*norm-l);if(dd<bd){bd=dd;best=l}}return best};
+const ok=dec(I)===a&&dec(Qv)===b;if(!ok)err++;n++;
+c.fillStyle=ok?PU:PK;c.beginPath();c.arc(cx+I*S/1.45,cy-Qv*S/1.45,2.2,0,7);c.fill();
+}
+const tx=N?16:290,ty=N?[244,266,288]:[40,70,100];
+c.fillStyle=TP;c.font=N?'14px sans-serif':'13px sans-serif';c.textAlign='left';
+c.fillText(Mq===4?'QPSK':Mq+'-QAM',tx,ty[0]);
+c.fillText('falsch entschiedene Symbole: '+fm(err/n*100,1)+' %',tx,ty[1]);
+c.fillText('Verstärker-Effizienz (grob): ca. '+eff+' %',tx,ty[2]);
+c.fillStyle=TS;c.font=N?'13px sans-serif':'12px sans-serif';
+const hints=['pink = Punkt über eine Entscheidungsgrenze geschoben','mehr Punkte = engere Grenzen: derselbe Fehler trifft öfter','wenig Reserve: äußere Punkte werden gestaucht','viel Reserve: linear, aber mehr Wärme (Lehrmodell)'];
+if(N){let y=318;hints.forEach(h=>{y=wrap(c,h,tx,y,c.W-2*tx,17)+4})}else hints.forEach((h,k)=>c.fillText(h,290,140+20*k));
+}
+g('sZ').addEventListener('input',A);['sR','sO'].forEach(i=>g(i).addEventListener('input',M));['sI','sP'].forEach(i=>g(i).addEventListener('input',Q));
+A();M();Q();
+watch(g('ca'),cax,A);watch(g('cm'),cmx,M);watch(g('cq'),cqx,Q);
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{A();M();Q()})}catch(e){}
+</script>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP02 A4 – Anpassung, Mischer und Filter<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

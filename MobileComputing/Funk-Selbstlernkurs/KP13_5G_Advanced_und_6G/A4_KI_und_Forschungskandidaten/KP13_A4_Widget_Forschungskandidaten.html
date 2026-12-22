@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     RIS-Canvas in scrollbarem Container mit 560 px Mindestbreite, Cell-free-Canvas mit 400 px (SINR-Werte bleiben auf dem Handy sichtbar).
+     Slider 24 px hoch, Knöpfe mind. 32 px, Kacheln umbrechbar; box-sizing global.
+     ResizeObserver auf beiden Canvas-Elementen; Fußzeile mit Kapitel und Link zur Übersicht.
+     Fachkorrektur 2026-11-28: wirksame Bandbreite je Träger begrenzt (3,7 GHz ≤ 100 MHz, 28 GHz ≤ 400 MHz; Sub-THz bis 10 GHz), Begrenzung an der Bandbreitenanzeige und im Text genannt; Strahltext nur bei Strahl < 10°, „kostet 0,0 dB“, „große Bandbreite“ und „SNR bleibt klein“ nur, wenn sie zutreffen.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Cell-free: Roboter startet am Hallenrand (Regler 0 statt 100); alle SINR/SNR-Werte mit derselben Hardwaregrenze ≈ 25 dB wie Teil 1 begrenzt, das rechnerische SNR steht klein darunter und im Text.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: RIS- und Cell-free-Zeichnung ohne Mindestbreite, unter 560 px eigenes Layout (RIS: Beschriftung über der Wand, „direkter Weg blockiert“ zweizeilig vor dem Hindernis, Canvas höher; Cell-free: Halle über die volle Breite, Werte darunter); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Regler „Roboter fährt zur Hallenmitte“ zeigt seinen Wert (0–100 %).
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forschungskandidaten: Sub-THz, RIS, Cell-free</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f1efe8;--surface-1:#f7f6f2;--surface-2:#ffffff;
+--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;--bg-neutral:#f1efe8;
+--bg-danger:#FCEBEB;--text-danger:#A32D2D;--bg-warning:#FAEEDA;--text-warning:#854F0B;--bg-success:#EAF3DE;--text-success:#3B6D11;
+--bg-accent:#E6F1FB;--text-accent:#185FA5;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#242423;--surface-2:#2c2c2a;
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.28);--bg-neutral:#2c2c2a;
+--bg-danger:#501313;--text-danger:#F09595;--bg-warning:#412402;--text-warning:#FAC775;--bg-success:#173404;--text-success:#97C459;
+--bg-accent:#042C53;--text-accent:#85B7EB}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 18px 0;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+body{margin:0;padding:24px;background:var(--surface-1);min-width:0;color:var(--text-primary);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.6}
+main{max-width:760px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.hint{color:var(--text-secondary);font-size:14px;margin:0 0 20px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-0)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 8px;height:36px;min-width:0;max-width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;min-width:0;max-width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-primary);margin-top:-7px;border:2px solid var(--surface-1)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-primary);border:2px solid var(--surface-1)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>Forschungskandidaten: Sub-THz, RIS, Cell-free</h1>
+<p class="hint">Teil 1: Wechsle zwischen 3,7 und 140 GHz und zwischen gleichem Gewinn und gleicher Fläche. Teil 2: Schalte die RIS ein und aus. Teil 3: Fahr den Roboter zur Hallenmitte und schalte Cell-free ein.</p>
+<h2 class="sr-only">Drei Forschungskandidaten für 6G am Campus: Sub-THz-Linkbudget mit Reglern für Frequenz, Bandbreite, Abstand und Antennenmodell; eine rekonfigurierbare Oberfläche (RIS), die ein Signal um ein Hindernis lenkt; und Cell-free-MIMO, bei dem verteilte Zugangspunkte gemeinsam einen Roboter versorgen.</h2>
+<style>
+.a4f-row{display:flex;align-items:center;gap:10px;margin:0 0 .55rem;flex-wrap:wrap}
+.a4f-lab{font-size:14px;color:var(--text-secondary);min-width:120px}
+.a4f-out{font-size:14px;font-weight:500;min-width:80px}
+.a4f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:.5rem 0 .4rem}
+.a4f-m{background:var(--bg-neutral);border-radius:var(--radius);padding:.5rem .7rem;min-width:0;overflow-wrap:anywhere}
+.a4f-m span{display:block;font-size:12px;color:var(--text-secondary);line-height:1.35}
+.a4f-m b{display:block;font-size:17px;font-weight:500;margin-top:2px}
+.a4f-h{font-size:15px;font-weight:500;margin:1rem 0 .5rem}
+.a4f-n{font-size:13px;color:var(--text-secondary);line-height:1.5;margin:.3rem 0 .6rem}
+.a4f-chk{font-size:14px;color:var(--text-secondary);display:flex;align-items:center;gap:6px}
+</style>
+<p class="a4f-h" style="margin-top:0">1 · Sub-THz: viel Bandbreite, schwieriges Linkbudget</p>
+<div class="a4f-row"><span class="a4f-lab">Trägerfrequenz</span><select id="a4f-f"><option value="3.7">3,7 GHz (Campus heute)</option><option value="28">28 GHz (FR2)</option><option value="140" selected>140 GHz (Sub-THz)</option><option value="300">300 GHz (Sub-THz)</option></select>
+<span class="a4f-lab" style="min-width:0;margin-left:6px">Antennen</span><select id="a4f-a"><option value="0">je 0 dBi (gleicher Gewinn)</option><option value="1" selected>je 10 cm × 10 cm Fläche</option></select></div>
+<div class="a4f-row"><span class="a4f-lab">Bandbreite</span><input type="range" id="a4f-b" min="0.1" max="10" step="0.1" value="5" style="flex:1;min-width:160px" aria-label="Bandbreite"><span class="a4f-out" id="a4f-bo"></span></div>
+<div class="a4f-row"><span class="a4f-lab">Abstand</span><input type="range" id="a4f-d" min="2" max="100" step="1" value="20" style="flex:1;min-width:160px" aria-label="Abstand"><span class="a4f-out" id="a4f-do"></span></div>
+<div class="a4f-grid">
+ <div class="a4f-m"><span>Wellenlänge / Elementabstand λ/2</span><b id="a4f-l">–</b></div>
+ <div class="a4f-m"><span>Elemente auf 10 × 10 cm</span><b id="a4f-ne">–</b></div>
+ <div class="a4f-m"><span>Freiraumdämpfung</span><b id="a4f-fs">–</b></div>
+ <div class="a4f-m"><span>Gewinn je Antenne / Strahlbreite grob</span><b id="a4f-g">–</b></div>
+ <div class="a4f-m"><span>SNR (20 dBm, NF 10 dB)</span><b id="a4f-snr">–</b></div>
+ <div class="a4f-m"><span>nutzbares SNR (Hardwaregrenze ≈ 25 dB, Annahme)</span><b id="a4f-sn">–</b></div>
+ <div class="a4f-m"><span>Shannon-Grenze C mit nutzbarem SNR</span><b id="a4f-c">–</b></div>
+</div>
+<p class="a4f-n" id="a4f-n1"></p>
+<p class="a4f-h">2 · RIS: Oberfläche lenkt das Signal um das Hindernis</p>
+<div class="a4f-row"><label class="a4f-chk"><input type="checkbox" id="a4f-ris" checked> RIS an der Hallenwand, Phasen auf den Roboter eingestellt</label></div>
+<div class="kurs-scroll" style="position:relative;width:100%"><canvas id="a4f-c1" data-h="170" style="width:100%;height:170px;display:block"></canvas></div>
+<p class="a4f-n" id="a4f-n2"></p>
+<p class="a4f-h">3 · Cell-free MIMO: verteilte Zugangspunkte arbeiten zusammen</p>
+<div class="a4f-row"><span class="a4f-lab">Roboter fährt zur Hallenmitte</span><input type="range" id="a4f-p" min="0" max="100" step="1" value="0" style="flex:1;min-width:160px" aria-label="Roboterposition"><span class="a4f-out" id="a4f-pv">0 %</span></div>
+<div class="a4f-row"><label class="a4f-chk"><input type="checkbox" id="a4f-cf"> Cell-free: alle vier Zugangspunkte senden gemeinsam (ideal phasengleich)</label></div>
+<div class="kurs-scroll" style="position:relative;width:100%"><canvas id="a4f-c2" data-h="190" style="width:100%;height:190px;display:block"></canvas></div>
+<p class="a4f-n" id="a4f-n3"></p>
+<p id="a4f-err" style="font-size:13px;color:var(--text-danger);margin:2px 0"></p>
+<script>
+(function(){
+var c=3e8, pend=false, err=document.getElementById('a4f-err');
+var fI=document.getElementById('a4f-f'), aI=document.getElementById('a4f-a'), bI=document.getElementById('a4f-b'), dI=document.getElementById('a4f-d'), rI=document.getElementById('a4f-ris'), pI=document.getElementById('a4f-p'), cI=document.getElementById('a4f-cf');
+var c1=document.getElementById('a4f-c1'), x1=c1.getContext('2d'), H1=+c1.getAttribute('data-h');
+var c2=document.getElementById('a4f-c2'), x2=c2.getContext('2d'), H2=+c2.getAttribute('data-h');
+function css(v,f){var x=getComputedStyle(document.body).getPropertyValue(v).trim();return x||f;}
+function de(n,k){return n.toFixed(k).replace('.',',');}
+function lg(x){return Math.log(x)/Math.LN10;}
+function setup(cv,ctx,H){var dpr=window.devicePixelRatio||1,W=cv.clientWidth||680;if(cv.style.height!==H+'px')cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);return W;}
+function subthz(){
+ var f=+fI.value*1e9, Bs=+bI.value*1e9, Bmax={'3.7':1e8,'28':4e8}[fI.value]||Infinity, B=Math.min(Bs,Bmax), d=+dI.value, area=+aI.value===1;
+ var lam=c/f, ne=Math.pow(Math.floor(0.1/(lam/2)),2), fs=32.45+20*lg(f/1e6)+20*lg(d/1000);
+ var G=area?10*lg(4*Math.PI*0.01/(lam*lam)):0, bw=area?(lam/0.1)*180/Math.PI:null;
+ var pr=20+2*G-fs, nz=-174+10*lg(B)+10, snr=pr-nz, snrn=-10*lg(Math.pow(10,-snr/10)+Math.pow(10,-2.5)), C=B*Math.log(1+Math.pow(10,snrn/10))/Math.LN2;
+ var bt=function(x){return x<1e9?Math.round(x/1e6)+' MHz':de(x/1e9,1)+' GHz';};
+ document.getElementById('a4f-bo').textContent=bt(Bs)+(Bs>B?' → '+bt(B):'');
+ document.getElementById('a4f-do').textContent=d+' m';
+ document.getElementById('a4f-l').textContent=(lam>=0.01?de(lam*100,1)+' cm':de(lam*1000,2)+' mm')+' / '+(lam/2>=0.01?de(lam*50,1)+' cm':de(lam*500,2)+' mm');
+ document.getElementById('a4f-ne').textContent=ne.toLocaleString('de-DE');
+ document.getElementById('a4f-fs').textContent=de(fs,1)+' dB';
+ document.getElementById('a4f-g').textContent=area? de(G,1)+' dBi / ≈ '+(bw<1?de(bw,2):de(bw,1))+'°' : '0 dBi / rundum';
+ document.getElementById('a4f-snr').textContent=de(snr,1)+' dB';
+ document.getElementById('a4f-sn').textContent=de(snrn,1)+' dB';
+ document.getElementById('a4f-c').textContent=C>=1e9?de(C/1e9,1)+' Gbit/s':de(C/1e6,0)+' Mbit/s';
+ var n= area ? 'Bei fester Fläche wächst der Gewinn mit f² auf beiden Seiten und überholt die höhere Freiraumdämpfung. '+(bw<10?'Preis: Der Strahl ist nur etwa '+(bw<1?de(bw,2):de(bw,1))+'° breit und muss dem Roboter genau folgen (Strahlwahl aus dem ersten Widget). ':'')+'Das rechnerische SNR setzt perfekte Ausrichtung voraus; Phasenrauschen und Verstärker begrenzen das nutzbare SNR (Annahme hier ≈ 25 dB, unabhängige Fehler addieren sich wie bei der EVM). Nicht im Modell: Absorption der Luft, Blockade durch Menschen, Wirkungsgrad der Verstärker.'
+  : (+fI.value>3.7?'Bei gleichem Antennengewinn kostet die höhere Frequenz '+de(20*lg(+fI.value/3.7),1)+' dB gegenüber 3,7 GHz'+(B>=1e9?', und die große Bandbreite bringt zusätzlich Rauschen (+10·lg B).':'.'):'Bei gleichem Antennengewinn hat 3,7 GHz die kleinste Freiraumdämpfung, aber nur wenig Bandbreite.')+(snr<10?' Ohne Bündelung bleibt das SNR klein.':'');
+ if(Bs>B) n='Bei '+de(+fI.value,+fI.value<10?1:0)+' GHz gibt es je Träger höchstens '+bt(B)+(+fI.value<10?' (FR1)':' (FR2)')+', gerechnet wird deshalb mit '+bt(B)+' statt '+bt(Bs)+'. '+n;
+ document.getElementById('a4f-n1').textContent=n;
+}
+function ris(){
+ // schmal (< 560 px): RIS-Text über der Wand, Basisstation/Roboter näher am Rand, „direkter Weg blockiert“ zweizeilig vor dem Hindernis
+ var nar=(c1.clientWidth||680)<560, Hc=nar?200:H1, oy=nar?18:0;
+ var W=setup(c1,x1,Hc), txt=css('--text-primary','#222'), sub=css('--text-secondary','#666'), bd=css('--border-strong','rgba(0,0,0,.25)'), on=rI.checked;
+ var g=nar?{x:24,y:150}:{x:60,y:110}, rb=nar?{x:W-24,y:150}:{x:W-60,y:110}, wall={x:W/2-10,y0:nar?78:60,y1:Hc-10}, rs={x:W/2,y:22+oy};
+ x1.fillStyle='rgba(136,135,128,0.55)'; x1.fillRect(wall.x,wall.y0,20,wall.y1-wall.y0);
+ x1.font='12px sans-serif'; x1.textAlign='center'; x1.textBaseline='middle'; x1.fillStyle=txt; x1.fillText('Hindernis',wall.x+10,wall.y1-12);
+ x1.strokeStyle=bd; x1.lineWidth=1; x1.beginPath(); x1.moveTo(10,12+oy); x1.lineTo(W-10,12+oy); x1.stroke(); x1.fillStyle=sub; x1.textAlign='right'; x1.fillText('Hallenwand',W-12,24+oy);
+ for(var i=-5;i<=5;i++){ x1.fillStyle= on?'#7F77DD':'rgba(136,135,128,0.6)'; x1.fillRect(rs.x+i*9-3,14+oy,6,8); }
+ x1.fillStyle=txt; if(nar){x1.textAlign='center'; x1.fillText(on?'RIS (Phasen eingestellt)':'RIS aus = normale Wand',rs.x,8);} else {x1.textAlign='right'; x1.fillText(on?'RIS (Phasen eingestellt)':'RIS aus = normale Wand',rs.x-58,22);}
+ x1.fillStyle='#7F77DD'; x1.beginPath(); x1.moveTo(g.x-4,g.y-10); x1.lineTo(g.x+8,g.y); x1.lineTo(g.x-4,g.y+10); x1.fill(); x1.fillStyle=txt; x1.textAlign='left'; x1.fillText('Basisstation',nar?4:10,g.y+(nar?26:22)); x1.textAlign='center';
+ x1.fillStyle='#1D9E75'; x1.fillRect(rb.x-6,rb.y-6,12,12); x1.fillStyle=txt; x1.fillText('Roboter',nar?Math.min(rb.x,W-4-x1.measureText('Roboter').width/2):rb.x,rb.y+22);
+ x1.strokeStyle='#E24B4A'; x1.lineWidth=1.5; x1.setLineDash([3,3]); x1.beginPath(); x1.moveTo(g.x+10,g.y); x1.lineTo(wall.x-2,g.y); x1.stroke(); x1.setLineDash([]);
+ x1.fillStyle='#E24B4A'; if(nar){x1.textAlign='right'; x1.fillText('direkter Weg',wall.x-4,g.y-14); x1.fillText('blockiert',wall.x-4,g.y+12);} else {x1.textAlign='left'; x1.fillText('direkter Weg blockiert',g.x+70,g.y+14);}
+ x1.strokeStyle='#7F77DD'; x1.lineWidth=2; x1.beginPath(); x1.moveTo(g.x+8,g.y-4); x1.lineTo(rs.x,24+oy); x1.stroke();
+ if(on){ x1.strokeStyle='#1D9E75'; x1.lineWidth=3; x1.beginPath(); x1.moveTo(rs.x,24+oy); x1.lineTo(rb.x,rb.y-8); x1.stroke(); }
+ else { x1.strokeStyle='rgba(136,135,128,0.7)'; x1.lineWidth=1; for(var k=0;k<6;k++){ var an=Math.PI*(0.15+0.14*k); x1.beginPath(); x1.moveTo(rs.x,24+oy); x1.lineTo(rs.x+70*Math.cos(an),24+oy+70*Math.sin(an)); x1.stroke(); } }
+ document.getElementById('a4f-n2').textContent= on ? 'Die Elemente verzögern das reflektierte Signal so, dass es gebündelt zum Roboter läuft, wie eine Phasenrampe beim Antennenarray, nur passiv. Kosten: Jemand muss die Phasen steuern und braucht dafür Kanalwissen über zwei Teilstrecken. Der Gewinn hängt von der Fläche ab, und bewegt sich der Roboter, muss nachgestellt werden. Lehrbild, keine Messwerte.'
+  : 'Eine normale Wand streut das Signal in viele Richtungen: Beim Roboter kommt nur ein kleiner Teil an. Schalte die RIS ein.';
+}
+function cellfree(){
+ // schmal (< 560 px): Halle über die volle Breite, Werte darunter (Platz für den umbrochenen Text der zentralen Einheit immer reserviert)
+ var Wc=c2.clientWidth||680, nar=Wc<560, zt='Zentrale Einheit: Daten, Kanalwissen, Takt aller APs', Hc=H2, yT=0;
+ if(nar){ var sN=(Wc-20)/40; x2.font='11px sans-serif'; var nZ=0, zc0=''; if(x2.measureText(zt).width>40*sN-8){ nZ=1; zt.split(' ').forEach(function(wd){var ts=zc0?zc0+' '+wd:wd; if(x2.measureText(ts).width>40*sN-8&&zc0){nZ++;zc0=wd;}else zc0=ts;}); }
+  yT=Math.round(8+20*sN+(nZ?14+13*nZ:0)+20); Hc=yT+110; }
+ var W=setup(c2,x2,Hc), txt=css('--text-primary','#222'), sub=css('--text-secondary','#666'), bd=css('--border-strong','rgba(0,0,0,.25)'), cf=cI.checked;
+ var s=nar?(W-20)/40:Math.min((W-200)/40,(H2-20)/20), ox=10, oy=8, X=function(x){return ox+x*s;}, Y=function(y){return oy+y*s;};
+ document.getElementById('a4f-pv').textContent=pI.value+' %';
+ var aps=[[5,5],[35,5],[5,15],[35,15]], t=+pI.value/100, rb={x:6.5+t*13.5,y:6+t*4};
+ x2.strokeStyle=bd; x2.lineWidth=1; x2.strokeRect(X(0),Y(0),40*s,20*s);
+ var P=aps.map(function(a){var d=Math.max(1,Math.hypot(a[0]-rb.x,a[1]-rb.y)); return 23-(40+30*lg(d));});
+ var best=0; P.forEach(function(p,i){if(p>P[best])best=i;});
+ aps.forEach(function(a,i){ var col= cf||i===best ? '#1D9E75' : '#E24B4A';
+  x2.strokeStyle=col; x2.lineWidth= cf||i===best?2.2:1.2; if(!cf&&i!==best) x2.setLineDash([4,4]);
+  x2.beginPath(); x2.moveTo(X(a[0]),Y(a[1])); x2.lineTo(X(rb.x),Y(rb.y)); x2.stroke(); x2.setLineDash([]);
+  x2.fillStyle='#7F77DD'; x2.fillRect(X(a[0])-6,Y(a[1])-6,12,12); });
+ x2.fillStyle=txt; x2.fillRect(X(rb.x)-5,Y(rb.y)-5,10,10);
+ if(cf){ x2.fillStyle=sub; x2.font='11px sans-serif'; x2.textAlign='center'; x2.textBaseline='middle'; var zw=40*s-8;
+  if(x2.measureText(zt).width<=zw) x2.fillText(zt,X(20),Y(20)-10);
+  else { var zl=[],zc=''; zt.split(' ').forEach(function(wd){var ts=zc?zc+' '+wd:wd; if(x2.measureText(ts).width>zw&&zc){zl.push(zc);zc=wd;}else zc=ts;}); if(zc)zl.push(zc); zl.forEach(function(ln,zi){x2.fillText(ln,X(20),Y(20)+14+13*zi);}); } }
+ var N=-94, lin=function(db){return Math.pow(10,db/10);};
+ var Pi=lin(P[best]), I=0; P.forEach(function(p,i){if(i!==best)I+=lin(p);});
+ var sinr=10*lg(Pi/(I+lin(N))), amp=0; P.forEach(function(p){amp+=Math.sqrt(lin(p));});
+ var snrcf=10*lg(amp*amp/lin(N)), snrnc=10*lg(P.reduce(function(a,p){return a+lin(p);},0)/lin(N));
+ var hw=function(db){return -10*lg(Math.pow(10,-db/10)+Math.pow(10,-2.5));};
+ if(nar){ var bn=10, vx; x2.font='12px sans-serif'; x2.textAlign='left'; x2.textBaseline='middle'; vx=bn+x2.measureText('Cell-free ideal: SNR').width+12;
+  x2.fillStyle=sub; x2.fillText('Zellen: SINR',bn,yT); x2.fillText('Cell-free ideal: SNR',bn,yT+28);
+  x2.fillStyle=txt; x2.font='18px sans-serif'; x2.fillText(de(hw(sinr),1)+' dB',vx,yT); x2.fillText(de(hw(snrcf),1)+' dB',vx,yT+28);
+  x2.font='11px sans-serif'; x2.fillStyle=sub; x2.fillText('rechnerisch '+de(snrcf,1)+' dB,',bn,yT+50); x2.fillText('ohne Phasengleichheit '+de(snrnc,1)+' dB',bn,yT+64);
+  x2.fillText('Grenze ≈ 25 dB (Hardware, Teil 1)',bn,yT+80); x2.fillText('grün = Nutzsignal, rot = Störer',bn,yT+98); }
+ else {
+ var bx=X(40)+16; x2.font='12px sans-serif'; x2.textAlign='left'; x2.textBaseline='middle';
+ x2.fillStyle=sub; x2.fillText('Zellen: SINR',bx,30); x2.fillStyle=txt; x2.font='18px sans-serif'; x2.fillText(de(hw(sinr),1)+' dB',bx,52);
+ x2.font='12px sans-serif'; x2.fillStyle=sub; x2.fillText('Cell-free ideal: SNR',bx,84); x2.fillStyle=txt; x2.font='18px sans-serif'; x2.fillText(de(hw(snrcf),1)+' dB',bx,106);
+ x2.font='11px sans-serif'; x2.fillStyle=sub; x2.fillText('rechnerisch '+de(snrcf,1)+' dB,',bx,126); x2.fillText('ohne Phasengleichheit '+de(snrnc,1)+' dB',bx,140);
+ x2.fillText('Grenze ≈ 25 dB (Hardware, Teil 1)',bx,156);
+ x2.fillText('grün = Nutzsignal, rot = Störer',bx,H2-14); }
+ document.getElementById('a4f-n3').textContent= cf ? 'Am Zellrand werden die Störer zu Helfern: Alle Zugangspunkte senden gemeinsam, ideal sogar phasengleich (Zeigeraddition wie beim Array). Preis: schneller Transport zu einer zentralen Einheit, exakte Synchronisation, Kanalwissen von allen Zugangspunkten, Skalierung bei vielen Nutzern. Rechnerisch käme ein SNR von '+de(snrcf,0)+' dB heraus; Phasenrauschen und Verstärker begrenzen es wie in Teil 1 auf etwa 25 dB. Viel bringt Cell-free deshalb dort, wo Störer das SINR drücken, also in der Hallenmitte. Mit vielen gleichzeitigen Nutzern teilt sich die Leistung, der Gewinn ist deutlich kleiner als hier.'
+  : 'Klassisch bedient der stärkste Zugangspunkt den Roboter, die anderen drei stören. Fahr den Roboter zur Hallenmitte: Das SINR fällt, weil alle Zugangspunkte gleich stark sind (interferenzbegrenzt, KP3).';
+}
+function draw(){pend=false; try{subthz(); ris(); cellfree(); err.textContent='';}catch(e){err.textContent='Fehler im Widget: '+e.message;}}
+function req(){if(!pend){pend=true;requestAnimationFrame(draw);}}
+[bI,dI,pI].forEach(function(i){i.addEventListener('input',req);}); [fI,aI,rI,cI].forEach(function(i){i.addEventListener('change',req);}); window.addEventListener('resize',req);
+if(window.ResizeObserver){var ro=new ResizeObserver(req);ro.observe(c1);ro.observe(c2);}
+draw();
+})();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP13 A4 KI und Forschungskandidaten<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

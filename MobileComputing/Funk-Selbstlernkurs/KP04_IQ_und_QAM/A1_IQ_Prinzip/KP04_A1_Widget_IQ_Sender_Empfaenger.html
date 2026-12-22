@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas ohne feste Pixelgröße (scharf bei jedem DPR, Neuzeichnen per ResizeObserver), Raster unter 600 px einspaltig,
+     Regler-Zeilen umbrechbar, Slider 24 px mit 18-px-Griff, Knöpfe mind. 32 px hoch, Fußzeile; Modell, Zahlen und Texte unverändert.
+     Runde 2: Signalraum unter 600 px mittig und bis 320 px breit (statt linksbündig bei 260 px).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Zeitbilder skaliert auf ±2,2 (Sender) bzw. ±4,4 (Produkt), damit die Kurve bei I = Q = 1,5 nicht mehr abgeschnitten wird; Signalraum bis ±2,3 (Empfangspunkt
+     mit Phasenfehler lag bei I = Q = ±1,5 außerhalb); Legende und „Zeit →“ in eigenen Streifen über/unter der Kurve (420 × 155); unter 400 px Canvasbreite eigenes Layout (echte Breite, 180 px hoch, Legende zweizeilig, Schrift 11 px statt 7–8 px); Dezimalkomma und „−“ in Amplitude, Phase und Reglerwerten; Regler-Beschriftungen als „label for“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>I/Q-Prinzip: Sender und Empfänger</title><style>
+:root{--text-primary:#1f1f1e;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-1:#f3f2ee;--surface-2:#fff;
+--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#378add;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);
+--text-success:#3b6d11;--text-danger:#a32d2d;--text-warning:#854f0b;--radius:8px;--font-mono:ui-monospace,Consolas,monospace;--font-sans:system-ui,"Segoe UI",sans-serif}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-1:#2a2a28;--surface-2:#1f1f1e;
+--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#85b7eb;--border:rgba(255,255,255,.15);--border-strong:rgba(255,255,255,.3);
+--text-success:#97c459;--text-danger:#f09595;--text-warning:#fac775}[data-theme=dark] body{background:#1a1a19}
+body{font-family:var(--font-sans);color:var(--text-primary);max-width:700px;margin:24px auto;padding:0 12px;line-height:1.5}
+h1{font-size:20px;font-weight:500;margin:0 0 4px}.hint{font-size:14px;color:var(--text-secondary);margin:0 0 12px}
+button{font:inherit;font-size:14px;background:transparent;color:var(--text-primary);border:.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer}
+button:hover{background:var(--surface-1)}input[type=range]{accent-color:#534AB7}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg .t:not([fill]){fill:var(--text-primary)}svg .ts:not([fill]){fill:var(--text-secondary)}svg .th:not([fill]){fill:var(--text-primary)}
+svg .t{font-size:14px}svg .ts{font-size:12px}svg .th{font-size:14px;font-weight:500}
+
+*{box-sizing:border-box}
+button{min-height:32px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;min-width:0;cursor:pointer}
+input[type=range]:focus{outline:none}
+input[type=range]:focus-visible{outline:2px solid #534AB7;outline-offset:2px;border-radius:4px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#534AB7;margin-top:-6px;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#534AB7;border:0}
+.kurs-scroll{overflow-x:auto}
+.kurs-scroll>canvas{display:block}
+@media (max-width:600px){.kurs-grid{grid-template-columns:1fr!important}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:inherit}
+@media (max-width:480px){.row>:first-child:not(button){flex:1 0 100%}}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<h1>I/Q-Prinzip: Sender und Empfänger</h1><p class="hint">Bitpaare anklicken und das lila Funksignal beobachten; dann den Phasenfehler langsam hochdrehen (ab ca. 45° wird die Entscheidung falsch).</p>
+<h2 class="sr-only">Interaktives I/Q-Modell: Ein Kamera-Roboter sendet zwei Zahlen I und Q über Cosinus und Sinus, der Empfänger gewinnt sie mit Mischer und Tiefpass zurück; ein Phasenfehler verdreht das Ergebnis.</h2>
+<style>
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px;color:var(--text-secondary);flex-wrap:wrap}
+.row input[type=range]{flex:1 1 140px;min-width:0}
+.val{min-width:64px;font-weight:500;color:var(--text-primary);text-align:right}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;margin-top:10px}
+@media (max-width:600px){.grid{grid-template-columns:1fr}}
+#c1{display:block}
+@media (max-width:600px){#c1{max-width:320px!important;margin:0 auto}}
+.cap{font-size:13px;color:var(--text-secondary);margin:0 0 4px}
+.bt{font-size:13px;padding:4px 10px}
+.bt.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:8px 12px;font-size:13px;color:var(--text-secondary);min-width:0;overflow-wrap:anywhere}
+.m b{font-weight:500;color:var(--text-primary);font-size:16px}
+</style>
+<div style="padding:.5rem 0">
+<div class="row"><span style="min-width:150px">QPSK-Bitpaar senden</span>
+<button class="bt" data-b="00">00</button><button class="bt" data-b="01">01</button><button class="bt" data-b="10">10</button><button class="bt" data-b="11">11</button>
+<span style="font-size:12px;color:var(--text-muted)">oder frei mit den Reglern</span></div>
+<div class="row"><label for="I" style="min-width:150px">Inphase-Anteil (I)</label><input type="range" id="I" min="-1.5" max="1.5" step="0.01" value="0.71"><span class="val" id="Io"></span></div>
+<div class="row"><label for="Q" style="min-width:150px">Quadratur-Anteil (Q)</label><input type="range" id="Q" min="-1.5" max="1.5" step="0.01" value="0.71"><span class="val" id="Qo"></span></div>
+<div class="row"><label for="P" style="min-width:150px">Phasenfehler im Empfänger</label><input type="range" id="P" min="0" max="90" step="1" value="0"><span class="val" id="Po"></span></div>
+<div class="grid">
+<div><p class="cap">Signalraum (I/Q-Ebene)</p><canvas id="c1" style="width:100%;max-width:260px;aspect-ratio:1;height:auto"></canvas></div>
+<div><p class="cap">Sender: Funksignal über 3 Trägerperioden</p><canvas id="c2" style="width:100%;aspect-ratio:420/125;height:auto"></canvas>
+<p class="cap" style="margin-top:6px">Empfänger, I-Zweig: Signal × 2·Cosinus, danach Tiefpass (Mittelwert)</p><canvas id="c3" style="width:100%;aspect-ratio:420/125;height:auto"></canvas></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px">
+<div class="m">Zeigerlänge (Amplitude)<br><b id="amp"></b></div>
+<div class="m">Phase des Zeigers<br><b id="ph"></b></div>
+<div class="m">Empfangen I / Q<br><b id="rx"></b></div>
+<div class="m">Entscheidung<br><b id="dec"></b></div>
+</div>
+</div>
+<script>
+function kursFit(cv,LW,LH){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,cw=r.width,ch=r.height;if(cw<2){cw=LW;ch=LH}if(ch<2){ch=cw*LH/LW;cv.style.height=ch+'px'}var w=Math.max(1,Math.round(cw*d)),h=Math.max(1,Math.round(ch*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var g=cv.getContext('2d');g.setTransform(w/LW,0,0,h/LH,0,0);g.clearRect(0,0,LW,LH);return g}
+function kursWatch(els,fn){var raf=0,k=function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;fn()})};if(window.ResizeObserver){var ro=new ResizeObserver(k);els.forEach(function(e){ro.observe(e)})}window.addEventListener('resize',k);if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',k)}}
+const $=id=>document.getElementById(id);
+const PU="#7F77DD",TE="#1D9E75",CO="#D85A30",GR="#888780";
+const tx=()=>getComputedStyle(document.body).color;
+const map={"00":[1,1],"01":[1,-1],"10":[-1,1],"11":[-1,-1]};
+document.querySelectorAll(".bt").forEach(b=>b.onclick=()=>{const[v,w]=map[b.dataset.b];$("I").value=(v/Math.SQRT2).toFixed(2);$("Q").value=(w/Math.SQRT2).toFixed(2);draw()});
+["I","Q","P"].forEach(k=>$(k).oninput=draw);
+const f2=x=>x.toFixed(2).replace(".",","),fmt=x=>(x>=0?"+":"−")+f2(Math.abs(x));
+// Zeitbilder: Legende oben und „Zeit →“ unten in eigenen Streifen; ab 400 px Breite 420 × 155 (skaliert), schmaler in echter Breite, 180 hoch, Legende zweizeilig (Schrift bleibt 11 px)
+function tfit(cv){const cw=cv.getBoundingClientRect().width||420,nar=cw<400,W=nar?Math.max(200,Math.round(cw)):420,H=nar?180:155;cv.style.aspectRatio=W+"/"+H;const g=kursFit(cv,W,H),top=nar?32:18,bot=16;return {g:g,W:W,H:H,nar:nar,yc:top+(H-top-bot)/2,hh:(H-top-bot)/2}}
+function axes(g,W,H,lab,yc){g.strokeStyle=GR;g.lineWidth=0.7;g.beginPath();g.moveTo(0,yc);g.lineTo(W,yc);g.stroke();g.fillStyle=tx();g.font="11px sans-serif";g.fillText(lab,W-70,H-4)}
+function draw(){
+const I=+$("I").value,Q=+$("Q").value,ph=+$("P").value*Math.PI/180;
+$("Io").textContent=fmt(I);$("Qo").textContent=fmt(Q);$("Po").textContent=$("P").value+"°";
+const N=600,T=3;let sI=0,sQ=0;const s=[],pr=[];
+for(let n=0;n<N;n++){const t=n/N*T,a=2*Math.PI*t;const v=I*Math.cos(a)-Q*Math.sin(a);s.push(v);const p=v*2*Math.cos(a+ph);pr.push(p);sI+=p;sQ+=v*-2*Math.sin(a+ph)}
+const rI=sI/N,rQ=sQ/N;
+let W=260,H=260,sc=W/2/2.3,g=kursFit($("c1"),W,H);
+g.strokeStyle=GR;g.lineWidth=0.7;g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
+g.fillStyle=tx();g.font="11px sans-serif";g.fillText("I",W-12,H/2-6);g.fillText("Q",W/2+6,12);
+g.setLineDash([3,3]);g.strokeStyle=GR;g.beginPath();g.moveTo(W/2+sc,0);g.lineTo(W/2+sc,H);g.stroke();g.setLineDash([]);
+Object.values(map).forEach(([v,w])=>{g.fillStyle=GR;g.beginPath();g.arc(W/2+v/Math.SQRT2*sc,H/2-w/Math.SQRT2*sc,3,0,7);g.fill()});
+const X=W/2+I*sc,Y=H/2-Q*sc;g.strokeStyle=PU;g.lineWidth=2.5;g.beginPath();g.moveTo(W/2,H/2);g.lineTo(X,Y);g.stroke();
+g.fillStyle=PU;g.beginPath();g.arc(X,Y,6,0,7);g.fill();
+g.strokeStyle=CO;g.lineWidth=2;g.beginPath();g.arc(W/2+rI*sc,H/2-rQ*sc,7,0,7);g.stroke();
+g.fillStyle=PU;g.fillText("gesendet",8,H-22);g.fillStyle=CO;g.fillText("empfangen",8,H-8);
+let T2=tfit($("c2"));g=T2.g;W=T2.W;H=T2.H;let yc=T2.yc;axes(g,W,H,"Zeit →",yc);const ky=T2.hh/2.2;
+const plot=(f,c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d);g.beginPath();for(let n=0;n<N;n++){const x=n/N*W,y=yc-f(n)*ky;n?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.setLineDash([])};
+plot(n=>I*Math.cos(2*Math.PI*n/N*T),TE,1.2,[4,3]);plot(n=>-Q*Math.sin(2*Math.PI*n/N*T),CO,1.2,[4,3]);plot(n=>s[n],PU,2.5,[]);
+g.font="11px sans-serif";g.fillStyle=TE;g.fillText("I · Cosinus",6,12);g.fillStyle=CO;g.fillText("Q · (−Sinus)",86,12);g.fillStyle=PU;g.fillText("Summe = Funksignal",T2.nar?6:180,T2.nar?26:12);
+T2=tfit($("c3"));g=T2.g;W=T2.W;H=T2.H;yc=T2.yc;axes(g,W,H,"Zeit →",yc);const k3=T2.hh/4.4;
+g.strokeStyle=GR;g.lineWidth=1.2;g.beginPath();for(let n=0;n<N;n++){const x=n/N*W,y=yc-pr[n]*k3;n?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+g.strokeStyle=CO;g.lineWidth=2.5;g.beginPath();g.moveTo(0,yc-rI*k3);g.lineTo(W,yc-rI*k3);g.stroke();
+g.font="11px sans-serif";g.fillStyle=GR;g.fillText("Produkt (schwingt mit doppelter Frequenz)",6,12);g.fillStyle=CO;g.fillText("Mittelwert = zurückgewonnenes I",T2.nar?6:230,T2.nar?26:12);
+$("amp").textContent=f2(Math.hypot(I,Q));
+let deg=Math.atan2(Q,I)*180/Math.PI;$("ph").textContent=deg.toFixed(0).replace("-","−")+"°";
+$("rx").textContent=fmt(rI)+" / "+fmt(rQ);
+const bits=(rI>=0?(rQ>=0?"00":"01"):(rQ>=0?"10":"11"));const sent=(I>=0?(Q>=0?"00":"01"):(Q>=0?"10":"11"));
+const okk=bits===sent;$("dec").textContent=bits+(okk?" (richtig)":" (falsch!)");$("dec").style.color=okk?"var(--text-success)":"var(--text-danger)";
+}
+draw();kursWatch([$("c1"),$("c2"),$("c3")],draw);
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP04 A1 – I/Q-Prinzip<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

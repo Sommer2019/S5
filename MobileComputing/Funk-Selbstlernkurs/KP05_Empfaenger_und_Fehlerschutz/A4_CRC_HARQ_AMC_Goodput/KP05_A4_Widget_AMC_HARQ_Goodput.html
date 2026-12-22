@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas ohne feste Pixelgröße (scharf bei jedem DPR, Neuzeichnen per ResizeObserver), Raster unter 600 px einspaltig,
+     Regler-Zeilen umbrechbar, Slider 24 px mit 18-px-Griff, Knöpfe mind. 32 px hoch, Fußzeile; Modell, Zahlen und Texte unverändert. Titel ohne Kürzel;
+     Balken- und Paketdiagramm behalten ihr Raster (mind. 560 px) und scrollen auf dem Handy seitlich, Klickpositionen bleiben korrekt.
+     Frist-Regler wird unter 480 px flexibel, damit die Wertanzeige neben dem Regler bleibt.
+     Runde 2: Goodput-Zahl über einem Balken weicht über den Auswahlrahmen bzw. die gestrichelte Obergrenze aus, wenn sie diese sonst berührt.
+     Fachhinweise 2026-11-28: Halbsatz: der Vorsprung von 16-QAM 3/4 vor 64-QAM 1/2 ist eine Modellannahme.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Review 2026-11-28: Satz „Klick auf einen Balken …“ unter dem Diagramm entfernt (der Aufgabensatz sagt es schon), die Legende bleibt.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Balken- und Paketdiagramm ohne Mindestbreite, unter 560 px eigenes Layout (Zeichnungen 1:1 in CSS-Pixeln; Balken liegen quer, ein Schema je Zeile mit Name und BLER links, Klick wählt die Zeile; Paketkopf umbrochen, „Frist!“ versetzt); kein Seitwärts-Scrollen mehr.
+     Korrektur 2026-11-29: rote BLER-Angabe (und „Frist!“) aus --text-danger statt fest #A32D2D: im Dunkelmodus #F09595 und gut lesbar, hell unverändert.
+     Review 2026-11-29: Auswahlfeld „Schema für HARQ“ unter dem Balkendiagramm (Tastatur-Alternative zum Klick auf einen Balken, beide bleiben synchron);
+     Regler mit Label verbunden; negatives SNR mit Minuszeichen „−“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMC, HARQ und Goodput</title>
+<style>
+:root{--text-primary:#222;--text-secondary:#5F5E5A;--text-muted:#888780;--text-success:#3B6D11;--text-danger:#A32D2D;--text-warning:#854F0B;
+--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.28);--border-accent:#378ADD;--surface-1:#F4F3EF;--surface-2:#fff;--radius:8px;--page:#fff}
+:root[data-theme=dark]{--text-primary:#ECEBE6;--text-secondary:#B4B2A9;--text-muted:#888780;--text-success:#97C459;--text-danger:#F09595;--text-warning:#EF9F27;
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.32);--border-accent:#85B7EB;--surface-1:#2C2C2A;--surface-2:#1F1F1E;--page:#1F1F1E}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:var(--text-primary);background:var(--page);line-height:1.5}
+h1{font-size:20px;font-weight:500;margin:0 0 6px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 14px}
+button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-2);color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{accent-color:#7F77DD}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+*{box-sizing:border-box}
+button{min-height:32px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;min-width:0;cursor:pointer}
+input[type=range]:focus{outline:none}
+input[type=range]:focus-visible{outline:2px solid #7F77DD;outline-offset:2px;border-radius:4px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#7F77DD;margin-top:-6px;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#7F77DD;border:0}
+.kurs-scroll{overflow-x:auto}
+.kurs-scroll>canvas{display:block}
+@media (max-width:600px){.kurs-grid{grid-template-columns:1fr!important}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:inherit}
+@media (max-width:480px){.row>:first-child:not(button){flex:1 0 100%}#mx{flex:1 1 90px;width:auto!important}}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>KP05 A4 – AMC, HARQ und Goodput</h1>
+<p class="hint">Fahr den Roboter langsam weg: Die anspruchsvollen Schemata brechen zuerst ein, der grüne Bestwert wandert nach links. Vergleiche 16-QAM 3/4 mit 64-QAM 1/2 (gleiche Rohrate; dass 64-QAM hier 1,5 dB mehr braucht, ist eine Annahme des Modells, mit gutem Code liegen beide fast gleichauf). Unten: Balken anklicken, Pakete mit und ohne Soft Combining senden und die Frist auf 1 Versuch stellen.</p>
+<h2 class="sr-only">Interaktives Modell: Roboterabstand bestimmt das SNR; für jedes Modulations- und Codierschema werden Blockfehlerrate und Goodput gezeigt. Darunter simuliert HARQ mit und ohne Soft Combining ACK/NACK-Folgen, mittlere Versuche und Goodput.</h2>
+<style>
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
+.row label{font-size:13px;color:var(--text-secondary)}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:.6rem .8rem;min-width:0;overflow-wrap:anywhere}
+.m .l{font-size:12px;color:var(--text-secondary)}
+.m .n{font-size:18px;font-weight:500}
+select{font:inherit;font-size:13px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:4px 8px;max-width:100%;min-height:32px}
+</style>
+<div class="row" style="padding-top:.5rem"><label for="d" style="min-width:200px">Abstand Roboter–Funkmast</label><input type="range" id="d" min="20" max="400" step="5" value="120" style="flex:1 1 140px;min-width:0"><span id="dv" style="font-size:13px;font-weight:500;min-width:110px;text-align:right"></span></div>
+<div class="kurs-scroll"><canvas id="cv" style="width:100%;aspect-ratio:680/260;height:auto;cursor:pointer"></canvas></div>
+<div style="font-size:12px;color:var(--text-muted);margin:-2px 0 8px">Balken = Goodput pro Symbol, log₂M · r · (1 − BLER).</div>
+<div class="row" style="margin:0 0 8px"><label for="sch">Schema für HARQ</label><select id="sch"></select></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+<div class="m"><div class="l">CQI-Empfehlung (BLER ≤ 10 %)</div><div class="n" id="cqi"></div></div>
+<div class="m"><div class="l">bester Goodput</div><div class="n" id="best"></div></div>
+<div class="m"><div class="l">gewählt für HARQ</div><div class="n" id="sel"></div></div>
+</div>
+<div style="border-top:0.5px solid var(--border);margin-top:14px;padding-top:8px">
+<div class="row">
+<label><input type="checkbox" id="comb" checked> Soft Combining</label>
+<label for="mx" style="margin-left:12px">Frist: max. Versuche</label><input type="range" id="mx" min="1" max="8" step="1" value="4" style="width:140px"><span id="mxv" style="font-size:13px;font-weight:500;min-width:20px"></span>
+<span style="flex:1"></span><button id="go">1000 Pakete senden</button></div>
+<div class="kurs-scroll"><canvas id="tl" style="width:100%;aspect-ratio:680/150;height:auto"></canvas></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px">
+<div class="m"><div class="l">BLER 1. Versuch (p)</div><div class="n" id="p1"></div></div>
+<div class="m"><div class="l">mittlere Versuche pro Paket</div><div class="n" id="en"></div></div>
+<div class="m"><div class="l">Goodput / ideal</div><div class="n" id="gf"></div></div>
+<div class="m"><div class="l">Frist verpasst</div><div class="n" id="late"></div></div>
+</div>
+</div>
+<script>
+function kursFit(cv,LW,LH){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,cw=r.width,ch=r.height;if(cw<2){cw=LW;ch=LH}if(ch<2){ch=cw*LH/LW;cv.style.height=ch+'px'}var w=Math.max(1,Math.round(cw*d)),h=Math.max(1,Math.round(ch*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var g=cv.getContext('2d');g.setTransform(w/LW,0,0,h/LH,0,0);g.clearRect(0,0,LW,LH);return g}
+function kursWatch(els,fn){var raf=0,k=function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;fn()})};if(window.ResizeObserver){var ro=new ResizeObserver(k);els.forEach(function(e){ro.observe(e)})}window.addEventListener('resize',k);if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',k)}}
+(function(){
+var $=function(i){return document.getElementById(i)};
+var f=function(x,n){return x.toFixed(n).replace('.',',').replace('-','−')};
+var MCS=[{n:'QPSK 1/3',m:2,r:1/3,t:-1},{n:'QPSK 2/3',m:2,r:2/3,t:3.5},{n:'16-QAM 1/2',m:4,r:0.5,t:7},{n:'16-QAM 3/4',m:4,r:0.75,t:11},{n:'64-QAM 1/2',m:6,r:0.5,t:12.5},{n:'64-QAM 3/4',m:6,r:0.75,t:17},{n:'256-QAM 3/4',m:8,r:0.75,t:23}];
+var sel=3,last=null;
+MCS.forEach(function(c,i){var o=document.createElement('option');o.value=i;o.textContent=c.n;$('sch').appendChild(o)});
+function snr(){var d=+$('d').value;return 35-30*Math.log10(d/20)}
+function bler(s,t){return 1/(1+Math.exp(1.5*(s-t)+Math.log(9)))}
+function css(n,fb){var v=getComputedStyle(document.body).getPropertyValue(n);return (v&&v.trim())||fb}
+var bx=[],nar=false,NY=30,NR=34,NH=30+7*34+38;
+function drawN(g,W,s,sec,pri,brd,best){
+var gmax=6,gx0=84,gx1=W-38,sx=(gx1-gx0)/gmax,yE=NY+7*NR;
+g.fillStyle=sec;g.font='11px sans-serif';g.textAlign='left';g.fillText('gestrichelt: ohne Fehler (log₂M · r)',4,14);
+g.textAlign='center';for(var k=0;k<=6;k+=2){var x=gx0+k*sx;g.strokeStyle=brd;g.lineWidth=1;g.setLineDash([2,4]);g.beginPath();g.moveTo(x,NY);g.lineTo(x,yE);g.stroke();g.setLineDash([]);g.fillStyle=sec;g.fillText(String(k),x,yE+14)}
+g.strokeStyle=brd;g.beginPath();g.moveTo(gx0,NY);g.lineTo(gx0,yE);g.stroke();
+g.fillText('Informationsbit pro Symbol',(gx0+gx1)/2,yE+30);
+MCS.forEach(function(c,i){var t=NY+i*NR,yb=t+7,wv=c.g*sx,wi=c.m*c.r*sx;bx.push([t,t+NR]);
+g.strokeStyle=brd;g.lineWidth=1;g.setLineDash([3,3]);g.strokeRect(gx0,yb,wi,18);g.setLineDash([]);
+g.fillStyle=i==best?'#1D9E75':'#AFA9EC';g.fillRect(gx0,yb,wv,18);
+if(i==sel){g.strokeStyle=pri;g.lineWidth=2.5;g.strokeRect(gx0-2,yb-2,Math.max(wv,wi)+4,22);g.lineWidth=1}
+g.textAlign='left';g.fillStyle=sec;g.font='12px sans-serif';g.fillText(c.n,4,t+14);
+g.fillStyle=c.b>0.1?css('--text-danger','#A32D2D'):sec;g.font='11px sans-serif';g.fillText('BLER '+f(c.b*100,c.b<0.01?1:0)+' %',4,t+28);
+g.fillStyle=pri;g.font='12px sans-serif';g.fillText(f(c.g,2),gx0+Math.max(wv,wi)+(i==sel?6:4),yb+13)})}
+function wrapT(g,t,mw){var o=[];t.split('|').forEach(function(p){var l='';p.split(' ').forEach(function(w){var n=l?l+' '+w:w;if(l&&g.measureText(n).width>mw){o.push(l);l=w}else l=n});o.push(l)});return o}
+function draw(){
+var s=snr();$('dv').textContent=$('d').value+' m · SNR '+f(s,1)+' dB';
+var cv=$('cv'),cw=cv.clientWidth;nar=cw>1&&cw<560;var W=nar?cw:680,H=nar?NH:260,ar=W+'/'+H;if(cv.style.aspectRatio!==ar)cv.style.aspectRatio=ar;var g=kursFit(cv,W,H);
+var sec=css('--text-secondary','#666'),pri=css('--text-primary','#222'),brd=css('--border-strong','#bbb');
+if(nar){var best=0,bv=-1,cq=-1;bx=[];MCS.forEach(function(c,i){c.b=bler(s,c.t);c.g=c.m*c.r*(1-c.b);if(c.g>bv){bv=c.g;best=i}if(c.b<=0.1)cq=i});drawN(g,W,s,sec,pri,brd,best)}else{
+var x0=50,yb=200,hmax=160,gmax=6,bw=62,gap=(W-x0-20-7*bw)/6;
+g.strokeStyle=brd;g.beginPath();g.moveTo(x0,yb);g.lineTo(W-10,yb);g.stroke();
+g.fillStyle=sec;g.font='11px sans-serif';g.textAlign='right';
+for(var k=0;k<=6;k+=2){var y=yb-k/gmax*hmax;g.fillText(String(k),x0-8,y+4);g.strokeStyle=brd;g.setLineDash([2,4]);g.beginPath();g.moveTo(x0,y);g.lineTo(W-10,y);g.stroke();g.setLineDash([])}
+g.save();g.translate(14,yb-hmax/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('Informationsbit pro Symbol',0,0);g.restore();
+var best=0,bv=-1,cq=-1;bx=[];
+MCS.forEach(function(c,i){c.b=bler(s,c.t);c.g=c.m*c.r*(1-c.b);if(c.g>bv){bv=c.g;best=i}if(c.b<=0.1)cq=i});
+MCS.forEach(function(c,i){var x=x0+10+i*(bw+gap),h=c.g/gmax*hmax,hi=c.m*c.r/gmax*hmax;bx.push([x,x+bw]);
+g.strokeStyle=brd;g.setLineDash([3,3]);g.strokeRect(x,yb-hi,bw,hi);g.setLineDash([]);
+g.fillStyle=i==best?'#1D9E75':'#AFA9EC';g.fillRect(x,yb-h,bw,h);
+if(i==sel){g.strokeStyle=pri;g.lineWidth=2.5;g.strokeRect(x-2,yb-Math.max(h,hi)-2,bw+4,Math.max(h,hi)+4);g.lineWidth=1}
+g.fillStyle=sec;g.textAlign='center';g.font='11px sans-serif';g.fillText(c.n,x+bw/2,yb+15);
+g.fillStyle=c.b>0.1?css('--text-danger','#A32D2D'):sec;g.fillText('BLER '+f(c.b*100,c.b<0.01?1:0)+' %',x+bw/2,yb+30);
+var ly=yb-Math.max(h,6)-6,top=i==sel?yb-hi-2:yb-hi;if(ly+4>top&&ly-12<top)ly=top-(i==sel?7:5);
+g.fillStyle=pri;g.font='12px sans-serif';g.fillText(f(c.g,2),x+bw/2,ly)});
+g.fillStyle=sec;g.font='11px sans-serif';g.textAlign='left';g.fillText('gestrichelt: ohne Fehler (log₂M · r)',x0+6,24);
+}
+$('cqi').textContent=cq>=0?MCS[cq].n:'keins';$('best').textContent=MCS[best].n+' ('+f(bv,2)+')';$('sel').textContent=MCS[sel].n;$('sch').value=sel;
+$('mxv').textContent=$('mx').value;$('p1').textContent=f(MCS[sel].b*100,1)+' %';
+if(last)drawTL();
+}
+function sim(){
+var c=MCS[sel],s=snr(),mx=+$('mx').value,comb=$('comb').checked,att=0,ok=0,late=0,seq=[];
+for(var k=0;k<1000;k++){var tries=[],done=false;for(var n=1;n<=mx;n++){var se=comb?s+10*Math.log10(n):s;var fail=Math.random()<bler(se,c.t);tries.push(!fail);att++;if(!fail){done=true;break}}
+if(done)ok++;else late++;if(k<14)seq.push(tries)}
+last={att:att,ok:ok,late:late,seq:seq};
+$('en').textContent=f(att/1000,2);$('gf').textContent=f(ok/att*100,1)+' %';$('late').textContent=f(late/10,1)+' %';drawTL();
+}
+function drawTL(){
+var cv=$('tl'),cwd=cv.clientWidth,tn=cwd>1&&cwd<560,W=tn?cwd:680,TH=150,gt=22,ln=null,st=false;
+if(tn){var m2=cv.getContext('2d');m2.font='12px sans-serif';ln=wrapT(m2,'Erste 14 Pakete (Spalten), Versuche von oben nach unten:|grün = ACK,  rot = NACK',W-14);gt=ln.length*15+8;st=(W-20)/14<m2.measureText('Frist!').width+4;TH=gt+(+$('mx').value)*15+(st?32:20)}
+var ar=W+'/'+TH;if(cv.style.aspectRatio!==ar)cv.style.aspectRatio=ar;var g=kursFit(cv,W,TH);
+var sec=css('--text-secondary','#666');g.font='11px sans-serif';g.fillStyle=sec;g.textAlign='left';
+if(tn){g.font='12px sans-serif';ln.forEach(function(t,k){g.fillText(t,7,13+k*15)})}else
+g.fillText('Erste 14 Pakete (Spalten), Versuche von oben nach unten:  grün = ACK,  rot = NACK',10,12);
+var mx=+$('mx').value,cw=(W-20)/14,ch=tn?15:Math.min(15,(TH-30)/mx);
+last.seq.forEach(function(tr,i){tr.forEach(function(okk,j){g.fillStyle=okk?'#1D9E75':'#E24B4A';g.fillRect(10+i*cw+3,gt+j*ch,cw-6,ch-3)});
+if(!tr[tr.length-1]){g.fillStyle=css('--text-danger','#A32D2D');g.textAlign='center';g.fillText('Frist!',10+i*cw+cw/2,gt+tr.length*ch+11+(st&&i%2?13:0))}});
+}
+$('cv').addEventListener('click',function(e){var r=$('cv').getBoundingClientRect(),x=nar?(e.clientY-r.top)*NH/r.height:(e.clientX-r.left)*680/r.width;for(var i=0;i<bx.length;i++)if(nar?(x>=bx[i][0]&&x<bx[i][1]):(x>=bx[i][0]-4&&x<=bx[i][1]+4)){sel=i;draw();sim();return}});
+$('d').addEventListener('input',function(){draw();if(last)sim()});
+$('sch').addEventListener('change',function(){sel=+$('sch').value;draw();sim()});
+$('mx').addEventListener('input',function(){draw();sim()});$('comb').addEventListener('change',sim);$('go').addEventListener('click',sim);
+draw();sim();kursWatch([$('cv'),$('tl')],function(){draw()});
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP05 A4 – CRC, HARQ, AMC, Goodput<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

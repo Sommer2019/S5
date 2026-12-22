@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Lineal-Canvas: min-width 440 px in einem horizontal scrollbaren Container, damit die linke Beschriftung auf 320 px nicht in das Raster läuft; Canvas-Höhe aus data-h, ResizeObserver zusätzlich zum resize-Ereignis.
+     Slider 24 px hoch (waren 18 px), alle Knöpfe min-height 32 px (Modulation/Layer/Abstand waren 26 px), box-sizing border-box, Kacheln umbrechbar.
+     Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. Tabelle, Formeln, Zahlen und Texte unverändert.
+     Fachhinweise 2026-11-28: tatsächliche Code-Rate zählt bei C > 1 Codeblöcken zusätzlich je 24 bit Codeblock-CRC (TS 38.212 §5.2.2) und nennt sie im Text.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Lineal-Canvas ohne Mindestbreite; unter 560 px eigenes Layout (Zeilentitel einzeilig über der jeweiligen Linie statt in der linken Spalte,
+     Lineal über die volle Breite, Canvas 216 px hoch); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Regler mit label for, Auswahlknöpfe mit aria-pressed; fmt() gibt Minus als U+2212 aus.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vom Bitbudget zur Transportblockgröße</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--text-accent:#185FA5;--text-danger:#A32D2D;--text-success:#3B6D11;--text-warning:#854F0B;
+--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.22);--border-accent:#85B7EB;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB;--bg-warning:#FAEEDA;--radius:8px;--font-sans:system-ui,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=dark]{--text-primary:#eceae4;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#85B7EB;--text-danger:#F09595;--text-success:#97C459;--text-warning:#EF9F27;
+--surface-0:#1f1e1d;--surface-1:#2a2927;--surface-2:#262624;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.26);--border-accent:#378ADD;
+--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F;--bg-warning:#633806}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);margin:0}
+main{max-width:760px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:20px;font-weight:500;margin:0 0 6px} p.hint{color:var(--text-secondary);font-size:14px;margin:0 0 18px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:5px 8px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:3px 0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary);margin-top:-7px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary)}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>Vom Bitbudget zur Transportblockgröße</h1>
+<p class="hint">Schieb die Code-Rate langsam und beobachte, wie das Budget (grauer Pfeil) gleitet, aber die Blockgröße nur in festen Stufen wechselt. Schalte auf 2 Layer und auf 256-QAM: Wann wechselt der Zweig von Tabelle zu Formel?</p>
+<h2 class="sr-only">Interaktive Kette vom Ressourcenbudget über die Quantisierung zur Transportblockgröße mit Lineal der zulässigen Blockgrößen</h2>
+<style>
+.a1-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0 0 14px}
+.a1-c label{font-size:13px;color:var(--text-secondary);display:flex;justify-content:space-between;gap:8px}
+.a1-c label b{font-weight:500;color:var(--text-primary)}
+.a1-c input[type=range]{width:100%}
+.a1-btns{display:flex;gap:6px;flex-wrap:wrap}
+.a1-btns button{font-size:13px;padding:4px 10px}
+.a1-btns button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.a1-chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:6px 0 12px}
+.a1-k{background:var(--surface-1);border-radius:var(--radius);padding:7px 9px;min-width:0;overflow-wrap:anywhere}
+.a1-k .t{font-size:12px;color:var(--text-secondary);line-height:1.3}
+.a1-k .v{font-size:17px;font-weight:500;color:var(--text-primary)}
+.a1-k .s{font-size:11.5px;color:var(--text-muted);line-height:1.3}
+.a1-k.hi{background:var(--bg-accent)} .a1-k.hi .v,.a1-k.hi .t{color:var(--text-accent)}
+.a1-out{font-size:14px;color:var(--text-secondary);line-height:1.6;margin-top:8px}
+.a1-out b{font-weight:500;color:var(--text-primary)}
+</style>
+<div class="a1-g">
+  <div class="a1-c"><label for="a1-rb">Ressourcenblöcke (RB) <b id="a1-rbv"></b></label><input id="a1-rb" type="range" min="1" max="40" step="1" value="2"></div>
+  <div class="a1-c"><label for="a1-sym">Symbole mit Daten im Slot <b id="a1-symv"></b></label><input id="a1-sym" type="range" min="2" max="14" step="1" value="12"></div>
+  <div class="a1-c"><label for="a1-dm">Abzug pro RB (DM-RS u. a.) <b id="a1-dmv"></b></label><input id="a1-dm" type="range" min="0" max="48" step="6" value="12"></div>
+  <div class="a1-c"><label for="a1-r">Code-Rate <b id="a1-rv"></b></label><input id="a1-r" type="range" min="0.10" max="0.93" step="0.01" value="0.44"></div>
+  <div class="a1-c"><label>Modulation</label><div class="a1-btns" id="a1-mod"><button data-q="2">QPSK</button><button data-q="4" class="on">16-QAM</button><button data-q="6">64-QAM</button><button data-q="8">256-QAM</button></div></div>
+  <div class="a1-c"><label>Layer</label><div class="a1-btns" id="a1-lay"><button data-l="1" class="on">1</button><button data-l="2">2</button><button data-l="3">3</button><button data-l="4">4</button></div></div>
+  <div class="a1-c"><label>Unterträgerabstand (Slotdauer)</label><div class="a1-btns" id="a1-mu"><button data-m="0">15 kHz</button><button data-m="1" class="on">30 kHz</button><button data-m="2">60 kHz</button><button data-m="3">120 kHz</button></div></div>
+</div>
+<div class="a1-chain">
+  <div class="a1-k"><div class="t">Daten-RE pro RB</div><div class="v" id="a1-k1"></div><div class="s" id="a1-k1s"></div></div>
+  <div class="a1-k"><div class="t">Daten-RE gesamt</div><div class="v" id="a1-k2"></div><div class="s">RE pro RB × RB</div></div>
+  <div class="a1-k"><div class="t">Informationsbudget</div><div class="v" id="a1-k3"></div><div class="s" id="a1-k3s"></div></div>
+  <div class="a1-k"><div class="t">Zweig</div><div class="v" id="a1-k4"></div><div class="s" id="a1-k4s"></div></div>
+  <div class="a1-k"><div class="t">Quantisiert</div><div class="v" id="a1-k5"></div><div class="s" id="a1-k5s"></div></div>
+  <div class="a1-k hi"><div class="t">Transportblockgröße</div><div class="v" id="a1-k6"></div><div class="s" id="a1-k6s"></div></div>
+</div>
+<div class="kurs-scroll" style="position:relative;width:100%"><canvas id="a1-cv" data-h="200" style="width:100%;height:200px;display:block"></canvas></div>
+<div class="a1-out" id="a1-out1"></div>
+<div class="a1-out" id="a1-out2"></div>
+<div class="a1-out" id="a1-err" style="color:var(--text-danger)"></div>
+<script>
+(function(){
+var T=[24,32,40,48,56,64,72,80,88,96,104,112,120,128,136,144,152,160,168,176,184,192,208,224,240,256,272,288,304,320,336,352,368,384,408,432,456,480,504,528,552,576,608,640,672,704,736,768,808,848,888,928,984,1032,1064,1128,1160,1192,1224,1256,1288,1320,1352,1416,1480,1544,1608,1672,1736,1800,1864,1928,2024,2088,2152,2216,2280,2408,2472,2536,2600,2664,2728,2792,2856,2976,3104,3240,3368,3496,3624,3752,3824];
+var st={q:4,l:1,mu:1};
+var $=function(i){return document.getElementById('a1-'+i)};
+function fmt(x,d){return Number(x).toLocaleString('de-DE',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).replace('-','−')}
+function grp(id,key,attr){var b=$(id).querySelectorAll('button');b.forEach(function(o){o.setAttribute('aria-pressed',o.classList.contains('on'))});b.forEach(function(e){e.addEventListener('click',function(){b.forEach(function(o){o.classList.remove('on');o.setAttribute('aria-pressed','false')});e.classList.add('on');e.setAttribute('aria-pressed','true');st[key]=+e.getAttribute(attr);sched()})})}
+grp('mod','q','data-q');grp('lay','l','data-l');grp('mu','mu','data-m');
+['rb','sym','dm','r'].forEach(function(i){$(i).addEventListener('input',sched)});
+var pend=false;function sched(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;draw()})}
+function calc(){
+ var rb=+$('rb').value,sym=+$('sym').value,dm=+$('dm').value,r=+$('r').value;
+ var rePr=Math.max(0,12*sym-dm),cap=rePr>156,reRb=Math.min(156,rePr),nre=reRb*rb;
+ var ni=nre*st.q*r*st.l,o={rb:rb,sym:sym,dm:dm,r:r,rePr:rePr,cap:cap,reRb:reRb,nre:nre,ni:ni};
+ if(ni<=0){o.ok=false;return o}o.ok=true;
+ if(ni<=3824){o.small=true;o.lg=Math.floor(Math.log2(ni));o.n=Math.max(3,o.lg-6);o.step=Math.pow(2,o.n);
+  o.np=Math.max(24,o.step*Math.floor(ni/o.step));o.tbs=T.find(function(t){return t>=o.np});o.grid=T.slice()}
+ else{o.small=false;o.lg=Math.floor(Math.log2(ni-24));o.n=o.lg-5;o.step=Math.pow(2,o.n);
+  o.np=Math.max(3840,o.step*Math.round((ni-24)/o.step));var C=1;
+  if(r<=0.25){C=Math.ceil((o.np+24)/3816)}else if(o.np>8424){C=Math.ceil((o.np+24)/8424)}
+  o.C=C;o.tbs=8*C*Math.ceil((o.np+24)/(8*C))-24;o.gstep=8*C}
+ o.crc=o.tbs>3824?24:16;return o}
+function draw(){
+ try{
+ var o=calc();
+ $('rbv').textContent=o.rb;$('symv').textContent=o.sym;$('dmv').textContent=o.dm+' RE';$('rv').textContent=fmt(o.r,2);
+ $('k1').textContent=fmt(o.reRb);$('k1s').textContent='12 × '+o.sym+' − '+o.dm+(o.cap?' → gedeckelt auf 156':'');
+ $('k2').textContent=fmt(o.nre);
+ $('k3').textContent=fmt(o.ni,1)+' bit';$('k3s').textContent='× '+st.q+' bit × '+fmt(o.r,2)+' × '+st.l+' Layer';
+ if(!o.ok){['k4','k5','k6'].forEach(function(k){$(k).textContent='–'});$('out1').textContent='Keine Daten-RE: weniger Abzug oder mehr Symbole wählen.';$('out2').textContent='';clear();return}
+ $('k4').textContent=o.small?'klein':'groß';$('k4s').textContent=o.small?'Budget ≤ 3824 bit: Tabelle':'Budget > 3824 bit: Formel';
+ $('k5').textContent=fmt(o.np)+' bit';$('k5s').textContent='Raster 2^'+o.n+' = '+fmt(o.step)+' bit';
+ $('k6').textContent=fmt(o.tbs)+' bit';$('k6s').textContent=o.small?'kleinster Tabellenwert ≥ quantisiert':'Vielfache von '+o.gstep+' minus 24';
+ var ts=1/Math.pow(2,st.mu),R=o.tbs/(ts*1e-3)/1e6,cams=R/8,dev=(o.tbs-o.ni)/o.ni*100,cb=o.C>1?24*o.C:0,reff=(o.tbs+o.crc+cb)/(o.nre*st.q*st.l);
+ $('out1').textContent='Blockgröße weicht vom Budget um '+(dev>=0?'+':'')+fmt(dev,1)+' % ab. Dazu kommt die Prüfsumme (CRC) mit '+o.crc+' bit'+(cb?', und weil der Block in '+o.C+' Codeblöcke geteilt wird, je Codeblock noch eine mit 24 bit (zusammen '+fmt(cb)+' bit)':'')+' – '+(cb?'Prüfsummen sind':'sie ist')+' keine Nutzinformation, '+(cb?'kosten':'kostet')+' aber Platz: tatsächliche Code-Rate ≈ '+fmt(reff,3)+' statt '+fmt(o.r,2)+'.';
+ $('out2').textContent='Bekommt das Gerät jeden Slot ('+fmt(ts,ts<1?3:0)+' ms): '+fmt(R,R<10?2:1)+' Mbit/s Obergrenze ≈ '+fmt(cams,1)+' Kameras à 8 Mbit/s – ohne Wiederholungen, Uplink-Zeitanteil und Protokollköpfe.';
+ ruler(o);$('err').textContent='';
+ }catch(e){$('err').textContent='Fehler im Widget: '+e.message}
+}
+var cv=$('cv');
+function setup(){var dpr=window.devicePixelRatio||1,w=cv.clientWidth||680,nar=w<560,h=nar?216:+cv.getAttribute('data-h');cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c:c,w:w,h:h,nar:nar}}
+function clear(){var s=setup();s.c.clearRect(0,0,s.w,s.h)}
+function col(v){return getComputedStyle(document.body).getPropertyValue(v).trim()||'#888'}
+function ruler(o){
+ var s=setup(),c=s.c,w=s.w,h=s.h,nar=s.nar;c.clearRect(0,0,w,h);
+ var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+ var tx=col('--text-primary'),t2=col('--text-secondary'),mu=col('--text-muted');
+ var pur=dark?'#AFA9EC':'#534AB7',tea=dark?'#5DCAA5':'#0F6E56',gr=dark?'#B4B2A9':'#888780';
+ var lo=Math.min(o.ni,o.np),hi=Math.max(o.ni,o.tbs),span=Math.max(hi-lo,o.small?3*o.step:3*o.gstep);
+ var a=lo-span*0.9,b=hi+span*0.9;if(a<0){b-=a;a=0}
+ var L=nar?8:Math.min(170,w*0.26),Rr=nar?w-12:w-20,X=function(v){return L+(v-a)/(b-a)*(Rr-L)};
+ var cl=function(x,m){return Math.min(Math.max(x,L+m),Rr-m)};
+ c.font='12px sans-serif';c.textBaseline='middle';
+ var y1=nar?78:66,y2=nar?158:140;
+ c.fillStyle=t2;c.textAlign='left';
+ if(nar){c.fillText('Quantisierungsraster (2^'+o.n+' bit)',L,14);}else{
+ c.fillText('Quantisierungs-',0,y1-8);c.fillText('raster (2^'+o.n+' bit)',0,y1+8);
+ c.fillText('Zulässige',0,y2-8);c.fillText('Blockgrößen',0,y2+8);}
+ c.strokeStyle=gr;c.lineWidth=1;c.beginPath();c.moveTo(L,y1);c.lineTo(Rr,y1);c.moveTo(L,y2);c.lineTo(Rr,y2);c.stroke();
+ var k0=Math.ceil(a/o.step),k1=Math.floor(b/o.step);
+ if(k1-k0<400){for(var k=k0;k<=k1;k++){var x=X(k*o.step);c.beginPath();c.moveTo(x,y1-5);c.lineTo(x,y1+5);c.stroke()}}
+ var al=[];if(o.small){al=o.grid.filter(function(t){return t>=a&&t<=b})}else{var g=o.gstep,j0=Math.ceil((a+24)/g),j1=Math.floor((b+24)/g);if(j1-j0<400){for(var j=j0;j<=j1;j++)al.push(j*g-24)}}
+ c.strokeStyle=tea;c.lineWidth=1.5;al.forEach(function(t){var x=X(t);c.beginPath();c.moveTo(x,y2-7);c.lineTo(x,y2+7);c.stroke()});
+ var xi=X(o.ni);c.fillStyle=gr;c.beginPath();c.moveTo(xi,y1-10);c.lineTo(xi-6,y1-20);c.lineTo(xi+6,y1-20);c.closePath();c.fill();
+ c.textAlign='center';c.fillStyle=t2;c.fillText('Budget '+fmt(o.ni,1)+' bit',cl(xi,60),y1-32);
+ var xn=X(o.np);c.strokeStyle=pur;c.lineWidth=3;c.beginPath();c.moveTo(xn,y1-9);c.lineTo(xn,y1+9);c.stroke();
+ c.setLineDash([4,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(xn,y1+10);c.lineTo(xn,y2-12);c.stroke();c.setLineDash([]);
+ var xt=X(o.tbs);c.strokeStyle=tea;c.lineWidth=4;c.beginPath();c.moveTo(xt,y2-12);c.lineTo(xt,y2+12);c.stroke();
+ if(Math.abs(xt-xn)>3){c.strokeStyle=tea;c.lineWidth=2;c.beginPath();c.moveTo(xn,y2-16);c.lineTo(xt,y2-16);c.stroke();c.beginPath();var d=xt>xn?1:-1;c.moveTo(xt,y2-16);c.lineTo(xt-6*d,y2-20);c.lineTo(xt-6*d,y2-12);c.closePath();c.fillStyle=tea;c.fill()}
+ c.font='12px sans-serif';
+ if(xn<Rr-150){c.textAlign='left';c.fillStyle=pur;c.fillText('quantisiert '+fmt(o.np)+' bit',xn+7,y1+24)}else{c.textAlign='right';c.fillStyle=pur;c.fillText('quantisiert '+fmt(o.np)+' bit',xn-7,y1+24)}
+ if(nar){var zt='Zulässige Blockgrößen',zw=c.measureText(zt).width;c.fillStyle=col('--surface-0');c.fillRect(L-2,y2-42,zw+4,16);c.fillStyle=t2;c.textAlign='left';c.fillText(zt,L,y2-34);}
+ c.textAlign='center';c.fillStyle=tea;c.font='500 13px sans-serif';c.fillText('Blockgröße '+fmt(o.tbs)+' bit',cl(xt,75),y2+26);
+ c.font='12px sans-serif';c.fillStyle=mu;c.textAlign='left';c.fillText(fmt(a)+' bit',L,h-10);c.textAlign='right';c.fillText(fmt(b)+' bit',Rr,h-10);
+ c.textAlign='center';c.fillText('Bits (linear)',(L+Rr)/2,h-10);
+}
+window.addEventListener('resize',sched);
+if(window.ResizeObserver){var kursFirst=true,kursRo=new ResizeObserver(function(){if(kursFirst){kursFirst=false;return}sched()});document.querySelectorAll('canvas').forEach(function(c){kursRo.observe(c)})}
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sched);
+draw();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP12 A1 – Bitbudget und Transportblock<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

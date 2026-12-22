@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Slider 24 px hoch mit 18-px-Griff, Knöpfe min. 32 px, box-sizing; Regler-Zeilen umbrechbar (Label/Wert ohne feste Mindestbreite unter 600 px);
+     zweispaltige Canvas-Raster und Kennzahl-Kacheln brechen auf dem Handy um; Canvas per ResizeObserver + rAF neu gezeichnet; Fußzeile. Modell, Zahlen und Texte unverändert.
+     Fachhinweise 2026-11-28: Bin-Meldung nur, wenn ε nahe einer ganzen Zahl liegt (|ε − round ε| ≤ 0,3), sonst „Energie auf zwei Nachbarträgern“; Halbsatz zur Synchronisation des Endgeräts am Downlink.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Regler Oszillatorfehler in Stufen etwa logarithmisch (0; 0,01 … 1 ppm fein, 1,2 … 10 ppm grob; 0,1 / 0,2 / 0,5 ppm genau), Startwert 0,2 ppm wie bisher; Konstellation: 6 Symbole nach Nummer eingefärbt (--sym1…--sym6, hell/dunkel) mit Leiste „Symbol 1 … 6“.
+     Fachprüfung Konzept 2026-11-28: Sollpunkt-Kreuze in Orange (--cross, hell/dunkel) statt Textfarbe, damit sie sich von den blauen Symbolen abheben (dunkel war Symbol 6 fast weiß wie die Kreuze);
+     Bewertung „Ganzzahliger Anteil ≈ 1“ → „ε liegt nahe bei 1“ (gilt auch für ε = 0,73, dessen ganzzahliger Anteil 0 ist).
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Regler mit Label verbunden, Umschaltknöpfe mit aria-pressed; Minuszeichen „−“ an der dB-Achse.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Im Takt bleiben (Frequenz): Versatz, Drehung und Übersprechen</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--text-accent:#185FA5;--surface-0:#f5f4ef;--surface-1:#faf9f5;--surface-2:#ffffff;--border:rgba(31,30,29,0.15);--border-strong:rgba(31,30,29,0.3);--border-accent:#378ADD;--bg-accent:#E6F1FB;--radius:8px;color-scheme:light dark}
+:root{--sym1:#8bb9ea;--sym2:#5f9ee3;--sym3:#378ADD;--sym4:#2770c0;--sym5:#185FA5;--sym6:#0b3d70;--cross:#c2560c}
+:root[data-theme=dark]{--sym1:#1f5594;--sym2:#2c6fbe;--sym3:#378ADD;--sym4:#6aa6e6;--sym5:#9cc4ef;--sym6:#d2e6fa;--cross:#f59a3c}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#85B7EB;--surface-0:#1f1e1d;--surface-1:#2a2927;--surface-2:#2f2e2b;--border:rgba(241,239,232,0.15);--border-strong:rgba(241,239,232,0.3);--border-accent:#378ADD;--bg-accent:#0C447C}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+main{max-width:720px;margin:0 auto;padding:1.5rem 1rem 2rem}
+h1{font-size:22px;font-weight:500;margin:0 0 .4rem}
+.hint{font-size:15px;line-height:1.6;color:var(--text-secondary);margin:0 0 1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:13px;padding:6px 12px;min-height:32px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:transparent;color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+*{box-sizing:border-box}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;cursor:pointer;accent-color:#378ADD}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#378ADD;margin-top:-7px;border:2px solid var(--surface-0)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#378ADD;border:2px solid var(--surface-0)}
+.row{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:13px;color:var(--text-secondary);flex-wrap:wrap}
+.row input[type=range]{flex:1 1 160px;min-width:0}
+.lab{min-width:170px}
+.val{min-width:190px;font-size:13px;color:var(--text-primary)}
+.cap{font-size:12px;color:var(--text-secondary);margin:2px 0 10px}
+.tg button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.met{background:var(--surface-1);border-radius:var(--radius);padding:8px 10px;min-width:0;overflow-wrap:anywhere}
+.met p{margin:0;font-size:12px;color:var(--text-secondary)}
+.met b{display:block;font-size:20px;font-weight:500;color:var(--text-primary)}
+@media (max-width:600px){.row .lab{min-width:0;flex:1 1 100%}.row .val{min-width:0;flex:1 1 120px}.two{grid-template-columns:1fr !important}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style>
+<style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<main>
+<h1>Im Takt bleiben (Frequenz): Versatz, Drehung und Übersprechen</h1>
+<p class="hint">Erhöhe den Oszillatorfehler langsam und beobachte die Drehung der Konstellation; schalte dann die Korrektur mit Piloten ein – was übrig bleibt, ist das Übersprechen zwischen den Trägern. Vergleiche 15 und 30 kHz beim gleichen Fehler in Hz. Im Betrieb gleicht das Endgerät seinen Oszillator am Downlink ab (Rest höchstens etwa 0,1 ppm, dazu der Doppler); die großen Werte zeigen, was ohne diesen Abgleich passieren würde.</p>
+<h2 class="sr-only">Frequenzfehler aus Oszillator und Doppler ergibt den normierten Versatz epsilon; Energie eines Trägers verteilt sich auf Nachbar-FFT-Indizes, die 16-QAM-Konstellation dreht sich und verschmiert durch Intercarrier-Interferenz.</h2>
+
+<div style="padding:0.5rem 0">
+<div class="row"><label class="lab" for="ppm">Oszillatorfehler Endgerät</label><input type="range" id="ppm" min="0" max="31" step="1" value="9"><span class="val" id="ppmO"></span></div>
+<div class="row"><label class="lab" for="v">Geschwindigkeit (Doppler)</label><input type="range" id="v" min="0" max="40" step="0.5" value="2"><span class="val" id="vO"></span></div>
+<div class="row tg"><span class="lab">Trägerabstand (Δf)</span><button id="f15">15 kHz</button><button id="f30" class="on">30 kHz</button></div>
+<div class="row tg"><span class="lab">Gemeinsame Drehung</span><button id="cOff" class="on">nicht korrigiert</button><button id="cOn">mit Piloten korrigiert</button></div>
+<div class="mets">
+<div class="met"><p>Frequenzfehler</p><b id="mF"></b></div>
+<div class="met"><p>normierter Versatz ε</p><b id="mE"></b></div>
+<div class="met"><p>Drehung pro Symbol</p><b id="mD"></b></div>
+<div class="met"><p>Fehler (EVM)</p><b id="mV"></b></div>
+</div>
+<p class="cap" id="verdict" style="font-size:13px;color:var(--text-primary)"></p>
+<div class="two" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px">
+<div><canvas id="bins" style="width:100%;height:230px"></canvas><p class="cap">Ein einzelner belegter Träger (Index 10) nach der FFT. Ohne Versatz liegt alles in Index 10, sonst leckt Energie in die Nachbarn.</p></div>
+<div><canvas id="con" style="width:100%;height:230px"></canvas><p class="cap">16-QAM nach der FFT, alle 64 Träger belegt, 6 Symbole, gefärbt nach Symbolnummer. Orange Kreuze: Sollpunkte.</p></div>
+</div>
+</div>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP07 A3 – Synchronisation in Zeit und Frequenz<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main>
+<script>
+// aria-pressed folgt der Klasse „on“ der Umschaltknöpfe
+document.querySelectorAll('.tg button').forEach(b=>{const s=()=>b.setAttribute('aria-pressed',b.classList.contains('on'));s();new MutationObserver(s).observe(b,{attributes:true,attributeFilter:['class']})});
+const N=64,NCP=5,NS=6,FC=3.5e9,LAM=3e8/FC,K0=10;
+let df=30,corr=false;
+const PPM=[0,0.01,0.02,0.03,0.05,0.07,0.1,0.12,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.6,0.7,0.8,0.9,1,1.2,1.5,2,2.5,3,4,5,6,7,8,10];
+const $=id=>document.getElementById(id);
+const fmt=(x,d)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim()||'#888'}
+function prep(c){const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);return [g,r.width,r.height]}
+let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+const lv=[-3,-1,1,3];const X=[];for(let s=0;s<NS;s++){const r=[];for(let k=0;k<N;k++)r.push([lv[Math.floor(rnd()*4)]/Math.sqrt(10),lv[Math.floor(rnd()*4)]/Math.sqrt(10)]);X.push(r)}
+const CS=[],SN=[];for(let i=0;i<N;i++){CS.push(Math.cos(2*Math.PI*i/N));SN.push(Math.sin(2*Math.PI*i/N))}
+function sim(eps){const Y=[];for(let s=0;s<NS;s++){const x=[];for(let n=0;n<N;n++){let re=0,im=0;for(let k=0;k<N;k++){const m=(k*n)%N;re+=X[s][k][0]*CS[m]-X[s][k][1]*SN[m];im+=X[s][k][0]*SN[m]+X[s][k][1]*CS[m]}x.push([re/N,im/N])}
+ const r=[];for(let n=0;n<N;n++){const ng=s*(N+NCP)+NCP+n,ph=2*Math.PI*eps*ng/N,c=Math.cos(ph),si=Math.sin(ph);r.push([x[n][0]*c-x[n][1]*si,x[n][0]*si+x[n][1]*c])}
+ const y=[];for(let k=0;k<N;k++){let re=0,im=0;for(let n=0;n<N;n++){const m=(k*n)%N;re+=r[n][0]*CS[m]+r[n][1]*SN[m];im+=r[n][1]*CS[m]-r[n][0]*SN[m]}y.push([re,im])}
+ if(corr){let a=0,b=0,p=0;for(let k=0;k<N;k++){a+=y[k][0]*X[s][k][0]+y[k][1]*X[s][k][1];b+=y[k][1]*X[s][k][0]-y[k][0]*X[s][k][1];p+=X[s][k][0]**2+X[s][k][1]**2}a/=p;b/=p;const q=a*a+b*b||1e-9;for(let k=0;k<N;k++){const u=y[k][0],v=y[k][1];y[k]=[(u*a+v*b)/q,(v*a-u*b)/q]}}
+ Y.push(y)}return Y}
+function dir(eps,m){const z=eps+K0-m;if(Math.abs(Math.sin(Math.PI*z/N))<1e-9)return Math.abs(Math.round(z))%N==0?1:0;return Math.abs(Math.sin(Math.PI*eps)/(N*Math.sin(Math.PI*z/N)))}
+function bins(eps){const [g,w,h]=prep($('bins'));const ts=css('--text-secondary'),bd=css('--border-strong');
+ g.clearRect(0,0,w,h);g.font='11px sans-serif';const L=40,B=34,T=8,R=6,m0=2,m1=18,pw=w-L-R,ph=h-T-B;
+ const X0=m=>L+(m-m0+0.5)/(m1-m0+1)*pw,Yd=db=>T+(-db)/60*ph;
+ g.strokeStyle=bd;g.beginPath();g.moveTo(L,T);g.lineTo(L,T+ph);g.lineTo(L+pw,T+ph);g.stroke();g.fillStyle=ts;
+ g.textAlign='right';for(let db=0;db>=-60;db-=20)g.fillText(String(db).replace('-','−'),L-4,Yd(db)+4);g.textAlign='center';
+ for(let m=m0;m<=m1;m+=2)g.fillText(m+'',X0(m),T+ph+13);g.fillText('FFT-Index (Unterträger)',L+pw/2,h-6);
+ g.save();g.translate(11,T+ph/2);g.rotate(-Math.PI/2);g.fillText('Betrag in dB',0,0);g.restore();g.textAlign='left';
+ const bw=pw/(m1-m0+1)*0.6;for(let m=m0;m<=m1;m++){const a=dir(eps,m),db=Math.max(-60,20*Math.log10(a+1e-12));g.fillStyle=m==K0?'#378ADD':'#D4537E';g.fillRect(X0(m)-bw/2,Yd(db),bw,T+ph-Yd(db))}}
+function con(Y){const [g,w,h]=prep($('con'));const ts=css('--text-secondary'),bd=css('--border-strong');
+ g.clearRect(0,0,w,h);const s=Math.min(w,h)/2-10,cx=w/2,cy=h/2,sc=s/1.45;
+ g.strokeStyle=bd;g.beginPath();g.moveTo(cx-s,cy);g.lineTo(cx+s,cy);g.moveTo(cx,cy-s);g.lineTo(cx,cy+s);g.stroke();
+ g.font='11px sans-serif';g.fillStyle=ts;g.fillText('I',cx+s-8,cy-4);g.fillText('Q',cx+4,cy-s+10);
+ Y.forEach((y,s)=>{g.fillStyle=css('--sym'+(s+1));for(const z of y){const px=cx+z[0]*sc,py=cy-z[1]*sc;if(Math.abs(z[0])<1.45&&Math.abs(z[1])<1.45)g.fillRect(px-1.5,py-1.5,3,3)}});
+ g.fillStyle=ts;g.fillText('Symbol 1',4,14);const lx=4+g.measureText('Symbol 1 ').width;for(let s=0;s<NS;s++){g.fillStyle=css('--sym'+(s+1));g.fillRect(lx+s*9,5,8,10)}g.fillStyle=ts;g.fillText('6',lx+NS*9+3,14);
+ g.strokeStyle=css('--cross');g.lineWidth=1.4;for(const a of lv)for(const b of lv){const px=cx+a/Math.sqrt(10)*sc,py=cy-b/Math.sqrt(10)*sc;g.beginPath();g.moveTo(px-4,py);g.lineTo(px+4,py);g.moveTo(px,py-4);g.lineTo(px,py+4);g.stroke()}}
+function update(){
+ const ppm=PPM[+$('ppm').value]||0,v=+$('v').value,fo=ppm*1e-6*FC,fd=v/LAM,fe=fo+fd,eps=fe/(df*1e3);
+ $('ppmO').textContent=fmt(ppm,2)+' ppm → '+fmt(fo,0)+' Hz bei 3,5 GHz';$('ppm').setAttribute('aria-valuetext',fmt(ppm,2)+' ppm');
+ $('vO').textContent=fmt(v,1)+' m/s → '+fmt(fd,0)+' Hz';
+ const Y=sim(eps);let e=0,p=0;for(let s=0;s<NS;s++)for(let k=0;k<N;k++){e+=(Y[s][k][0]-X[s][k][0])**2+(Y[s][k][1]-X[s][k][1])**2;p+=X[s][k][0]**2+X[s][k][1]**2}
+ const evm=Math.sqrt(e/p),rot=360*eps*(N+NCP)/N;
+ $('mF').textContent=fmt(fe,0)+' Hz';$('mE').textContent=fmt(eps,3);$('mD').textContent=fmt(rot%360,1)+'°';$('mV').textContent=evm>2?'> 200 %':fmt(evm*100,1)+' %';
+ const ei=Math.round(eps),fr=eps-Math.floor(eps);let vd;
+ if(ei>=1&&Math.abs(eps-ei)<=0.3+1e-9)vd='ε liegt nahe bei '+ei+': Die Symbole landen auf dem falschen Unterträger (Bin-Verschiebung) – ohne Korrektur ist alles falsch.';
+ else if(ei>=1)vd='ε liegt zwischen zwei ganzen Zahlen: Die Energie verteilt sich auf zwei benachbarte Träger – sehr starkes Übersprechen, ohne Korrektur ist alles falsch.';
+ else if(!corr&&rot>3)vd='Die Konstellation dreht sich von Symbol zu Symbol weiter (wie in KP4/KP5). Schalte die Korrektur mit Piloten ein und schau, was übrig bleibt.';
+ else if(evm<0.08)vd='Reicht für 64-QAM (EVM-Grenze 8 %).';else if(evm<0.125)vd='Reicht für 16-QAM (12,5 %), nicht für 64-QAM: Das Übersprechen zwischen den Trägern (ICI) bleibt auch nach der Drehkorrektur.';
+ else vd='Zu viel Übersprechen (ICI): Die Wolken verschmieren, auch nach der Drehkorrektur.';
+ $('verdict').textContent='Bewertung: '+vd+' Gerechnet ohne Rauschen und ohne Mehrweg.';
+ bins(eps);con(Y);
+}
+['ppm','v'].forEach(id=>$(id).addEventListener('input',update));
+$('f15').addEventListener('click',()=>{df=15;$('f15').className='on';$('f30').className='';update()});
+$('f30').addEventListener('click',()=>{df=30;$('f30').className='on';$('f15').className='';update()});
+$('cOff').addEventListener('click',()=>{corr=false;$('cOff').className='on';$('cOn').className='';update()});
+$('cOn').addEventListener('click',()=>{corr=true;$('cOn').className='on';$('cOff').className='';update()});
+(function(){let raf=0;const kick=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;update()})};if(window.ResizeObserver){const o=new ResizeObserver(kick);document.querySelectorAll('canvas').forEach(c=>o.observe(c))}else window.addEventListener('resize',kick)})();
+update();
+</script>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body>
+</html>

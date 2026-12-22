@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Zweispaltiges Raster bricht unter 300 px Spaltenbreite auf eine Spalte um (minmax(min(300px,100%),1fr)); Steuerzeilen umbrechbar; Slider 24 px hoch mit 18-px-Griff, Knöpfe min. 32 px.
+     Pegeltreppe (neun Spalten, 12-px-Schrift) liegt in einem horizontal scrollbaren Bereich mit Mindestbreite 680 px statt auf dem Handy unleserlich zu schrumpfen.
+     Canvas: ResizeObserver + rAF-Entprellung. Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. Modell, Zahlen und Texte unverändert.
+     Runde 2: Beschriftungen der Pegeltreppe (Stufenbeträge, „Reserve“, „Mindestpegel“) werden gemessen und kollisionsfrei gesetzt: neben dem Pfeil, sonst über/unter der Stufe, nie über den rechten Rand.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Schalter „Ausrichtung Roboter“ (zur Station / weggedreht): weggedreht zählt der Roboter-Gewinn mit umgekehrtem Vorzeichen (−G_r, Fangfläche geteilt statt mal G, wie im Widget Antennengewinn: 2× bzw. ≈ 0,45×); Aufgabensatz ergänzt.
+     Fachprüfung Konzept 2026-11-28: Bei „weggedreht“ steht unter den Kacheln die Modellannahme „Lehrmodell: weggedreht so viel schwächer, wie die Antenne zur Station stärker ist (−G statt +G)“.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Pegeltreppe ohne Mindestbreite, unter 680 px Canvasbreite (der alten Mindestbreite) eigenes Layout (Treppe quer: eine Zeile je Stufe mit Namen links, Pegel als waagrechte Achse, Reserve als eigene Zeile, Beschriftung weiter kollisionsfrei); kein Seitwärts-Scrollen mehr.
+     Korrektur 2026-11-29: Pfeilbeträge (z. B. bei Rauschzahl 12 dB, SNR 25 dB) kreuzen die gestrichelte Empfangspegel-Linie nicht mehr: zusätzliche Ausweichplätze neben/über/unter der Linie und links der Stufe.
+     Review 2026-11-29: Regler-Beschriftungen als „label for“; aria-pressed an Frequenz-, Positions- und Ausrichtungsknopf; Ausrichtungsknopf zeigt jetzt „weggedreht“, wenn weggedreht
+     (blieb vorher „zur Station“); negative Achsen- und SNR-Werte mit „−“.
+     Korrektur 2026-11-29 (2): Beschriftungsplatzierung wiegt Überlappung mit Text, mit der Empfangspegel-Linie und mit dem Rand schwerer als mit Balken/Pfeilen, Pfeilbeträge haben zuletzt weitere Plätze über der Stufe; „Mindestpegel“ überlappt bei Reserve ≈ 0 dB nicht mehr mit „Reserve“ oder einem Pfeilbetrag.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linkbudget als Pegeltreppe</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#8a897f;--surface-0:#f7f6f2;--surface-1:#efede6;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.24);--border-stronger:rgba(0,0,0,.4);--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#85b7eb;--text-success:#3b6d11;--text-warning:#854f0b;--text-danger:#a32d2d;--radius:8px;--p:var(--text-primary);--s:var(--text-secondary);--t:var(--text-secondary);--b:var(--border)}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#2c2c2a;--surface-2:#242423;--border:rgba(255,255,255,.13);--border-strong:rgba(255,255,255,.26);--border-stronger:rgba(255,255,255,.4);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#378add;--text-success:#97c459;--text-warning:#ef9f27;--text-danger:#f09595}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5}
+main{max-width:760px;margin:24px auto;padding:20px 24px;background:var(--surface-2);border:.5px solid var(--border);border-radius:12px}
+h1{font-size:20px;font-weight:500;margin:0 0 8px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 18px;padding:10px 12px;background:var(--surface-1);border-radius:var(--radius)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:4px 10px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{accent-color:#534AB7;cursor:pointer}
+b,strong{font-weight:500}
+svg .t{font:14px system-ui,sans-serif;fill:var(--text-primary)}
+svg .ts{font:12px system-ui,sans-serif;fill:var(--text-secondary)}
+svg .th{font:500 14px system-ui,sans-serif;fill:var(--text-primary)}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .c-purple{fill:#EEEDFE;stroke:#534AB7}
+svg .c-teal{fill:#9FE1CB;stroke:#0F6E56}
+[data-theme=dark] svg .c-purple{fill:#3C3489;stroke:#AFA9EC}[data-theme=dark] svg .c-teal{fill:#085041;stroke:#5DCAA5}
+
+/* v2: robuste Bedienung und Layout (Erscheinungsbild wie Original) */
+main{min-width:0}
+main .row{flex-wrap:wrap}
+main .row label{flex:0 0 auto}
+main .row input[type=range]{flex:1 1 140px;min-width:0;width:auto}
+main .row span{flex:0 0 auto}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;min-height:24px;margin:0;padding:0;background:transparent;accent-color:#534AB7}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#534AB7;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#534AB7;border:0}
+input[type=range]:focus-visible{outline:2px solid var(--border-accent);outline-offset:2px}
+main button{min-height:32px;padding:6px 12px;white-space:nowrap}
+main .m{min-width:0;overflow-wrap:anywhere}
+.scrollx{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.scrollx>canvas,.scrollx>svg{display:block}
+.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 24px 24px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+@media (max-width:600px){main{margin:12px auto;padding:16px 14px}main .row label{flex:1 1 100%;min-width:0}main .two{grid-template-columns:1fr}.kurs-foot{padding:8px 14px 16px}}
+</style>
+<style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<main>
+<h1>Linkbudget als Pegeltreppe</h1>
+<p class="hint">Links der Kontoauszug (grün Gewinne, rot Verluste), rechts Rauschen + Rauschzahl + benötigtes SNR bis zum Mindestpegel. Stell den Roboter hinter die Ecke: Die Reserve schrumpft auf etwa 1 dB. Zieh dann die Bandbreite hoch: Sie wird negativ. Gib dem Roboter zum Schluss 3 dBi, einmal zur Station, einmal weggedreht.</p>
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:4px 24px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.row label{font-size:13px;color:var(--text-secondary);min-width:150px}
+.row input[type=range]{flex:1}
+.row span{font-size:13px;min-width:62px;text-align:right}
+.grp{font-size:13px;font-weight:500;margin:8px 0 4px;color:var(--text-primary)}
+.fb button{font-size:12px;padding:6px 8px}
+.grid .row label{min-width:120px}
+.grid .row input[type=range]{flex:1 1 60px}
+.fb button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0 4px}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:8px 12px}
+.m .l{font-size:12px;color:var(--text-secondary)}
+.m .v{font-size:20px;font-weight:500}
+.m .s{font-size:11px;color:var(--text-muted)}
+</style>
+<h2 class="sr-only">Linkbudget als Pegeltreppe in dBm für den Campus-Roboter: Sendeleistung, Gewinne und Verluste ergeben den Empfangspegel, der mit Rauschpegel plus benötigtem SNR verglichen wird.</h2>
+<div class="grid">
+<div>
+<div class="grp">Sender (Basisstation)</div>
+<div class="row"><label for="pt">Sendeleistung</label><input type="range" id="pt" min="0" max="46" step="1" value="24"><span id="ptO"></span></div>
+<div class="row"><label for="gt">Antennengewinn Basisstation</label><input type="range" id="gt" min="0" max="20" step="1" value="6"><span id="gtO"></span></div>
+<div class="grp">Strecke</div>
+<div class="row fb"><label>Frequenz</label><button data-f="700" aria-pressed="false">700 MHz</button><button data-f="3500" class="on" aria-pressed="true">3,5 GHz</button><button data-f="28000" aria-pressed="false">28 GHz</button></div>
+<div class="row"><label for="d">Abstand</label><input type="range" id="d" min="50" max="1500" step="10" value="300"><span id="dO"></span></div>
+<div class="row"><label for="ls">Kabel und Körper</label><input type="range" id="ls" min="0" max="10" step="1" value="2"><span id="lsO"></span></div>
+<div class="row fb"><label>Roboter-Position</label><button id="ecke" aria-pressed="false">freie Sicht</button></div>
+</div>
+<div>
+<div class="grp">Empfänger (Roboter)</div>
+<div class="row"><label for="gr">Antennengewinn Roboter</label><input type="range" id="gr" min="0" max="10" step="1" value="0"><span id="grO"></span></div>
+<div class="row fb"><label>Ausrichtung Roboter</label><button id="dreh" aria-pressed="false">zur Station</button></div>
+<div class="row"><label for="b">Bandbreite</label><input type="range" id="b" min="5" max="400" step="5" value="40"><span id="bO"></span></div>
+<div class="row"><label for="nf">Rauschzahl Empfänger</label><input type="range" id="nf" min="0" max="12" step="1" value="7"><span id="nfO"></span></div>
+<div class="row"><label for="snr">Benötigtes SNR (Dienst)</label><input type="range" id="snr" min="-5" max="25" step="1" value="5"><span id="snrO"></span></div>
+</div>
+</div>
+<div class="scrollx"><canvas id="c" style="width:100%;height:330px;display:block"></canvas></div>
+<div class="met">
+<div class="m"><div class="l">Empfangspegel</div><div class="v" id="mP"></div><div class="s">absolut, in dBm (P_r)</div></div>
+<div class="m"><div class="l">Rauschpegel</div><div class="v" id="mN"></div><div class="s">absolut, in dBm (N)</div></div>
+<div class="m"><div class="l">Signal-Rausch-Abstand</div><div class="v" id="mS"></div><div class="s">Verhältnis, in dB (SNR)</div></div>
+<div class="m"><div class="l">Reserve</div><div class="v" id="mR"></div><div class="s">Verhältnis, in dB</div></div>
+</div>
+<p id="drehN" style="font-size:12px;color:var(--text-secondary);margin:4px 0 0" hidden></p>
+<script>
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+let F=3500,ecke=false,dreh=false;
+const $=id=>document.getElementById(id);
+const fmt=(v,n=1)=>(v<0?'−':'')+Math.abs(v).toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
+const sg=(v,n=1)=>(v>=0?'+':'')+fmt(v,n).replace(/^\+/,'');
+function setup(cv){const r=cv.getBoundingClientRect(),p=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*p));cv.height=Math.max(1,Math.round(r.height*p));const g=cv.getContext('2d');g.setTransform(p,0,0,p,0,0);g.font='12px sans-serif';return [g,r.width,r.height];}
+// Handy: unter 680 px Canvasbreite liegt die Treppe quer: eine Zeile je Stufe (Name links), Pegel als waagrechte Achse,
+// Reserve als eigene Zeile darunter. Gleiche Werte, Farben und kollisionsfreie Beschriftung wie die stehende Treppe.
+function drawN(g,W,H,steps,vals,pt,pr,pmin,res){
+ g.font='12px sans-serif';let LC=g.measureText('Pegel in dBm').width;steps.forEach(s=>s.lab.forEach(x=>{LC=Math.max(LC,g.measureText(x).width);}));LC=Math.ceil(LC)+10;
+ const x0=LC+6,x1=W-10,top=34,RH=34,yM=top+9*RH+9,yR=top+9*RH+24;
+ const ymax=Math.ceil((Math.max(...vals)+10)/20)*20,ymin=Math.floor((Math.min(...vals)-10)/20)*20;
+ const L=v=>x0+(v-ymin)/(ymax-ymin)*(x1-x0),YC=i=>top+i*RH+RH/2;
+ const tx=css('--text-secondary');g.strokeStyle=css('--border');g.fillStyle=tx;g.lineWidth=1;
+ let st=(ymax-ymin)>160?40:20;while((ymax-ymin)/st*34>x1-x0)st*=2;
+ g.textAlign='center';for(let v=ymin;v<=ymax;v+=st){g.beginPath();g.moveTo(L(v),top);g.lineTo(L(v),yR+4);g.stroke();const w=g.measureText(fmt(v,0)).width;g.fillText(fmt(v,0),Math.max(LC+w/2,Math.min(W-w/2-1,L(v))),top-8);}
+ g.textAlign='left';g.fillText('Pegel in dBm',4,top-8);
+ g.strokeStyle=css('--border-strong');g.setLineDash([3,3]);g.beginPath();g.moveTo(2,top+6*RH);g.lineTo(x1,top+6*RH);g.stroke();g.setLineDash([]);
+ const obs=[],dl=[];const R=(x,y,w,h,k=1)=>({x,y,w,h,k});const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+ const trect=(txt,x,y,al)=>{const w=g.measureText(txt).width;return R(al==='left'?x-3:al==='right'?x-w-3:x-w/2-3,y-10,w+6,13,100);};
+ function place(txt,col,cands){let best=null,bs=1e9;for(const c of cands){const r=trect(txt,c[0],c[1],c[2]);let n=0;
+   obs.forEach(o=>{if(hit(r,o))n+=o.k;});if(r.x<(r.y<top+9*RH-2?LC:0)||r.x+r.w>W||r.y<top-2||r.y+r.h>H)n+=100;if(n<bs){bs=n;best=[c,r];}if(n===0)break;}
+  obs.push(best[1]);dl.push([txt,col,best[0]]);}
+ let lvl=pt;const arrows=[];
+ steps.forEach((s,i)=>{const yc=YC(i),ya=yc-RH/2+6,yb=yc+RH/2-6;let from,to;
+  if(s.abs!==undefined){from=to=s.abs;g.fillStyle=s.c;g.fillRect(L(to)-2,ya,4,yb-ya);obs.push(R(L(to)-3,ya,6,yb-ya));}
+  else{const ya=yc-7,yb=yc+7;from=s.from!==undefined?s.from:lvl;to=from+s.dl;const col=s.noise?'#BA7517':(s.dl>=0?'#1D9E75':'#D85A30');
+   g.strokeStyle=col;g.fillStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(L(from),yc);g.lineTo(L(to),yc);g.stroke();
+   const dir=to>from?1:-1;if(Math.abs(L(to)-L(from))>8){g.beginPath();g.moveTo(L(to),yc);g.lineTo(L(to)-6*dir,yc-5);g.lineTo(L(to)-6*dir,yc+5);g.fill();}
+   g.fillRect(L(to)-1.5,ya,3,yb-ya);g.globalAlpha=.35;g.fillRect(L(from)-1,ya,2,yb-ya);g.globalAlpha=1;
+   const xa=Math.min(L(from),L(to)),xb=Math.max(L(from),L(to));
+   obs.push(R(L(to)-2.5,ya,5,yb-ya),R(L(from)-2,ya,4,yb-ya),R(xa,yc-1.5,xb-xa,3),R(L(to)-(to>from?7:0),yc-5,7,10));
+   arrows.push({lab:sg(s.dl)+' dB',xa,xb,yc});}
+  if(!s.noise&&i<6)lvl=to;
+  g.textAlign='left';g.fillStyle=css('--text-primary');g.fillText(s.lab[0],4,yc-3);g.fillStyle=tx;g.fillText(s.lab[1],4,yc+11);});
+ g.strokeStyle='#534AB7';g.setLineDash([5,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(L(pr),top+6*RH);g.lineTo(L(pr),yR);g.stroke();g.setLineDash([]);
+ obs.push(R(L(pr)-1.5,top+6*RH,3,yR-top-6*RH,100));
+ g.strokeStyle=css('--border-strong');g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();g.moveTo(L(pmin),YC(8)+7);g.lineTo(L(pmin),yR);g.stroke();g.setLineDash([]);
+ const rc=res>=0?'#1D9E75':'#E24B4A',ra=Math.min(L(pr),L(pmin)),rb=Math.max(L(pr),L(pmin));g.strokeStyle=rc;g.lineWidth=3;g.beginPath();g.moveTo(ra,yR);g.lineTo(rb,yR);g.stroke();
+ obs.push(R(ra,yR-2,rb-ra,4));
+ place(fmt(pt,0)+' dBm','P',[[L(pt)+7,YC(0)+4,'left'],[L(pt)-7,YC(0)+4,'right'],[L(pt),YC(0)-6,'center']]);
+ place(fmt(pr)+' dBm','P',[[L(pr)+7,YC(5)+4,'left'],[L(pr)-7,YC(5)+4,'right'],[L(pr),YC(5)-6,'center']]);
+ const y8=YC(8);
+ place('Mindestpegel','S',[[L(pmin)+5,yM,'left'],[L(pmin)-5,yM,'right'],[L(pmin)+7,y8+4,'left'],[L(pmin)-7,y8+4,'right'],[L(pmin),y8-6,'center'],[L(pmin),y8+15,'center'],[L(pmin)+7,y8-6,'left'],[L(pmin)-7,y8-6,'right']]);
+ place('Reserve '+sg(res)+' dB','RC',[[(ra+rb)/2,yR+16,'center'],[rb+6,yR+4,'left'],[ra-6,yR+4,'right'],[rb,yR+16,'right'],[ra,yR+16,'left']]);
+ // zuletzt: beiderseits der gestrichelten Empfangspegel-Linie (xp), falls sie alle Plätze am Pfeil kreuzt
+ const xp=L(pr);
+ arrows.forEach(a=>{const m=(a.xa+a.xb)/2;place(a.lab,'P',[[m,a.yc-5,'center'],[a.xb+7,a.yc+4,'left'],[a.xa-7,a.yc+4,'right'],[m,a.yc-10,'center'],[m,a.yc+14,'center'],[a.xb+7,a.yc-5,'left'],[a.xa-7,a.yc-5,'right'],[a.xb+7,a.yc+14,'left'],[a.xa-7,a.yc+14,'right'],
+  [xp+8,a.yc+4,'left'],[xp-8,a.yc+4,'right'],[xp+8,a.yc-5,'left'],[xp-8,a.yc-5,'right'],[xp+8,a.yc+14,'left'],[xp-8,a.yc+14,'right']]);});
+ dl.forEach(([txt,col,c])=>{g.fillStyle=col==='RC'?rc:col==='S'?tx:css('--text-primary');g.textAlign=c[2];g.fillText(txt,c[0],c[1]);});g.textAlign='left';}
+function draw(){
+ const pt=+$('pt').value,gt=+$('gt').value,gr=+$('gr').value,d=+$('d').value/1000,ls=+$('ls').value,B=+$('b').value,nf=+$('nf').value,sr=+$('snr').value;
+ const lfs=32.45+20*Math.log10(F)+20*Math.log10(d),le=ecke?20:0;
+ // Weggedreht: Die Hauptrichtung zeigt von der Station weg, die Fangfläche ist um denselben Faktor kleiner statt größer (−G_r). Ein Rundstrahler (0 dBi) merkt nichts.
+ const gre=dreh?-gr:gr;$('dreh').textContent=dreh?'weggedreht ('+fmt(gre,0)+' dBi)':'zur Station';
+ $('drehN').hidden=!dreh;$('drehN').textContent='Lehrmodell: weggedreht so viel schwächer, wie die Antenne zur Station stärker ist (−G statt +G'+(gr>0?', hier −'+gr+' dBi statt +'+gr+' dBi':'; ein Rundstrahler mit 0 dBi merkt nichts')+'). Echte Antennen haben nach hinten eigene Werte.';
+ const pr=pt+gt-lfs-ls-le+gre,nth=-174+10*Math.log10(B*1e6),n=nth+nf,pmin=n+sr,res=pr-pmin;
+ $('ptO').textContent=fmt(pt,0)+' dBm';$('gtO').textContent=gt+' dBi';$('grO').textContent=gr+' dBi';$('dO').textContent=Math.round(d*1000)+' m';$('lsO').textContent=ls+' dB';$('bO').textContent=B+' MHz';$('nfO').textContent=nf+' dB';$('snrO').textContent=fmt(sr,0)+' dB';
+ $('mP').textContent=fmt(pr)+' dBm';$('mN').textContent=fmt(n)+' dBm';$('mS').textContent=fmt(pr-n)+' dB';
+ $('mR').textContent=sg(res)+' dB';$('mR').style.color=res>=0?'var(--text-success)':'var(--text-danger)';
+ const cv=$('c'),nar=cv.clientWidth>1&&cv.clientWidth<680;cv.style.height=nar?'386px':'330px';
+ const [g,W,H]=setup(cv);const l=58,r=8,t=14,bt=46;
+ const steps=[{lab:['Sende-','leistung'],abs:pt,c:'#534AB7'},{lab:['Gewinn','Basisstation'],dl:gt},{lab:['Freiraum-','dämpfung'],dl:-lfs},{lab:['Kabel, Körper',ecke?'+ Ecke':''],dl:-(ls+le)},{lab:dreh?['Roboter','weggedreht']:['Gewinn','Roboter'],dl:gre},{lab:['Empfangs-','pegel'],abs:pr,c:'#534AB7'},{lab:['thermisches','Rauschen'],abs:nth,c:'#888780'},{lab:['+ Rausch-','zahl'],dl:nf,from:nth,noise:true},{lab:['+ benötigtes','SNR'],dl:sr,from:n,noise:true}];
+ const vals=[pt,pt+gt,pt+gt-lfs,pt+gt-lfs-ls-le,pr,pr,nth,n,pmin];
+ if(nar){drawN(g,W,H,steps,vals,pt,pr,pmin,res);return;}
+ let ymax=Math.ceil((Math.max(...vals)+10)/20)*20,ymin=Math.floor((Math.min(...vals)-10)/20)*20;
+ const Y=v=>t+(ymax-v)/(ymax-ymin)*(H-t-bt);const cw=(W-l-r)/steps.length,X=i=>l+i*cw;
+ const tx=css('--text-secondary');g.strokeStyle=css('--border');g.fillStyle=tx;g.lineWidth=1;
+ const st=(ymax-ymin)>160?40:20;
+ for(let v=ymin;v<=ymax;v+=st){g.beginPath();g.moveTo(l,Y(v));g.lineTo(W-r,Y(v));g.stroke();g.textAlign='right';g.fillText(fmt(v,0),l-6,Y(v)+4);}
+ g.save();g.translate(12,(H-bt)/2+40);g.rotate(-Math.PI/2);g.textAlign='left';g.fillText('Pegel in dBm',0,0);g.restore();
+ g.strokeStyle=css('--border-strong');g.setLineDash([3,3]);g.beginPath();g.moveTo(X(6)-2,t);g.lineTo(X(6)-2,H-bt);g.stroke();g.setLineDash([]);
+ // Runde 2: Beschriftungen werden gesammelt und kollisionsfrei gesetzt (Rechtecke gegen Balken, Pfeile und schon gesetzte Texte)
+ const obs=[],dl=[];const R=(x,y,w,h,k=1)=>({x,y,w,h,k});const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+ const trect=(txt,x,y,al)=>{const w=g.measureText(txt).width;return R(al==='left'?x-3:al==='right'?x-w-3:x-w/2-3,y-10,w+6,13,100);};
+ function place(txt,col,cands){let best=null,bs=1e9;for(const c of cands){const r=trect(txt,c[0],c[1],c[2]);let n=0;
+   obs.forEach(o=>{if(hit(r,o))n+=o.k;});if(r.x<0||r.x+r.w>W||r.y<0||r.y+r.h>H-bt+2)n+=100;if(n<bs){bs=n;best=[c,r];}if(n===0)break;}
+  obs.push(best[1]);dl.push([txt,col,best[0]]);}
+ let lvl=pt;const arrows=[];
+ steps.forEach((s,i)=>{const x0=X(i)+8,x1=X(i+1)-8,xm=(x0+x1)/2;let from,to;
+  if(s.abs!==undefined){from=to=s.abs;g.fillStyle=s.c;g.fillRect(x0,Y(to)-2,x1-x0,4);obs.push(R(x0,Y(to)-3,x1-x0,6));}
+  else{from=s.from!==undefined?s.from:lvl;to=from+s.dl;const col=s.noise?'#BA7517':(s.dl>=0?'#1D9E75':'#D85A30');
+   g.strokeStyle=col;g.fillStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(xm,Y(from));g.lineTo(xm,Y(to));g.stroke();
+   const dir=to<from?1:-1;if(Math.abs(Y(to)-Y(from))>8){g.beginPath();g.moveTo(xm,Y(to));g.lineTo(xm-5,Y(to)-6*dir);g.lineTo(xm+5,Y(to)-6*dir);g.fill();}
+   g.fillRect(x0,Y(to)-1.5,x1-x0,3);g.globalAlpha=.35;g.fillRect(x0,Y(from)-1,x1-x0,2);g.globalAlpha=1;
+   const yt=Math.min(Y(from),Y(to)),yb=Math.max(Y(from),Y(to));
+   obs.push(R(x0,Y(to)-2.5,x1-x0,5),R(x0,Y(from)-2,x1-x0,4),R(xm-1.5,yt,3,yb-yt),R(xm-5,Y(to)-(to<from?7:0),10,7));
+   arrows.push({lab:sg(s.dl)+' dB',xm,yt,yb,i});}
+  if(!s.noise&&i<6)lvl=to;
+  g.fillStyle=css('--text-primary');g.textAlign='center';g.fillText(s.lab[0],xm,H-bt+16);g.fillStyle=tx;g.fillText(s.lab[1],xm,H-bt+30);});
+ g.strokeStyle='#534AB7';g.setLineDash([5,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(X(6),Y(pr));g.lineTo(X(9)-4,Y(pr));g.stroke();g.setLineDash([]);
+ obs.push(R(X(6),Y(pr)-1.5,X(9)-4-X(6),3,100));
+ const rc=res>=0?'#1D9E75':'#E24B4A',xr=X(9)-4;g.strokeStyle=rc;g.lineWidth=3;g.beginPath();g.moveTo(xr,Y(pr));g.lineTo(xr,Y(pmin));g.stroke();
+ const ry0=Math.min(Y(pr),Y(pmin)),ry1=Math.max(Y(pr),Y(pmin));obs.push(R(xr-2,ry0,4,ry1-ry0));
+ // feste Pegelbeschriftungen zuerst (Lage wie bisher)
+ const fix=[[fmt(pt,0)+' dBm',(X(0)+X(1))/2,Y(pt)-8],[fmt(pr)+' dBm',(X(5)+X(6))/2,Y(pr)-8]];
+ fix.forEach(f=>{obs.push(trect(f[0],f[1],f[2],'center'));dl.push([f[0],'P',[f[1],f[2],'center']]);});
+ // Reserve und Mindestpegel
+ const rm=(Y(pr)+Y(pmin))/2+4;
+ const xm8=(X(8)+X(9))/2;
+ place('Mindestpegel','S',[[xm8,Y(pmin)-8,'center'],[xr-8,Y(pmin)-8,'right'],[xm8,Y(pmin)-22,'center'],[xr-8,Y(pmin)+16,'right'],[xm8,Y(pmin)-36,'center'],[xr-8,Y(pmin)+30,'right'],[xm8,Y(pmin)-50,'center']]);
+ place('Reserve '+sg(res)+' dB','RC',[[xr-6,rm,'right'],[xr-6,ry0-6,'right'],[xr-6,ry1+14,'right'],[xr-6,ry0-20,'right'],[xr-6,ry1+28,'right'],[xr-6,ry0-34,'right']]);
+ // Änderungsbeträge an den Pfeilen: neben dem Pfeil, sonst über/unter der Stufe
+ arrows.forEach(a=>{const mid=(a.yt+a.yb)/2+4,c=[];if(a.yb-a.yt>=18){c.push([a.xm+7,mid,'left'],[a.xm-7,mid,'right']);}
+  c.push([a.xm,a.yt-6,'center'],[a.xm,a.yb+15,'center'],[a.xm+7,a.yt-6,'left'],[a.xm-7,a.yt-6,'right'],[a.xm-7,a.yb+15,'right'],[a.xm,a.yt-20,'center'],[a.xm,a.yb+29,'center'],[a.xm,a.yt-34,'center'],[a.xm,a.yb+43,'center']);
+  // zuletzt: über/unter der gestrichelten Empfangspegel-Linie (yp), falls sie alle Plätze am Pfeil kreuzt
+  // oder im Zwischenraum links der Stufe (xg)
+  const yp=Y(pr),xg=X(a.i)+5;c.push([a.xm+7,yp-6,'left'],[a.xm-7,yp-6,'right'],[a.xm+7,yp+15,'left'],[a.xm-7,yp+15,'right'],[a.xm,yp-6,'center'],[a.xm,yp+15,'center'],
+   [xg,a.yt+4,'right'],[xg,mid,'right'],[xg,a.yb+4,'right'],[xg,yp+15,'right'],[xg,yp-6,'right'],[a.xm,yp-20,'center'],[a.xm,yp+29,'center'],[a.xm,yp-34,'center'],[a.xm,yp-48,'center'],
+   [a.xm,a.yt-22,'center'],[a.xm,a.yt-36,'center'],[a.xm,a.yt-50,'center'],[a.xm,a.yt-64,'center']);
+  place(a.lab,'P',c);});
+ dl.forEach(([txt,col,c])=>{g.fillStyle=col==='RC'?rc:col==='S'?tx:css('--text-primary');g.textAlign=c[2];g.fillText(txt,c[0],c[1]);});g.textAlign='left';}
+['pt','gt','gr','d','ls','b','nf','snr'].forEach(id=>$(id).oninput=draw);
+document.querySelectorAll('.fb button[data-f]').forEach(b=>b.onclick=()=>{F=+b.dataset.f;document.querySelectorAll('.fb button[data-f]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});draw();});
+$('dreh').onclick=()=>{dreh=!dreh;$('dreh').textContent=dreh?'weggedreht':'zur Station';$('dreh').classList.toggle('on',dreh);$('dreh').setAttribute('aria-pressed',dreh);draw();};
+$('ecke').onclick=()=>{ecke=!ecke;$('ecke').textContent=ecke?'hinter der Ecke (+20 dB)':'freie Sicht';$('ecke').classList.toggle('on',ecke);$('ecke').setAttribute('aria-pressed',ecke);draw();};
+const kursRedraw=(()=>{let raf=0;return()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw();});};})();
+if(window.ResizeObserver){const ro=new ResizeObserver(kursRedraw);document.querySelectorAll('canvas').forEach(c=>ro.observe(c));}
+window.addEventListener('resize',kursRedraw);draw();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP03 A2 – Linkbudget und Rauschen<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body>
+</html>

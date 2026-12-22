@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Achsenbeschriftung der Mbit/s-Skala: Schrittweite wird zusätzlich an die Pixelbreite angepasst (mindestens 36 px je Tick), damit sich die Zahlen auf 320 px nicht überlagern; auf Desktop unverändert.
+     Canvas-Höhe aus data-h, ResizeObserver zusätzlich zum resize-Ereignis; Slider 24 px hoch (waren 18 px), box-sizing border-box, Kacheln umbrechbar.
+     Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. Formeln, Zahlen und Texte unverändert.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Start mit 12 statt 20 Kameras (Angebot startet grün, kippt bei 17 Kameras auf rot); Campusgrenze 100 MHz (3,7–3,8 GHz) als gestrichelte Marke im Angebotsbalken, Anteil über 100 MHz blass, Satz in der Bildunterschrift und in den Karten „Nötige Bandbreite“ und „Angebot“.
+     Fachprüfung Konzept 2026-11-28: Reicht das Angebot nur mit mehr als 100 MHz (nötige Bandbreite > 100 MHz), ist die Angebotskarte gelb: „reicht nur rechnerisch … braucht ≥ ⌈B_nötig/100⌉ Zellen oder Sektoren“.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Zeitschlitze zeigen „D“/„U“, wenn „DL“/„UL“ nicht mehr in den Schlitz passt (320 px: vorher „DLDL…“); Regler mit label for; Minuszeichen U+2212.
+     Korrektur 2026-11-29 (2): Balkenbeschriftung „… MHz · … · …“ weicht der Planrate- und der 100-MHz-Linie aus; passt sie auf keiner Seite, setzt die Linie an der Beschriftung aus.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kamera-Uplink dimensionieren</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--text-accent:#185FA5;--text-danger:#A32D2D;--text-success:#3B6D11;--text-warning:#854F0B;
+--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.22);--border-accent:#85B7EB;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB;--bg-warning:#FAEEDA;--radius:8px;--font-sans:system-ui,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=dark]{--text-primary:#eceae4;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#85B7EB;--text-danger:#F09595;--text-success:#97C459;--text-warning:#EF9F27;
+--surface-0:#1f1e1d;--surface-1:#2a2927;--surface-2:#262624;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.26);--border-accent:#378ADD;
+--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F;--bg-warning:#633806}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);margin:0}
+main{max-width:760px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:20px;font-weight:500;margin:0 0 6px} p.hint{color:var(--text-secondary);font-size:14px;margin:0 0 18px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:5px 8px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:3px 0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary);margin-top:-7px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary)}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>Kamera-Uplink dimensionieren</h1>
+<p class="hint">Erhöh die Zahl der Kameras, bis das Angebot rot wird. Verändere dann den Uplink-Zeitanteil und die Effizienz: Welcher Regler senkt die nötige Bandbreite am stärksten?</p>
+<h2 class="sr-only">Dimensionierung des Kamera-Uplinks: Kameralast mit Reserve gegen das Angebot aus Bandbreite, Effizienz und Uplink-Zeitanteil, mit TDD-Zeitstreifen und Balkenvergleich</h2>
+<style>
+.a4b-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin:0 0 12px}
+.a4b-c label{font-size:13px;color:var(--text-secondary);display:flex;justify-content:space-between;gap:8px}
+.a4b-c label b{font-weight:500;color:var(--text-primary)}
+.a4b-c input[type=range]{width:100%}
+.a4b-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}
+.a4b-k{background:var(--surface-1);border-radius:var(--radius);padding:7px 9px;min-width:0;overflow-wrap:anywhere}
+.a4b-k .t{font-size:12px;color:var(--text-secondary);line-height:1.3}
+.a4b-k .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.a4b-k .s{font-size:11.5px;color:var(--text-muted);line-height:1.3}
+.a4b-k.bad{background:var(--bg-danger)} .a4b-k.bad .v,.a4b-k.bad .t,.a4b-k.bad .s{color:var(--text-danger)}
+.a4b-k.good{background:var(--bg-success)} .a4b-k.good .v,.a4b-k.good .t,.a4b-k.good .s{color:var(--text-success)}
+.a4b-k.warn{background:var(--bg-warning)} .a4b-k.warn .v,.a4b-k.warn .t,.a4b-k.warn .s{color:var(--text-warning)}
+.a4b-cap{font-size:12px;color:var(--text-secondary);margin:2px 0 8px}
+</style>
+<div class="a4b-g">
+  <div class="a4b-c"><label for="a4b-n">Kameras im Uplink <b id="a4b-nv"></b></label><input id="a4b-n" type="range" min="1" max="60" step="1" value="12"></div>
+  <div class="a4b-c"><label for="a4b-r">Rate pro Kamera <b id="a4b-rv"></b></label><input id="a4b-r" type="range" min="1" max="20" step="1" value="6"></div>
+  <div class="a4b-c"><label for="a4b-res">Reserve auf die Nutzlast <b id="a4b-resv"></b></label><input id="a4b-res" type="range" min="0" max="100" step="5" value="30"></div>
+  <div class="a4b-c"><label for="a4b-e">Effektive Uplink-Effizienz <b id="a4b-ev"></b></label><input id="a4b-e" type="range" min="0.5" max="5" step="0.1" value="2.5"></div>
+  <div class="a4b-c"><label for="a4b-u">Uplink-Zeitanteil (TDD) <b id="a4b-uv"></b></label><input id="a4b-u" type="range" min="10" max="90" step="10" value="50"></div>
+  <div class="a4b-c"><label for="a4b-b">Verfügbare Bandbreite <b id="a4b-bv"></b></label><input id="a4b-b" type="range" min="20" max="400" step="10" value="100"></div>
+</div>
+<canvas id="a4b-cv" data-h="250" style="width:100%;height:250px;display:block"></canvas>
+<p class="a4b-cap">Oben: zehn Slots eines TDD-Musters, nur die grünen dürfen Uplink senden. Unten: Bedarf (Nutzlast + Reserve) gegen Angebot der verfügbaren Bandbreite, beides in Mbit/s. Die graue gestrichelte Marke zeigt das Angebot bei 100 MHz: Mehr hat das Campusband 3,7–3,8 GHz nicht. Reicht das nicht, helfen mehrere Zellen, mehr Uplink-Zeit, weniger Last oder mehr Effizienz.</p>
+<div class="a4b-m">
+  <div class="a4b-k"><div class="t">Nutzlast gleichzeitig</div><div class="v" id="a4b-m1"></div><div class="s" id="a4b-m1s"></div></div>
+  <div class="a4b-k"><div class="t">Planrate mit Reserve</div><div class="v" id="a4b-m2"></div><div class="s" id="a4b-m2s"></div></div>
+  <div class="a4b-k"><div class="t">Nötige Bandbreite</div><div class="v" id="a4b-m3"></div><div class="s" id="a4b-m3s"></div></div>
+  <div class="a4b-k" id="a4b-m4b"><div class="t">Angebot der verfügbaren Bandbreite</div><div class="v" id="a4b-m4"></div><div class="s" id="a4b-m4s"></div></div>
+</div>
+<div class="a4b-cap" id="a4b-err" style="color:var(--text-danger)"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById('a4b-'+i)};
+function fmt(x,d){return Number(x).toLocaleString('de-DE',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).replace('-','−')}
+function setup(cv){var dpr=window.devicePixelRatio||1,w=cv.clientWidth||600,h=+cv.getAttribute('data-h');cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c:c,w:w,h:h}}
+function col(v){return getComputedStyle(document.body).getPropertyValue(v).trim()||'#888'}
+var pend=false;function sched(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;draw()})}
+['n','r','res','e','u','b'].forEach(function(i){$(i).addEventListener('input',sched)});
+function draw(){try{
+ var n=+$('n').value,r=+$('r').value,res=+$('res').value/100,e=+$('e').value,u=+$('u').value/100,B=+$('b').value;
+ var Rn=n*r,Rp=Rn*(1+res),Bneed=Rp/(e*u),Rsup=B*e*u,ok=Rsup>=Rp;
+ $('nv').textContent=n;$('rv').textContent=r+' Mbit/s';$('resv').textContent=fmt(res*100)+' %';$('ev').textContent=fmt(e,1)+' bit/s/Hz';$('uv').textContent=fmt(u*100)+' %';$('bv').textContent=B+' MHz';
+ $('m1').textContent=fmt(Rn)+' Mbit/s';$('m1s').textContent=n+' × '+r+' Mbit/s';
+ $('m2').textContent=fmt(Rp,1)+' Mbit/s';$('m2s').textContent=fmt(Rn)+' × (1 + '+fmt(res,2)+')';
+ $('m3').textContent=fmt(Bneed,1)+' MHz';$('m3s').textContent=fmt(Rp,1)+' ÷ ('+fmt(e,1)+' · '+fmt(u,1)+')'+(Bneed>100?' · mehr als das Campusband (100 MHz)':'');
+ var only=ok&&Bneed>100;
+ $('m4').textContent=fmt(Rsup,1)+' Mbit/s';$('m4s').textContent=(only?'reicht nur rechnerisch – Auslastung ':(ok?'reicht – Auslastung ':'reicht nicht – Bedarf '))+fmt(Rp/Rsup*100,0)+' %'+(only?' · im Campus gibt es höchstens 100 MHz: braucht ≥ '+Math.ceil(Bneed/100-1e-9)+' Zellen oder Sektoren':(B>100?' · über 100 MHz gibt es im Campus nicht':''));$('m4b').className='a4b-k '+(only?'warn':(ok?'good':'bad'));
+ var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+ var A=setup($('cv')),c=A.c,w=A.w,h=A.h,tx=col('--text-primary'),t2=col('--text-secondary'),mu=col('--text-muted');
+ var tea=dark?'#5DCAA5':'#1D9E75',teaL=dark?'#085041':'#9FE1CB',gr=dark?'#444441':'#D3D1C7',pur=dark?'#AFA9EC':'#534AB7',purL=dark?'#3C3489':'#CECBF6',cor=dark?'#F0997B':'#D85A30';
+ c.clearRect(0,0,w,h);c.font='12px sans-serif';c.textBaseline='middle';
+ var L=110,Rr=w-12,nu=Math.round(u*10),sw=(Rr-L)/10;
+ c.fillStyle=t2;c.textAlign='left';c.fillText('Zeitachse',0,24);
+ var sl=sw<c.measureText('DL').width+8;for(var i=0;i<10;i++){var isU=i>=10-nu;c.fillStyle=isU?tea:gr;c.fillRect(L+i*sw+1,12,sw-2,24);c.fillStyle=isU?(dark?'#04342C':'#ffffff'):t2;c.textAlign='center';c.fillText(sl?(isU?'U':'D'):(isU?'UL':'DL'),L+i*sw+sw/2,24)}
+ var R100=100*e*u,mx=Math.max(Rp,Rsup,R100)*1.12,X=function(v){return L+v/mx*(Rr-L)},y1=74,y2=134,bh=34;
+ c.fillStyle=t2;c.textAlign='left';c.fillText('Bedarf',0,y1+bh/2);c.fillText('Angebot',0,y2+bh/2);
+ c.fillStyle=pur;c.fillRect(X(0),y1,X(Rn)-X(0),bh);c.fillStyle=purL;c.fillRect(X(Rn),y1,X(Rp)-X(Rn),bh);
+ c.fillStyle=dark?'#26215C':'#ffffff';c.textAlign='center';if(X(Rn)-X(0)>70)c.fillText('Nutzlast',(X(0)+X(Rn))/2,y1+bh/2);
+ c.fillStyle=dark?'#EEEDFE':'#3C3489';if(X(Rp)-X(Rn)>60)c.fillText('Reserve',(X(Rn)+X(Rp))/2,y1+bh/2);
+ c.fillStyle=ok?tea:cor;c.fillRect(X(0),y2,X(Math.min(Rsup,R100))-X(0),bh);if(Rsup>R100){c.globalAlpha=0.4;c.fillRect(X(R100),y2,X(Rsup)-X(R100),bh);c.globalAlpha=1}var blab=B+' MHz · '+fmt(e,1)+' · '+fmt(u,1),btw=c.measureText(blab).width,bg=null,obs=[X(Rp),X(R100)],ym=y2+bh/2;
+ if(Rsup>R100&&X(Rsup)-X(R100)>btw+12)bg={a:X(R100),b:X(Rsup),f:tx};else if(X(Rsup)-X(0)>90)bg={a:X(0),b:X(Rsup),f:dark?'#04342C':'#ffffff'};
+ var hit=function(cx,o){return Math.abs(o-cx)<btw/2+6};
+ if(bg){var c0=(bg.a+bg.b)/2,best=null;[c0].concat(obs.map(function(o){return o-btw/2-6}),obs.map(function(o){return o+btw/2+6})).forEach(function(cx){if(cx-btw/2<bg.a+4||cx+btw/2>bg.b-4)return;if(obs.some(function(o){return hit(cx,o)}))return;if(best===null||Math.abs(cx-c0)<Math.abs(best-c0))best=cx});
+  bg.cx=best===null?c0:best;c.fillStyle=bg.f;c.textAlign='center';c.fillText(blab,bg.cx,ym)}
+ var vline=function(x,ya,yb){c.beginPath();if(bg&&hit(bg.cx,x)){c.moveTo(x,ya);c.lineTo(x,ym-9);c.moveTo(x,ym+9);c.lineTo(x,yb)}else{c.moveTo(x,ya);c.lineTo(x,yb)}c.stroke()};
+ c.strokeStyle=t2;c.lineWidth=1.5;c.setLineDash([3,3]);vline(X(R100),y2-6,y2+bh+6);c.setLineDash([]);
+ c.fillStyle=t2;c.textAlign='center';c.fillText('Campusband 100 MHz',Math.max(L+60,Math.min(Rr-60,X(R100))),y2+bh+18);
+ c.strokeStyle=tx;c.lineWidth=2;c.setLineDash([5,4]);vline(X(Rp),y1-8,y2+bh+8);c.setLineDash([]);
+ c.fillStyle=tx;c.textAlign=X(Rp)>Rr-80?'right':'left';c.fillText('Planrate '+fmt(Rp,0),X(Rp)+(X(Rp)>Rr-80?-6:6),y1-10);
+ c.strokeStyle=mu;c.lineWidth=1;c.beginPath();c.moveTo(L,h-28);c.lineTo(Rr,h-28);c.stroke();
+ var step=mx>800?200:mx>400?100:mx>200?50:mx>80?20:10;var kursLad=[10,20,50,100,200,500,1000,2000],kursPx=(Rr-L)/mx;for(var kursI=kursLad.indexOf(step);kursI<kursLad.length-1&&step*kursPx<36;kursI++)step=kursLad[kursI+1];c.fillStyle=mu;c.textAlign='center';
+ for(var v=0;v<=mx;v+=step){var xx=X(v);c.beginPath();c.moveTo(xx,h-31);c.lineTo(xx,h-25);c.stroke();c.fillText(v,xx,h-15)}
+ c.textAlign='left';c.fillText('Mbit/s',0,h-15);
+ $('err').textContent='';
+}catch(ex){$('err').textContent='Fehler im Widget: '+ex.message}}
+window.addEventListener('resize',sched);
+if(window.ResizeObserver){var kursFirst=true,kursRo=new ResizeObserver(function(){if(kursFirst){kursFirst=false;return}sched()});document.querySelectorAll('canvas').forEach(function(c){kursRo.observe(c)})}
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sched);
+draw();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP12 A4 – Bandbreite und Uplink-Leistung<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

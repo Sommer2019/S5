@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-28: neu in v2, ohne Original im Kapitelordner; Stoff aus Sprechtext, Notizen und Kapitelskript KP01 A2 (Folie „Der Funktransceiver“) und A4.
+     Idee: die Kette als Übersicht, dazu ein Signal (12 Bits, QPSK) Stufe für Stufe verfolgen, mit Zeitbild und Frequenzbild bzw. I/Q-Ebene;
+     die drei Grenzen als kleine Labore: Takt (Frequenzfehler in ppm dreht den Zeiger), Linearität (Ansteuerung des PA, Abschneiden, Nachbarkanal, Wirkungsgrad),
+     Dynamikbereich (ADC-Bits und Pegelabstand Kamera/Roboter, 6,02·b + 1,76 dB wie in A4). Kette auf dem Handy senkrecht; Canvas mit DPR und ResizeObserver, Farben aus CSS-Variablen.
+     Fachprüfung 2026-11-28 eingearbeitet: Empfangsmischer auf die Frequenz der Gegenstelle, Takt nur für Wandler und Mischer, eigene Uhr je Gerät, Filter verstärkt nicht, DAC je für I und Q, abgeschnitten werden die seltenen Spitzen, Rundungsfehler bei jedem Messwert der Summe.
+     Fachprüfung 2 2026-11-28: Oszillator schwingt sichtbar schneller als der Takt, Sendefilter breiter als der Kanal, zwei Uhren = Roboter und Antennenstation, Empfangskette ab Stufe 6, LNA-Rauschen im Frequenzbild, Vereinfachungen gekennzeichnet (DAC, harte PA-Grenze, Präfix, Rauschbandbreite), OFDM statt „jedes Signal“, Effektivwert, Schwellen mit gerundeten Werten, eine Bewertungsstufe mehr in Labor 3.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Die Transceiver-Kette: vom Bit zur Welle und zurück</title>
+<style>
+:root{color-scheme:light dark;
+ --bg:#ffffff;--text:#1f1f1d;--text2:#5f5e5a;--muted:#888780;--line:#e3e0f5;--grid:#ecebf3;--panel:#f7f6fb;--tile:#efedf8;
+ --dig:#534AB7;--dig-bg:#EEEDFE;--dig-t:#3C3489;
+ --ana:#D85A30;--ana-bg:#FAECE7;--ana-t:#993C1D;--ana-s:#B5532E;
+ --clk-bg:#F1EFE8;--clk-s:#888780;--clk-t:#2C2C2A;
+ --mk-bg:#FAEEDA;--mk-s:#BA7517;--mk-t:#633806;
+ --ok:#3B6D11;--bad:#C0392B;--noise:#a3a19a;--sel:#534AB7;
+ --btn-bg:#f4f2fd;--btn-b:#b9b2ec;--btn-on:#534AB7;--btn-on-t:#ffffff}
+:root[data-theme=dark]{
+ --bg:#1f1f1e;--text:#ecebe6;--text2:#b4b2a9;--muted:#9c9a92;--line:#3a3946;--grid:#34333d;--panel:#272630;--tile:#302f3b;
+ --dig:#9C94EA;--dig-bg:#2e2b4d;--dig-t:#dcd8fb;
+ --ana:#E8804F;--ana-bg:#3d2820;--ana-t:#f5c8b1;--ana-s:#e3a283;
+ --clk-bg:#2f2e2b;--clk-s:#9c9a92;--clk-t:#ecebe6;
+ --mk-bg:#4a3713;--mk-s:#D69A35;--mk-t:#f6dca8;
+ --ok:#97c459;--bad:#f08a80;--noise:#77756f;--sel:#C9C4F5;
+ --btn-bg:#2b2a36;--btn-b:#4b4870;--btn-on:#7F77DD;--btn-on-t:#ffffff}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);max-width:960px;margin:0 auto;padding:16px;line-height:1.5}
+h1{font-size:20px;color:var(--dig);margin:4px 0 4px}
+h2{font-size:17px;color:var(--dig);margin:22px 0 4px}
+h3{font-size:16px;margin:0 0 4px;color:var(--dig)}
+p{margin:0 0 8px}
+p.hint{font-size:14px;color:var(--text2);margin:0 0 10px}
+a{color:var(--dig)}
+button{font:inherit;font-size:13px;min-height:32px;padding:6px 12px;border-radius:8px;border:1px solid var(--btn-b);background:var(--btn-bg);color:var(--text);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+/* --- Kette --- */
+.chain{display:grid;margin:10px 0 6px;row-gap:0;
+ grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,.8fr);
+ grid-template-areas:"bbT a1 dac a2 mixT a3 pa a4 ant" "lbl . c1 . c2 . . . ant" "lbl . clk clk clk . . . ant" "lbl . c3 . c4 . . . ant" "bbR a8 adc a7 mixR a6 lna a5 ant"}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:60px;padding:6px 4px;border-radius:10px;border:1.5px solid;line-height:1.25;min-width:0}
+.st b{font-size:15px;font-weight:600}
+.st span{font-size:12.5px;opacity:.85}
+.st.dig{background:var(--dig-bg);border-color:var(--dig);color:var(--dig-t)}
+.st.ana{background:var(--ana-bg);border-color:var(--ana);color:var(--ana-t)}
+.st.clk{background:var(--clk-bg);border-color:var(--clk-s);color:var(--clk-t);min-height:46px;flex-direction:row;gap:8px}
+.st[aria-pressed=true]{outline:3px solid var(--sel);outline-offset:1px}
+.bds{position:absolute;top:-8px;right:-3px;display:flex;gap:2px}
+.bd{width:18px;height:18px;border-radius:50%;background:var(--mk-bg);border:1.5px solid var(--mk-s);color:var(--mk-t);font-size:11px;font-weight:700;font-style:normal;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.arw{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px}
+.arw.r::before{content:"→"}.arw.l::before{content:"←"}
+.cn{justify-self:center;width:0;height:14px;border-left:1.5px dashed var(--clk-s)}
+.lbl{display:flex;flex-direction:column;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);padding:6px 0}
+.legend{font-size:13px;color:var(--muted);margin:4px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 0;border:1.5px solid}
+.legend .bd{width:16px;height:16px;font-size:11px;vertical-align:0;margin-right:2px}
+/* --- Karten, Stufen, Labore --- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.sthead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:4px}
+.stn{font-size:12.5px;color:var(--muted)}
+.nav{display:flex;gap:8px}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:6px}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
+figure{margin:0;min-width:0}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:2px}
+canvas{display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.h210{height:210px}.h180{height:180px}.h250{height:250px}.h270{height:270px}.h100{height:100px}
+#stP{font-size:15px;margin:2px 0 4px}
+.lab h3{display:flex;align-items:center;gap:8px}
+.num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--mk-bg);border:2px solid var(--mk-s);color:var(--mk-t);font-weight:700;font-size:13px}
+.lab p{font-size:14.5px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px 22px;margin:8px 0;font-size:14px}
+.ctl label{display:flex;flex-direction:column;gap:2px;min-width:0}
+.v{font-weight:600;color:var(--dig)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;padding:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--dig);border:0;margin-top:-6px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--dig);border:0}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.met{background:var(--tile);border-radius:8px;padding:7px 10px;min-width:0;overflow-wrap:anywhere}
+.met span{display:block;font-size:12.5px;color:var(--text2)}
+.met b{display:block;font-size:18px;font-weight:600}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+.verdict{font-size:15px;font-weight:600;margin:6px 0 2px}
+.calc{font-size:13.5px;color:var(--text2)}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.kurs-foot a{color:var(--dig)}
+@media (max-width:640px){
+ .chain{grid-template-columns:minmax(0,1fr);grid-template-areas:"bbT" "a1" "dac" "a2" "mixT" "a3" "pa" "a4" "ant" "a5" "lna" "a6" "mixR" "a7" "adc" "a8" "bbR" "clk"}
+ .cn,.lbl{display:none}
+ .arw{height:16px;font-size:14px}.arw.r::before,.arw.l::before{content:"↓"}
+ .st,.st.clk{flex-direction:row;justify-content:flex-start;gap:8px;min-height:38px;padding:4px 12px;text-align:left}
+ .st b{font-size:14px}
+ .st.clk{margin-top:12px}
+ .bds{position:static;margin-left:auto}
+ .two,.half{grid-template-columns:minmax(0,1fr)}
+ .card{padding:10px 10px}
+ #cvL1{height:430px}
+}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>Die Transceiver-Kette: vom Bit zur Welle und zurück</h1>
+<p class="hint">Der Transceiver (Transmitter und Receiver, also Sender und Empfänger) übersetzt zwischen den Zahlen des Rechners und der Welle in der Luft. Der Rechner denkt digital, in festen Stufen wie auf einer Treppe. Die Welle ist analog, stufenlos wie eine Rampe. DAC und ADC sind die Übersetzer an der Grenze.</p>
+
+<div class="chain" id="chain">
+ <button class="st dig" data-s="bbT" style="grid-area:bbT" aria-pressed="false"><b>Basisband</b><span>Bits rechnen</span></button>
+ <span class="arw r" style="grid-area:a1" aria-hidden="true"></span>
+ <button class="st ana" data-s="dac" style="grid-area:dac" aria-pressed="false"><b>DAC</b><span>macht analog</span><span class="bds"><i class="bd">1</i></span></button>
+ <span class="arw r" style="grid-area:a2" aria-hidden="true"></span>
+ <button class="st ana" data-s="mixT" style="grid-area:mixT" aria-pressed="false"><b>Mischer</b><span>hochschieben</span><span class="bds"><i class="bd">1</i></span></button>
+ <span class="arw r" style="grid-area:a3" aria-hidden="true"></span>
+ <button class="st ana" data-s="pa" style="grid-area:pa" aria-pressed="false"><b>PA + Filter</b><span>laut, sauber</span><span class="bds"><i class="bd">2</i></span></button>
+ <span class="arw r" style="grid-area:a4" aria-hidden="true"></span>
+ <button class="st ana" data-s="ant" style="grid-area:ant" aria-pressed="false"><b>Antenne</b><span>und Luft</span></button>
+ <span class="arw l" style="grid-area:a5" aria-hidden="true"></span>
+ <button class="st ana" data-s="lna" style="grid-area:lna" aria-pressed="false"><b>Filter + LNA</b><span>verstärkt</span><span class="bds"><i class="bd">3</i></span></button>
+ <span class="arw l" style="grid-area:a6" aria-hidden="true"></span>
+ <button class="st ana" data-s="mixR" style="grid-area:mixR" aria-pressed="false"><b>Mischer</b><span>runterholen</span><span class="bds"><i class="bd">1</i></span></button>
+ <span class="arw l" style="grid-area:a7" aria-hidden="true"></span>
+ <button class="st ana" data-s="adc" style="grid-area:adc" aria-pressed="false"><b>ADC</b><span>macht digital</span><span class="bds"><i class="bd">1</i><i class="bd">3</i></span></button>
+ <span class="arw l" style="grid-area:a8" aria-hidden="true"></span>
+ <button class="st dig" data-s="bbR" style="grid-area:bbR" aria-pressed="false"><b>Basisband</b><span>Bits zurück</span></button>
+ <span class="cn" style="grid-area:c1" aria-hidden="true"></span><span class="cn" style="grid-area:c2" aria-hidden="true"></span>
+ <span class="cn" style="grid-area:c3" aria-hidden="true"></span><span class="cn" style="grid-area:c4" aria-hidden="true"></span>
+ <button class="st clk" data-s="clk" style="grid-area:clk" aria-pressed="false"><b>Takt und Oszillator</b><span>für Wandler und Mischer</span><span class="bds"><i class="bd">1</i></span></button>
+ <div class="lbl" style="grid-area:lbl" aria-hidden="true"><span>Senden →</span><span>← Empfangen</span></div>
+</div>
+<p class="legend"><i style="background:var(--dig-bg);border-color:var(--dig)"></i>digital: Zahlen · <i style="background:var(--ana-bg);border-color:var(--ana)"></i>analog: Spannung und Welle · <span class="bd">1</span><span class="bd">2</span><span class="bd">3</span> wo die drei Grenzen der Kette wirken. Diese Kette steckt in jedem Endgerät und in jeder Antennenstation. Sie deckt zwei Ebenen ab: das Basisband (digital) und die HF, also Mischer, Verstärker, Filter und Antenne. Der Kanal, der Weg durch die Luft, liegt außerhalb des Geräts.</p>
+
+<h2>Ein Signal auf seinem Weg</h2>
+<p class="hint">Ein Roboter schickt zwölf Bits an die Antennenstation. So sieht das Signal hinter jeder Stufe aus: links über der Zeit, rechts im Frequenzbild (wie viel Leistung bei welcher Frequenz liegt) oder als Punkte in der I/Q-Ebene.</p>
+<section class="card" id="stage" aria-live="polite">
+ <div class="sthead"><div><span class="stn" id="stN"></span><h3 id="stT"></h3></div>
+  <div class="nav"><button id="prev" aria-label="vorige Stufe">← zurück</button><button id="next" aria-label="nächste Stufe">weiter →</button></div></div>
+ <p id="stP"></p>
+ <div class="two">
+  <figure><canvas id="cvT" class="h210" role="img" aria-label="Zeitbild des Signals an dieser Stufe"></canvas><figcaption id="capT"></figcaption></figure>
+  <figure><canvas id="cvR" class="h210" role="img" aria-label="Frequenzbild oder I/Q-Ebene an dieser Stufe"></canvas><figcaption id="capR"></figcaption></figure>
+ </div>
+</section>
+
+<h2>Die drei Grenzen der Kette</h2>
+
+<section class="card lab" id="lab1">
+ <h3><span class="num">1</span>Takt: zwei Uhren, die nicht ganz gleich laufen</h3>
+ <p>Wandler und Mischer brauchen eine sehr genaue Uhr, und Roboter und Antennenstation haben je eine eigene. Wirksam ist nur der Unterschied der beiden Uhren; hier liegt der Oszillator der Antennenstation um diesen Unterschied neben der Trägerfrequenz des Roboters. Dann holt der Mischer das Signal nicht ganz auf null herunter: Der Zeiger (I, Q) dreht sich von Symbol zu Symbol ein Stück weiter, der Fehler wächst mit der Zeit. Beispiel wie in KP07 A3: Träger 3,5 GHz, ein Symbol dauert ohne Präfix rund 33 µs. Der Roboter schickt achtmal dasselbe Symbol.</p>
+ <div class="ctl"><label>Unterschied der beiden Uhren: <span class="v" id="vPpm"></span><input id="ppm" type="range" min="0" max="0.9" step="0.05" value="0.5"></label></div>
+ <figure><canvas id="cvL1" class="h250" role="img" aria-label="I/Q-Ebene mit den empfangenen Punkten und Winkelfehler je Symbol"></canvas>
+  <figcaption>Links: die acht empfangenen Punkte in der I/Q-Ebene, Ring = gesendetes Symbol. Rechts: Winkelfehler je Symbol; über 45° landet der Punkt im falschen Viertel und wird als anderes Bitpaar gelesen.</figcaption></figure>
+ <div class="mets">
+  <div class="met"><span>Frequenzfehler bei 3,5 GHz</span><b id="k1a"></b></div>
+  <div class="met"><span>Drehung pro Symbol</span><b id="k1b"></b></div>
+  <div class="met"><span>nach 8 Symbolen</span><b id="k1c"></b></div>
+  <div class="met"><span>erstes falsch gelesenes Symbol</span><b id="k1d"></b></div>
+ </div>
+ <p class="verdict" id="r1"></p>
+ <p class="calc" id="c1"></p>
+</section>
+
+<section class="card lab" id="lab2">
+ <h3><span class="num">2</span>Linearität: wie stark darf man den PA ansteuern?</h3>
+ <p>Der PA (Leistungsverstärker) soll das Signal nur lauter machen, ohne seine Form zu ändern. Ein OFDM-Signal wie bei LTE und 5G, viele Träger gleichzeitig, schwankt aber stark in der Lautstärke: Meist ist es mittel laut, selten gibt es hohe Spitzen. Über seine Grenze kommt der PA nicht hinaus, er schneidet die Spitzen ab wie ein übersteuertes Megafon, das kratzig klingt (vereinfacht als harte Grenze; echte Verstärker werden schon vorher allmählich flacher). Das nennt man nicht linear. Das Signal verformt sich, und neben dem eigenen Kanal entstehen Störungen auf den Nachbarfrequenzen. Mehr dazu in KP07 A4 (PAPR).</p>
+ <div class="ctl"><label>Ansteuerung des PA (mittlere Leistung gegenüber seiner Grenze): <span class="v" id="vDrv"></span><input id="drv" type="range" min="-12" max="0" step="0.5" value="-6"></label></div>
+ <div class="half">
+  <figure><canvas id="cvL2a" class="h180" role="img" aria-label="Lautstärke des Signals über der Zeit mit der Grenze des PA"></canvas><figcaption>Lautstärke (Hüllkurve) des Signals über der Zeit. Gestrichelt: Effektivwert (aus der mittleren Leistung). Rot: was über der Grenze des PA liegt und abgeschnitten wird.</figcaption></figure>
+  <figure><canvas id="cvL2b" class="h180" role="img" aria-label="Spektrum nach dem PA mit eigenem Kanal und Nachbarkanälen"></canvas><figcaption>Spektrum hinter dem PA, Pegel in dB gegenüber dem eigenen Kanal (schematisch: 32 Träger, Mittel über 40 Symbole).</figcaption></figure>
+ </div>
+ <div class="mets">
+  <div class="met"><span>Zeit über der Grenze</span><b id="k2a"></b></div>
+  <div class="met"><span>Störung im Nachbarkanal</span><b id="k2b"></b></div>
+  <div class="met"><span>Wirkungsgrad des PA (Lehrmodell)</span><b id="k2c"></b></div>
+ </div>
+ <p class="verdict" id="r2"></p>
+ <p class="calc">Zielkonflikt: weniger Ansteuerung heißt mehr Reserve bis zur Grenze, das Signal bleibt sauber, aber der PA arbeitet ineffizient und macht aus viel Akku-Energie Wärme. Wirkungsgrad nach dem Lehrmodell aus KP07 A4: etwa 50 % · 10^(−Reserve/20).</p>
+</section>
+
+<section class="card lab" id="lab3">
+ <h3><span class="num">3</span>Dynamikbereich: laute Kamera, leiser Roboter</h3>
+ <p>Der Dynamikbereich ist der Abstand zwischen dem lautesten und dem leisesten Signal, das der Empfänger gleichzeitig verarbeiten kann. Die Kamera direkt neben der Antenne kommt sehr laut an, der Roboter am Campusrand sehr leise. Der ADC misst beide als Summe und stellt seinen Messbereich auf die laute Kamera ein, mit 6 dB Reserve oben. Jeder Messwert wird auf eine von 2ᵇ Stufen gerundet (b = Zahl der Bits); dieser Rundungsfehler wirkt wie Rauschen. Jedes Bit mehr halbiert die Stufe, das Rauschen sinkt um etwa 6 dB. Der Roboter braucht etwa 10 dB Abstand zum Rauschen, damit er sicher erkannt wird.</p>
+ <div class="ctl">
+  <label>Auflösung des ADC: <span class="v" id="vB"></span><input id="bits" type="range" min="4" max="16" step="1" value="12"></label>
+  <label>Pegelabstand Kamera zu Roboter: <span class="v" id="vGap"></span><input id="gap" type="range" min="0" max="80" step="2" value="60"></label>
+ </div>
+ <figure><canvas id="cvL3a" class="h270" role="img" aria-label="Gemessene Summe aus Kamera und Roboter und vergrößert der Rest nach Abzug der Kamera"></canvas>
+  <figcaption id="cap3"></figcaption></figure>
+ <figure style="margin-top:8px"><canvas id="cvL3b" class="h100" role="img" aria-label="Pegelleiter: Kamera, Roboter und Rundungsrauschen in dB unter Vollaussteuerung"></canvas>
+  <figcaption>Pegel in dB unter der Vollaussteuerung des ADC. Grau: Rundungsrauschen. Der Roboter braucht etwa 10 dB Abstand darüber.</figcaption></figure>
+ <div class="mets">
+  <div class="met"><span>Stufen des ADC</span><b id="k3a"></b></div>
+  <div class="met"><span>Rundungsrauschen unter Vollaussteuerung</span><b id="k3b"></b></div>
+  <div class="met"><span>Roboter über dem Rauschen</span><b id="k3c"></b></div>
+  <div class="met"><span>nötig für diesen Abstand</span><b id="k3d"></b></div>
+ </div>
+ <p class="verdict" id="r3"></p>
+ <p class="calc" id="c3"></p>
+</section>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP01 A2 – Transceiver, Welle und Phase<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var FONT='"Segoe UI",system-ui,-apple-system,sans-serif';
+function fmt(x,d){return x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');}
+function cols(){var s=getComputedStyle(document.documentElement),o={};
+ ['bg','text','text2','muted','line','grid','dig','ana','clk-s','mk-s','ok','bad','noise'].forEach(function(n){o[n]=s.getPropertyValue('--'+n).trim()||'#888888';});return o;}
+function rgba(hex,a){var h=hex.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);if(isNaN(n))return hex;return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+
+// --- Canvas: Größe aus CSS-Breite × devicePixelRatio, Neuzeichnen per ResizeObserver (rAF-entprellt) ---
+var CANV=[];
+function reg(id,draw){var c=$(id),o={c:c,draw:draw,pend:false};
+ o.req=function(){if(o.pend)return;o.pend=true;requestAnimationFrame(function(){o.pend=false;paint(o);});};
+ if(window.ResizeObserver)new ResizeObserver(o.req).observe(c);else window.addEventListener('resize',o.req);
+ CANV.push(o);return o;}
+function paint(o){var c=o.c,r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;if(r.width<2||r.height<2)return;
+ var w=c.clientWidth||r.width,h=c.clientHeight||r.height,pw=Math.round(w*k),ph=Math.round(h*k);
+ if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}
+ var g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);g.lineJoin='round';g.lineCap='round';
+ o.draw(g,w,h,cols());}
+function redrawAll(){CANV.forEach(function(o){o.req();});}
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+if(mq){if(mq.addEventListener)mq.addEventListener('change',redrawAll);else if(mq.addListener)mq.addListener(redrawAll);}
+
+function txt(g,s,x,y,col,size,align,base,bold){g.font=(bold?'600 ':'')+(size||12)+'px '+FONT;g.fillStyle=col;g.textAlign=align||'left';g.textBaseline=base||'alphabetic';g.fillText(s,x,y);}
+function txtBg(g,s,x,y,col,size,align,bg,bold){g.font=(bold?'600 ':'')+(size||12)+'px '+FONT;var tw=g.measureText(s).width,xl=align==='right'?x-tw:align==='center'?x-tw/2:x;g.fillStyle=rgba(bg,0.85);g.fillRect(xl-3,y-size,tw+6,size+4);txt(g,s,x,y,col,size,align,null,bold);}
+function line(g,x1,y1,x2,y2,col,w,dash){g.strokeStyle=col;g.lineWidth=w||1;g.setLineDash(dash||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([]);}
+function curve(g,x0,x1,f,Y,col,w,dash,n){n=n||Math.max(60,Math.round(x1-x0));g.strokeStyle=col;g.lineWidth=w||2;g.setLineDash(dash||[]);g.beginPath();
+ for(var i=0;i<=n;i++){var x=x0+(x1-x0)*i/n,y=Y(f(i/n));if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();g.setLineDash([]);}
+function dot(g,x,y,r,fill,stroke){g.beginPath();g.arc(x,y,r,0,2*Math.PI);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke();}}
+
+// --- Zufall mit festem Startwert (Rauschen, Symbole) ---
+function rng(seed){var s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function gauss(r){var u=Math.max(1e-12,r()),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+// ================= Teil 1: Signal Stufe für Stufe =================
+var BITS='100111000110',NS=6,SI=[],SQ=[],P=3; // QPSK: erstes Bit → I, zweites → Q (0 → +1, 1 → −1); P Trägerschwingungen pro Symbol (schematisch)
+for(var k=0;k<NS;k++){SI.push(1-2*(+BITS[2*k]));SQ.push(1-2*(+BITS[2*k+1]));}
+function hold(a,t){return a[Math.min(NS-1,Math.max(0,Math.floor(t)))];}
+function smooth(a,t){var b=Math.round(t),d=t-b,h=0.3;if(b>0&&b<NS&&Math.abs(d)<h){var w=(1-Math.cos(Math.PI*(d+h)/(2*h)))/2;return a[b-1]+(a[b]-a[b-1])*w;}return hold(a,t);}
+function rf(t){return (smooth(SI,t)*Math.cos(2*Math.PI*P*t)-smooth(SQ,t)*Math.sin(2*Math.PI*P*t))/Math.SQRT2;}
+var NZ=1500,R1=rng(7),nRF=[],nI=[],nQ=[];
+for(var i=0;i<NZ;i++)nRF.push(gauss(R1));
+function lowpass(src,m){var o=[];for(var i=0;i<src.length;i++){var s=0,c=0;for(var j=-m;j<=m;j++){var q=i+j;if(q>=0&&q<src.length){s+=src[q];c++;}}o.push(s/c*Math.sqrt(m));}return o;}
+var tmpI=[],tmpQ=[];for(i=0;i<NZ;i++){tmpI.push(gauss(R1));tmpQ.push(gauss(R1));}
+nI=lowpass(tmpI,12);nQ=lowpass(tmpQ,12);
+function nz(a,t){var x=Math.max(0,Math.min(1,t/NS))*(a.length-1),i0=Math.floor(x),i1=Math.min(a.length-1,i0+1),f=x-i0;return a[i0]*(1-f)+a[i1]*f;}
+function rxAnt(t){return 0.07*rf(t)+0.09*Math.cos(2*Math.PI*2.15*t+0.7)+0.014*nz(nRF,t);}
+function rxLna(t){return 0.8*rf(t)+0.16*nz(nRF,t);}
+function rxI(t){return smooth(SI,t)+0.17*nz(nI,t);}
+function rxQ(t){return smooth(SQ,t)+0.17*nz(nQ,t);}
+// ADC: 4 Messpunkte pro Symbol, 3 Bit (8 Stufen) im Bereich ±2
+var ADC_D=0.5,ADC_T=[],ADC_I=[],ADC_Q=[];
+function quant3(v){var q=(Math.floor(v/ADC_D)+0.5)*ADC_D;return Math.max(-1.75,Math.min(1.75,q));}
+for(var m=0;m<4*NS;m++){var tm=(m+0.5)/4;ADC_T.push(tm);ADC_I.push(quant3(rxI(tm)));ADC_Q.push(quant3(rxQ(tm)));}
+var DEC_I=[],DEC_Q=[],RBITS='';
+for(k=0;k<NS;k++){var si=0,sq=0;for(m=4*k;m<4*k+4;m++){si+=ADC_I[m];sq+=ADC_Q[m];}DEC_I.push(si/4);DEC_Q.push(sq/4);RBITS+=(si<0?'1':'0')+(sq<0?'1':'0');}
+
+var ORDER=['bbT','dac','mixT','pa','ant','lna','mixR','adc','bbR'];
+var ST={
+ bbT:{t:'Basisband (Senden)',p:'Hier wird digital gerechnet: Aus Bits werden Symbole und daraus komplexe Samples, also je zwei Zahlen I und Q. Codierung und Modulation passieren hier. Hier bilden je zwei Bits ein Symbol (QPSK): Das erste Bit legt I fest, das zweite Q.',
+  cT:'Oben die zwölf Bits, darunter die Zahlen I und Q, eine pro Symbol.',cR:'I/Q-Ebene: Jedes Bitpaar ist ein Punkt, also ein Zeiger aus zwei Zahlen.',r:'iq'},
+ dac:{t:'DAC – Digital-Analog-Wandler',p:'Er macht aus den Zahlen eine noch langsame Spannung: Jede Zahl wird gehalten, bis die nächste kommt, das ergibt eine Treppe. Ein Filter glättet die Treppenstufen. Für I und Q gibt es je einen DAC; der Mischer setzt beide zu einer Welle zusammen (mehr in KP04). Ab hier ist das Signal analog.',
+  cT:'Grau gestrichelt: die Treppe aus dem DAC. Orange: nach dem Glättungsfilter. (Vereinfacht: eine Zahl pro Symbol; echt sind es viele Samples pro Symbol, mehr in KP04 A4.)',cR:'Frequenzbild (schematisch): Das Signal liegt noch im Basisband, um die Frequenz 0.',r:'fr'},
+ mixT:{t:'Mischer (hochschieben)',p:'Er schiebt das Signal hinauf auf die Trägerfrequenz f_c, zum Beispiel 3,5 GHz. Wie im Radio: Ein Lied wird auf einen Sender gelegt, das Lied selbst ändert sich nicht. Die Trägerfrequenz liefert der Oszillator. I und Q steuern dabei zwei um eine Viertelperiode versetzte Schwingungen, die Summe ist eine einzige reelle Welle.',
+  cT:'Eine schnelle Welle; ihre Lautstärke und Phase tragen I und Q. Noch klein, vor dem Verstärker. (Echte Träger schwingen viel schneller.)',cR:'Frequenzbild: Das Signal wandert von 0 hinauf zur Trägerfrequenz f_c.',r:'fr'},
+ pa:{t:'PA und Filter',p:'Der Leistungsverstärker (PA, Power Amplifier) macht das Signal laut genug für die Antenne, wie ein Megafon. Er soll dabei nichts verformen (Grenze 2). Das Filter lässt nur den gewünschten Frequenzbereich durch, wie ein Kaffeefilter. Es entfernt Störungen weit weg vom Kanal, etwa bei der doppelten Trägerfrequenz; was der PA direkt neben dem Kanal erzeugt, lässt es durch (Grenze 2).',
+  cT:'Dieselbe Form, nur viel größer.',cR:'Frequenzbild: gleiche Lage, viel mehr Leistung. Gestrichelt: der Durchlassbereich des Filters, breiter als der Kanal.',r:'fr',lab:2},
+ ant:{t:'Antenne und Luft',p:'Die Antenne macht aus der Spannung eine Welle in der Luft und beim Empfang aus der Welle wieder eine winzige Spannung. Auf dem Weg durch die Luft verliert das Signal fast seine ganze Leistung. An der Empfangsantenne kommt ein winziger Rest an, dazu Rauschen und die Signale anderer Sender. Senden und Empfangen teilen sich in einem Gerät meist eine Antenne; eine Weiche oder ein Umschalter trennt die beiden Richtungen. Ab hier folgen wir der Empfangskette der Antennenstation, nicht mehr der des Roboters.',
+  cT:'Gestrichelt: so wurde gesendet. Orange: was an der Empfangsantenne ankommt, winzig und verrauscht (in Wirklichkeit noch viel kleiner).',cR:'Frequenzbild: eigenes Signal schwach, daneben ein anderer Sender, darunter überall Rauschen.',r:'fr'},
+ lna:{t:'Filter und LNA',p:'Das Filter lässt nur das eigene Band durch, der rauscharme Verstärker (LNA, Low Noise Amplifier) macht es größer. Er sitzt ganz vorne direkt hinter der Antenne: Was der erste Verstärker an Rauschen hinzufügt, bekommt man später nie wieder heraus. Das Rauschen, das schon mit dem Signal ankam, wird mit verstärkt.',
+  cT:'Größer, aber das Rauschen ist mitgewachsen.',cR:'Frequenzbild: Der andere Sender ist weggefiltert, Signal und Rauschen im eigenen Band sind verstärkt.',r:'fr',lab:3},
+ mixR:{t:'Mischer (runterholen)',p:'Er holt das Signal von der Trägerfrequenz wieder herunter ins Basisband, getrennt in I und Q. Dafür erzeugt sein Oszillator genau die Trägerfrequenz, auf der die Gegenstelle gesendet hat. Weicht sie ein wenig ab, ist das Grenze 1.',
+  cT:'Orange: I und Q nach dem Mischer, mit Rauschen. Grau gestrichelt: was gesendet wurde.',cR:'Frequenzbild: wieder um die Frequenz 0, jetzt mit Rauschen.',r:'fr',lab:1},
+ adc:{t:'ADC – Analog-Digital-Wandler',p:'Er misst die Spannung in kurzen Abständen (Abtastung) und rundet jeden Messwert auf eine feste Stufe. Ab hier ist das Signal wieder digital. Wie oft und wie fein man messen muss, zeigt Abschnitt A4; hier sind es nur 8 Stufen, damit man sie sieht.',
+  cT:'Punkte: die Messwerte, auf die nächste Stufe (graue Linien) gerundet.',cR:'I/Q-Ebene: die gemessenen Punkte (I, Q) aus der Mitte jedes Symbols; sie liegen auf dem Stufenraster.',r:'iq',lab:3},
+ bbR:{t:'Basisband (Empfangen)',p:'Aus den gemessenen Samples rechnet es die Bits zurück: entzerren, demodulieren, decodieren. Hier reicht es, für jedes Symbol nachzusehen, in welchem Viertel der I/Q-Ebene der Punkt liegt. Welche Bits das sind, Video oder ein Stopp-Befehl, weiß der Transceiver nicht; das entscheiden die Ebenen darüber.',
+  cT:'Mittelwert der Messpunkte je Symbol und die Bits, die daraus folgen; darunter zum Vergleich die gesendeten Bits.',cR:'I/Q-Ebene: Jedes Viertel steht für ein Bitpaar. Alle Punkte liegen im richtigen Viertel.',r:'iq'},
+ clk:{t:'Takt und Oszillator',p:'Er gibt den Wandlern und Mischern den Rhythmus vor: den Takt für DAC und ADC (wann ein Wert ausgegeben oder gemessen wird) und die Trägerfrequenz für die beiden Mischer. PA, LNA, Filter und Antenne brauchen keinen Takt. Weil Roboter und Antennenstation je eine eigene Uhr haben, die nie ganz gleich laufen, ist der Takt Grenze 1.',
+  cT:'Oben: der Takt, jeder Strich ein Zeitpunkt, an dem ein Wert ausgegeben oder gemessen wird. Unten: die Schwingung des Oszillators, viel schneller als der Takt. (Schematisch: echt sind es 3,5 GHz gegen einige 10 MHz.)',cR:'Frequenzbild: Der Oszillator ist eine einzige reine Schwingung bei f_c.',r:'fr',lab:1}
+};
+var cur=0,clkSel=false;
+function stageId(){return clkSel?'clk':ORDER[cur];}
+
+// Zeitbild
+function drawT(g,w,h,C){var id=stageId(),x0=30,x1=w-10,X=function(t){return x0+(x1-x0)*t/NS;};
+ function sym(){for(var k=1;k<NS;k++)line(g,X(k),6,X(k),h-18,C.grid,1);}
+ function axisLabel(){txt(g,'Zeit →',x1,h-5,C.muted,11.5,'right');}
+ function rows(){var top=id==='bbT'||id==='bbR'?44:12,bot=id==='bbR'?h-40:h-22,hh=(bot-top)/2;return {y1:top+hh/2,y2:top+1.5*hh,A:hh/2*0.95};}
+ function rowAxes(R){line(g,x0,R.y1,x1,R.y1,C.line,1);line(g,x0,R.y2,x1,R.y2,C.line,1);txt(g,'I',8,R.y1+4,C.text2,13,'left',null,true);txt(g,'Q',8,R.y2+4,C.text2,13,'left',null,true);}
+ if(id==='bbT'||id==='bbR'){
+  sym();var R=rows(),bits=id==='bbT'?BITS:RBITS;rowAxes(R);
+  for(var k=0;k<NS;k++){var xc=X(k+0.5),okb=bits.substr(2*k,2)===BITS.substr(2*k,2);
+   txt(g,bits.substr(2*k,2),xc,24,id==='bbR'?(okb?C.ok:C.bad):C.dig,15,'center',null,true);
+   [[id==='bbT'?SI[k]:DEC_I[k],R.y1],[id==='bbT'?SQ[k]:DEC_Q[k],R.y2]].forEach(function(p){var y=p[1]-p[0]/1.7*R.A;line(g,xc,p[1],xc,y,C.dig,2.2);dot(g,xc,y,4.5,C.dig);
+    txt(g,(p[0]>0?'+':'')+fmt(p[0],id==='bbT'?0:1),xc+8,y+(p[0]>0?4:4),C.text2,11.5);});}
+  if(id==='bbR')txt(g,'gesendet: '+BITS.replace(/(..)/g,'$1 ').trim(),x0,h-22,C.muted,12);
+  axisLabel();return;}
+ if(id==='dac'||id==='mixR'||id==='adc'){
+  sym();var R2=rows();rowAxes(R2);var dv=id==='dac'?1.25:id==='mixR'?1.6:1.9,sc=function(yc){return function(v){return yc-v/dv*R2.A;};};
+  if(id==='dac'){
+   curve(g,x0,x1,function(u){return hold(SI,u*NS);},sc(R2.y1),C.muted,1.6,[5,4],800);curve(g,x0,x1,function(u){return hold(SQ,u*NS);},sc(R2.y2),C.muted,1.6,[5,4],800);
+   curve(g,x0,x1,function(u){return smooth(SI,u*NS);},sc(R2.y1),C.ana,2.4);curve(g,x0,x1,function(u){return smooth(SQ,u*NS);},sc(R2.y2),C.ana,2.4);}
+  else if(id==='mixR'){
+   curve(g,x0,x1,function(u){return smooth(SI,u*NS);},sc(R2.y1),C.muted,1.4,[5,4]);curve(g,x0,x1,function(u){return smooth(SQ,u*NS);},sc(R2.y2),C.muted,1.4,[5,4]);
+   curve(g,x0,x1,function(u){return rxI(u*NS);},sc(R2.y1),C.ana,2);curve(g,x0,x1,function(u){return rxQ(u*NS);},sc(R2.y2),C.ana,2);}
+  else{
+   [R2.y1,R2.y2].forEach(function(yc){for(var q=-1.75;q<=1.76;q+=ADC_D)line(g,x0,sc(yc)(q),x1,sc(yc)(q),C.grid,1);});
+   curve(g,x0,x1,function(u){return rxI(u*NS);},sc(R2.y1),rgba(C.ana,0.35),1.6);curve(g,x0,x1,function(u){return rxQ(u*NS);},sc(R2.y2),rgba(C.ana,0.35),1.6);
+   for(var m=0;m<ADC_T.length;m++){dot(g,X(ADC_T[m]),sc(R2.y1)(ADC_I[m]),3.6,C.ana);dot(g,X(ADC_T[m]),sc(R2.y2)(ADC_Q[m]),3.6,C.ana);}}
+  axisLabel();return;}
+ if(id==='clk'){
+  var yT=h*0.27,yO=h*0.66,A=h*0.17;txt(g,'Takt',x0,16,C.text2,12,'left',null,true);txt(g,'Oszillator (f_c)',x0,yO-A-8,C.text2,12,'left',null,true);
+  line(g,x0,yT+12,x1,yT+12,C.line,1);for(var j=0;j<4*NS;j++){var xx=X((j+0.5)/4);line(g,xx,yT+12,xx,yT-12,C['clk-s'],2);}
+  var PO=Math.max(6,Math.min(12,Math.floor((x1-x0)/(6.5*NS))));line(g,x0,yO,x1,yO,C.line,1);curve(g,x0,x1,function(u){return Math.cos(2*Math.PI*PO*u*NS);},function(v){return yO-v*A;},C.ana,1.6,null,2400);
+  axisLabel();return;}
+ // HF-Stufen: eine Welle
+ var yc=h/2-6,Am=(h/2-20),Y=function(v){return yc-v*Am;};line(g,x0,yc,x1,yc,C.line,1);
+ if(id==='mixT')curve(g,x0,x1,function(u){return 0.32*rf(u*NS);},Y,C.ana,2,null,1000);
+ else if(id==='pa')curve(g,x0,x1,function(u){return 0.95*rf(u*NS);},Y,C.ana,2.2,null,1000);
+ else if(id==='ant'){curve(g,x0,x1,function(u){return 0.95*rf(u*NS);},Y,rgba(C.muted,0.7),1.2,[4,4],1000);curve(g,x0,x1,function(u){return rxAnt(u*NS);},Y,C.ana,2,null,1200);}
+ else if(id==='lna')curve(g,x0,x1,function(u){return rxLna(u*NS);},Y,C.ana,1.8,null,1200);
+ axisLabel();}
+
+// Frequenzbild oder I/Q-Ebene
+function drawR(g,w,h,C){var id=stageId();if(ST[id].r==='iq')drawIQ(g,w,h,C,id);else drawFr(g,w,h,C,id);}
+function drawFr(g,w,h,C,id){
+ var x0=14,x1=w-10,yb=h-26,yt=20,f0=-0.3,f1=1.3,X=function(f){return x0+(x1-x0)*(f-f0)/(f1-f0);},Y=function(l){return yb-l*(yb-yt);};
+ var B=0.13,FC=1,FN=0.72;
+ function shape(f,c,b){var d=(f-c)/(b/2);return Math.exp(-Math.pow(Math.abs(d),5));}
+ function hump(c,hgt,floor,col,dash,fillA,b){b=b||B;var n=160;g.beginPath();for(var i=0;i<=n;i++){var f=c-1.2*b+2.4*b*i/n,l=floor+(hgt-floor)*shape(f,c,b);if(i)g.lineTo(X(f),Y(l));else g.moveTo(X(f),Y(l));}
+  if(fillA){g.lineTo(X(c+1.2*b),Y(floor));g.lineTo(X(c-1.2*b),Y(floor));g.closePath();g.fillStyle=rgba(col,fillA);g.fill();}
+  g.strokeStyle=col;g.lineWidth=2;g.setLineDash(dash||[]);g.stroke();g.setLineDash([]);}
+ function floorLine(l,a,b2){g.fillStyle=rgba(C.noise,0.35);g.fillRect(X(a),Y(l),X(b2)-X(a),Y(0)-Y(l));}
+ function filt(c,hw){hw=hw||0.85;var a=X(c-hw*B),b2=X(c+hw*B);g.strokeStyle=C['mk-s'];g.lineWidth=1.4;g.setLineDash([4,3]);g.beginPath();g.moveTo(a,Y(0));g.lineTo(a,Y(0.97));g.lineTo(b2,Y(0.97));g.lineTo(b2,Y(0));g.stroke();g.setLineDash([]);if(hw>1)txt(g,'Filter',a+4,Y(0.9),C['mk-s'],11.5);else txt(g,'Filter',b2+4,Y(0.9),C['mk-s'],11.5);}
+ function arrowH(fa,fb,l,col){var ya=Y(l),xa=X(fa),xb=X(fb),dir=xb>xa?1:-1;line(g,xa,ya,xb,ya,col,1.6);g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.moveTo(xb-dir*7,ya-4);g.lineTo(xb,ya);g.lineTo(xb-dir*7,ya+4);g.stroke();}
+ if(id==='ant'){floorLine(0.12,f0,f1);}
+ if(id==='lna'){floorLine(0.06,f0,f1);floorLine(0.32,FC-0.85*B,FC+0.85*B);}
+ if(id==='mixR'){floorLine(0.06,f0,f1);floorLine(0.32,-0.85*B,0.85*B);}
+ if(id==='dac')hump(0,0.6,0,C.ana,null,0.18);
+ if(id==='mixT'){hump(0,0.6,0,C.muted,[4,4]);hump(FC,0.45,0,C.ana,null,0.18);arrowH(0.12,FC-0.12,0.66,C.muted);}
+ if(id==='pa'){hump(FC,0.88,0,C.ana,null,0.18);filt(FC,2.2);}
+ if(id==='ant'){hump(FN,0.62,0.12,C.muted,null,0.12,0.11);hump(FC,0.3,0.12,C.ana,null,0.2);txt(g,'anderer Sender',X(FN),Y(0.66)-4,C.muted,11.5,'center');txt(g,'Rauschen',X(0.03),Y(0.12)-4,C.muted,11.5,'left');}
+ if(id==='lna'){hump(FN,0.16,0.06,C.muted,[3,3],0,0.11);hump(FC,0.8,0.32,C.ana,null,0.2);filt(FC);txt(g,'Rauschen',X(0.25),Y(0.06)-4,C.muted,11.5,'left');}
+ if(id==='mixR'){hump(FC,0.8,0.06,C.muted,[4,4]);hump(0,0.8,0.32,C.ana,null,0.2);arrowH(FC-0.12,0.12,0.9,C.muted);}
+ if(id==='clk'){line(g,X(FC),Y(0),X(FC),Y(0.85),C.ana,3);dot(g,X(FC),Y(0.85),3.5,C.ana);}
+ line(g,x0,Y(0),x1,Y(0),C.text2,1.2);line(g,X(0),Y(0)+4,X(0),Y(0)-4,C.text2,1.2);line(g,X(FC),Y(0)+4,X(FC),Y(0)-4,C.text2,1.2);
+ txt(g,'0',X(0),yb+15,C.text2,12,'center');txt(g,'f_c',X(FC),yb+15,C.text2,12,'center');txt(g,'f →',x1,yb+15,C.muted,11.5,'right');
+ txt(g,'Pegel',x0,13,C.muted,11.5);}
+function drawIQ(g,w,h,C,id){
+ var s=Math.min(w-20,h-16),cx=w/2,cy=h/2,R=s/2,U=R/1.9;function X(v){return cx+v*U;}function Y(v){return cy-v*U;}
+ var LAB={'00':[1,1],'10':[-1,1],'11':[-1,-1],'01':[1,-1]};
+ if(id==='bbR'){Object.keys(LAB).forEach(function(b){var p=LAB[b];g.fillStyle=rgba(C.dig,(p[0]>0)===(p[1]>0)?0.07:0.13);g.fillRect(p[0]>0?cx:cx-R,p[1]>0?cy-R:cy,R,R);});}
+ if(id==='adc'){for(var q=-1.75;q<=1.76;q+=ADC_D){line(g,X(q),Y(-1.9),X(q),Y(1.9),C.grid,1);line(g,X(-1.9),Y(q),X(1.9),Y(q),C.grid,1);}}
+ line(g,cx-R,cy,cx+R,cy,C.text2,1.1);line(g,cx,cy-R,cx,cy+R,C.text2,1.1);txt(g,'I',cx+R-2,cy-6,C.text2,12,'right',null,true);txt(g,'Q',cx+6,cy-R+12,C.text2,12,'left',null,true);
+ Object.keys(LAB).forEach(function(b){var p=LAB[b];
+  if(id==='bbT'){var used=false;for(var k=0;k<NS;k++)if(SI[k]===p[0]&&SQ[k]===p[1])used=true;dot(g,X(p[0]),Y(p[1]),6,used?C.dig:null,C.dig);}
+  else dot(g,X(p[0]),Y(p[1]),7,null,rgba(C.muted,0.9));
+  if(id!=='adc')txt(g,b,X(p[0]*1.6),Y(p[1]*1.6)+5,C.dig,13,'center',null,true);});
+ if(id==='adc'){for(var m=0;m<ADC_T.length;m++){if(m%4===1||m%4===2)dot(g,X(ADC_I[m]),Y(ADC_Q[m]),4,rgba(C.ana,0.8));}}
+ if(id==='bbR'){for(var k2=0;k2<NS;k2++)dot(g,X(DEC_I[k2]),Y(DEC_Q[k2]),4.5,C.ana);}}
+
+var oT=reg('cvT',drawT),oR=reg('cvR',drawR);
+function showStage(){var id=stageId(),s=ST[id];
+ $('stN').textContent=clkSel?'nicht im Signalweg, versorgt DAC, Mischer und ADC':'Stufe '+(cur+1)+' von '+ORDER.length;
+ $('stT').textContent=s.t;
+ var p=$('stP');p.textContent=s.p;
+ if(s.lab){p.appendChild(document.createTextNode(' '));var a=document.createElement('a');a.href='#lab'+s.lab;a.textContent='Zur Grenze '+s.lab+'.';p.appendChild(a);}
+ $('capT').textContent=s.cT;$('capR').textContent=s.cR;
+ $('cvR').setAttribute('aria-label',s.r==='iq'?'I/Q-Ebene an dieser Stufe':'Frequenzbild an dieser Stufe');
+ document.querySelectorAll('#chain .st').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-s')===id));});
+ $('prev').disabled=!clkSel&&cur===0;$('next').disabled=!clkSel&&cur===ORDER.length-1;
+ oT.req();oR.req();}
+document.querySelectorAll('#chain .st').forEach(function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-s');if(id==='clk'){clkSel=true;}else{clkSel=false;cur=ORDER.indexOf(id);}showStage();});});
+$('prev').addEventListener('click',function(){if(clkSel)clkSel=false;else if(cur>0)cur--;showStage();});
+$('next').addEventListener('click',function(){if(clkSel)clkSel=false;else if(cur<ORDER.length-1)cur++;showStage();});
+
+// ================= Labor 1: Takt =================
+var FC_HZ=3.5e9,TSYM=1/30e3,NSY=8;
+function lab1(){var ppm=+$('ppm').value,df=ppm*1e-6*FC_HZ,th=360*df*TSYM,first=0,i;
+ for(i=1;i<=NSY;i++){var a=((45+i*th)%360+360)%360;if(!(a>0&&a<90)){first=i;break;}}
+ $('vPpm').textContent=fmt(ppm,2)+' ppm (Millionstel)';
+ $('k1a').textContent=fmt(df,0)+' Hz';$('k1b').textContent=fmt(th,1)+'°';$('k1c').textContent=fmt(NSY*th,0)+'°';
+ var d=$('k1d');d.textContent=first?'Nr. '+first:'keins';d.className=first?'bad':'good';
+ var r=$('r1');
+ if(ppm===0){r.textContent='Beide Uhren laufen gleich: Alle acht Punkte liegen auf dem gesendeten Symbol.';r.className='verdict good';}
+ else if(!first){r.textContent='Der Zeiger dreht sich langsam weiter. Nach acht Symbolen ist er noch im richtigen Viertel, aber der Fehler wächst weiter.';r.className='verdict';}
+ else{r.textContent=(first<=4?'Schon ab':'Ab')+' Symbol '+first+' liegt der Punkt im falschen Viertel: Die Bits sind falsch, obwohl kein Rauschen im Spiel ist.';r.className='verdict bad';}
+ $('c1').textContent='Rechnung: '+fmt(ppm,2)+' · 10⁻⁶ · 3,5 GHz = '+fmt(df,0)+' Hz. Pro Symbol dreht sich der Zeiger um 360° · '+fmt(df,0)+' Hz · 33,3 µs ≈ '+fmt(th,1)+'°. Ausgleichen kann der Empfänger das mit bekannten Pilotsignalen (KP07 A3); auch die Messzeitpunkte des ADC verrutschen, wenn sein Takt abweicht.';
+ o1.req();}
+function drawL1(g,w,h,C){var ppm=+$('ppm').value,th=360*ppm*1e-6*FC_HZ*TSYM,wide=w>=520;
+ var sq=wide?Math.min(h,w*0.45):Math.min(w,h*0.55),R=sq/2-18,cx=wide?sq/2+4:w/2,cy=wide?h/2:sq/2;
+ // I/Q-Ebene
+ line(g,cx-R-6,cy,cx+R+6,cy,C.text2,1.1);line(g,cx,cy-R-6,cx,cy+R+6,C.text2,1.1);
+ txt(g,'I',cx+R+4,cy-6,C.text2,12,'right',null,true);txt(g,'Q',cx+6,cy-R+4,C.text2,12,'left',null,true);
+ var r0=R*0.86;g.strokeStyle=C.grid;g.lineWidth=1;g.beginPath();g.arc(cx,cy,r0,0,2*Math.PI);g.stroke();
+ [45,135,225,315].forEach(function(a){var x=cx+r0*Math.cos(a*Math.PI/180),y=cy-r0*Math.sin(a*Math.PI/180);dot(g,x,y,8,null,a===45?C.dig:rgba(C.muted,0.8));});
+ txt(g,'gesendet',cx+r0*0.707+12,cy-r0*0.707-8,C.dig,12,'left',null,true);
+ g.strokeStyle=rgba(C.muted,0.6);g.lineWidth=1.2;g.setLineDash([3,3]);g.beginPath();
+ g.arc(cx,cy,r0,-(45*Math.PI/180),-((45+NSY*th)*Math.PI/180),true);g.stroke();g.setLineDash([]);
+ for(var i=NSY;i>=1;i--){var a=45+i*th,am=((a%360)+360)%360,ok=am>0&&am<90,x=cx+r0*Math.cos(a*Math.PI/180),y=cy-r0*Math.sin(a*Math.PI/180);
+  dot(g,x,y,4.5,ok?C.dig:C.bad);
+  if(th>=8||i===NSY)txt(g,String(i),cx+(r0-15)*Math.cos(a*Math.PI/180),cy-(r0-15)*Math.sin(a*Math.PI/180)+4,ok?C.text2:C.bad,11.5,'center');}
+ // Winkelfehler je Symbol
+ var bx0=wide?sq+40:36,bx1=w-10,by0=wide?14:sq+16,by1=h-34,Y=function(d){return by1-(by1-by0)*d/360;};
+ line(g,bx0,by1,bx1,by1,C.text2,1.1);line(g,bx0,by0,bx0,by1,C.text2,1.1);
+ [0,90,180,270,360].forEach(function(d){line(g,bx0-3,Y(d),bx0,Y(d),C.text2,1);txt(g,d+'°',bx0-5,Y(d)+4,C.muted,11,'right');});
+ var bw=(bx1-bx0)/NSY;
+ for(var k=1;k<=NSY;k++){var dd=k*th,a2=((45+dd)%360+360)%360,ok2=a2>0&&a2<90,xb=bx0+(k-0.5)*bw;
+  g.fillStyle=ok2?rgba(C.dig,0.75):rgba(C.bad,0.8);g.fillRect(xb-bw*0.3,Y(dd),bw*0.6,by1-Y(dd));txt(g,String(k),xb,by1+14,C.text2,11.5,'center');}
+ line(g,bx0,Y(45),bx1,Y(45),C.bad,1.4,[5,4]);g.font='11.5px '+FONT;var lt='über 45°: falsches Viertel',lw=g.measureText(lt).width;
+ g.fillStyle=rgba(C.bg,0.85);g.fillRect(bx0+4,Y(45)-18,lw+8,15);txt(g,lt,bx0+8,Y(45)-6,C.bad,11.5,'left');
+ txt(g,'Symbol →',bx1,h-4,C.muted,11,'right');}
+var o1=reg('cvL1',drawL1);
+$('ppm').addEventListener('input',lab1);
+
+// ================= Labor 2: Linearität =================
+var N2=256,K2=32,NSYM2=40,X2=[],P2=0;
+(function(){var r=rng(11),s=0;for(var q=0;q<NSYM2;q++){var re=new Float64Array(N2),im=new Float64Array(N2);
+  for(var k=-K2/2;k<K2/2;k++){var b=(k+N2)%N2;re[b]=(r()<0.5?-1:1)/Math.SQRT2;im[b]=(r()<0.5?-1:1)/Math.SQRT2;}
+  fft(re,im,true);for(var n=0;n<N2;n++)s+=re[n]*re[n]+im[n]*im[n];X2.push([re,im]);}
+ P2=s/(NSYM2*N2);})();
+function fft(re,im,inv){var n=re.length,i,j,len,t;for(i=1,j=0;i<n;i++){var b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
+ for(len=2;len<=n;len<<=1){var a=2*Math.PI/len*(inv?1:-1),wr=Math.cos(a),wi=Math.sin(a);for(i=0;i<n;i+=len){var cr=1,ci=0;for(var k=0;k<len/2;k++){var p=i+k,q=p+len/2,vr=re[q]*cr-im[q]*ci,vi=re[q]*ci+im[q]*cr;re[q]=re[p]-vr;im[q]=im[p]-vi;re[p]+=vr;im[p]+=vi;t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t;}}}
+ if(inv)for(i=0;i<n;i++){re[i]/=n;im[i]/=n;}}
+var L2={};
+function lab2(){var drv=+$('drv').value,res=-drv,A=Math.sqrt(P2*Math.pow(10,res/10)),clip=0,spec=new Float64Array(N2);
+ X2.forEach(function(x){var re=Float64Array.from(x[0]),im=Float64Array.from(x[1]);
+  for(var n=0;n<N2;n++){var a=Math.hypot(re[n],im[n]);if(a>A){clip++;re[n]*=A/a;im[n]*=A/a;}}
+  fft(re,im,false);for(var k=0;k<N2;k++)spec[k]+=re[k]*re[k]+im[k]*im[k];});
+ var pin=0,padj=0;for(var k=-80;k<80;k++){var v=spec[(k+N2)%N2];if(k>=-16&&k<16)pin+=v;else if((k>=16&&k<48)||(k>=-48&&k<-16))padj+=v/2;}
+ var ref=pin/32,db=[];for(k=-80;k<80;k++)db.push(10*Math.log10(Math.max(spec[(k+N2)%N2]/ref,1e-12)));
+ var aclr=10*Math.log10(Math.max(padj/pin,1e-12)),frac=clip/(NSYM2*N2),eta=50*Math.pow(10,-res/20);
+ L2={A:A,db:db,aclr:aclr,frac:frac,eta:eta};
+ $('vDrv').textContent=(drv===0?'0 dB, Mittelwert an der Grenze':fmt(drv,1)+' dB, Reserve '+fmt(res,1)+' dB');
+ $('k2a').textContent=frac<0.0005?'unter 0,05 %':fmt(frac*100,frac<0.1?2:1)+' %';
+ var aR=Math.round(aclr),kb=$('k2b');kb.textContent=aR<-60?'unter −60 dB':fmt(aR,0)+' dB';kb.className=aR<=-45?'good':aR<=-30?'':'bad';
+ $('k2c').textContent='≈ '+fmt(eta,0)+' %';
+ var r=$('r2');
+ if(aR<=-45){r.textContent='Sauber: Fast keine Spitze erreicht die Grenze, neben dem Kanal bleibt es ruhig. Dafür nutzt der PA nur etwa '+fmt(eta,0)+' % der Energie.';r.className='verdict good';}
+ else if(aR<=-30){r.textContent='Die seltenen hohen Spitzen werden abgeschnitten, und neben dem eigenen Kanal steigt die Störung an. Der PA arbeitet effizienter (etwa '+fmt(eta,0)+' %).';r.className='verdict';}
+ else{r.textContent='Stark übersteuert: Viele Spitzen werden abgeschnitten, die Nachbarkanäle bekommen deutlich Störung ab. Effizient, aber für die Nachbarn nicht tragbar.';r.className='verdict bad';}
+ o2a.req();o2b.req();}
+function drawL2a(g,w,h,C){if(!L2.db)return;var x0=8,x1=w-8,yb=h-18,yt=10,lim=yb-(yb-yt)*0.62,sc=(yb-lim)/L2.A,n=3*N2,M=Math.max(1,Math.round(x1-x0));
+ var env=[];for(var i=0;i<n;i++){var x=X2[Math.floor(i/N2)];env.push(Math.hypot(x[0][i%N2],x[1][i%N2]));}
+ var pts=[];for(var p=0;p<=M;p++){var a0=Math.floor(p/M*(n-1)),a1=Math.max(a0+1,Math.floor((p+1)/M*(n-1))),mx=0;for(var j=a0;j<a1&&j<n;j++)mx=Math.max(mx,env[j]);pts.push(mx);}
+ function Y(v){return Math.max(yt-4,yb-v*sc);}
+ g.beginPath();g.moveTo(x0,yb);for(p=0;p<=M;p++)g.lineTo(x0+p,Y(Math.min(pts[p],L2.A)));g.lineTo(x1,yb);g.closePath();g.fillStyle=rgba(C.ana,0.3);g.fill();
+ g.strokeStyle=C.ana;g.lineWidth=1.2;g.beginPath();for(p=0;p<=M;p++){var yy=Y(Math.min(pts[p],L2.A));if(p)g.lineTo(x0+p,yy);else g.moveTo(x0,yy);}g.stroke();
+ g.fillStyle=rgba(C.bad,0.85);for(p=0;p<=M;p++)if(pts[p]>L2.A)g.fillRect(x0+p-0.5,Y(pts[p]),1.4,lim-Y(pts[p]));
+ line(g,x0,lim,x1,lim,C['mk-s'],1.6);txtBg(g,'Grenze des PA',x1-2,lim-5,C['mk-s'],11.5,'right',C.bg,true);
+ var ym=Y(Math.sqrt(P2));line(g,x0,ym,x1,ym,C.text2,1.2,[5,4]);
+ line(g,x0,yb,x1,yb,C.text2,1);txt(g,'Zeit →',x1,h-4,C.muted,11,'right');}
+function drawL2b(g,w,h,C){if(!L2.db)return;var x0=34,x1=w-8,yt=20,yb=h-20,nb=L2.db.length,X=function(i){return x0+(x1-x0)*i/nb;},Y=function(d){return yt+(yb-yt)*Math.min(1,Math.max(0,-d/60));};
+ g.fillStyle=rgba(C.dig,0.10);g.fillRect(X(64),yt,X(96)-X(64),yb-yt);
+ g.fillStyle=rgba(C.muted,0.10);g.fillRect(X(32),yt,X(64)-X(32),yb-yt);g.fillRect(X(96),yt,X(128)-X(96),yb-yt);
+ [0,-20,-40,-60].forEach(function(d){line(g,x0,Y(d),x1,Y(d),C.grid,1);txt(g,String(d).replace('-','−'),x0-4,Y(d)+4,C.muted,11,'right');});
+ txt(g,'dB',x0-4,yt-8,C.muted,11,'right');
+ g.strokeStyle=C.ana;g.lineWidth=1.6;g.beginPath();for(var i=0;i<nb;i++){var x=X(i+0.5),y=Y(L2.db[i]);if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();
+ g.font='11.5px '+FONT;var nbW=X(64)-X(32),lab=g.measureText('Nachbarkanal').width<nbW-4?'Nachbarkanal':'Nachbar',own=g.measureText('eigener Kanal').width<nbW-4?'eigener Kanal':'Kanal';
+ txt(g,own,X(80),yt-6,C.dig,11.5,'center');txt(g,lab,X(48),yt-6,C.muted,11.5,'center');txt(g,lab,X(112),yt-6,C.muted,11.5,'center');
+ txt(g,'f →',x1,h-5,C.muted,11,'right');}
+var o2a=reg('cvL2a',drawL2a),o2b=reg('cvL2b',drawL2b);
+$('drv').addEventListener('input',lab2);
+
+// ================= Labor 3: Dynamikbereich =================
+var M3=480,L3={};
+function lab3(){var b=+$('bits').value,gap=+$('gap').value,sq=6.02*b+1.76,snr=Math.round((sq-6-gap)*10)/10,need=1;
+ while(Math.round((6.02*need+1.76-6-gap)*10)/10<10)need++;
+ var D=2/Math.pow(2,b),ar=0.5*Math.pow(10,-gap/20),c=[],rob=[],q=[];
+ for(var i=0;i<M3;i++){var t=i/M3,cv=0.5*Math.sin(2*Math.PI*2*t+0.3),rv=ar*Math.sin(2*Math.PI*13.37*t+1.1),s=cv+rv,qq=(Math.floor(s/D)+0.5)*D;
+  qq=Math.max(-1+D/2,Math.min(1-D/2,qq));c.push(cv);rob.push(rv);q.push(qq);}
+ L3={b:b,gap:gap,D:D,ar:ar,c:c,rob:rob,q:q,sq:sq,snr:snr};
+ $('vB').textContent=b+' Bit';$('vGap').textContent=gap+' dB'+(gap?', Leistung des Roboters '+fmtFactor(Math.pow(10,gap/10))+'-mal kleiner':', beide gleich laut');
+ $('k3a').textContent=Math.pow(2,b).toLocaleString('de-DE');$('k3b').textContent=fmt(sq,1)+' dB';
+ var kc=$('k3c');kc.textContent=fmt(snr,1)+' dB';kc.className=snr>=10?'good':'bad';
+ $('k3d').textContent=need>16?'mehr als 16 Bit':need+' Bit';
+ var r=$('r3');
+ if(snr>=10){r.textContent='Der Roboter liegt genug über dem Rundungsrauschen und wird erkannt.';r.className='verdict good';}
+ else if(snr>=5){r.textContent='Knapp zu wenig: Der Roboter ragt nur wenig aus dem Rundungsrauschen heraus.';r.className='verdict bad';}
+ else if(snr>=0){r.textContent='Zu wenig: Der Roboter ist kaum stärker als das Rundungsrauschen.';r.className='verdict bad';}
+ else{r.textContent='Der Roboter geht im Rundungsrauschen unter.';r.className='verdict bad';}
+ $('c3').textContent='Rechnung (A4): 6,02 · '+b+' + 1,76 − 6 (Reserve) − '+gap+' (Abstand) = '+fmt(snr,1)+' dB, nötig sind etwa 10 dB. Vereinfacht: Das Rundungsrauschen zählt hier über die ganze Bandbreite des Wandlers. Die Formel gilt für einen idealen Wandler und ist eine Obergrenze. Abhilfe: mehr Bits (kostet Energie, der Roboter hat einen Akku), Leistungsregelung (die nahe Kamera sendet leiser) oder Filter, die starke Signale auf anderen Frequenzen schon vor dem ADC entfernen.';
+ o3a.req();o3b.req();}
+function fmtFactor(f){if(f<10)return fmt(f,1);var e=Math.floor(Math.log10(f));return (Math.round(f/Math.pow(10,e-1))*Math.pow(10,e-1)).toLocaleString('de-DE');}
+function drawL3a(g,w,h,C){if(!L3.q)return;var x0=12,x1=w-10,mid=h*0.5,t0=8,t1=mid-12,b0=mid+18,b1=h-16,yc1=(t0+t1)/2,A1=(t1-t0)/2,yc2=(b0+b1)/2,A2=(b1-b0)/2;
+ var n=L3.q.length,X=function(i){return x0+(x1-x0)*i/n;};
+ // oben: Messbereich und gerundete Summe
+ line(g,x0,yc1-A1,x1,yc1-A1,C.text2,1);line(g,x0,yc1+A1,x1,yc1+A1,C.text2,1);
+ if(L3.b<=6){for(var k=1;k<Math.pow(2,L3.b);k++){var yl=yc1-(-1+k*L3.D)*A1;line(g,x0,yl,x1,yl,C.grid,1);}}
+ g.strokeStyle=C.ana;g.lineWidth=1.8;g.beginPath();for(var i=0;i<n;i++){var y=yc1-L3.q[i]*A1;if(i){g.lineTo(X(i),y);}else g.moveTo(X(0),y);g.lineTo(X(i+1),y);}g.stroke();
+ txtBg(g,'Messbereich',x1-2,yc1-A1+14,C.muted,11.5,'right',C.bg);
+ // unten: Messwert minus Kamera, vergrößert
+ var z=A2*0.8/L3.ar,Yb=function(v){return Math.max(b0,Math.min(b1,yc2-v*z));};
+ g.fillStyle=rgba(C.muted,0.08);g.fillRect(x0,b0,x1-x0,b1-b0);line(g,x0,yc2,x1,yc2,C.line,1);
+ g.strokeStyle=C.ana;g.lineWidth=1.5;g.beginPath();for(i=0;i<n;i++){var e=L3.q[i]-L3.c[i],yy=Yb(e);if(i)g.lineTo(X(i+0.5),yy);else g.moveTo(X(0.5),yy);}g.stroke();
+ curve(g,x0,x1,function(u){return L3.ar*Math.sin(2*Math.PI*13.37*u+1.1);},Yb,C.dig,2,[5,3],600);
+ var zf=z/A1;txt(g,'vergrößert ×'+fmtZoom(zf),x0+4,b0-5,C.text2,11.5,'left',null,true);
+ txt(g,'Zeit →',x1,h-3,C.muted,11,'right');}
+function fmtZoom(f){if(f<10)return fmt(f,1);var e=Math.floor(Math.log10(f)),r=Math.round(f/Math.pow(10,e-1))*Math.pow(10,e-1);return r.toLocaleString('de-DE');}
+function drawL3b(g,w,h,C){if(!L3.q)return;var x0=12,x1=w-14,lo=-110,X=function(d){return x0+(x1-x0)*(d-lo)/(0-lo);},yb=h/2+4,bh=14;
+ var nf=-L3.sq,cam=-6,rob=-6-L3.gap;
+ g.fillStyle=rgba(C.line,1);g.fillRect(x0,yb-bh/2,x1-x0,bh);
+ g.fillStyle=rgba(C.noise,0.75);g.fillRect(x0,yb-bh/2,X(Math.max(lo,nf))-x0,bh);
+ var okz=Math.min(0,nf+10);g.fillStyle=rgba(C.ok,0.35);g.fillRect(X(okz),yb-bh/2,x1-X(okz),bh);
+ [0,-20,-40,-60,-80,-100].forEach(function(d){line(g,X(d),yb+bh/2,X(d),yb+bh/2+4,C.text2,1);txt(g,String(d).replace('-','−'),X(d),h-4,C.muted,11,d===0?'right':'center');});
+ function mark(d,col,label,up){var x=X(Math.max(lo,d));line(g,x,yb-bh/2-4,x,yb+bh/2+4,col,3);g.font='600 12px '+FONT;var tw=g.measureText(label).width,tx=Math.min(x1-tw/2,Math.max(x0+tw/2,x));txt(g,label,tx,up?yb-bh/2-8:yb+bh/2+16,col,12,'center',null,true);}
+ mark(cam,C.ana,'Kamera',true);mark(rob,L3.snr>=10?C.ok:C.bad,'Roboter',false);
+ g.font='11.5px '+FONT;var lab='Rundungsrauschen',tw=g.measureText(lab).width,xe=X(Math.max(lo,nf));
+ if(xe-x0>tw+8)txt(g,lab,xe-4,yb-bh/2-8,C.muted,11.5,'right');else txt(g,'Rauschen',x0,yb-bh/2-8,C.muted,11.5,'left');}
+var o3a=reg('cvL3a',drawL3a),o3b=reg('cvL3b',drawL3b);
+$('bits').addEventListener('input',lab3);$('gap').addEventListener('input',lab3);
+
+function caption3(){$('cap3').textContent='Oben: was der ADC misst, Kamera plus Roboter als Summe, gerundet'+(+$('bits').value<=6?' (graue Linien: die Stufen)':' (die Stufen sind hier zu fein zum Zeichnen)')+'. Unten, stark vergrößert: Messwert minus Kamera. Gestrichelt: der echte Roboter; orange: was davon nach dem Runden übrig ist.';}
+$('bits').addEventListener('input',caption3);
+
+showStage();lab1();lab2();lab3();caption3();
+})();
+</script>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

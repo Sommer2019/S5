@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Seitenansicht-Canvas in scrollbarem Container mit 560 px Mindestbreite (fester Maßstab 100 km = 10 px bleibt erhalten).
+     Slider 24 px hoch, Knöpfe mind. 32 px, Kacheln umbrechbar; box-sizing global.
+     ResizeObserver auf dem Canvas; Fußzeile mit Kapitel und Link zur Übersicht.
+     Runde 2: Canvas-Höhe folgt der Bahnhöhe (Maßstab 100 km = 10 px bleibt, nur der leere Himmel oberhalb entfällt; GEO wie bisher 300 px);
+     „Gateway“ weicht in eine zweite Zeile unter „Campus (UE)“ aus, wenn beide Beschriftungen sich berühren würden (z. B. Erhebung 90°);
+     „Höhe … km“ steht über dem Ende der Höhenlinie statt auf Satellit und Service Link, „Service Link“ bei flachem Winkel über der Linie.
+     Fachhinweise 2026-11-28: GEO-Text „Rundlauf etwa 0,5 s“ statt „über 0,5 s“ (bei 90° 477 ms) und Satz, dass ein GEO-Satellit von Deutschland aus höchstens etwa 33° hoch steht.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Seitenansicht ohne Mindestbreite, unter 560 px eigener Maßstab (100 km = 3,5 … 9,5 px, angezeigt), damit der Satellit bei 2000 km und 10° im Bild bleibt; Texte bleiben 12 px, mit Rand in Hintergrundfarbe, Winkelbogen kleiner; kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Text „genau über dem Campus … kaum Doppler“ nur bei 90°; bei 85–89° steht schon der Text zum flachen Winkel (dort sind es bis zu ± 40 kHz).
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satellit über dem Außengelände: Laufzeit und Doppler</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f1efe8;--surface-1:#f7f6f2;--surface-2:#ffffff;
+--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;--bg-neutral:#f1efe8;
+--bg-danger:#FCEBEB;--text-danger:#A32D2D;--bg-warning:#FAEEDA;--text-warning:#854F0B;--bg-success:#EAF3DE;--text-success:#3B6D11;
+--bg-accent:#E6F1FB;--text-accent:#185FA5;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#242423;--surface-2:#2c2c2a;
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.28);--bg-neutral:#2c2c2a;
+--bg-danger:#501313;--text-danger:#F09595;--bg-warning:#412402;--text-warning:#FAC775;--bg-success:#173404;--text-success:#97C459;
+--bg-accent:#042C53;--text-accent:#85B7EB}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 18px 0;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+body{margin:0;padding:24px;background:var(--surface-1);min-width:0;color:var(--text-primary);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.6}
+main{max-width:760px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.hint{color:var(--text-secondary);font-size:14px;margin:0 0 20px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-0)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 8px;height:36px;min-width:0;max-width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;min-width:0;max-width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-primary);margin-top:-7px;border:2px solid var(--surface-1)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-primary);border:2px solid var(--surface-1)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>Satellit über dem Außengelände: Laufzeit und Doppler</h1>
+<p class="hint">Schieb den Erhebungswinkel von 90° auf 10° und beobachte Entfernung, Laufzeit und Doppler. Vergleiche dann den Vorlauf mit dem zyklischen Präfix und probier GEO aus.</p>
+<h2 class="sr-only">Seitenansicht eines Satelliten über dem Campus-Außengelände mit Reglern für Bahnhöhe, Erhebungswinkel und Trägerfrequenz; daneben Laufzeiten, Vergleich mit dem zyklischen Präfix und Dopplerverschiebung.</h2>
+<style>
+.a2s-row{display:flex;align-items:center;gap:10px;margin:0 0 .6rem;flex-wrap:wrap}
+.a2s-lab{font-size:14px;color:var(--text-secondary);min-width:150px}
+.a2s-out{font-size:14px;font-weight:500;min-width:90px}
+.a2s-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:.75rem 0 .5rem}
+.a2s-m{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .75rem;min-width:0;overflow-wrap:anywhere}
+.a2s-m span{display:block;font-size:12px;color:var(--text-secondary);line-height:1.35}
+.a2s-m b{display:block;font-size:19px;font-weight:500;margin-top:2px}
+.a2s-note{font-size:13px;color:var(--text-secondary);line-height:1.5;margin:.4rem 0 1rem}
+</style>
+<div class="a2s-row"><span class="a2s-lab">Bahnhöhe</span><input type="range" id="a2s-h" min="300" max="2000" step="50" value="600" style="flex:1;min-width:180px" aria-label="Bahnhöhe"><span class="a2s-out" id="a2s-ho">600 km</span><button id="a2s-geo">GEO (35 786 km)</button></div>
+<div class="a2s-row"><span class="a2s-lab">Erhebungswinkel am Campus</span><input type="range" id="a2s-e" min="10" max="90" step="1" value="90" style="flex:1;min-width:180px" aria-label="Erhebungswinkel"><span class="a2s-out" id="a2s-eo">90°</span></div>
+<div class="a2s-row"><span class="a2s-lab">Trägerfrequenz</span><select id="a2s-f"><option value="2">2 GHz (typisches Satellitenband)</option><option value="3.7">3,7 GHz (Campusband zum Vergleich)</option><option value="20">20 GHz (Ka-Band)</option></select>
+<span class="a2s-lab" style="min-width:0;margin-left:8px">Unterträgerabstand</span><select id="a2s-df"><option value="15">15 kHz</option><option value="30" selected>30 kHz</option></select></div>
+<div class="kurs-scroll" style="position:relative;width:100%"><canvas id="a2s-cv" data-h="300" style="width:100%;height:300px;display:block"></canvas></div>
+<p id="a2s-err" style="font-size:13px;color:var(--text-danger);margin:2px 0"></p>
+<div class="a2s-grid">
+ <div class="a2s-m"><span>Schräge Entfernung Campus → Satellit</span><b id="a2s-d">–</b></div>
+ <div class="a2s-m"><span>Laufzeit eine Richtung, nur Funkstrecke zum Satelliten</span><b id="a2s-t1">–</b></div>
+ <div class="a2s-m"><span>Campus → Satellit → Gateway (Annahme: Feeder Link gleich lang)</span><b id="a2s-t2">–</b></div>
+ <div class="a2s-m"><span>Rundlauf Campus ↔ Gateway</span><b id="a2s-t3">–</b></div>
+ <div class="a2s-m"><span>Vorlauf (TA) für die Funkstrecke = 2d/c, verglichen mit dem CP</span><b id="a2s-ta">–</b></div>
+ <div class="a2s-m"><span>Dopplerverschiebung (ohne Vorkompensation)</span><b id="a2s-fd">–</b></div>
+</div>
+<p class="a2s-note" id="a2s-txt"></p>
+<script>
+(function(){
+var Re=6371, mu=398600, c=299792.458;
+var cv=document.getElementById('a2s-cv'), ctx=cv.getContext('2d'), H=+cv.getAttribute('data-h');
+var hI=document.getElementById('a2s-h'), eI=document.getElementById('a2s-e'), fI=document.getElementById('a2s-f'), dfI=document.getElementById('a2s-df'), gB=document.getElementById('a2s-geo'), err=document.getElementById('a2s-err');
+var geo=false, pend=false;
+function css(v,f){var x=getComputedStyle(document.body).getPropertyValue(v).trim();return x||f;}
+function de(n,k){return n.toFixed(k).replace('.',',');}
+function fmtT(ms){ return ms<1? de(ms*1000,1)+' µs' : (ms<10? de(ms,2)+' ms' : de(ms,0)+' ms'); }
+function geom(h,e){ var er=e*Math.PI/180; var d=Math.sqrt(Math.pow(Re+h,2)-Math.pow(Re*Math.cos(er),2))-Re*Math.sin(er);
+ var eta=Math.asin(Re*Math.cos(er)/(Re+h)); var lam=Math.PI/2-er-eta; return {d:d,lam:lam}; }
+function draw(){
+ pend=false;
+ try{
+  var dpr=window.devicePixelRatio||1, W=cv.clientWidth||680;
+  var h=geo?35786:+hI.value, e=+eI.value, f=+fI.value, df=+dfI.value;
+  // schmal (< 560 px): kleinerer Maßstab in halben px pro 100 km, damit der Satellit bei 2000 km und 10° im Bild bleibt
+  var nar=W<560, ux=nar?90:110, s=nar?Math.max(0.01,Math.min(0.1,Math.floor((W-ux-20)/45*2)/200)):0.1, hd=geo?2150:h, gy=Math.round(47+hd*s); H=gy+38; if(cv.style.height!==H+'px')cv.style.height=H+'px';
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  var txt=css('--text-primary','#222'), sub=css('--text-secondary','#666'), halo=css('--surface-1','#fff');
+  // Text; schmal mit Rand in Hintergrundfarbe, weil Linien und Beschriftungen dort enger liegen
+  function T(s,x,y){ if(nar){ctx.save(); ctx.strokeStyle=halo; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.setLineDash([]); ctx.strokeText(s,x,y); ctx.restore();} ctx.fillText(s,x,y); }
+  document.getElementById('a2s-ho').textContent=geo?'35 786 km':h+' km';
+  document.getElementById('a2s-eo').textContent=e+'°';
+  hI.disabled=geo; gB.textContent=geo?'zurück zu LEO':'GEO (35 786 km)';
+  var g=geom(h,e), d=g.d;
+  var cx=ux, cy=gy+Re*s;
+  ctx.fillStyle='rgba(29,158,117,0.16)'; ctx.beginPath(); ctx.arc(cx,cy,Re*s,0,2*Math.PI); ctx.fill();
+  ctx.strokeStyle='#1D9E75'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(cx,cy,Re*s,Math.PI*1.1,Math.PI*1.9); ctx.stroke();
+  var gd=geom(hd,e);
+  var sx=cx+(Re+hd)*s*Math.sin(gd.lam), sy=cy-(Re+hd)*s*Math.cos(gd.lam);
+  var gx=cx+Re*s*Math.sin(2*gd.lam), gyy=cy-Re*s*Math.cos(2*gd.lam);
+  ctx.strokeStyle='#7F77DD'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(ux,gy); ctx.lineTo(sx,sy); ctx.stroke();
+  ctx.setLineDash([6,4]); ctx.strokeStyle='#D85A30'; ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(gx,gyy); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle=sub; ctx.lineWidth=1; ctx.setLineDash([2,4]); ctx.beginPath(); ctx.moveTo(ux,gy); ctx.lineTo(ux+150,gy); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(ux,gy,nar?24:40,-e*Math.PI/180,0); ctx.strokeStyle=sub; ctx.stroke();
+  ctx.font='12px sans-serif'; ctx.fillStyle=sub; ctx.textBaseline='middle'; ctx.textAlign='left'; T('Erhebung '+e+'°',nar?Math.min(ux+156,W-4-ctx.measureText('Erhebung '+e+'°').width):ux+156,gy-9);
+  ctx.fillStyle=txt; ctx.fillRect(ux-6,gy-14,12,14); ctx.textAlign='center'; T('Campus (UE)',ux,gy+16);
+  ctx.fillStyle='#7F77DD'; ctx.fillRect(sx-9,sy-6,18,12); ctx.fillRect(sx-22,sy-2,10,4); ctx.fillRect(sx+12,sy-2,10,4);
+  ctx.fillStyle=txt; ctx.textAlign='left'; T(geo?'Satellit (GEO, nicht maßstäblich)':'Satellit',nar?Math.max(4,Math.min(sx+26,W-4-ctx.measureText(geo?'Satellit (GEO, nicht maßstäblich)':'Satellit').width)):Math.min(sx+26,W-150),sy-14);
+  if(gx<W-10 && gx>0 && gyy<H-24){ ctx.fillStyle='#D85A30'; ctx.beginPath(); ctx.moveTo(gx,gyy-14); ctx.lineTo(gx-7,gyy); ctx.lineTo(gx+7,gyy); ctx.fill(); ctx.fillStyle=txt; ctx.textAlign='center'; var cwL=ctx.measureText('Campus (UE)').width, gwL=ctx.measureText('Gateway').width; T('Gateway',gx,(Math.abs(gx-ux)<(cwL+gwL)/2+6)?gy+29:gyy+16); }
+  else { ctx.fillStyle='#D85A30'; ctx.textAlign='right'; T('Gateway außerhalb des Bildes ↘',W-6,H-12); }
+  var mx=(ux+sx)/2, my=(gy+sy)/2; ctx.fillStyle='#7F77DD'; ctx.textAlign='right'; var kS=Math.abs((sy-gy)/Math.max(1e-6,sx-ux)); T('Service Link',mx-8,Math.min(my,my+8*kS-8));
+  if(gx<W-10 && gyy<H-24){ ctx.fillStyle='#D85A30'; ctx.textAlign='left'; T('Feeder Link',(sx+gx)/2+8,(sy+gyy)/2); }
+  if(!geo){ var hx=ux+(Re+h)*s*Math.sin(0); ctx.strokeStyle=sub; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.moveTo(nar?10:30,gy); ctx.lineTo(nar?10:30,gy-h*s); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=sub; ctx.textAlign='left'; T('Höhe '+h+' km',nar?4:24,gy-h*s-14); }
+  ctx.textAlign='left'; ctx.fillStyle=sub; T(nar?'Maßstab: 100 km = '+de(Math.round(s*200)/2,Math.round(s*200)%2?1:0)+' px (Erde gekrümmt)':'Maßstab: 100 km = 10 px (Erde gekrümmt)',8,14);
+  var t1=d/c*1000, t2=2*t1, t3=4*t1, ta=2*t1, cp=4.69/(df/15);
+  document.getElementById('a2s-d').textContent=Math.round(d).toLocaleString('de-DE')+' km';
+  document.getElementById('a2s-t1').textContent=fmtT(t1);
+  document.getElementById('a2s-t2').textContent=fmtT(t2);
+  document.getElementById('a2s-t3').textContent=fmtT(t3);
+  document.getElementById('a2s-ta').textContent=fmtT(ta)+' ≈ '+Math.round(ta*1000/cp).toLocaleString('de-DE')+' × CP';
+  var vr= geo?0 : Math.sqrt(mu/(Re+h))*Re*Math.cos(e*Math.PI/180)/(Re+h);
+  var lam=0.299792458/f, fd=vr*1000/lam/1000, eps=fd/df;
+  document.getElementById('a2s-fd').textContent= geo?'≈ 0 kHz':'± '+de(fd,0)+' kHz = '+de(eps,1)+' Unterträger';
+  var t= geo ? 'GEO steht über dem Äquator still: kaum Doppler, aber Rundlauf etwa 0,5 s – für Sprache spürbar, für schnelle Regelung ungeeignet. Von Deutschland aus (um 50° N) steht er höchstens etwa 33° hoch; steilere Winkel gibt es nur weiter südlich.' :
+   (e>=90 ? 'Satellit genau über dem Campus: kürzeste Strecke, Relativgeschwindigkeit in Sichtlinie ≈ 0, also kaum Doppler. Kipp den Winkel flacher.' :
+   ('Flacher Winkel: die Strecke wird länger, und der Satellit bewegt sich stärker auf den Campus zu oder von ihm weg. '+(eps>=1?'Die Dopplerverschiebung ist größer als der Unterträgerabstand.':'Schon ein Bruchteil des Unterträgerabstands erzeugt ICI.')+' Ohne Vorkompensation (das Gerät rechnet aus eigener GNSS-Position und den Bahndaten Laufzeit und Doppler vor) wäre OFDM hier unbrauchbar.'));
+  document.getElementById('a2s-txt').textContent=t+' Zum Vergleich: Campuszelle 500 m entfernt → 1,7 µs.';
+  err.textContent='';
+ }catch(x){err.textContent='Fehler im Widget: '+x.message;}
+}
+function req(){if(!pend){pend=true;requestAnimationFrame(draw);}}
+[hI,eI].forEach(function(i){i.addEventListener('input',req);}); [fI,dfI].forEach(function(i){i.addEventListener('change',req);});
+gB.addEventListener('click',function(){geo=!geo;req();}); window.addEventListener('resize',req);
+if(window.ResizeObserver){new ResizeObserver(req).observe(cv);}
+draw();
+})();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP13 A2 RedCap, NTN, Energie<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

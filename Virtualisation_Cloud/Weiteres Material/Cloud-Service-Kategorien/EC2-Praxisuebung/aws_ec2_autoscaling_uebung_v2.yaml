@@ -1,0 +1,183 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  AWS EC2 Auto Scaling & Load Balancing Referenzarchitektur (Default-VPC)
+  mit getrennten Security Groups (secgroup-alb & secgroup-web) und IMDSv2.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: Deine Default-VPC auswaehlen
+
+  Subnets:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Mindestens zwei Subnets in unterschiedlichen Availability Zones auswaehlen
+
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues:
+      - t3.micro
+      - t2.micro
+      - t3.small
+    Description: EC2 Instanztyp fuer die Webserver
+
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+    Description: Automatische Aufloesung des aktuellsten Amazon Linux 2023 AMIs
+
+Resources:
+  # 1. Security Group fuer den oeffentlichen Application Load Balancer
+  AlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub '${AWS::StackName}-secgroup-alb'
+      GroupDescription: Erlaubt HTTP-Traffic aus dem Internet zum Application Load Balancer
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+          Description: HTTP Zugriff aus dem Internet
+      Tags:
+        - Key: Name
+          Value: secgroup-alb
+
+  # 2. Security Group fuer die abgeschotteten EC2-Webserver
+  WebSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub '${AWS::StackName}-secgroup-web'
+      GroupDescription: Erlaubt HTTP-Traffic ausschliesslich vom Application Load Balancer
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourceSecurityGroupId: !Ref AlbSecurityGroup
+          Description: HTTP Zugriff nur ueber secgroup-alb
+      Tags:
+        - Key: Name
+          Value: secgroup-web
+
+  # 3. Launch Template mit IMDSv2 und Apache User Data
+  WebLaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName: !Sub '${AWS::StackName}-Webserver-Template'
+      LaunchTemplateData:
+        ImageId: !Ref LatestAmiId
+        InstanceType: !Ref InstanceType
+        SecurityGroupIds:
+          - !Ref WebSecurityGroup
+        MetadataOptions:
+          HttpTokens: required
+          HttpEndpoint: enabled
+        TagSpecifications:
+          - ResourceType: instance
+            Tags:
+              - Key: Name
+                Value: !Sub '${AWS::StackName}-Webserver'
+        UserData:
+          Fn::Base64: |
+            #!/bin/bash
+            dnf update -y
+            dnf install -y httpd
+            systemctl start httpd
+            systemctl enable httpd
+
+            # URL aus Bausteinen zusammensetzen (umgeht Copy-Paste-Filter)
+            IP_BASE="169.254"
+            IP_END="169.254"
+            META_URL="http://${IP_BASE}.${IP_END}/latest"
+
+            # AWS Metadaten abrufen (IMDSv2)
+            TOKEN=$(curl -s --connect-timeout 2 -X PUT "${META_URL}/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+            INSTANCE_ID=$(curl -s --connect-timeout 2 -H "X-aws-ec2-metadata-token: $TOKEN" "${META_URL}/meta-data/instance-id")
+            AZ=$(curl -s --connect-timeout 2 -H "X-aws-ec2-metadata-token: $TOKEN" "${META_URL}/meta-data/placement/availability-zone")
+
+            # Webseite generieren
+            cat <<EOF > /var/www/html/index.html
+            <!DOCTYPE html>
+            <html lang="de">
+            <head>
+              <meta charset="UTF-8">
+              <title>AWS EC2 Info</title>
+            </head>
+            <body>
+              <h1>Hallo aus der AWS Cloud!</h1>
+              <p><b>Server (Instance-ID):</b> $INSTANCE_ID</p>
+              <p><b>Rechenzentrum (AZ):</b> $AZ</p>
+            </body>
+            </html>
+            EOF
+
+  # 4. Target Group mit schnellem Demo-Health-Check
+  WebTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub '${AWS::StackName}-Webserver-TG'
+      Port: 80
+      Protocol: HTTP
+      VpcId: !Ref VpcId
+      TargetType: instance
+      HealthCheckProtocol: HTTP
+      HealthCheckPath: /
+      HealthCheckIntervalSeconds: 15
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 2
+
+  # 5. Application Load Balancer
+  ApplicationLoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: !Sub '${AWS::StackName}-Webserver-ALB'
+      Scheme: internet-facing
+      Type: application
+      Subnets: !Ref Subnets
+      SecurityGroups:
+        - !Ref AlbSecurityGroup
+
+  # 6. ALB Listener auf Port 80
+  AlbListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref ApplicationLoadBalancer
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref WebTargetGroup
+
+  # 7. Auto Scaling Group
+  WebAutoScalingGroup:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    DependsOn: AlbListener
+    Properties:
+      AutoScalingGroupName: !Sub '${AWS::StackName}-Webserver-ASG'
+      VPCZoneIdentifier: !Ref Subnets
+      LaunchTemplate:
+        LaunchTemplateId: !Ref WebLaunchTemplate
+        Version: !GetAtt WebLaunchTemplate.LatestVersionNumber
+      MinSize: '2'
+      MaxSize: '4'
+      DesiredCapacity: '2'
+      HealthCheckType: ELB
+      HealthCheckGracePeriod: 60
+      TargetGroupARNs:
+        - !Ref WebTargetGroup
+
+Outputs:
+  LoadBalancerURL:
+    Description: URL des Application Load Balancers (im Browser oeffnen)
+    Value: !Sub 'http://${ApplicationLoadBalancer.DNSName}'
+
+  AlbSecurityGroupId:
+    Description: ID von secgroup-alb
+    Value: !Ref AlbSecurityGroup
+
+  WebSecurityGroupId:
+    Description: ID von secgroup-web
+    Value: !Ref WebSecurityGroup
