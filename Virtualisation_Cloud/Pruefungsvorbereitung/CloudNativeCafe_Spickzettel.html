@@ -11,7 +11,7 @@
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);
-       font-size:8.4pt; line-height:1.22; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+       font-size:8.2pt; line-height:1.2; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
   .page{width:210mm; min-height:297mm; padding:6mm 7.5mm 4.5mm; position:relative;}
   .page.first{page-break-after:always;}
   .cols{column-count:2; column-gap:6mm;}
@@ -25,19 +25,19 @@
         padding:0 1.2mm; border-radius:6px; margin-top:.2mm;}
   h2.v{background:var(--violet);} h2.b{background:var(--blue);}
   h2.g{background:var(--green);} h2.c{background:var(--coral);} h2.o{background:var(--orange);}
-  h3{font-size:7.9pt; color:var(--brn); margin:1.1mm 0 .3mm; font-weight:700;}
+  h3{break-after:avoid; font-size:7.9pt; color:var(--brn); margin:1.1mm 0 .3mm; font-weight:700;}
   section{break-inside:auto; margin-bottom:1.5mm;}
   ul,ol,table,.lead,.mnem,.flow,.sketch{break-inside:avoid;}
   p{margin:0 0 .8mm;}
   ul,ol{margin:0 0 .8mm; padding-left:3.2mm;}
-  li{margin:0 0 .5mm;}
+  li{margin:0 0 .5mm; break-inside:avoid;}
   b,strong{color:#0c0c0c;}
   .why{color:var(--green); font-weight:700;}
   .ann{color:var(--coral); font-weight:700; font-size:6.6pt; vertical-align:.3mm;}
   code{font-family:"SFMono-Regular",Consolas,monospace; font-size:7.3pt;
        background:var(--box); padding:0 .5mm; border-radius:2px;}
-  table{width:100%; border-collapse:collapse; margin:.5mm 0 1mm; font-size:8.1pt;}
-  th,td{text-align:left; vertical-align:top; padding:.55mm 1.2mm; border-bottom:.3pt solid var(--line);}
+  table{width:100%; border-collapse:collapse; margin:.5mm 0 1mm; font-size:7.8pt;}
+  th,td{text-align:left; vertical-align:top; padding:.4mm 1.2mm; border-bottom:.3pt solid var(--line);}
   th{background:var(--box); color:var(--brn); font-weight:700;}
   td:first-child{white-space:nowrap;}
   .flow{display:flex; flex-wrap:wrap; align-items:center; gap:.6mm 0; margin:.3mm 0 .7mm;}
@@ -55,9 +55,9 @@
   .sketch .c{color:#8a6f5a;}
   .foot{position:absolute; bottom:2.2mm; left:7.5mm; right:7.5mm; font-size:6.6pt; color:#9a8a7c;
         display:flex; justify-content:space-between; border-top:.3pt solid var(--line); padding-top:.6mm;}
-  .page:not(.first){font-size:8.15pt; line-height:1.2;}
+  .page:not(.first){font-size:8.05pt; line-height:1.2;}
   .page:not(.first) li{margin-bottom:.35mm;}
-  .page:not(.first) table{font-size:7.75pt;}
+  .page:not(.first) table{font-size:7.6pt;}
   .page:not(.first) td,.page:not(.first) th{padding:.4mm 1.2mm;}
   .page:not(.first) section{margin-bottom:1.1mm;}
   .tag{display:inline-block; font-size:6.4pt; font-weight:700; color:#fff; border-radius:6px; padding:0 1.2mm; vertical-align:.2mm;}
@@ -129,7 +129,7 @@
         <tr><td><b>CloudWatch</b></td><td>Logs, Metriken, Alarme; X-Ray für Tracing.</td></tr>
       </table>
       <h3>Datenmodell (DynamoDB, zugriffsmuster-getrieben)</h3>
-      <ul>
+      <ul style="break-inside:auto">
         <li><b>Tabelle <code>FoodProducts</code></b>, Partition-Key <code>product_id</code>; Attribute <code>product_name_str</code>, <code>price_in_cents_int</code> (Preis in <b>Cent</b>, Decimal→Int), <code>category</code>, <code>special</code>.</li>
         <li><b>GSI <code>special_GSI</code></b> (Key <code>special</code>) → Angebote per <b>Query</b> statt teurem Scan.</li>
         <li><span class="why">Warum NoSQL:</span> feste, einfache Zugriffsmuster (Liste + Angebote), keine Joins → schnell &amp; serverlos.</li>
@@ -170,6 +170,24 @@
         <li><b>Patterns:</b> Static-Site+API, API-Gateway/<b>BFF</b>, <b>Event-driven/Fan-out</b> (SNS), <b>CQRS</b>-Trennung Lese- (Menü)/Schreibpfad (Report), <b>Retry+Backoff</b>, <b>Circuit-Breaker</b>, Strangler-Fig (Migration).</li>
         <li><b>MS-Security:</b> je Service <b>eigene Rolle</b> + eigene Daten; TLS auch intern (mTLS im Mesh <span class="ann">A</span>); Token am Gateway <b>und</b> im Service prüfen; <b>Zero Trust</b>: internes Netz gilt nicht als sicher.</li>
       </ul>
+      <h3>Nachteile der Wahl und Gegenmittel</h3>
+      <table>
+        <tr><th>Dienst</th><th>Nachteil</th><th>Gegenmittel</th></tr>
+        <tr><td>Lambda</td><td>Kaltstart, max. 15 min, Lock-in</td><td>Prov. Concurrency, Fargate</td></tr>
+        <tr><td>DynamoDB</td><td>keine Joins, Hot Partition</td><td>Schlüssel verteilen, GSI</td></tr>
+        <tr><td>RDS</td><td>kostet dauernd, Verbindungslimit</td><td>Aurora Serverless, RDS Proxy</td></tr>
+        <tr><td>CloudFront</td><td>Cache zeigt alten Stand</td><td>kurze TTL, Invalidierung</td></tr>
+        <tr><td>SNS</td><td>speichert nicht dauerhaft</td><td>SQS dahinter + DLQ</td></tr>
+      </table>
+      <h3>Was passiert bei …?</h3>
+      <table>
+        <tr><th>Ausfall</th><th>Reaktion</th></tr>
+        <tr><td>Lambda-Fehler</td><td>async: Retry → DLQ · sync: Client wiederholt</td></tr>
+        <tr><td>AZ fällt aus</td><td>Rest läuft weiter, RDS-Failover 1–2 min</td></tr>
+        <tr><td>Region fällt aus</td><td>IaC + Backups in 2. EU-Region, DNS um</td></tr>
+        <tr><td>Daten gelöscht</td><td>PITR, S3-Versionierung (HA hilft nicht!)</td></tr>
+        <tr><td>Release defekt</td><td>Alias auf alte Version zurück</td></tr>
+      </table>
     </section>
 
   </div>
@@ -267,7 +285,7 @@
         <li><b>Netz:</b> Internal (nur VMs) · Host-Only (+ Host) · NAT (raus ja, rein nein) · Bridged (eigene IP im LAN).</li>
         <li><b>Thin</b> wächst mit → Datastore kann volllaufen · <b>Thick</b> sofort reserviert. <b>Snapshot ≠ Backup</b> (gleicher Storage); Backup 3-2-1. <b>P2V</b> = physisch → VM.</li>
         <li><b>Container</b> = Prozess mit <b>Namespaces</b> (was er <b>sieht</b>) + <b>cgroups</b> (was er <b>verbraucht</b>); teilt Host-Kernel → schnell, aber schwächer isoliert als VM.</li>
-        <li><code>docker run -d --name web -p 8000:8080 img:tag</code> = Hintergrund, Name, <b>Host:Container</b>. <code>stop</code> → exited, <code>rm</code> → weg. <code>compose down --volumes</code> löscht Daten! <b>OCI</b> = Standard für Image/Runtime/Registry.</li>
+        <li><code>docker run -d --name web -p 8000:8080 img:tag</code> = Hintergrund, Name, <b>Host:Container</b>. <code>stop</code> → exited, <code>rm</code> → weg. <code>compose down</code> <code style="white-space:nowrap">--volumes</code> löscht Daten! <b>OCI</b> = Image-/Runtime-Standard.</li>
         <li><b>Compose</b> = ein Host · <b>Kubernetes</b> = viele Knoten: Self-Healing, Scaling, Rolling Update. <b>Quorum</b> ⌊n/2⌋+1: 3→1, 4→1, 5→2, 6→2 Ausfälle ⇒ ungerade.</li>
       </ul>
     </section>
@@ -285,7 +303,18 @@
         <li><b>IAM:</b> Wer? Worauf? Welche Aktion? Bedingung? Ohne Policy = Deny. <b>Rolle</b> = kurzlebige Credentials. AuthN = wer, AuthZ = was.</li>
         <li><b>Recht:</b> DSGVO, <b>DORA</b>, AI Act = <b>Verordnung</b> · <b>NIS2</b> = <b>Richtlinie</b> · C5 = BSI-Testat · ISO 27001 = Zertifikat. AVV Art. 28, Meldung 72 h. <b>Compliance</b> = Regeln erfüllt? <b>Souveränität</b> = wer hat Kontrolle? <b>Residency</b> = Speicherort, <b>Boundary</b> = auch Verarbeitung/Metadaten.</li>
         <li><b>Pentest:</b> eigene Ressourcen ja; DoS, fremde Mandanten, Provider-Plattform nein.</li>
+        <li><b>Shared Responsibility:</b> Provider = Sicherheit <b>of</b> the cloud (RZ, Hardware, DB-Engine bei PaaS), Kunde = <b>in</b> the cloud (Daten, IAM, Konfiguration; Gast-OS bei IaaS).</li>
+        <li><b>US-Recht:</b> CLOUD Act gilt weltweit für US-Anbieter. Schrems II: Privacy Shield ungültig, SVK nur mit TIA. Hilft: KYOK/HYOK.</li>
+        <li><b>RPO/RTO-Beispiel:</b> Backup 02:00, Ausfall 14:30, Restore 3 h → RPO 12,5 h, RTO 3 h.</li>
+        <li><b>Speicher:</b> Block (EBS, 1 VM) · File (EFS, geteilt) · Object (S3, HTTP).</li>
       </ul>
+      <table>
+        <tr><th>Workload</th><th>Wohin?</th><th>weil</th></tr>
+        <tr><td>Portal, Lastspitzen</td><td>Public, Multi-AZ</td><td>Elastizität, Pay-per-Use</td></tr>
+        <tr><td>Gesundheitsdaten</td><td>souverän/privat</td><td>Art. 9 DSGVO, CLOUD Act</td></tr>
+        <tr><td>Legacy-ERP</td><td>On-Prem/hybrid</td><td>Lizenz, monolithisch</td></tr>
+        <tr><td>Backup/Archiv</td><td>Object Storage, EU</td><td>günstig, Object Lock (WORM)</td></tr>
+      </table>
     </section>
 
   </div>
