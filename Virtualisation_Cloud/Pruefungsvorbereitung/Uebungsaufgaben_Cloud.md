@@ -5,7 +5,7 @@
 **Modul:** Virtualisation & Cloud Computing (Prof. Dr. Martin Hüfner / Michael Brokmann)
 **Bearbeitungszeit:** 120 Minuten
 **Punkte:** 120 (Faustregel: 1 Punkt ≈ 1 Minute)
-**Hilfsmittel:** ein Blatt (laut Vorlesung), z. B. der [Weinkeller-Spickzettel](Weinkeller_Spickzettel.pdf); Taschenrechner
+**Hilfsmittel:** ein Blatt (laut Vorlesung), z. B. der [Café-Spickzettel](CloudNativeCafe_Spickzettel.pdf); Taschenrechner
 **Hinweise:**
 - Stichpunkte genügen, wenn sie begründet sind.
 - Wo nach AWS-Diensten gefragt ist, sind gleichwertige Dienste anderer Anbieter ebenfalls richtig.

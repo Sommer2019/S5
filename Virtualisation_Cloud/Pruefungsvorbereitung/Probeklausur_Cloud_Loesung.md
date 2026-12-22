@@ -69,7 +69,7 @@ Zu [`Probeklausur_Cloud.md`](Probeklausur_Cloud.md). **Erwartungshorizont:** Eig
 
 ## Aufgabe 3 – Eigene Anwendung am Beispiel Café (60 P.)
 
-*(A) = Annahme. Eigene Projekte, z. B. der [Weinkeller](Weinkeller_AWS_Cloud-Native_Konzept.md), sind genauso richtig.*
+*(A) = Annahme. Eigene Projekte, z. B. der Weinkeller, sind genauso richtig.*
 
 ### 3.1 Ziele und Anforderungen (12 P.)
 

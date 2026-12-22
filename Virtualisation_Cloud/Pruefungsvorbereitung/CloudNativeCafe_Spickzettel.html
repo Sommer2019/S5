@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Cloud-Klausur – Spickzettel (Café, Virtualisierung, Kurzfragen)</title>
+<title>Spickzettel Cloud Native Café</title>
 <style>
   :root{
     --brn:#5a3825; --ink:#141414; --mut:#575049; --line:#e0cdbd; --bg:#faf6f2; --box:#efe6df;
@@ -11,7 +11,7 @@
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);
-       font-size:8.0pt; line-height:1.22; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+       font-size:8.4pt; line-height:1.22; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
   .page{width:210mm; min-height:297mm; padding:6mm 7.5mm 4.5mm; position:relative;}
   .page.first{page-break-after:always;}
   .cols{column-count:2; column-gap:6mm;}
@@ -27,7 +27,7 @@
   h2.g{background:var(--green);} h2.c{background:var(--coral);} h2.o{background:var(--orange);}
   h3{font-size:7.9pt; color:var(--brn); margin:1.1mm 0 .3mm; font-weight:700;}
   section{break-inside:auto; margin-bottom:1.5mm;}
-  ul,ol,table,.lead,.mnem,.flow,.rules,.sketch{break-inside:avoid;}
+  ul,ol,table,.lead,.mnem,.flow,.sketch{break-inside:avoid;}
   p{margin:0 0 .8mm;}
   ul,ol{margin:0 0 .8mm; padding-left:3.2mm;}
   li{margin:0 0 .5mm;}
@@ -36,7 +36,7 @@
   .ann{color:var(--coral); font-weight:700; font-size:6.6pt; vertical-align:.3mm;}
   code{font-family:"SFMono-Regular",Consolas,monospace; font-size:7.3pt;
        background:var(--box); padding:0 .5mm; border-radius:2px;}
-  table{width:100%; border-collapse:collapse; margin:.5mm 0 1mm; font-size:7.7pt;}
+  table{width:100%; border-collapse:collapse; margin:.5mm 0 1mm; font-size:8.1pt;}
   th,td{text-align:left; vertical-align:top; padding:.55mm 1.2mm; border-bottom:.3pt solid var(--line);}
   th{background:var(--box); color:var(--brn); font-weight:700;}
   td:first-child{white-space:nowrap;}
@@ -53,20 +53,11 @@
           padding:1mm 1.5mm; font-family:"SFMono-Regular",Consolas,monospace;
           font-size:6.8pt; line-height:1.3; white-space:pre; overflow:hidden; margin:.4mm 0 .3mm;}
   .sketch .c{color:#8a6f5a;}
-  /* Regeln-Box */
-  .rules{background:#f2effb; border:.5pt solid #d6ccef; border-radius:3px; padding:1.2mm 1.7mm; margin:0 0 1.6mm; font-size:7.7pt;}
-  .rules b{color:var(--violet);}
-  /* Gewichts-Streifen */
-  .weights{display:flex; gap:1.8mm; margin:0 0 1.6mm;}
-  .wi{flex:1; min-width:0;}
-  .wl{font-size:6.6pt; font-weight:700; color:#2a2a2a; line-height:1.08; margin-bottom:.5mm; height:5.2mm;}
-  .wtrack{background:#eceae6; border-radius:2px; height:3.1mm; overflow:hidden;}
-  .wbar{height:100%; border-radius:2px;}
   .foot{position:absolute; bottom:2.2mm; left:7.5mm; right:7.5mm; font-size:6.6pt; color:#9a8a7c;
         display:flex; justify-content:space-between; border-top:.3pt solid var(--line); padding-top:.6mm;}
-  .page:not(.first){font-size:7.8pt; line-height:1.2;}
+  .page:not(.first){font-size:8.15pt; line-height:1.2;}
   .page:not(.first) li{margin-bottom:.35mm;}
-  .page:not(.first) table{font-size:7.45pt;}
+  .page:not(.first) table{font-size:7.75pt;}
   .page:not(.first) td,.page:not(.first) th{padding:.4mm 1.2mm;}
   .page:not(.first) section{margin-bottom:1.1mm;}
   .tag{display:inline-block; font-size:6.4pt; font-weight:700; color:#fff; border-radius:6px; padding:0 1.2mm; vertical-align:.2mm;}
@@ -74,33 +65,15 @@
 </head>
 <body>
 
-<!-- ================= SEITE 1 ================= -->
+<!-- SEITE 1 -->
 <div class="page first">
-  <h1>Aufgabe 3 · Ihre Anwendung: Cloud Native Café <span style="font-size:8.5pt;color:var(--mut);font-weight:400;">(AWS-Café-Lab)</span></h1>
-  <div class="sub">Seite 1 + Anfang Seite 2: Aufgabe 3 · Rest Seite 2: Aufgabe 1 + 2 · <b>120 min</b> · Aufgabe 3 ≈ <b>50 %</b> (Kurzfragen 23 %, Virtualisierung 27 %) · Cloud ≈ ⅔, Virtualisierung ≈ ⅓. &nbsp;Farben = Prüfungs-Bereiche der Folien.</div>
-  <div class="srcnote">Café-Inhalte rekonstruiert aus öffentlichen AWS-Academy-Quellen; konkrete Namen können je Kursversion abweichen. Zielwerte &amp; nicht umgesetzte Teile sind als <span class="ann">A = Annahme</span> markiert.</div>
-
-  <!-- Gewichtsstreifen (Folie 1) -->
-  <div class="weights">
-    <div class="wi"><div class="wl">1 Ziele &amp; Anforderungen</div><div class="wtrack"><div class="wbar" style="width:52%;background:var(--violet);"></div></div></div>
-    <div class="wi"><div class="wl">2 Architektur &amp; Cloud-native</div><div class="wtrack"><div class="wbar" style="width:100%;background:var(--blue);"></div></div></div>
-    <div class="wi"><div class="wl">3 Kommunik., Deployment, Betrieb</div><div class="wtrack"><div class="wbar" style="width:56%;background:var(--green);"></div></div></div>
-    <div class="wi"><div class="wl">4 Sicherheit</div><div class="wtrack"><div class="wbar" style="width:30%;background:var(--coral);"></div></div></div>
-    <div class="wi"><div class="wl">5 Weiterentwicklung</div><div class="wtrack"><div class="wbar" style="width:24%;background:var(--orange);"></div></div></div>
-  </div>
-
-  <!-- Spielregeln (Folie 2 + 3) -->
-  <div class="rules">
-    <b>Spielregeln:</b> Antworten <b>immer begründen</b> („…, weil …"). <b>Skizzen erwünscht</b>, besonders bei der Architektur. Nicht umgesetzte Aspekte dürfen <b>fiktiv</b> sein – klar als <b>Annahme</b> kennzeichnen. <b>Der Bezug ist immer deine Anwendung</b> (Café). Gefragt ist die <b>Herleitung</b>, nicht das Auswendiglernen von Diensten.<br>
-    <b>Roter Faden:</b> Szenario → Anforderungen/Capabilities → messbare Ziele → Prinzipien &amp; Patterns → grobe Architektur (außen → innen) → Resilienz → Entscheidungen begründen.<br>
-    <b>Kette (Beispiel):</b> Mittagsspitze → Elastizität → zustandslos + horizontal → Lambda &nbsp;|&nbsp; AZ-Ausfall überstehen → Design for Failure → Multi-AZ → RDS-Standby &nbsp;|&nbsp; Bericht darf dauern → lose Kopplung → Pub/Sub → SNS
-  </div>
+  <h1>Cloud Native Café <span style="font-size:8.5pt;color:var(--mut);font-weight:400;">AWS, serverlos · <span class="ann">A</span> = Annahme</span></h1>
 
   <div class="cols">
 
-    <!-- ===== 1 ZIELE & ANFORDERUNGEN ===== -->
+    <!-- ZIELE & ANFORDERUNGEN -->
     <section>
-      <h2 class="v"><span class="n">1 ·</span> Ziele &amp; Anforderungen <span class="w">Gewicht mittel</span></h2>
+      <h2 class="v">Ziele &amp; Anforderungen</h2>
       <div class="lead"><b>Café von Frank &amp; Martha</b> (nicht-technisch): von „keine Web-Präsenz" zu einer <b>sicheren, skalierbaren, resilienten</b> App – <b>ohne eigene Server</b>, günstig im Leerlauf. <b>Sofía</b> = Entwicklung/Betrieb, <b>Nikhil</b> = Design, AWS-Berater unterstützen.</div>
       <h3>Nutzer / Stakeholder</h3>
       <ul>
@@ -131,31 +104,15 @@
       <p class="key"><span class="why">Priorität begründet:</span> Café-Last schwankt stark (Mittagsspitze, nachts fast null) → <b>Elastizität + niedrige Fixkosten</b> zuerst, dann <b>Verfügbarkeit</b>. <b>Konsistenz nachrangig:</b> das Menü darf Sekunden „alt" sein → <b>eventual consistency</b> genügt (CAP: hier eher AP als CP).</p>
     </section>
 
-    <!-- ===== 2 ARCHITEKTUR & CLOUD-NATIVE ===== -->
+    <!-- ARCHITEKTUR & CLOUD-NATIVE -->
     <section>
-      <h2 class="b"><span class="n">2 ·</span> Architektur &amp; Cloud-native <span class="w">Gewicht HOCH</span></h2>
-      <h3>Architekturüberblick <span style="font-weight:400;color:var(--coral);">➜ in der Klausur so skizzieren!</span></h3>
-      <div class="flow">
-        <span class="lbl">Menü:</span>
-        <span class="node">Browser</span><span class="arr">→</span>
-        <span class="node">CloudFront</span><span class="arr">→</span>
-        <span class="node">S3-Website</span>
-      </div>
-      <div class="flow">
-        <span class="lbl" style="visibility:hidden">Menü:</span>
-        <span class="node">JS fetch</span><span class="arr">→</span>
-        <span class="node">API Gateway</span><span class="arr">→</span>
-        <span class="node">Lambda</span><span class="arr">→</span>
-        <span class="node">DynamoDB</span>
-      </div>
-      <div class="flow">
-        <span class="lbl">Report:</span>
-        <span class="node">API GW</span><span class="arr">→</span>
-        <span class="node">Lambda (VPC)</span><span class="arr">→</span>
-        <span class="node">RDS</span><span class="arr">→</span>
-        <span class="node">SNS</span><span class="arr">→</span>
-        <span class="node">Mail/SMS</span>
-      </div>
+      <h2 class="b">Architektur &amp; Cloud-native</h2>
+      <h3>Architektur</h3>
+<svg viewBox="0 0 372 190" style="width:100%;display:block;" font-family="Arial,sans-serif" font-size="8.2">
+<defs><marker id="a" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z"/></marker></defs>
+<rect x="73" y="42" width="297" height="146" rx="3" fill="#faf6f2" stroke="#33497a" stroke-dasharray="3 2"/><text x="77" y="184" fill="#33497a" font-size="7" text-anchor="start">Region Frankfurt (A) · Dienste über mehrere AZs · IAM, KMS, CloudWatch, CloudTrail</text><rect x="196" y="118" width="116" height="52" rx="3" fill="#fff" stroke="#c25a44" stroke-dasharray="3 2"/><text x="212" y="127" fill="#c25a44" font-size="7" text-anchor="start">VPC · privates Subnetz je AZ</text><rect x="2" y="58" width="42" height="20" rx="2" fill="#efe6df" stroke="#5a3825" stroke-width=".7"/><text x="23.0" y="70.9" text-anchor="middle">Gast</text><rect x="82" y="6" width="92" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="128.0" y="17.4" text-anchor="middle">Route 53/CloudFront</text><rect x="222" y="6" width="82" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="263.0" y="17.4" text-anchor="middle">S3 (Website)</text><text x="310" y="17" fill="#575049" font-size="7" text-anchor="start">EDGE</text><rect x="82" y="58" width="68" height="20" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="116.0" y="70.9" text-anchor="middle">API Gateway</text><text x="84" y="88" fill="#575049" font-size="7" text-anchor="start">TLS, Drosselung</text><rect x="196" y="50" width="62" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="227.0" y="61.4" text-anchor="middle">Lambda Menü</text><rect x="290" y="50" width="72" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="326.0" y="61.4" text-anchor="middle">DynamoDB</text><rect x="196" y="86" width="68" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="230.0" y="97.4" text-anchor="middle">Lambda Bericht</text><rect x="284" y="86" width="30" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="299.0" y="97.4" text-anchor="middle">SNS</text><rect x="330" y="86" width="38" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="349.0" y="97.4" text-anchor="middle">Mail/SMS</text><rect x="202" y="136" width="44" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="224.0" y="147.4" text-anchor="middle">RDS AZ a</text><rect x="262" y="136" width="44" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="284.0" y="147.4" text-anchor="middle">RDS AZ b</text><text x="254" y="164" fill="#575049" font-size="7" text-anchor="middle">synchrone Standby-Kopie</text><line x1="30" y1="58" x2="80" y2="17" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="28" y="34" fill="#575049" font-size="7" text-anchor="start">HTTPS</text><line x1="174" y1="14.5" x2="220" y2="14.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="44" y1="68" x2="80" y2="68" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="46" y="78" fill="#575049" font-size="7" text-anchor="start">HTTPS</text><line x1="150" y1="64" x2="194" y2="59" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="150" y1="72" x2="194" y2="92" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="258" y1="58.5" x2="288" y2="58.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="264" y1="94.5" x2="282" y2="94.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="314" y1="94.5" x2="328" y2="94.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="206" y1="103" x2="206" y2="134" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="246" y1="144.5" x2="260" y2="144.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/>
+</svg>
+      <p class="key">Bericht-Lambda hängt in der VPC → SNS per VPC-Endpunkt/NAT. DR (A): Backups + IaC → 2. EU-Region.</p>
       <h3>Bausteine – was &amp; <span class="why">warum</span></h3>
       <table>
         <tr><th>Dienst</th><th>Rolle / warum gewählt</th></tr>
@@ -216,17 +173,16 @@
     </section>
 
   </div>
-  <div class="foot"><span>Aufgabe 3 · Cloud Native Café · Virtualisierung &amp; Cloud Computing (RH Köln)</span><span>Seite 1 / 2</span></div>
+  <div class="foot"><span>Virtualisierung &amp; Cloud Computing</span><span>1 / 2</span></div>
 </div>
 
-<!-- ================= SEITE 2 ================= -->
+<!-- SEITE 2 -->
 <div class="page">
   <div class="cols">
 
-    <!-- ===== 2b DIENST-ENTSCHEIDUNGEN (HERLEITUNG) ===== -->
+    <!-- DIENST-ENTSCHEIDUNGEN (HERLEITUNG) -->
     <section>
-      <h2 class="b"><span class="n">2b ·</span> Dienst-Entscheidungen (Herleitung) <span class="w">Kern von A3</span></h2>
-      <p class="key"><b>Muster für jede Begründung:</b> <span class="why">„X gewählt, weil Anforderung A → passt besser als Alternative Z."</span> Nie nur den Dienst nennen – immer Bedarf + Alternative + Grund.</p>
+      <h2 class="b">Dienst-Entscheidungen</h2>
       <table>
         <tr><th>Bedarf</th><th>Wahl (statt …)</th><th>weil</th></tr>
         <tr><td>Compute</td><td><b>Lambda</b> (statt EC2/Container)</td><td>schwankende Last, Scale-to-Zero, kein Server-Betrieb</td></tr>
@@ -235,11 +191,16 @@
         <tr><td>Hosting</td><td><b>S3+CloudFront</b> (statt Webserver/EC2)</td><td>statisch, billig, global, kein Betrieb</td></tr>
         <tr><td>Login</td><td><b>Cognito</b> (statt Eigenbau)</td><td>fertiger IdP, JWT, weniger Sicherheitsrisiko</td></tr>
       </table>
+      <ul>
+        <li><b>Mittagsspitze</b> → Elastizität → zustandslos + horizontal → <b>Lambda</b></li>
+        <li><b>AZ-Ausfall</b> → Design for Failure → Multi-AZ → <b>RDS-Standby</b></li>
+        <li><b>Bericht darf dauern</b> → lose Kopplung → Pub/Sub → <b>SNS</b></li>
+      </ul>
     </section>
 
-    <!-- ===== 3 KOMMUNIKATION, DEPLOYMENT, BETRIEB ===== -->
+    <!-- KOMMUNIKATION, DEPLOYMENT, BETRIEB -->
     <section>
-      <h2 class="g"><span class="n">3 ·</span> Kommunikation · Deployment · Betrieb <span class="w">Gewicht mittel</span></h2>
+      <h2 class="g">Kommunikation · Deployment · Betrieb</h2>
       <h3>Kommunikationsmuster</h3>
       <ul>
         <li><b>3 Fragen:</b> Wartet der Sender? Einer oder viele Empfänger? Wer steuert? <b>Synchron nur, wenn jemand sofort wartet.</b></li>
@@ -272,9 +233,9 @@
       </ul>
     </section>
 
-    <!-- ===== 4 SICHERHEIT ===== -->
+    <!-- SICHERHEIT -->
     <section>
-      <h2 class="c"><span class="n">4 ·</span> Sicherheit: Identität · Rechte · Schlüssel <span class="w">Gewicht niedrig</span></h2>
+      <h2 class="c">Sicherheit: Identität · Rechte · Schlüssel</h2>
       <ul>
         <li><b>Identität:</b> Nutzer per <b>Cognito</b> (User Pools → JWT), API-Gateway-Authorizer prüft; <b>Dienste</b> per <b>IAM-Rollen</b> (keine statischen Keys).</li>
         <li><b>Rechte / Least Privilege:</b> jede Lambda-Rolle nur nötige Aktion/Ressource (z. B. nur <code>dynamodb:Query</code> auf <code>FoodProducts</code>).</li>
@@ -286,9 +247,9 @@
       </ul>
     </section>
 
-    <!-- ===== 5 WEITERENTWICKLUNG ===== -->
+    <!-- WEITERENTWICKLUNG -->
     <section>
-      <h2 class="o"><span class="n">5 ·</span> Weiterentwicklung <span class="w">Gewicht niedrig</span></h2>
+      <h2 class="o">Weiterentwicklung</h2>
       <ul>
         <li><b>Optimierung:</b> CloudFront-Caching (Latenz/Kosten↓), <b>Cold Start</b> via Provisioned Concurrency, DynamoDB-Zugriffsmuster/GSI feinjustieren.</li>
         <li><b>Erweiterung:</b> Login (Cognito), Bezahlung/Bestellung, echte Benachrichtigung (SNS/SES), Admin-Dashboard, mehrsprachig.</li>
@@ -296,9 +257,9 @@
       </ul>
     </section>
 
-    <!-- ===== VIRTUALISIERUNG (Aufgabe 2) ===== -->
+    <!-- VIRTUALISIERUNG -->
     <section>
-      <h2><span class="n">Aufgabe 2 ·</span> Virtualisierung &amp; Container <span class="w">≈ 27 %</span></h2>
+      <h2>Virtualisierung &amp; Container</h2>
       <ul>
         <li><b>Hypervisor</b> bildet physische auf virtuelle Ressourcen ab, teilt zu, <b>isoliert</b>. <b>Typ 1</b> direkt auf Hardware (ESXi, Hyper-V, Xen) · <b>Typ 2</b> auf Host-OS (VirtualBox, Workstation) · <b>KVM</b> = Kernelmodul + QEMU, nicht eindeutig.</li>
         <li><b>Paravirtualisierung:</b> Gast <b>weiß</b> es, ruft Hypercalls (virtio) statt abgefangen zu werden → schnelleres I/O; Preis: angepasste Treiber, weniger Kapselung.</li>
@@ -311,9 +272,9 @@
       </ul>
     </section>
 
-    <!-- ===== KURZFRAGEN (Aufgabe 1) ===== -->
+    <!-- KURZFRAGEN -->
     <section>
-      <h2 class="v"><span class="n">Aufgabe 1 ·</span> Kurzfragen – immer mit „weil" <span class="w">≈ 23 %</span></h2>
+      <h2 class="v">Cloud-Grundlagen</h2>
       <ul>
         <li><b>NIST 5:</b> Self-Service · Netzzugriff · Pooling · Elastizität · Messung. VMs per Ticket = keine Cloud.</li>
         <li><b>Modelle:</b> IaaS → CaaS → PaaS → FaaS → SaaS (Provider macht immer mehr). <b>Immer Kunde:</b> Daten, IAM. Public/Private/Hybrid (eigen + Provider)/Multi (mehrere Provider)/Community.</li>
@@ -327,17 +288,8 @@
       </ul>
     </section>
 
-    <section style="break-inside:avoid;">
-      <h2 class="b"><span class="n">Skizze ·</span> zum Abzeichnen (Aufgabe 3) <span class="w">Protokolle + Grenzen!</span></h2>
-<svg viewBox="0 0 372 190" style="width:100%;display:block;" font-family="Arial,sans-serif" font-size="8.2">
-<defs><marker id="a" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z"/></marker></defs>
-<rect x="64" y="42" width="306" height="146" rx="3" fill="#faf6f2" stroke="#33497a" stroke-dasharray="3 2"/><text x="68" y="184" fill="#33497a" font-size="7" text-anchor="start">Region Frankfurt (A) · Dienste über mehrere AZs · IAM, KMS, CloudWatch, CloudTrail</text><rect x="196" y="118" width="116" height="52" rx="3" fill="#fff" stroke="#c25a44" stroke-dasharray="3 2"/><text x="212" y="127" fill="#c25a44" font-size="7" text-anchor="start">VPC · privates Subnetz je AZ</text><rect x="2" y="58" width="42" height="20" rx="2" fill="#efe6df" stroke="#5a3825" stroke-width=".7"/><text x="23.0" y="70.9" text-anchor="middle">Gast</text><rect x="82" y="6" width="92" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="128.0" y="17.4" text-anchor="middle">Route 53/CloudFront</text><rect x="222" y="6" width="82" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="263.0" y="17.4" text-anchor="middle">S3 (Website)</text><text x="310" y="17" fill="#575049" font-size="7" text-anchor="start">EDGE</text><rect x="82" y="58" width="68" height="20" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="116.0" y="70.9" text-anchor="middle">API Gateway</text><text x="84" y="88" fill="#575049" font-size="7" text-anchor="start">TLS, Drosselung</text><rect x="196" y="50" width="62" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="227.0" y="61.4" text-anchor="middle">Lambda Menü</text><rect x="290" y="50" width="72" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="326.0" y="61.4" text-anchor="middle">DynamoDB</text><rect x="196" y="86" width="68" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="230.0" y="97.4" text-anchor="middle">Lambda Bericht</text><rect x="284" y="86" width="30" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="299.0" y="97.4" text-anchor="middle">SNS</text><rect x="330" y="86" width="38" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="349.0" y="97.4" text-anchor="middle">Mail/SMS</text><rect x="202" y="136" width="44" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="224.0" y="147.4" text-anchor="middle">RDS AZ a</text><rect x="262" y="136" width="44" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="284.0" y="147.4" text-anchor="middle">RDS AZ b</text><text x="254" y="164" fill="#575049" font-size="7" text-anchor="middle">synchrone Standby-Kopie</text><line x1="30" y1="58" x2="80" y2="17" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="28" y="34" fill="#575049" font-size="7" text-anchor="start">HTTPS</text><line x1="174" y1="14.5" x2="220" y2="14.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="44" y1="68" x2="80" y2="68" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="46" y="78" fill="#575049" font-size="7" text-anchor="start">HTTPS</text><line x1="150" y1="64" x2="194" y2="59" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="150" y1="72" x2="194" y2="92" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="258" y1="58.5" x2="288" y2="58.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="264" y1="94.5" x2="282" y2="94.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="314" y1="94.5" x2="328" y2="94.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="206" y1="103" x2="206" y2="134" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="246" y1="144.5" x2="260" y2="144.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/>
-</svg>
-      <p class="key">Bericht-Lambda hängt in der VPC → SNS per VPC-Endpunkt/NAT. DR (A): Backups + IaC → 2. EU-Region.</p>
-    </section>
-
   </div>
-  <div class="foot"><span>Aufgaben 1–3 · Café-Inhalte rekonstruiert aus öffentl. AWS-Academy-Quellen · RH Köln</span><span>Seite 2 / 2</span></div>
+  <div class="foot"><span>Virtualisierung &amp; Cloud Computing</span><span>2 / 2</span></div>
 </div>
 
 </body>

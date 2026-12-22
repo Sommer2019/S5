@@ -4,7 +4,7 @@ Zu [`Uebungsaufgaben_Cloud.md`](Uebungsaufgaben_Cloud.md).
 
 - Die Stichpunkte sind ein **Erwartungshorizont**. Eigene Formulierungen mit den Kernpunkten bekommen volle Punkte.
 - Grundlage sind die Foliensätze `01_Virt_Cloud_gesamt`, `02_Cloud_bis0812_gesamt` und `03_Cloud-Computing-Gesamt`, inklusive der Kontrollfragen und Quiz-Lösungen auf den Folien.
-- Für Teil F dient das [Weinkeller-Konzept](Weinkeller_AWS_Cloud-Native_Konzept.md) als Beispiel.
+- Für Teil F dient das Weinkeller-Konzept als Beispiel.
 - Angaben, die über die Folien hinausgehen (Paragraphen, Daten), sind als **Zusatzwissen** markiert.
 - **[veränderlich]** markiert Werte, die sich bei Anbietern oder im Recht ändern können.
 
@@ -661,7 +661,7 @@ Verschlüsselung ohne kontrollierten Schlüsselzugriff verlagert das Problem nur
 
 ## Teil F – Eigene Cloud-Native-App (10 P.)
 
-Bewertet wird die **Begründung an der eigenen App**. Die Musterlösung nutzt den Weinkeller, siehe [Konzept](Weinkeller_AWS_Cloud-Native_Konzept.md), Abschnitte 2–3, 6, 13 und 15. Andere Apps mit gleichwertiger Begründung erhalten volle Punkte.
+Bewertet wird die **Begründung an der eigenen App**. Die Musterlösung nutzt den Weinkeller. Andere Apps mit gleichwertiger Begründung erhalten volle Punkte.
 
 **a) (3 P.)**
 - **Datenfluss:**
