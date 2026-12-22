@@ -6,7 +6,7 @@
 **Punkte:** 3 × 5 = 15 Punkte (eigene Annahme, die echte Punkteverteilung ist nicht bekannt)
 **Hilfsmittel:** nur ein Stift
 
-Die vier Varianten (A–D) richten sich nach dem offiziellen [Hinweisblatt zur Befragung](CI_Hinweise_Befragung_und_Projektarbeit.pdf) und decken zusammen **alle dort genannten Themen** ab. Clustering steht nicht auf dem Hinweisblatt und kommt deshalb hier nicht vor. Pro Durchgang **eine** Variante mit Stoppuhr schreiben, etwa 5 Minuten pro Frage. Danach mit der [Musterlösung](Probeklausur_CI_Loesung.md) vergleichen.
+Die vier Varianten (A–D) richten sich nach dem offiziellen [Hinweisblatt zur Befragung](CI_Hinweise_Befragung_und_Projektarbeit.pdf) und decken zusammen **alle dort genannten Themen** ab. Pro Durchgang **eine** Variante mit Stoppuhr schreiben, etwa 5 Minuten pro Frage. Danach mit der [Musterlösung](Probeklausur_CI_Loesung.md) vergleichen.
 
 | Thema des Hinweisblatts | Aufgabe |
 |---|---|

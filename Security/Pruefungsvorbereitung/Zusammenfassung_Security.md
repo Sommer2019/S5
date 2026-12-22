@@ -1,10 +1,10 @@
 # Zusammenfassung IT-Sicherheit
 
-**Modul:** IT-Sicherheit (Stephan Krämer: Security-Präsentationen inkl. Recht; Karnas: Teil 1, Kryptografie, PKI, MAC/HMAC; Jonathan Hanschmann: Pentesting)
-**Grundlage:** Folien `00_RHK_IT-Sicherheit_Teil_1`, `01_Security_Präsentationen` (Kapitel 1–6), `02_Breaking_Bad_RSA_ECC_AES`, `03_Cyberkoffer_LKA_NRW`, `04_IT_Sicherheit_Kryptografie_mit_Uebung_und_Musterloesung`, `05_OpenSSL_PKI_Lab`, `06_MAC_und_HMAC_Length-Extension-Angriff`, `07_Vorlesung_MAC_und_HMAC_Praxis_IPsec`, `08_Pentesting`, `09_Pentest-Uebung-Setup`, `99_CERT_Polska_Energy_Sector_Incident_Report_2025`, `10_Kapitel_8_Post_Quanten_Algorithmen` sowie die offizielle [Klausurvorbereitung v02](IT-Sicherheit_Klausurvorbereitung_v02.pdf) der drei Dozenten.
+**Modul:** IT-Sicherheit (Stephan Krämer: Security-Präsentationen inkl. Recht; Karnas: Teil 1, Kryptografie, PKI, Post-Quanten; Jonathan Hanschmann: Pentesting)
+**Grundlage:** Folien `00_RHK_IT-Sicherheit_Teil_1`, `01_Security_Präsentationen` (Kapitel 1–6), `02_Breaking_Bad_RSA_ECC_AES`, `04_IT_Sicherheit_Kryptografie_mit_Uebung_und_Musterloesung`, `08_Pentesting`, `10_Kapitel_8_Post_Quanten_Algorithmen` sowie die offizielle [Klausurvorbereitung v02](IT-Sicherheit_Klausurvorbereitung_v02.pdf) der drei Dozenten.
 **Prüfung (Stand Klausurvorbereitung v02):** Gefragt ist **Verständnis**: Begriffe in eigenen Worten erklären, Zusammenhänge erkennen, auf Beispiele anwenden. **Einzige Rechenaufgabe ist der einfache euklidische Algorithmus** (ggT mit vollständigem Rechenweg). Paragraphennummern muss man **nicht** auswendig können, wohl aber **Inhalt und Bedeutung** der Regelungen. Zu Post-Quanten-Algorithmen gibt es laut Folie keine Rechenaufgaben.
 
-> **So nutzt du dieses Dokument:** Zuerst den [Klausur-Fahrplan](#0-klausur-fahrplan) lesen: Er ordnet jedes offizielle Thema einem Abschnitt zu und sagt, was du nur überfliegen musst. Die Rechenwege zu RSA, Diffie-Hellman, ElGamal, GF(2ᵐ) und DER bleiben als Verständnishilfe drin, sind aber **kein Pflichtstoff zum Rechnen**. Zum Üben: [`Probeklausur_Security.md`](Probeklausur_Security.md) mit [Musterlösung](Probeklausur_Security_Loesung.md).
+> **So nutzt du dieses Dokument:** Es ist auf die **offizielle Themenliste gekürzt**. Der [Klausur-Fahrplan](#0-klausur-fahrplan) ordnet jedes Thema einem Abschnitt zu. Die Nummern 13, 15, 16 und 19 fehlen, weil dieser Stoff gestrichen ist. Zum Üben: [`Probeklausur_Security.md`](Probeklausur_Security.md) mit [Musterlösung](Probeklausur_Security_Loesung.md).
 >
 > Inhalte, die nicht auf den Folien stehen, sind mit *(ergänzt)* bzw. *(Allgemeinwissen)* markiert. Viele Krämer-Folien bestehen nur aus Überschrift und Bild. Dort ist der Inhalt aus den Bildfolien bzw. aus Allgemeinwissen rekonstruiert. **Folienfehler** sind ausdrücklich gekennzeichnet.
 
@@ -14,45 +14,46 @@
 
 ## Inhalt
 
-0. [Klausur-Fahrplan](#0-klausur-fahrplan)
+- 0 · [Klausur-Fahrplan](#0-klausur-fahrplan)
 
 **Teil A: Grundlagen**
-1. [Roter Faden und Schutzziele](#1-roter-faden-und-schutzziele)
-2. [Angriffsvektoren](#2-angriffsvektoren)
-3. [Risiko: Begriffe und Rechnung](#3-risiko-begriffe-und-rechnung)
-4. [Die vier Sicherheitsstrategien](#4-die-vier-sicherheitsstrategien)
-5. [Stand der Technik, Organisation, Standards](#5-stand-der-technik-organisation-standards)
-6. [Historische Fälle, Angreifer und Tätertypen](#6-historische-fälle-angreifer-und-tätertypen)
+
+- 1 · [Roter Faden und Schutzziele](#1-roter-faden-und-schutzziele)
+- 2 · [Angriffsvektoren](#2-angriffsvektoren)
+- 3 · [Risiko: Begriffe und Behandlung](#3-risiko-begriffe-und-behandlung)
+- 4 · [Die vier Sicherheitsstrategien](#4-die-vier-sicherheitsstrategien)
+- 5 · [Stand der Technik, Organisation, Standards](#5-stand-der-technik-organisation-standards)
+- 6 · [Angreifer und Tätertypen](#6-angreifer-und-tätertypen)
 
 **Teil B: Kryptografie**
-7. [Begriffe, Klassiker, Steganografie](#7-begriffe-klassiker-steganografie)
-8. [Mathematische Grundlagen: Restklassen, Körper, Euklid](#8-mathematische-grundlagen-restklassen-körper-euklid)
-9. [Symmetrisch: AES, Betriebsmodi, OTP](#9-symmetrisch-aes-betriebsmodi-otp)
-10. [Asymmetrisch: RSA, Diffie-Hellman, ElGamal, ECC](#10-asymmetrisch-rsa-diffie-hellman-elgamal-ecc)
-11. [Hybride Verschlüsselung: der Fall „Breaking Bad“](#11-hybride-verschlüsselung-der-fall-breaking-bad)
-12. [Hash, MAC, HMAC und IPsec](#12-hash-mac-hmac-und-ipsec)
-13. [Alle Rechenbeispiele mit Ergebnis](#13-alle-rechenbeispiele-mit-ergebnis)
-14. [PKI, X.509, PGP](#14-pki-x509-pgp)
-15. [ASN.1, DER, Base64, PKCS](#15-asn1-der-base64-pkcs)
-16. [OpenSSL-PKI-Labor](#16-openssl-pki-labor)
-16a. [Post-Quanten-Kryptografie](#16a-post-quanten-kryptografie-kapitel-8)
 
-**Teil C: Angriffe, Pentest, Forensik**
-17. [Angriffsarten im Überblick](#17-angriffsarten-im-überblick)
-18. [Pentesting](#18-pentesting)
-19. [Forensik, Cyberkoffer und der Fall CERT Polska](#19-forensik-cyberkoffer-und-der-fall-cert-polska)
+- 7 · [Begriffe, Klassiker, Steganografie](#7-begriffe-klassiker-steganografie)
+- 8 · [Mathematische Grundlagen: Restklassen, Körper, Euklid](#8-mathematische-grundlagen-restklassen-körper-euklid)
+- 9 · [Symmetrisch: AES, Betriebsmodi, OTP](#9-symmetrisch-aes-betriebsmodi-otp)
+- 10 · [Asymmetrisch: RSA, Diffie-Hellman, ElGamal, ECC](#10-asymmetrisch-rsa-diffie-hellman-elgamal-ecc)
+- 11 · [Hybride Verschlüsselung](#11-hybride-verschlüsselung)
+- 12 · [Hash, MAC und Signatur](#12-hash-mac-und-signatur)
+- 14 · [PKI und Zertifikate](#14-pki-und-zertifikate)
+- 16a · [Post-Quanten-Kryptografie](#16a-post-quanten-kryptografie-kapitel-8)
+
+**Teil C: Angriffe und Pentest**
+
+- 17 · [Angriffsarten im Überblick](#17-angriffsarten-im-überblick)
+- 18 · [Pentesting](#18-pentesting)
 
 **Teil D: Recht und Compliance**
-20. [Strafrecht: §§ 202a–202d, 303a–303c StGB](#20-strafrecht--202a202d-303a303c-stgb)
-21. [Informationelle Selbstbestimmung und DSGVO](#21-informationelle-selbstbestimmung-und-dsgvo)
-22. [IT-Sicherheitsgesetz, KRITIS, NIS-2](#22-it-sicherheitsgesetz-kritis-nis-2)
-23. [Sorgfaltspflichten und Haftung (AktG, GmbHG, Arbeitnehmer)](#23-sorgfaltspflichten-und-haftung-aktg-gmbhg-arbeitnehmer)
-24. [DORA und weitere Regelwerke](#24-dora-und-weitere-regelwerke)
-25. [Paragraphen-Spickzettel](#25-paragraphen-spickzettel)
+
+- 20 · [Strafrecht: §§ 202a–202d, 303a–303c StGB](#20-strafrecht--202a202d-303a303c-stgb)
+- 21 · [Informationelle Selbstbestimmung und DSGVO](#21-informationelle-selbstbestimmung-und-dsgvo)
+- 22 · [IT-Sicherheitsgesetz und KRITIS](#22-it-sicherheitsgesetz-und-kritis)
+- 23 · [Sorgfaltspflichten und Haftung (AktG, GmbHG, Arbeitnehmer)](#23-sorgfaltspflichten-und-haftung-aktg-gmbhg-arbeitnehmer)
+- 24 · [DORA und weitere Regelwerke](#24-dora-und-weitere-regelwerke)
+- 25 · [Paragraphen-Spickzettel](#25-paragraphen-spickzettel)
 
 **Anhang**
-26. [Glossar](#26-glossar)
-27. [Kontrollfragen zum Selbsttest](#27-kontrollfragen-zum-selbsttest)
+
+- 26 · [Glossar](#26-glossar)
+- 27 · [Kontrollfragen zum Selbsttest](#27-kontrollfragen-zum-selbsttest)
 
 ---
 
@@ -67,15 +68,13 @@ Grundlage ist die [offizielle Themenliste](IT-Sicherheit_Klausurvorbereitung_v02
 | **Verantwortung, Haftung, Strafrecht** | [20](#20-strafrecht--202a202d-303a303c-stgb), [23](#23-sorgfaltspflichten-und-haftung-aktg-gmbhg-arbeitnehmer) | wer haftet wofür, Delegation, Strafbarkeit durch Unterlassen |
 | **Standards** | [5.3](#53-standards-und-zertifizierungen-überblick), [24](#24-dora-und-weitere-regelwerke) | Zweck und Unterschied der Standards, DORA-Audit-Schwerpunkte |
 | **Datenschutz, Incident Management, sichere Entwicklung** | [5.4–5.7](#54-datenschutz-und-informationssicherheit) | Abgrenzung am Logfile-Beispiel, 5 Phasen, SSDLC, Validierung vs. Bereinigung |
-| **Schwachstellen und Angriffe** | [6](#6-historische-fälle-angreifer-und-tätertypen), [17](#17-angriffsarten-im-überblick) | Angreifermodell, DoS-Techniken mit Gegenmaßnahmen, Malware-Typen, Mobile Code, Buffer Overflow, ATT&CK, CVSS |
+| **Schwachstellen und Angriffe** | [6](#6-angreifer-und-tätertypen), [17](#17-angriffsarten-im-überblick) | Angreifermodell, DoS-Techniken mit Gegenmaßnahmen, Malware-Typen, Mobile Code, Buffer Overflow, ATT&CK, CVSS |
 | **Social Engineering** (Kap. 4) | [17.3](#173-täuschung-und-informationssuche) | Kategorien, Eigenschaften guter Social Engineers, Gegenmaßnahmen |
-| **Recht** (Kap. 5) | [20](#20-strafrecht--202a202d-303a303c-stgb)–[22](#22-it-sicherheitsgesetz-kritis-nis-2) | Fälle dem Inhalt der Norm zuordnen, DSGVO-Pflichten und Fristen |
-| **Kryptografie** (Kap. 6–7) | [7](#7-begriffe-klassiker-steganografie), [9](#9-symmetrisch-aes-betriebsmodi-otp), [10](#10-asymmetrisch-rsa-diffie-hellman-elgamal-ecc), [12.1–12.2](#12-hash-mac-hmac-und-ipsec), [14](#14-pki-x509-pgp) | Klassiker (Polybios anwenden), AES-Schritte erklären, RSA/DH/ElGamal/ECC in eigenen Worten, Betriebsmodi, Signatur |
+| **Recht** (Kap. 5) | [20](#20-strafrecht--202a202d-303a303c-stgb)–[22](#22-it-sicherheitsgesetz-und-kritis) | Fälle dem Inhalt der Norm zuordnen, DSGVO-Pflichten und Fristen |
+| **Kryptografie** (Kap. 6–7) | [7](#7-begriffe-klassiker-steganografie), [9](#9-symmetrisch-aes-betriebsmodi-otp), [10](#10-asymmetrisch-rsa-diffie-hellman-elgamal-ecc), [12](#12-hash-mac-und-signatur), [14](#14-pki-und-zertifikate) | Klassiker (Polybios anwenden), AES-Schritte erklären, RSA/DH/ElGamal/ECC in eigenen Worten, Betriebsmodi, Signatur |
 | **Euklid** ← **einzige Rechenaufgabe** | [8.3](#83-euklidischer-algorithmus) | ggT mit vollständigem Rechenweg |
 | **Post-Quanten** (Kap. 8) | [16a](#16a-post-quanten-kryptografie-kapitel-8) | ML-KEM, ML-DSA, Shor/Grover, Migration, **ohne Rechnen** |
 | **Pentesting** | [18](#18-pentesting) | Phasen, Zweck der Werkzeuge, Schwachstelle → Folge → Schutz |
-
-**Steht nicht auf der Themenliste, deshalb zuletzt lernen:** Risikorechnung mit SLE/ALE (3.2–3.3), alle übrigen Rechenbeispiele (13), HMAC/Length Extension/IPsec (12.3–12.7), ASN.1/DER/Base64/PKCS (15), OpenSSL-Labor (16), Forensik und CERT-Polska-Fall (19). Als Beispiel für Zusammenhänge bleibt der CERT-Polska-Fall nützlich.
 
 **Antwortmuster für Verständnisfragen:** *Was ist es? → Wie funktioniert es (Ablauf)? → Welches Schutzziel betrifft es? → Beispiel → Gegenmaßnahme oder Grenze.*
 
@@ -140,14 +139,14 @@ Lernziel laut Folie: Schutzziele auf konkrete Systeme anwenden und einfache Thre
 | Ursache | absichtliche Angriffe | Fehlfunktionen, Unfälle |
 | Beispiel | Hacker manipuliert Steuerung | Ventil versagt, Kessel explodiert |
 
-In Industrieanlagen (OT) hängen beide zusammen: Ein Cyberangriff kann ein Safety-Problem auslösen (Stuxnet, CERT-Polska-Fall).
+In Industrieanlagen (OT) hängen beide zusammen: Ein Cyberangriff kann ein Safety-Problem auslösen (z. B. Stuxnet: Schadsoftware zerstört Zentrifugen).
 
 ### 1.4 Grundprinzipien sicherer Systeme *(Krämer-Folien „Grundprinzipien“, Inhalt teilweise ergänzt)*
 
 - **Minimalprinzip / Least Privilege:** nur die Rechte und Dienste, die wirklich nötig sind.
 - **Need to know:** Zugriff nur auf die Informationen, die für die Aufgabe nötig sind.
 - **Defense in Depth:** mehrere unabhängige Schutzschichten („Schutzkette“). Fällt eine aus, greift die nächste.
-- **Security by Design / by Default:** Sicherheit von Anfang an eingeplant und standardmäßig aktiviert (im CERT-Polska-Fall war die Firmware-Signaturprüfung nicht aktiv).
+- **Security by Design / by Default:** Sicherheit von Anfang an eingeplant und standardmäßig aktiviert.
 - **Keine Sicherheit durch Verschleierung** (Kerckhoffs-Prinzip): Die Sicherheit darf nur vom geheimen Schlüssel abhängen, nicht von der Geheimhaltung des Verfahrens.
 - **Vier-Augen-Prinzip, Funktionstrennung** (Separation of Duties).
 - **Fail-safe defaults:** Im Zweifel verweigern (Whitelist statt Blacklist).
@@ -202,7 +201,7 @@ In Industrieanlagen (OT) hängen beide zusammen: Ein Cyberangriff kann ein Safet
 
 ---
 
-## 3. Risiko: Begriffe und Rechnung
+## 3. Risiko: Begriffe und Behandlung
 
 ### 3.1 Begriffskette
 
@@ -217,39 +216,12 @@ In Industrieanlagen (OT) hängen beide zusammen: Ein Cyberangriff kann ein Safet
 | **Schaden** | tatsächlicher Nachteil (finanziell, Reputation, Personen) |
 | **Risiko** | bewertete Möglichkeit, dass aus einer Bedrohung ein Schaden entsteht. Es ist **noch nicht** der Schaden. |
 
-### 3.2 Formeln *(nicht auf der Themenliste)*
-
-| Formel | Bedeutung |
-|---|---|
-| **R = p × S** | Risiko = Eintrittswahrscheinlichkeit × Schadenshöhe |
-| **SLE = Anlagenwert × Schadensfaktor** | Single Loss Expectancy: Schaden bei einem Vorfall |
-| **ALE = Eintrittshäufigkeit pro Jahr × SLE** | Annualized Loss Expectancy: erwarteter Jahresverlust |
-| **Risikoreduktion = ALE_vorher − ALE_nachher** | Nutzen einer Maßnahme |
-| **Nettoeffekt = Risikoreduktion − Kosten/Jahr** | > 0: wirtschaftlich plausibel |
-
-### 3.3 Rechenbeispiele
-
-**Beispiel der Folie:** Anlagenwert 2 Mio. €, Schadensfaktor 50 %, Häufigkeit 2 % pro Jahr.
-- SLE = 2.000.000 € × 0,5 = 1.000.000 €
-- ALE = 0,02 × 1.000.000 € = **20.000 €/Jahr**
-
-**Aufgabe der Folie:** Anlagenwert 3,6 Mio. €, Schadensfaktor 50 %, Häufigkeit 4 % → nach Maßnahme 1 %, Kosten 50.000 €/Jahr.
-- SLE = 3.600.000 € × 0,5 = **1.800.000 €**
-- ALE vorher = 0,04 × 1,8 Mio. € = **72.000 €**; ALE nachher = 0,01 × 1,8 Mio. € = **18.000 €**
-- Risikoreduktion = 54.000 €; Nettoeffekt = 54.000 € − 50.000 € = **+4.000 €/Jahr** → knapp wirtschaftlich.
-
-**Probeklausur:** 2,4 Mio. €, Faktor 25 %, Häufigkeit 0,1 → SLE 600.000 €, ALE 60.000 €. Maßnahme 1 (p → 0,02, 30.000 €): ALE 12.000 €, netto +18.000 €. Maßnahme 2 (Faktor → 10 %, 40.000 €): ALE 24.000 €, netto −4.000 €.
-
-**Interpretation (wichtig für Punkte):**
-- Maßnahmen senken entweder **p** (Häufigkeit; z. B. MFA, Patchen) oder **S** (Schadensfaktor; z. B. Backups, Segmentierung).
-- Ein negativer Nettoeffekt heißt nicht automatisch „nicht umsetzen“: Gesetzliche Pflichten (KRITIS, DSGVO), Menschenleben, Reputation und unsichere Schätzwerte zählen mit. Die Rechnung macht Annahmen **sichtbar**, sie ersetzt keine Entscheidung.
-
-### 3.4 Risikobehandlung und Risikoappetit
+### 3.2 Risikobehandlung und Risikoappetit
 
 | Option | Bedeutung | Beispiel |
 |---|---|---|
 | **Vermeiden** | Aktivität bzw. Risikoquelle beseitigen | Dienst abschalten |
-| **Vermindern** | p und/oder S senken | MFA, Backup |
+| **Vermindern** | Wahrscheinlichkeit und/oder Schaden senken | MFA, Backup |
 | **Übertragen / Teilen** | Risiko vertraglich weitergeben | Cyberversicherung, Outsourcing-Vertrag |
 | **Akzeptieren** | Restrisiko bewusst tragen und dokumentieren | geringes Risiko, Maßnahme zu teuer |
 
@@ -286,7 +258,7 @@ Verschlüsselung, digitale Signatur, **MFA**, **HSM** (Hardware Security Module)
 - **Frühwarnsysteme** und Threat Intelligence.
 - **Signaturbasierte** Erkennung (bekannte Muster, schnell, aber blind für Neues) vs. **anomaliebasierte** Erkennung (Abweichung vom Normalverhalten, findet Neues, aber mehr Fehlalarme).
 - **SIEM** (Security Information and Event Management): sammelt und korreliert Logs zentral, alarmiert.
-- Logs gehören **außerhalb** des überwachten Geräts (im CERT-Polska-Fall hat der Werksreset sie vernichtet).
+- Logs gehören **außerhalb** des überwachten Geräts, sonst löscht der Angreifer sie mit.
 
 ### 4.4 Reagieren
 
@@ -419,14 +391,7 @@ Verantwortlich ist die **Unternehmensleitung**. Der **Datenschutzbeauftragte** i
 
 ---
 
-## 6. Historische Fälle, Angreifer und Tätertypen
-
-| Fall | Kern |
-|---|---|
-| **Morris-Wurm 1988** | erster großer Internet-Wurm, legte rund 10 % der damaligen Internetrechner lahm *(Zahl Allgemeinwissen)* |
-| **SQL Slammer 2003** | Wurm über eine Lücke im MS SQL Server; ein einziges kleines UDP-Paket, verbreitete sich in Minuten weltweit |
-| **Stuxnet** (ca. 2010) | gezielte Sabotage der iranischen Urananreicherung über **Siemens WinCC/S7-SPS**. Erster bekannter Cyberangriff mit physischer Wirkung. Verbreitung u. a. per USB. |
-| **Snowden 2013** | Enthüllungen: **Tempora** (GCHQ zapft Unterseekabel an, z. B. **TAT-14**), **XKeyscore** (NSA-Suchsystem), **NSA beeinflusst Standardisierung** (Dual_EC_DRBG als Hintertür im Zufallszahlengenerator *(ergänzt)*) |
+## 6. Angreifer und Tätertypen
 
 **Notation:** **Alice** beginnt ein Protokoll, **Bob** antwortet, **Trent** ist der vertrauenswürdige Dritte, **Eve** hört passiv ab, **Mallory** greift aktiv ein.
 
@@ -470,7 +435,6 @@ Ohne Angreifermodell lässt sich nicht sagen, ob eine Maßnahme ausreicht: Ein T
 | **Cäsar** | Substitution: jeder Buchstabe um k Stellen verschoben (Cäsar: k = 3) | nur 25 Schlüssel, Häufigkeitsanalyse |
 | **Polybios-Quadrat** | 5×5-Tafel, jeder Buchstabe wird zu einem Koordinatenpaar | monoalphabetisch, Häufigkeitsanalyse |
 | **Richelieu-Schablone** | Lochschablone über einem harmlosen Text; nur die Buchstaben unter den Löchern zählen | eher Steganografie; Schablone verrät alles |
-| **Freimaurer-Chiffre** | Buchstaben werden durch Symbole aus Gitter-/Kreuzmustern ersetzt | monoalphabetische Substitution |
 
 Allen klassischen monoalphabetischen Verfahren ist gemein: Die **Buchstabenhäufigkeit** bleibt erhalten (im Deutschen ist „E“ am häufigsten) *(Allgemeinwissen)*.
 
@@ -513,13 +477,10 @@ Wegen f(x) = 0 gilt **x³ ≡ x + 1**.
 Gegeben a = x² + 1 (101₂), b = x + 1 (011₂):
 - **a + b** = (x² + 1) + (x + 1) = **x² + x** (110₂). Das ist XOR: 101 ⊕ 011 = 110.
 - **a · b** = (x² + 1)(x + 1) = x³ + x² + x + 1 ≡ (x + 1) + x² + x + 1 = **x²** (100₂).
-- **b⁻¹** = (x + 1)⁻¹ = **x² + x**. Probe: (x + 1)(x² + x) = x³ + x = (x + 1) + x = 1.
-- **(a · b) ÷ b** = x² · (x² + x) = x⁴ + x³. Mit x⁴ = x · x³ = x² + x: x² + x + x + 1 = **x² + 1 = a**. Stimmt.
-- **Studentenaufgabe:** f(x) : (x² + 1) = x Rest 1, also x · (x² + 1) ≡ 1 → **(x² + 1)⁻¹ = x**.
 
 ### 8.3 Euklidischer Algorithmus
 
-> ⭐ **Der einzige Algorithmus, den du in der Klausur rechnen können musst.** Verlangt ist der **einfache** Euklid mit vollständigem Rechenweg. Der erweiterte Euklid weiter unten ist Zusatz.
+> ⭐ **Der einzige Algorithmus, den du in der Klausur rechnen können musst.** Verlangt ist der **einfache** Euklid mit vollständigem Rechenweg.
 
 **Rezept:** (1) Größere Zahl durch kleinere teilen: a = q · b + r. (2) Alten Divisor durch den Rest teilen. (3) Wiederholen bis Rest 0. (4) Der **letzte Rest ungleich 0** ist der ggT. (5) Antwortsatz schreiben; bei ggT = 1 „teilerfremd“ dazuschreiben.
 
@@ -536,31 +497,18 @@ Gegeben a = x² + 1 (101₂), b = x + 1 (011₂):
 
 **Wozu in der IT-Sicherheit?** RSA braucht ggT(e, φ(n)) = 1, sonst gibt es keinen privaten Schlüssel.
 
-**ggT:** a = q · b + r wiederholen, bis r = 0. Der letzte Rest ≠ 0 ist der ggT.
+**Zwei weitere Beispiele:**
 
 | Aufgabe | Rechnung | Ergebnis |
 |---|---|---|
 | ggT(21, 15) | 21 = 1·15 + 6; 15 = 2·6 + 3; 6 = 2·3 + 0 | **3** |
 | ggT(252, 198) | 252 = 1·198 + 54; 198 = 3·54 + 36; 54 = 1·36 + 18; 36 = 2·18 + 0 | **18**, nicht teilerfremd |
 
-**Erweiterter Euklid:** liefert zusätzlich s, t mit **ggT(a, b) = s·a + t·b** (Bézout). Ist der ggT 1, dann ist s das Inverse von a modulo b.
-
-| Aufgabe | Rechnung | Ergebnis |
-|---|---|---|
-| 5⁻¹ mod 17 | 17 = 3·5 + 2; 5 = 2·2 + 1 → 1 = 5 − 2·2 = 5 − 2(17 − 3·5) = **7·5 − 2·17** | 5⁻¹ ≡ **7**; Division 11 ÷ 5 ≡ 11·7 = 77 ≡ **9** (mod 17) |
-| 7⁻¹ mod 40 | 40 = 5·7 + 5; 7 = 1·5 + 2; 5 = 2·2 + 1 → 1 = 3·5 − 2·7 = 3·(40 − 5·7) − 2·7 = **3·40 − 17·7** | u = −17 ≡ **23**; Probe 7·23 = 161 ≡ 1 |
-| 7⁻¹ mod 20 (Probeklausur) | 20 = 2·7 + 6; 7 = 1·6 + 1 → 1 = 7 − 6 = 7 − (20 − 2·7) = **3·7 − 20** | **d = 3** |
-
 ### 8.4 Eulersche Phi-Funktion
 
 - **φ(n)** = Anzahl der Zahlen 1 … n, die zu n teilerfremd (also modulo n invertierbar) sind.
 - Für Primzahl p: φ(p) = p − 1. Für **n = p·q** (p ≠ q prim): **φ(n) = (p − 1)(q − 1)**.
-- Beispiele: φ(15) = 8; φ(33) = 20; **φ(35) = 4 · 6 = 24** (Kontrolle: 35 − 7 Vielfache von 5 − 5 Vielfache von 7 + 1 doppelt gezählte = 24).
-
-### 8.5 Schnelles Potenzieren (Square-and-Multiply) *(Technik aus den Lösungen)*
-
-Exponent in Zweierpotenzen zerlegen, Quadrate schrittweise modulo n reduzieren:
-9⁷ mod 55: 9² = 81 ≡ 26; 9⁴ ≡ 26² = 676 ≡ 16; 9⁷ = 9⁴ · 9² · 9 ≡ 16 · 26 · 9 = 3744 ≡ **4**.
+- Beispiel: φ(15) = 2 · 4 = 8.
 
 ---
 
@@ -596,9 +544,7 @@ Exponent in Zweierpotenzen zerlegen, Quadrate schrittweise modulo n reduzieren:
 | **CBC** (Cipher Block Chaining) | Klartextblock vor dem Verschlüsseln mit dem vorigen Chiffratblock XOR-verknüpft; Start mit zufälligem **IV** | Muster verschwinden; sequenziell; Padding nötig |
 | **CFB** (Cipher Feedback) | vorheriger Chiffratblock wird verschlüsselt und mit dem Klartext XOR-verknüpft | macht aus der Blockchiffre eine (selbstsynchronisierende) Stromchiffre |
 | **OFB** (Output Feedback) | Verschlüsselungsausgabe wird immer wieder verschlüsselt → Schlüsselstrom | Stromchiffre, Schlüsselstrom unabhängig vom Klartext |
-| **CTR** (Counter) | Nonce‖Zähler wird verschlüsselt → Schlüsselstrom | parallelisierbar, wahlfreier Zugriff; Nonce/Zähler nie doppelt |
-| **GCM** (Galois/Counter Mode) | CTR-Verschlüsselung + Authentisierung in GF(2¹²⁸) (GMAC) | **AEAD**: Vertraulichkeit + Integrität; Standard in TLS 1.3 und IPsec; Nonce muss eindeutig sein |
-| **CCM** (Counter with CBC-MAC) | CTR + CBC-MAC | ebenfalls AEAD (z. B. WPA2, Bluetooth LE) |
+| **GCM** (Galois/Counter Mode, *Zusatz*) | verschlüsselt mit einem Zählerstrom und erzeugt zugleich ein Prüf-Tag | **AEAD**: Vertraulichkeit + Integrität; Standard in TLS 1.3; Nonce muss eindeutig sein |
 
 **AEAD** = Authenticated Encryption with Associated Data: verschlüsselt und schützt zugleich die Integrität, auch von unverschlüsselten Zusatzdaten (z. B. Header).
 
@@ -619,21 +565,17 @@ Exponent in Zweierpotenzen zerlegen, Quadrate schrittweise modulo n reduzieren:
 1. Zwei große Primzahlen p, q wählen; **n = p · q**.
 2. **φ(n) = (p − 1)(q − 1)**.
 3. e wählen mit **1 < e < φ(n)** und **ggT(e, φ(n)) = 1**.
-4. **d = e⁻¹ mod φ(n)** (erweiterter Euklid), also e · d ≡ 1 (mod φ(n)).
+4. **d = e⁻¹ mod φ(n)**, also e · d ≡ 1 (mod φ(n)).
 
 - Öffentlich: (e, n). Privat: d (und p, q).
 - **Verschlüsseln:** c = mᵉ mod n. **Entschlüsseln:** m = cᵈ mod n.
 - **Signieren:** s = H(m)ᵈ mod n; **prüfen:** H(m) =? sᵉ mod n (in der Praxis mit **PSS**-Padding).
 - **Sicherheit:** Multiplizieren ist leicht, **Faktorisieren** großer n ist schwer. Ohne p, q kein φ(n), also kein d.
 
-**Beispiel der Folie:** p = 3, q = 11 → n = 33, φ = 20, e = 3, d = 7 (3·7 = 21 ≡ 1). m = 4: c = 4³ = 64 ≡ **31**; zurück: 31⁷ mod 33 = 4 (31² ≡ 4, 31⁴ ≡ 16, 31⁷ ≡ 16·4·31 ≡ 4).
-
-**Mini-RSA (Übung 5):** p = 5, q = 11 → n = 55, φ = 40, e = 7, d = 23. m = 9 → **c = 4**; 4²³ mod 55 = 9.
-
 **Warum Lehrbuch-RSA unsicher ist:**
 - winziger Modulus, sofort faktorisierbar (real: **≥ 3072 Bit** für 128 Bit Sicherheit; 2048 Bit ≈ 112 Bit).
 - **deterministisch** ohne Padding: Gleicher Klartext → gleiches Chiffrat, Klartexte lassen sich durch Probieren raten.
-- **malleabel:** c · 2ᵉ entschlüsselt zu 2m. Deshalb **OAEP** (Verschlüsselung) und **PSS** (Signatur) aus PKCS#1.
+- **malleabel:** c · 2ᵉ entschlüsselt zu 2m. Deshalb **OAEP** (Verschlüsselung) und **PSS** (Signatur).
 - **Shors Algorithmus** auf einem Quantencomputer würde RSA (und ECC) brechen → Post-Quanten-Verfahren (z. B. ML-KEM, ML-DSA).
 
 ### 10.2 Diffie-Hellman (Schlüsselaustausch)
@@ -643,94 +585,32 @@ Exponent in Zweierpotenzen zerlegen, Quadrate schrittweise modulo n reduzieren:
 - Gemeinsamer Schlüssel: **K = Bᵃ mod p = Aᵇ mod p = gᵃᵇ mod p**.
 - Sicherheit: **diskreter Logarithmus** (aus A und g lässt sich a nicht effizient berechnen).
 
-**Beispiel der Folie:** p = 23, g = 5, a = 6, b = 15.
-- A = 5⁶ mod 23: 5² = 25 ≡ 2; 5⁴ ≡ 4; 5⁶ ≡ 4·2 = **8**.
-- B = 5¹⁵ mod 23 = **19**.
-- K = 19⁶ mod 23 = (−4)⁶ = 4096 ≡ **2** (und 8¹⁵ mod 23 = 2).
-
 **Problem: nacktes DH ist anfällig für MITM.** Mallory tauscht mit beiden Seiten eigene Werte aus und hat zwei Schlüssel. **Schutz:** Authentisierung der öffentlichen Werte durch **Zertifikat und Signatur** (z. B. TLS, IKEv2), einen **Pre-Shared Key** oder einen **über einen zweiten Kanal geprüften Fingerabdruck**.
 
-### 10.3 ElGamal (Übung 6)
+### 10.3 ElGamal
 
 - Bob: privat b, öffentlich B = gᵇ mod p.
 - Alice verschlüsselt m mit Einmalwert k: **c₁ = gᵏ mod p**, **s = Bᵏ mod p**, **c₂ = m · s mod p**.
 - Bob: s = c₁ᵇ mod p, **m = c₂ · s⁻¹ mod p**.
 
-**Beispiel:** p = 23, g = 5, b = 4, m = 6, k = 3 *(selbst nachgerechnet)*:
-- B = 5⁴ = 625 ≡ **4**; c₁ = 5³ = 125 ≡ **10**; s = 4³ = 64 ≡ **18**; c₂ = 6 · 18 = 108 ≡ **16**.
-- Entschlüsseln: s = 10⁴ ≡ 18 ✓; s⁻¹ = **9** (18 · 9 = 162 ≡ 1); m = 16 · 9 = 144 ≡ **6** ✓.
+**In Worten:** Diffie-Hellman als Verschlüsselung. Mit dem gemeinsamen Geheimnis s wird die Nachricht „maskiert“, Bob rechnet die Maske wieder heraus. Der Einmalwert k darf nie wiederverwendet werden. Das Chiffrat ist doppelt so lang wie der Klartext.
 
 ### 10.4 Elliptische Kurven (ECC)
 
 - Kurve **E: y² = x³ + ax + b** mit 4a³ + 27b² ≠ 0 (keine Singularität). Spiegelsymmetrisch zur x-Achse: zu P = (x, y) gehört −P = (x, −y).
 - Für Kryptografie über **GF(p)**: endlich viele Punkte plus ein **Punkt im Unendlichen O** (neutrales Element).
-- **Punktaddition** (P ≠ Q): λ = (y₂ − y₁) / (x₂ − x₁).
-- **Punktverdopplung** (P = Q): λ = (3x₁² + a) / (2y₁).
-- Dann: **x₃ = λ² − x₁ − x₂**, **y₃ = λ(x₁ − x₃) − y₁** (alles mod p; „Division“ = Multiplikation mit dem Inversen).
+- Punkte lassen sich **addieren** (Gerade durch zwei Punkte, dritten Schnittpunkt spiegeln). Mehrfaches Addieren desselben Punkts G ergibt d · G.
 - **Sicherheit:** Aus Q = d · G lässt sich d nicht effizient berechnen (**ECDLP**, diskreter Logarithmus auf Kurven).
 
-**Beispielkurve:** y² = x³ + 2x + 2 über GF(17), G = (5, 1), **ord(G) = 19** (18 Punkte + O).
+**ECDH:** Alice a, Bob b; tauschen aG und bG; gemeinsamer Punkt **abG** → durch eine **KDF** (z. B. HKDF) zum AES-Schlüssel → **AES-GCM**.
 
-- **Übung 7a/b:** x = 5: 125 + 10 + 2 = 137 = 8·17 + 1 → y² ≡ 1 → y = 1 oder 16. Also (5,1) und (5,16) = −G.
-- **Übung 7c:** 2G: λ = (3·25 + 2) · (2·1)⁻¹ = 77 · 9 ≡ 9 · 9 = 81 ≡ **13** (2⁻¹ = 9, weil 2·9 = 18 ≡ 1). x₃ = 169 − 10 = 159 ≡ **6**; y₃ = 13·(5 − 6) − 1 = −14 ≡ **3**. **2G = (6, 3).** Probe: 3² = 9 und 6³ + 12 + 2 = 230 ≡ 9 ✓.
-
-**Vielfachentabelle:**
-
-| kG | Punkt | kG | Punkt | kG | Punkt |
-|---|---|---|---|---|---|
-| 1G | (5,1) | 7G | (0,6) | 13G | (16,4) |
-| 2G | (6,3) | 8G | (13,7) | 14G | (9,1) |
-| 3G | (10,6) | 9G | (7,6) | 15G | (3,16) |
-| 4G | (3,1) | 10G | (7,11) | 16G | (10,11) |
-| 5G | (9,16) | 11G | (13,10) | 17G | (6,14) |
-| 6G | (16,13) | 12G | (0,11) | 18G | (5,16) |
-| | | | | 19G | O |
-
-(11G, 12G und 14G–18G *(ergänzt)*: Wegen 19G = O gilt kG = −(19 − k)G, also gleiche x-Koordinate, y gespiegelt.)
-
-**EC-ElGamal:** Bob privat d, öffentlich Q = dG. Alice verschlüsselt den Punkt M mit Einmalwert k: **C₁ = kG**, **C₂ = M + kQ**. Bob: **M = C₂ − dC₁** (weil dC₁ = dkG = kQ).
-
-| | Folienbeispiel | Übung 8 |
-|---|---|---|
-| Gegeben | d = 5, M = 3G, k = 2 | d = 7, M = 4G, k = 3 |
-| Q = dG | 5G = (9,16) | 7G = **(0,6)** |
-| C₁ = kG | 2G = **(6,3)** | 3G = **(10,6)** |
-| kQ | 10G = (7,11) | 21G = 2G = (6,3) (weil 19G = O) |
-| C₂ = M + kQ | 13G = **(16,4)** | 6G = **(16,13)** |
-| Entschlüsseln | — | dC₁ = 21G = 2G; M = 6G − 2G = 4G = **(3,1)** ✓ |
-
-**ECDH:** Alice a, Bob b; tauschen aG und bG; gemeinsamer Punkt **abG** → durch eine **KDF** (z. B. HKDF) zum AES-Schlüssel → **AES-GCM**. Im Labor: X25519.
-
-### 10.5 Schlüssellängen (NIST SP 800-57)
-
-| Sicherheitsniveau | Symmetrisch | RSA-Modulus | ECC-Gruppenordnung |
-|---|---|---|---|
-| ≈ 80 Bit (veraltet) | — | 1024 Bit | 160 Bit *(ergänzt)* |
-| ≈ 112 Bit | 3DES | **2048 Bit** | 224–255 Bit |
-| ≈ 128 Bit | AES-128 | **3072 Bit** | **256–383 Bit** (P-256) |
-| ≈ 192 Bit | AES-192 | 7680 Bit | 384–511 Bit |
-| ≈ 256 Bit | AES-256 | 15360 Bit *(ergänzt)* | ≥ 512 Bit |
-
-**ECC-Vorteil:** viel kürzere Schlüssel bei gleicher Sicherheit, schnellere private Operationen. **Grenze:** ECC ist kein Verfahren zur Datenverschlüsselung, sondern für Schlüsselvereinbarung (ECDH) und Signatur (ECDSA, EdDSA). Wie RSA durch Shor bedroht.
+**ECC-Vorteil:** viel kürzere Schlüssel bei gleicher Sicherheit (ECC mit 256 Bit ≈ RSA mit 3072 Bit), schnellere private Operationen. **Grenze:** ECC ist kein Verfahren zur Datenverschlüsselung, sondern für Schlüsselvereinbarung (ECDH) und Signatur (ECDSA, EdDSA). Wie RSA durch Shor bedroht.
 
 ---
 
-## 11. Hybride Verschlüsselung: der Fall „Breaking Bad“
+## 11. Hybride Verschlüsselung
 
-**Szenario:** Eine Staffel „Breaking Bad“ (7 Folgen à 2 GB = 14 GB) soll mit RSA-1024 (OAEP mit SHA-256) verschlüsselt werden.
-
-| Schritt | Rechnung | Ergebnis |
-|---|---|---|
-| Modulus in Byte | 1024 / 8 | k = 128 Byte |
-| Nutzdaten je Block (OAEP) | k − 2·hLen − 2 = 128 − 64 − 2 | **62 Byte** |
-| Blöcke pro Folge | ⌈2·10⁹ / 62⌉ = ⌈32.258.064,5⌉ | **32.258.065** |
-| Chiffrat pro Folge | 32.258.065 × 128 Byte | ≈ **4,13 GB** (mehr als doppelt so groß) |
-| Blöcke Staffel | 7 × 32.258.065 | **225.806.455** |
-| Chiffrat Staffel | 225.806.455 × 128 Byte | ≈ **28,9 GB** |
-
-**Benchmark der Folie:** RSA-1024 braucht **1 h 28 min** zum Verschlüsseln und **17 h 52 min** zum Entschlüsseln (private Operation ist teurer). **AES-256-GCM** braucht **1 min 40 s**, also rund 1/53 der RSA-Verschlüsselungszeit.
-
-**Fairer Vergleich:** RSA-1024 hat nur ≈ 80 Bit Sicherheit. Vergleichbar sind **RSA-3072 ≈ ECC P-256 ≈ 128 Bit**.
+**Problem:** Asymmetrische Verfahren sind für große Datenmengen viel zu langsam und machen das Chiffrat größer. Symmetrische Verfahren sind schnell, brauchen aber einen gemeinsamen Schlüssel.
 
 **Lösung: hybrid.**
 - Ein zufälliger 256-Bit-Schlüssel verschlüsselt die Daten mit **AES-256-GCM** (schnell, Chiffrat kaum größer, Integrität per Tag).
@@ -740,14 +620,13 @@ Exponent in Zweierpotenzen zerlegen, Quadrate schrittweise modulo n reduzieren:
 
 ---
 
-## 12. Hash, MAC, HMAC und IPsec
+## 12. Hash, MAC und Signatur
 
 ### 12.1 Hashfunktionen
 
 - Bilden Daten beliebiger Länge auf einen Wert fester Länge ab (SHA-256: 32 Byte). Gleiche Eingabe → gleicher Hash.
 - Anforderungen: **Einwegfunktion** (Urbild nicht berechenbar), **schwache Kollisionsresistenz** (zu gegebenem x kein x' mit gleichem Hash), **starke Kollisionsresistenz** (überhaupt kein Paar finden) *(Begriffe ergänzt)*.
 - MD5 und SHA-1 gelten als gebrochen (Kollisionen); SHA-256/SHA-3 sind Stand der Technik *(Allgemeinwissen)*.
-- **Merkle-Damgård-Prinzip** (SHA-256): Nachricht + Padding in 64-Byte-Blöcke; jeder Blockschritt übernimmt den Zustand des vorigen („Staffellauf“). Der Hash ist der Zustand nach dem letzten Block.
 
 ### 12.2 Hash vs. MAC vs. Signatur (Pizza-Bestellung)
 
@@ -771,107 +650,9 @@ Exponent in Zweierpotenzen zerlegen, Quadrate schrittweise modulo n reduzieren:
 
 **Ablauf:** Dokument hashen → Hash mit dem **privaten** Schlüssel signieren → Empfänger hasht selbst und prüft mit dem **öffentlichen** Schlüssel. Man signiert den Hash, weil er kurz ist. Eine Signatur macht den Inhalt **nicht vertraulich**.
 
-### 12.3 MAC-Verfahren
-
-| Verfahren | Baustein | Wichtige Eigenschaft |
-|---|---|---|
-| **HMAC-SHA-256** | kryptografische Hashfunktion | gemeinsamer geheimer Schlüssel |
-| **AES-CMAC** | Blockchiffre AES | verarbeitet variable Nachrichtenlängen |
-| **GMAC** | Authentisierungsteil von GCM | **eindeutige Nonce** je Schlüssel |
-| **Poly1305** | Polynom-Auswertung | **einmaliger Schlüssel** je Nachricht (mit ChaCha20) |
-| **CBC-MAC** | Blockchiffre im CBC-Modus | beginnt mit Nullblock, nur der letzte Kettenwert ist der Tag; einfach nur bei **fester** Nachrichtenlänge sicher |
-
-### 12.4 HMAC *(nicht auf der Themenliste)*
-
-**HMAC_K(M) = H((K₀ ⊕ opad) ‖ H((K₀ ⊕ ipad) ‖ M))**
-
-- K₀ = Schlüssel auf die Blockgröße **B** gebracht (SHA-256: **B = 64 Byte**; zu lange Schlüssel werden vorher gehasht, kurze mit Nullen aufgefüllt).
-- **ipad = 0x36**, **opad = 0x5C**, jeweils B-mal wiederholt. Beispiel K₀-Byte 0x0B: 0x0B ⊕ 0x36 = **0x3D** (innen), 0x0B ⊕ 0x5C = **0x57** (außen). 0x36 ⊕ 0x5C = 0x6A: vier der acht Bits sind verschieden.
-- **Ablauf:** Erst der innere Hash über Schlüsselblock und Nachricht → 32-Byte-Digest **D** (bleibt **intern**). Dann der äußere Hash über äußeren Schlüsselblock und D: immer **64 + 32 = 96 Byte**, unabhängig von der Nachrichtenlänge.
-- **Entwurfsziele:** vorhandene Hashfunktionen unverändert nutzen; Geschwindigkeit erhalten; ohne Schlüssel keine neuen gültigen Tags, selbst wenn man viele Nachricht-Tag-Paare kennt.
-
-### 12.5 Length-Extension-Angriff (Folie 06)
-
-- **Naiver MAC:** Tag = SHA-256(K ‖ M). Der Tag Z ist zugleich der **interne Zustand** nach dem letzten Block.
-- Wer Z kennt, kann mit weiteren Blöcken **weiterrechnen**, ohne K zu kennen, und erhält einen gültigen Tag für M ‖ altes Padding ‖ Zusatz.
-- **Beispiel „Hallo“ → „ Welt“:** Schlüssel 16 Byte, „Hallo“ 5 Byte → Block 1 = 16 + 5 + **43 Byte Padding**. Bei der Erweiterung bleiben die alten Füllbytes als Nachrichtenbytes stehen; Block 1 ist identisch (Zustand Z), Block 2 beginnt mit „ Welt“ (6 Byte, mit Leerzeichen) + neuem Padding. Das reguläre „Hallo Welt“ (16 + 11 + 37 Byte) ändert dagegen schon Block 1, deshalb hilft der alte Tag dort nicht.
-- **Warum HMAC sicher ist:** Der sichtbare Tag T stammt aus dem **äußeren** Hash. Weiterrechnen bei T würde nur den äußeren Hash fortsetzen. Für eine längere Nachricht müsste sich zuerst der innere Wert W bzw. D ändern, und den kennt der Angreifer nicht.
-
-### 12.6 HMAC mit OpenSSL (Pizza-Beispiel)
-
-```bash
-KEY_HEX='0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b'   # 20 Byte 0x0B (öffentlicher Testschlüssel)
-printf '%s' 'Bestellung=42' | openssl mac -digest SHA256 -macopt "hexkey:$KEY_HEX" HMAC
-# FF6CEBD3D067AA073741064BEF2E4D5E3471DAAC7F2A3EEFE9680913A331A7EE
-printf '%s' 'Bestellung=47' | openssl mac -digest SHA256 -macopt "hexkey:$KEY_HEX" HMAC
-# AAF30B5A77134F3FD2977940C76E9E39D42F6745C5027D9C56A6ADF84FBEF300
-```
-
-- `printf` sendet ohne Zeilenumbruch (ein `\n` würde den Tag ändern).
-- Der Lieferdienst erhält „Bestellung=47“ mit dem Tag von „Bestellung=42“ → sein neu berechneter Tag (AAF30B5A…) weicht ab → **Nachricht verwerfen**.
-- **Sichere Implementierung:** Nachrichtenformat und Kontext genau festlegen; Tags mit einer Bibliotheksfunktion (konstante Laufzeit) vergleichen; **Wiederholungen (Replay)** über den Protokollzustand erkennen; für Vertraulichkeit AEAD (AES-GCM) nutzen.
-
-### 12.7 IPsec
-
-| | **AH** (Authentication Header, RFC 4302) | **ESP** (Encapsulating Security Payload, RFC 4303) |
-|---|---|---|
-| Schutz | Integrität + Authentizität, **keine** Verschlüsselung | Verschlüsselung + Integrität |
-| Ort des Tags (ICV) | **im AH-Header** | **hinter dem ESP-Trailer** (letztes Feld) |
-| HMAC-Eingabe | IP-Header ‖ AH-Header mit ICV = 0 ‖ Nutzdaten. Veränderliche Felder wie **TTL** werden auf **0** gesetzt. | **vom SPI bis Next Header** (ESP-Header, ggf. IV, Payload, Padding, Pad Length, Next Header). Der äußere IP-Header zählt **nicht** mit. |
-
-**ESP-Felder:** SPI (4 B) · Sequenznummer (4 B) · Payload (variabel) · Padding (0–255 B) · Pad Length (1 B) · Next Header (1 B) · **ICV (16 B)**.
-
-**ICV bei HMAC-SHA-256-128:** HMAC-SHA-256 liefert 32 Byte; die **ersten 16 Byte** werden als ICV übertragen (RFC 4868).
-
-- **Sender:** erst verschlüsseln, dann den HMAC über die übertragenen ESP-Bytes berechnen und den ICV anhängen (Encrypt-then-MAC).
-- **Empfänger:** Der **SPI** führt zur **SA** (Security Association). ICV neu berechnen und vergleichen. Das **Replay-Fenster** nutzt die **Sequenznummer**.
-- **Transportmodus:** Der vorhandene IP-Header bleibt außen; geschützt wird das TCP-Segment (Ende-zu-Ende zwischen Hosts).
-- **Tunnelmodus:** Das ganze ursprüngliche IP-Paket wandert nach innen, ein neuer äußerer IP-Header kommt davor (VPN zwischen Gateways).
-- **IKEv2** handelt die Verfahren und Schlüssel der SA aus. Bei ESP mit **AES-GCM** liefert das AEAD-Verfahren den Tag (RFC 4106).
-
 ---
 
-## 13. Alle Rechenbeispiele mit Ergebnis
-
-| Thema | Gegeben | Ergebnis | Abschnitt |
-|---|---|---|---|
-| Risiko (Folie) | 2 Mio. €, 50 %, 2 %/Jahr | SLE 1 Mio. €, ALE **20.000 €** | 3.3 |
-| Risiko (Aufgabe) | 3,6 Mio. €, 50 %, 4 % → 1 %, Kosten 50.000 € | SLE 1,8 Mio.; ALE 72.000 → 18.000; Reduktion 54.000; netto **+4.000 €** | 3.3 |
-| Risiko (Probeklausur) | 2,4 Mio. €, 25 %, 0,1 | SLE 600.000; ALE 60.000; M1 netto +18.000; M2 netto −4.000 | 3.3 |
-| GF(2³) | a = x²+1, b = x+1, f = x³+x+1 | a+b = x²+x; a·b = x²; b⁻¹ = x²+x; (a·b)÷b = a | 8.2 |
-| GF(2³) Inverses | (x²+1)⁻¹ | **x** | 8.2 |
-| GF(2⁸) | 0x57 ⊕ 0x83; 0x57 · 0x83 | **0xD4**; **0xC1** | 9.1 |
-| AES SubBytes | 0x53 | Inverses 0xCA → **0xED** | 9.1 |
-| AES MixColumns | Spalte D4 BF 5D 30 | **04 66 81 E5** | 9.1 |
-| ggT | (21, 15); (252, 198) | **3**; **18** | 8.3 |
-| Inverses | 5⁻¹ mod 17; 7⁻¹ mod 40; 7⁻¹ mod 20 | **7**; **23**; **3** | 8.3 |
-| Division mod 17 | 11 ÷ 5 | **9** | 8.3 |
-| φ | φ(15), φ(33), φ(35) | 8, 20, **24** | 8.4 |
-| RSA (Folie) | p=3, q=11, e=3, m=4 | n=33, φ=20, d=7, **c=31** | 10.1 |
-| Mini-RSA (Übung 5) | p=5, q=11, e=7, m=9 | n=55, φ=40, d=23, **c=4** | 10.1 |
-| RSA (Probeklausur) | p=3, q=11, e=7, m=4 | d=3, **c=16**, zurück 4 | 8.3 |
-| Diffie-Hellman | p=23, g=5, a=6, b=15 | A=8, B=19, **K=2** | 10.2 |
-| DH (Probeklausur) | p=23, g=5, a=4 | A = 5⁴ mod 23 = **4** | 10.2 |
-| ElGamal (Übung 6) | p=23, g=5, b=4, m=6, k=3 | B=4, c₁=10, s=18, c₂=16, s⁻¹=9, m=6 | 10.3 |
-| ECC Punktverdopplung | G=(5,1) über GF(17), a=2 | λ=13, **2G=(6,3)** | 10.4 |
-| EC-ElGamal (Folie) | d=5, M=3G, k=2 | C₁=(6,3), C₂=13G=**(16,4)** | 10.4 |
-| EC-ElGamal (Übung 8) | d=7, M=4G, k=3 | Q=(0,6), C₁=(10,6), C₂=**(16,13)**, M=(3,1) | 10.4 |
-| RSA-OAEP Blöcke | RSA-1024, SHA-256, 2 GB | 62 Byte Nutzdaten, 32.258.065 Blöcke, 4,13 GB | 11 |
-| Staffel | 7 × 2 GB | 225.806.455 Blöcke, 28,9 GB | 11 |
-| HMAC äußere Eingabe | SHA-256 | 64 + 32 = **96 Byte** | 12.4 |
-| ipad/opad | K₀-Byte 0x0B | 0x3D bzw. 0x57 | 12.4 |
-| ESP-ICV | HMAC-SHA-256-128 | **16 Byte** (gekürzt von 32) | 12.7 |
-| Length Extension | Key 16 B + „Hallo“ 5 B | Padding **43 Byte** (bei „Hallo Welt“ 37 Byte) | 12.5 |
-| Base64 | 30 06 02 01 1E 01 01 FF | **MAYCAR4BAf8=** | 15.4 |
-| Base64 | 02 01 1E | **AgEe** | 15.4 |
-| Base64-Länge | 8 / 300 / 1024 Byte | 12 / 400 / 1368 Zeichen | 15.4 |
-| DER | SEQUENCE {128, TRUE, 'DEAD'H} | 30 0B 02 02 00 80 01 01 FF 04 02 DE AD (**13 Byte**) | 15.3 |
-| DER | Messwert {128, FALSE} | 30 07 02 02 00 80 01 01 00 (**9 Byte**) | 15.3 |
-| DER-Prüfung | A 02 02 00 7F · B 01 01 01 · C 04 81 80 + 128 B | A ungültig (→ 02 01 7F) · B kein DER (→ 01 01 FF) · C gültig, **131 Byte** | 15.3 |
-
----
-
-## 14. PKI, X.509, PGP
+## 14. PKI und Zertifikate
 
 ### 14.1 Trust-Center (PKI = Public Key Infrastructure)
 
@@ -883,7 +664,7 @@ printf '%s' 'Bestellung=47' | openssl mac -digest SHA256 -macopt "hexkey:$KEY_HE
 | **Geschützter Betrieb** | schützt die CA-Schlüssel (HSM), dokumentiert Verfahren, Audit-Trails, Richtlinien |
 
 **Ausstellung eines Zertifikats in vier Schritten:**
-1. **Schlüsselpaar beim Antragsteller.** Der private Schlüssel bleibt geschützt; der öffentliche kommt in den **CSR** (Certificate Signing Request, PKCS#10).
+1. **Schlüsselpaar beim Antragsteller.** Der private Schlüssel bleibt geschützt; der öffentliche kommt in den **CSR** (Certificate Signing Request).
 2. **Prüfung des Antrags** durch die RA (Identität bzw. Domainkontrolle).
 3. **Signatur durch die CA** mit ihrem privaten CA-Schlüssel: Sie bestätigt die geprüfte Bindung zwischen Identität und Schlüssel.
 4. **Bereitstellung und Lebenszyklus:** installieren, rechtzeitig erneuern, bei Bedarf sperren.
@@ -913,240 +694,9 @@ Das Schloss-Symbol fasst diese Prüfungen zusammen. Es ist **keine Garantie** f�
 
 **Welche Schlüssel stehen im Serverzertifikat?** Nur der **öffentliche** Serverschlüssel und die CA-Signatur. Ephemere DH-Schlüssel und Sitzungsschlüssel sind davon getrennt (Forward Secrecy).
 
-### 14.4 X.509-Felder (Beispiel: Zertifikat von www.deutsche-bank.de)
+### 14.4 Was steht in einem Zertifikat (X.509)?
 
-| Feld | Bedeutung | Beispielwert |
-|---|---|---|
-| **Version** | X.509-Version | 3 (erst v3 kennt Erweiterungen) |
-| **Seriennummer** | eindeutig je CA | — |
-| **Signaturalgorithmus** | womit die CA signiert hat | sha256WithRSAEncryption |
-| **Issuer** | Aussteller | DigiCert EV RSA CA G2 |
-| **Gültigkeit** | notBefore / notAfter | 24.06.2026 bis 09.01.2027 |
-| **Subject** | Inhaber (CN, O, C …) | DEUTSCHE BANK AG |
-| **Subject Public Key Info** | Algorithmus + öffentlicher Schlüssel | RSA 2048 Bit |
-| **AKI / SKI** | Authority bzw. Subject Key Identifier: verknüpfen Zertifikat und Aussteller-Schlüssel | — |
-| **Key Usage** (kritisch) | erlaubte Schlüsselverwendung (digitalSignature, keyEncipherment …) | — |
-| **Extended Key Usage (EKU)** | Verwendungszweck, z. B. TLS-Serverauthentisierung | serverAuth |
-| **SAN** | alle Domainnamen, für die das Zertifikat gilt | www.deutsche-bank.de … |
-| **Certificate Policies** | Richtlinie; OID **2.23.140.1.1 = EV** (Extended Validation) | EV |
-| **Basic Constraints** | CA ja/nein und maximale Pfadlänge | CA:FALSE beim Leaf |
-| **CRL Distribution Points** | wo die Sperrliste liegt | URL |
-| **AIA** (Authority Information Access) | Verweise auf CA-Zertifikate und OCSP-Dienst | URL |
-| **SCT-Liste** | signierte Zusagen eines **Certificate-Transparency**-Logs | — |
-| **Fingerabdrücke** | SHA-256 über das ganze Zertifikat (kein Feld im Zertifikat, wird berechnet) | — |
-
-**tbsCertificate** („to be signed“) enthält alle signierten Daten; dazu kommen der Signaturalgorithmus und der Signaturwert der CA. Private Schlüssel stehen **nie** im Zertifikat.
-
-### 14.5 PGP und Web of Trust
-
-- **PGP** (Pretty Good Privacy) arbeitet **hybrid**: Alice signiert optional mit ihrem privaten Signaturschlüssel, verschlüsselt die Nachricht mit einem neuen symmetrischen Sitzungsschlüssel und schützt diesen mit Bobs öffentlichem Schlüssel. Bob entschlüsselt mit seinem privaten Schlüssel und prüft mit Alices öffentlichem Signaturschlüssel.
-- PGP = Programm/Konzept, **OpenPGP** = Nachrichtenformat (RFC 9580), **GnuPG** = eine Implementierung.
-
-| Aspekt | Web-PKI | Klassisches Web of Trust |
-|---|---|---|
-| Vertrauensanker | akzeptierte Root-CAs | selbst geprüfte Schlüssel und vertraute Zertifizierer |
-| Bestätigung | CA signiert Zertifikatsdaten | Nutzer zertifizieren die Bindung zwischen User-ID und Schlüssel |
-| Praktische Prüfung | Browser validiert die Kette | Fingerabdruck vergleichen, Vertrauen bewerten |
-
-**Ein Schlüssel vom Keyserver beweist allein keine Identität.** Prüfen: den vollständigen Fingerabdruck über einen unabhängigen, authentisierten Kanal abgleichen (z. B. Telefon, persönlich).
-
----
-
-## 15. ASN.1, DER, Base64, PKCS
-
-### 15.1 ASN.1 (Abstract Syntax Notation One)
-
-Ein **gemeinsamer Vertrag über Daten**: Sender und Empfänger verstehen dieselben Felder und Typen, unabhängig von Programmiersprache, Betriebssystem und Prozessor. Die **Kodierungsregel** (BER/DER) bestimmt erst später die Bytes.
-
-```asn1
-Messwert ::= SEQUENCE {          -- Typdefinition ("::=" = wird definiert als)
-    wert INTEGER,
-    ok   BOOLEAN
-}
-m Messwert ::= { wert 128, ok FALSE }   -- konkreter Wert
-```
-
-| Typ | Bedeutung | Beispiel |
-|---|---|---|
-| INTEGER | ganze Zahl | 128, −5 |
-| BOOLEAN | Wahrheitswert | TRUE, FALSE |
-| UTF8String | Text in UTF-8 | "Sensor A"; "Hi" → 48 69; "ä" → C3 A4 |
-| OCTET STRING | Folge von Bytes (Datei, Hash, Signatur) | 'DEADBEEF'H |
-| BIT STRING | Folge einzelner Bits | '10110'B |
-| OBJECT IDENTIFIER | hierarchische Kennung | 1.2.840.113549.1.1.1 |
-| NULL | ein einziger Wert | NULL |
-
-| Konstruktion | Bedeutung |
-|---|---|
-| **SEQUENCE** | geordneter Datensatz |
-| **SEQUENCE OF** | geordnete Liste eines Typs |
-| **CHOICE** | genau eine von mehreren Alternativen |
-| **OPTIONAL** | Komponente darf fehlen |
-| **DEFAULT** | fehlt die Komponente, gilt der Standardwert |
-| **Constraints** | z. B. INTEGER (0..65535), OCTET STRING (SIZE (0..16)). Sie ersetzen keine Eingabeprüfung. |
-
-**OID 1.2.840.113549.1.1.1:** 1 = iso, 2 = member-body, 840 = USA, 113549 = RSA Data Security, 1.1.1 = PKCS-Zweig **rsaEncryption**. Die OID benennt nur den Algorithmus; sie enthält keinen Schlüssel.
-
-**Aufgabe 1 (Nachrichtenformat):**
-```asn1
-Nachricht ::= SEQUENCE {
-    id         INTEGER (0..65535),
-    daten      OCTET STRING (SIZE (0..16)),
-    bestaetigt BOOLEAN DEFAULT FALSE,
-    label      UTF8String OPTIONAL
-}
-n Nachricht ::= { id 513, daten 'DEADBEEF'H, bestaetigt TRUE }
-```
-id = 70000 oder 17 Datenbytes wären ungültig. 'DEADBEEF'H sind vier Bytes, nicht acht Textzeichen.
-
-### 15.2 BER vs. DER
-
-- **BER** (Basic Encoding Rules): beschreibt, wie Typ, Länge und Wert als Bytes erscheinen. Erlaubt **mehrere Darstellungen** desselben Werts. Beispiel TRUE: `01 01 01` und `01 01 FF` sind beide BER (jedes Inhaltsbyte ≠ 00 bedeutet TRUE).
-- **DER** (Distinguished Encoding Rules): BER mit **verbindlicher, eindeutiger** Auswahl (TRUE = FF, minimale Längen und INTEGER).
-- **Warum DER?** Ein Hash wird über die konkreten Bytes berechnet. Zwei Kodierungen desselben Werts liefern verschiedene Hashes (Folie: SHA-256 von 01 01 01 beginnt mit 75c8fd04…, von 01 01 FF mit ff9b5729…). Für **Signaturen und Zertifikate** braucht man deshalb verlässlich dieselben Bytes.
-
-### 15.3 DER lesen: TLV (Tag, Length, Value)
-
-| Tag | Typ | | Tag | Typ |
-|---|---|---|---|---|
-| **01** | BOOLEAN | | **05** | NULL |
-| **02** | INTEGER | | **06** | OBJECT IDENTIFIER *(ergänzt)* |
-| **03** | BIT STRING | | **0C** | UTF8String |
-| **04** | OCTET STRING | | **30** | SEQUENCE (konstruiert, Nummer 16) |
-
-0x30 = 0011 0000: Klasse 00 (UNIVERSAL), Constructed-Bit 1, Tagnummer 10000₂ = 16.
-
-**Längen** (L zählt nur die Inhaltsbytes):
-
-| Inhaltslänge | Längenfeld | Lesart |
-|---|---|---|
-| 0–127 | 00–7F | kurze Form |
-| 128 | **81 80** | 81 = ein Folgebyte; 80 hex = 128 |
-| 255 | 81 FF | |
-| 256 | **82 01 00** | 82 = zwei Folgebytes |
-| 300 | 82 01 2C | 256 + 44 |
-
-**INTEGER** (minimales Zweierkomplement mit Vorzeichen):
-
-| Zahl | DER | | Zahl | DER |
-|---|---|---|---|---|
-| 0 | 02 01 00 | | −1 | 02 01 FF |
-| 127 | 02 01 7F | | −128 | 02 01 80 |
-| **128** | **02 02 00 80** | | **−129** | **02 02 FF 7F** |
-| 255 | 02 02 00 FF | | 256 | 02 02 01 00 |
-
-80 allein bedeutet −128; für +128 braucht es das Vorzeichenbyte 00.
-
-**Weitere:** FALSE = 01 01 00; TRUE = 01 01 FF; NULL = 05 00; OCTET STRING '0001FE'H = 04 03 00 01 FE; BIT STRING '10110'B = 03 02 **03** B0 (erstes Inhaltsbyte = Anzahl unbenutzter Bits im letzten Byte); UTF8String "Hi" = 0C 02 48 69 vs. OCTET STRING 04 02 48 69 (gleiche Inhaltsbytes, anderer Typ).
-
-**SEQUENCE aufbauen:** erst die inneren TLVs, dann deren Gesamtlänge als äußere Länge.
-- Messwert {128, FALSE}: 02 02 00 80 (4) + 01 01 00 (3) = 7 → **30 07 02 02 00 80 01 01 00** (9 Byte).
-- Paket {128, TRUE, 'DEAD'H}: 4 + 3 + 4 = 11 = 0x0B → **30 0B 02 02 00 80 01 01 FF 04 02 DE AD** (13 Byte).
-- Person {alter 30, aktiv TRUE}: **30 06 02 01 1E 01 01 FF** (8 Byte).
-
-**DER-Prüfung (Aufgabe 2):**
-- A `02 02 00 7F`: **nicht DER**, das 00 ist überflüssig (verletzt schon BER) → `02 01 7F`.
-- B `01 01 01`: BER ja, **DER nein** → `01 01 FF`.
-- C `04 81 80` + 128 Byte: **gültig**, 1 + 2 + 128 = **131 Byte**.
-
-### 15.4 Base64
-
-- **Transportkodierung**, keine Verschlüsselung: Jeder kann ohne Schlüssel zurückdekodieren. Zweck: Binärdaten (DER, CMS) in Textkanäle bringen (E-Mail, JSON, PEM).
-- **3 Byte = 24 Bit = 4 × 6 Bit → 4 Zeichen.** Alphabet: A–Z = 0–25, a–z = 26–51, 0–9 = 52–61, + = 62, / = 63.
-- **Padding:** 2 Restbytes → zwei Nullbits ergänzen, ein „=“; 1 Restbyte → vier Nullbits, „==“ (FF → /w==). Beim Dekodieren die ergänzten Nullbits wieder entfernen, keine Nullbytes anhängen.
-- **Länge mit Padding = 4 · ⌈n / 3⌉** (≈ ein Drittel mehr, plus Zeilenumbrüche und Hüllen).
-
-**Beispiel 30 06 02 | 01 1E 01 | 01 FF:**
-- 30 06 02 = 001100 000000 011000 000010 = 12, 0, 24, 2 = **MAYC**
-- 01 1E 01 = 000000 010001 111000 000001 = 0, 17, 56, 1 = **AR4B**
-- 01 FF (+ 2 Nullbits) = 000000 011111 111100 = 0, 31, 60 = **Af8=**
-- Ergebnis: **MAYCAR4BAf8=** (12 Zeichen für 8 Byte).
-
-**Beispiel 02 01 1E:** 000000 100000 000100 011110 = 0, 32, 4, 30 = **AgEe** (kein Padding, genau drei Byte).
-
-### 15.5 S/MIME, PEM, CMS
-
-- **CMS** (Cryptographic Message Syntax, Nachfolger von PKCS#7): Format für **SignedData** (Nachricht + Signatur + Zertifikate) und **EnvelopedData** (verschlüsselt, Schlüssel für Empfänger verpackt).
-- **S/MIME:** CMS in E-Mails. MIME-Kopfzeilen sagen: `Content-Type: application/pkcs7-mime; smime-type=signed-data`, `Content-Transfer-Encoding: base64`. Der Base64-Inhalt allein ist noch kein Nachweis; geprüft wird nach dem Dekodieren.
-- **PEM:** Base64 zwischen Begrenzungszeilen (`-----BEGIN CMS-----` … `-----END CMS-----`, ebenso CERTIFICATE, PRIVATE KEY). Die Hülle ist **kein Padding**.
-- Signieren bestätigt **Integrität und Schlüsselbesitz**; Base64 macht den CMS-Inhalt transportierbar.
-
-### 15.6 PKCS-Familie (Public-Key Cryptography Standards)
-
-PKCS ist eine Familie von **Formaten, Verfahren und Schnittstellen**, keine einzelne Verschlüsselung.
-
-| Nr. | Inhalt |
-|---|---|
-| **#1** | RSA: Schlüsselformat, **OAEP** (Verschlüsselung), **PSS** (Signatur) (RFC 8017) |
-| **#3** | Diffie-Hellman-Schlüsselaustausch |
-| **#5** | passwortbasierte Kryptografie, **PBKDF2**: aus einem Passwort einen Schlüssel ableiten (mit Salt und vielen Iterationen) |
-| **#7** | Nachrichten- und Signaturformat → heute **CMS** |
-| **#8** | Struktur für **private Schlüssel** (austauschbares Schlüsselformat, optional passwortverschlüsselt) |
-| **#9** | Attributtypen für #7, #10 und andere |
-| **#10** | **CSR** (Zertifikatsantrag) |
-| **#11** | **Cryptoki**: einheitliche Programmierschnittstelle zu **HSMs**, Smartcards und Tokens |
-| **#12** | Container **.p12 / .pfx**: Zertifikat + privater Schlüssel, passwortgeschützt |
-| **#15** | Darstellung von Kryptoobjekten auf Tokens/Smartcards |
-
-| Organisation | Rolle |
-|---|---|
-| **RSA Laboratories** | Ursprung der PKCS-Familie (Austausch zwischen Produkten) |
-| **IETF** | Weiterentwicklung als RFCs (z. B. #1 → RFC 8017, #5) |
-| **OASIS** | pflegt heute **PKCS #11** |
-| **ISO/IEC, ITU-T** | ASN.1 und DER (X.680/X.690, ISO/IEC 8824/8825) |
-| **NIST** | Sicherheitsanforderungen und Empfehlungen (KDFs, HSMs, FIPS 140) |
-
-**HSM-Praxis:** Ein Luna-HSM wird über **PKCS #11** (z. B. per OpenSSL-Provider/Engine) angesprochen; der private Schlüssel verlässt das HSM nie. Anwendung: **Firmware-Signatur in einer Drohnen-Build-Pipeline** (Build → Hash → Signatur im HSM → Gerät prüft vor dem Flashen mit dem fest gespeicherten öffentlichen Schlüssel).
-
----
-
-## 16. OpenSSL-PKI-Labor
-
-**Szenario:** Mara Musterfrau arbeitet bei der **SkyMedic Humanitarian Drones GmbH**. Das fiktive **Aurora Trust Center** betreibt eine **Root CA** und eine **Issuing CA**. Mara bekommt ein Mitarbeiterzertifikat, signiert und verschlüsselt eine Flugfreigabe.
-
-| Teil | Inhalt |
-|---|---|
-| A | Zertifikatskette: Root CA → Issuing CA → Mara (CSR, Ausstellung, Prüfung) |
-| B | Signieren und Verschlüsseln mit **CMS** (AES-256-GCM), Base64 |
-| C | ASN.1/DER untersuchen, **PKCS #12**, Zeitstempel nach **RFC 3161** (TSA) |
-| D | **ECDSA**, **X25519** (ECDH), PKCS-Überblick |
-| E | **SoftHSM/PKCS #11** und Post-Quanten-Signatur **ML-DSA** (ab OpenSSL 3.5) |
-
-**Wichtige Befehle:**
-
-| Zweck | Befehl (gekürzt) |
-|---|---|
-| Schlüssel erzeugen | `openssl genpkey -algorithm RSA …` bzw. `-algorithm X25519` |
-| Root-Zertifikat (selbstsigniert) | `openssl req -new -x509 -sha256 -days 3650 -subj "/C=DE/O=Aurora Trust Center/CN=Aurora Root CA" …` |
-| CSR erstellen | `openssl req -new -sha256 -key subca.key -out subca.csr` |
-| CSR signieren (CA) | `openssl x509 -req -in mara.csr -CA subca.crt -CAkey subca.key …` |
-| Zertifikat ansehen | `openssl x509 -in employee.crt -noout -text` (bzw. `-issuer -subject`, `-startdate -enddate`, `-fingerprint -sha256`) |
-| Kette prüfen | `openssl verify -CAfile root.crt -untrusted subca.crt employee.crt` |
-| Signieren | `openssl cms -sign -binary -md sha256 …` |
-| Signatur prüfen | `openssl cms -verify -binary -inform DER …` |
-| Verschlüsseln | `openssl cms -encrypt -binary -aes-256-gcm …` |
-| CMS-Struktur ansehen | `openssl cms -cmsout -print -inform DER -in sealed.cms` |
-| PEM → DER | `openssl x509 -in employee.crt -outform DER -out employee.der` |
-| ECDH (X25519) | `openssl pkeyutl -derive -inkey alice.key -peerkey bob.pub …` |
-| Zeitstempel | `openssl ts -query -data flight-release.p7s …`; `openssl ts -verify -queryfile … ` |
-| PKCS #12 | `openssl pkcs12 -in mara-transport.p12 …` |
-
-**Typische Fehlermeldungen:**
-- `unable to get local issuer certificate` → Zwischenzertifikat fehlt: `-untrusted subca.crt` ergänzen.
-- PEM und DER verwechselt → `-inform DER` bzw. `-outform` richtig setzen.
-- `certificate has expired` → Gültigkeit prüfen (`-startdate -enddate`).
-
-**Die zehn Kernfragen (Wissenscheck):**
-1. Wer signiert Maras Endzertifikat? **Die Issuing CA**; sie wird von der Root CA zertifiziert.
-2. Wo ist Maras privater Schlüssel beim CSR-Versand? **Auf Maras Rechner**, nicht im CSR und nicht bei der CA.
-3. Was beweist eine erfolgreiche Signaturprüfung **nicht**? Weder die reale **Handlungsabsicht** einer Person noch, dass der Schlüssel **nicht kompromittiert** ist.
-4. Wozu dient DER? **Eindeutige Binärkodierung** der ASN.1-Struktur.
-5. Was ist ein OCTET STRING? Ein typisierter **Byteblock**, oft Container weiterer Daten.
-6. Warum ist Base64 keine Verschlüsselung? Vollständig **reversibel ohne geheimen Schlüssel**.
-7. AES-GCM vs. CMS? AES-GCM ist ein symmetrischer **AEAD-Algorithmus**; CMS ist ein **Format** für signierte/verschlüsselte Daten.
-8. Warum beweist die lokale Uhr nicht, wann signiert wurde? Sie kann **verstellt** werden; ein unabhängiger, signierter **TSA-Zeitstempel** liefert stärkere Evidenz.
-9. PKCS #10, #11, #12? **CSR**, **Kryptotoken-/HSM-API**, **verschlüsselter Zertifikat-/Schlüsselcontainer**.
-10. Was fehlt nacktem Diffie-Hellman? **Authentisierung der Public Keys**, sonst MITM.
+**Inhaber** (Subject, Domainnamen im SAN) · **öffentlicher Schlüssel** · **Aussteller** (Issuer) · **Gültigkeitszeitraum** · erlaubte **Verwendung** (Key Usage) · Verweis auf **Sperrinformationen** · **Signatur der CA** über alle diese Daten. Der private Schlüssel steht **nie** im Zertifikat.
 
 ---
 
@@ -1207,7 +757,7 @@ PKCS ist eine Familie von **Formaten, Verfahren und Schnittstellen**, keine einz
 
 ---
 
-# Teil C: Angriffe, Pentest, Forensik
+# Teil C: Angriffe und Pentest
 
 ## 17. Angriffsarten im Überblick
 
@@ -1237,7 +787,7 @@ PKCS ist eine Familie von **Formaten, Verfahren und Schnittstellen**, keine einz
 | **Trojaner** | tarnt sich als nützliches Programm, enthält versteckte Schadfunktion |
 | **Staatstrojaner** | Überwachungssoftware der Behörden (Quellen-TKÜ, Online-Durchsuchung); Zielkonflikt: Staat hält Lücken offen |
 | **Ransomware** | verschlüsselt Daten und erpresst Lösegeld (Folienbeispiel **GoldenEye/Petya**: verschlüsselt MBR bzw. MFT); heute meist **Double Extortion** (vorher Daten stehlen) *(ergänzt)* |
-| **Wiper** | zerstört Daten unwiederbringlich, ohne Lösegeldabsicht (DynoWiper/LazyWiper im CERT-Polska-Fall) |
+| **Wiper** | zerstört Daten unwiederbringlich, ohne Lösegeldabsicht |
 | **Backdoor** | versteckter Zugang unter Umgehung der Authentisierung |
 | **Rootkit** | versteckt sich und andere Malware tief im System (Kernel, Bootloader) |
 
@@ -1422,73 +972,10 @@ Umfeld: Jobs (Zertifikate **OSCP** von OffSec, **PNPT** von TCM Security), **Bug
 |---|---|---|
 | **Pass-the-Hash (PtH)** | Anmeldung mit dem NTLM-Hash statt Klartext; der Hash ist passwortäquivalent. Braucht SMB (445), ADMIN$, lokale Adminrechte. | NTLM einschränken, **LAPS** (eindeutige lokale Passwörter), Credential Guard, Admin-Tiering |
 | **AS-REP Roasting** | Bei einem Konto **ohne Kerberos-Pre-Authentication** liefert das KDC eine mit dem Passwort-Hash verschlüsselte AS-REP, die **offline** geknackt wird (hashcat 18200). | Pre-Auth für alle Konten erzwingen, starke Passwörter |
-| **Kerberoasting** | Service-Tickets (SPN-Konten) offline knacken *(ergänzt)* | lange, zufällige Dienstkonto-Passwörter (gMSA) |
 | **DCSync / ntds.dit-Dump** | mit hohen Rechten alle Domänen-Hashes extrahieren (SeBackupPrivilege + Shadow Copy; `impacket-secretsdump`) | DC schützen (Tier 0), Replikationsrechte einschränken |
 | **Golden Ticket** | Mit dem **krbtgt**-Hash fälscht der Angreifer beliebige, lange gültige TGTs → Zugriff auf alles. | **krbtgt-Passwort zweimal zurücksetzen**, Domänenadmins minimieren |
 
 Zugriff per `evil-winrm` (Port 5985), `xfreerdp` (3389), SMB/psexec (445).
-
----
-
-## 19. Forensik, Cyberkoffer und der Fall CERT Polska
-
-### 19.1 Grundsätze der digitalen Forensik
-
-- **Erst sichern, dann aufräumen:** Beweise vor jeder Bereinigung bzw. Neuinstallation sichern.
-- **Order of Volatility:** flüchtige Daten zuerst (RAM, Netzverbindungen, laufende Prozesse), dann Festplatte.
-- **Image statt Original:** mit einem **Write-Blocker** ein Abbild erstellen und nur damit arbeiten. Ein forensisches **Image** ist eine möglichst unveränderte Kopie des Datenträgers.
-- **Integrität per Hash:** vor und nach der Sicherung Hashwerte bilden und dokumentieren.
-- **Chain of Custody (Beweismittelkette):** lückenlose Dokumentation, wer wann was hatte; Vier-Augen-Prinzip.
-
-### 19.2 Cyberkoffer des LKA NRW: Werkzeuge und Open-Source-Alternativen
-
-| Kommerzielles Werkzeug | Zweck | Open-Source-Alternative |
-|---|---|---|
-| **Cyber Triage** | forensische Erstbewertung nach einem Angriff | Velociraptor, GRR |
-| **Eric Zimmerman's Tools (EZ)** | Windows-Artefakte (Registry, Eventlog, Prefetch) | RegRipper, Plaso |
-| **X-Ways Forensics** | Datenträgerabbilder, Dateisysteme, gelöschte Dateien | Autopsy / The Sleuth Kit, PhotoRec |
-| **Magnet AXIOM** | Spuren aus Endpunkten, Cloud, weiteren Quellen | Velociraptor, Autopsy, IPED (nur Teilfunktionen) |
-| **Exterro FTK Imager** | Abbilder erstellen, Vorschau, Hashprüfung | **Guymager** (grafisch), **dc3dd** (Kommandozeile) |
-| **ZiuZ VizX2 / Griffeye** | Sichtung großer Bild-/Videobestände | IPED, GLEAPP |
-| **Paessler PRTG** | Netzwerk-/Systemmonitoring (kein klassisches Forensiktool) | Zabbix, LibreNMS |
-| **Cellebrite** | Mobilgeräte-Forensik | ALEAPP/iLEAPP, libimobiledevice |
-| **Nuix** | Verarbeitung/Suche in großen Beweisbeständen | IPED, Apache Tika + OpenSearch |
-
-**Merke:** Open Source (Quellcode frei nutz-, änder-, weitergebbar) ist nicht dasselbe wie „kostenlos nutzbare proprietäre Software“ (z. B. FTK Imager). Die Alternativen decken einzelne Funktionen ab, nicht alles. In Laboren nur eigene oder freigegebene Testdaten untersuchen.
-
-### 19.3 Fallstudie: CERT-Polska-Bericht (29. Dezember 2025)
-
-Koordinierte, **rein destruktive** Angriffe auf den polnischen Energiesektor: über 30 Wind- und Solarparks, ein großes **Heizkraftwerk (CHP)** mit Wärme für fast eine halbe Million Kunden (im Winter, kurz vor Neujahr) und ein Industrieunternehmen. Betroffen waren **IT und OT** (Industriesteuerung) — öffentlich bislang selten beschrieben.
-
-**Angriff auf die Wind-/Solarparks (am Netzanschlusspunkt GCP):**
-- Jede Anlage hatte eine **FortiGate** als VPN-Konzentrator und Firewall, das VPN **aus dem Internet erreichbar und ohne MFA**. Manche Geräte waren lange für RCE-Lücken anfällig. **Zugangsdaten wurden über viele Standorte wiederverwendet** → ein Konto öffnete viele Anlagen.
-- **Destruktion (teilautomatisiert, aufsteigend nach IP):**
-  - **Hitachi RTU560** (Fernwirkeinheiten): Login über das Standardkonto „Default“ am Webinterface, Upload **korrumpierter Firmware** (ELF, **240 Byte 0xFF am Einsprungpunkt** → ungültige Instruktion → Reboot-Schleife). Die Signaturprüfung („Secure Update“, ab v13.2.1) war **nicht aktiviert**, und eine Lücke (**CVE-2024-2617**) erlaubte ohnehin das Umgehen.
-  - **Mikronika-RTUs** (Linux): SSH-Login als root mit Standardpasswort, dann Löschkommando → Geräteausfall.
-  - **Hitachi Relion-Schutzrelais**: Standard-FTP-Konto (bei empfohlener Inbetriebnahme deaktiviert) → Systemdateien gelöscht.
-  - **Moxa NPort-Serielle Server**: Werksreset, Passwort geändert, IP auf 127.0.0.1 → unerreichbar, Wiederanlauf verzögert.
-  - **HMI (Windows 10, Mikronika Syndis)**: über RDP mit bekanntem lokalem Admin-Passwort; per **PowerShell** administrative Freigaben und eine Firewall-Regel „Microsoft Update“ für Port 445 aktiviert, dann der Wiper **DynoWiper** (`C:\Source.exe`) ausgeführt.
-- **Alle FortiGates wurden am Angriffstag auf Werkseinstellungen zurückgesetzt** → Logs vernichtet, Wiederanlauf erschwert (doppelt destruktiv).
-
-**Angriff auf das Heizkraftwerk (CHP):**
-- Lange Infiltration (ab März–Mai 2025), Erstzugang über einen **Jump Host** per RDP von einer FortiGate-Schnittstelle, dann zum **Domain Controller**.
-- Reconnaissance mit Fokus auf Systeme mit „scada“ im Namen; `nircmd` für Screenshots, **PsExec** für Remote-Befehle, Ergebnisse in `outlog.txt`.
-- Privilege Escalation: Base64-ZIP per **certutil** dekodiert (LOLBAS), **LSASS-Dump** (vom EDR erkannt), **Rubeus** für ein **Diamond Ticket**, schließlich **ntds.dit**-Dump.
-- Verteilung des Wipers über **GPOs** (Group Policy Objects) — doch die **EDR-Lösung erkannte und blockierte** die Ausführung. Warnzeichen gab es **monatelang**.
-- Gegen die Cloud: mit erbeuteten Zugangsdaten Zugriff auf **M365** (Exchange, Teams, SharePoint), Interesse an OT-Modernisierung und SCADA.
-
-**Malware:** **DynoWiper** (natives Windows-Binary) und **LazyWiper** (PowerShell-Skript, das sich auf einem DC nicht ausführt und laut CERT wohl großteils von einem LLM erzeugt wurde). Beide zerstören Daten unwiederbringlich, ohne Lösegeldforderung.
-
-**Attribution:** Infrastruktur (kompromittierte VPS und Cisco-Router) überschneidet sich mit dem Cluster **„Static Tundra“** (Cisco) = **Berserk Bear / Ghost Blizzard / Dragonfly**, mit Interesse am Energiesektor. DynoWiper zeigt Ähnlichkeiten zu Werkzeugen des **Sandworm**-Clusters, aber zu wenig für eine sichere Zuordnung.
-
-**Lehren (für die Prüfung):**
-1. **Security by Default:** Standardkonten/-passwörter abschalten, Signaturprüfung aktivieren.
-2. **MFA** und **keine Wiederverwendung** von Zugangsdaten über Standorte.
-3. **Patch-Management** (FortiGate-RCE, CVE-2024-2617).
-4. **Logs außerhalb der Geräte** sammeln (Syslog/SIEM) — der Werksreset hätte dann nicht alle Spuren vernichtet.
-5. **Segmentierung** von IT und OT, Admin-Zugang out-of-band.
-6. **Erkennen** früh: Warnzeichen waren monatelang da; ein SOC hätte vor der Sabotage eingreifen können. Das EDR war im CHP die letzte Verteidigungslinie.
-7. **Notfallvorsorge:** Ersatzgeräte, Offline-Backups der Konfigurationen, geübte Incident Response.
 
 ---
 
@@ -1542,13 +1029,11 @@ Koordinierte, **rein destruktive** Angriffe auf den polnischen Energiesektor: ü
 
 ### 20.4 Weitere relevante Normen
 
-- **§ 316b** Störung öffentlicher Betriebe (z. B. Energie-, Wasserversorgung).
 - **§ 263a Computerbetrug:** Datenverarbeitungsvorgang mit unlauteren Mitteln beeinflussen, um einen **Vermögensvorteil** zu erlangen, z. B. Phishing zur Bereicherung. Geschützt ist vor allem das **Vermögen**.
 - **§ 404 AktG:** Vorstand, Aufsichtsrat, Prüfer usw. offenbaren unbefugt ein **Betriebsgeheimnis**.
 - **§ 42 BDSG:** unberechtigte **gewerbsmäßige** Übermittlung nicht allgemein zugänglicher personenbezogener Daten.
 - **§§ 23, 4 GeschGehG:** Schutz von **Geschäftsgeheimnissen** (Ausspähen, Offenlegen).
 - **Art. 83 DSGVO:** Bußgeld bis **20 Mio. € oder 4 % des weltweiten Jahresumsatzes**. Abs. 2 nennt die Kriterien für die Höhe; **lit. c** fragt, welche Maßnahmen der Verantwortliche ergriffen hat, **um den Schaden der Betroffenen zu mindern**. Gutes Incident Management senkt also das Bußgeld.
-- **§ 253** Erpressung (z. B. Lösegeldforderung bei Ransomware).
 
 ### 20.5 Wer ist strafrechtlich verantwortlich? *(Folien 176–183)*
 
@@ -1604,7 +1089,7 @@ Weitere Betroffenenrechte: Berichtigung, **Löschung** („Recht auf Vergessenwe
 
 ---
 
-## 22. IT-Sicherheitsgesetz, KRITIS, NIS-2
+## 22. IT-Sicherheitsgesetz und KRITIS
 
 ### 22.1 IT-Sicherheitsgesetz (IT-SiG / BSIG)
 
@@ -1623,11 +1108,6 @@ Weitere Betroffenenrechte: Berichtigung, **Löschung** („Recht auf Vergessenwe
 5. **Kritische Komponenten** müssen dem BSI angezeigt werden.
 
 > *(ergänzt)* Seit Dezember 2025 setzt das NIS-2-Umsetzungsgesetz die Richtlinie in Deutschland um und hat das BSI-Gesetz neu gefasst. Die Paragraphennummern auf den Folien (§§ 8a, 8b …) gehören zur alten Fassung. Für die Klausur zählt der Inhalt, nicht die Nummer.
-
-### 22.2 NIS-2 (EU-Richtlinie 2022/2555)
-
-- Weitet die Pflichten auf deutlich mehr Sektoren und Unternehmen aus (umzusetzen in nationales Recht).
-- **Gestufte Meldepflicht:** Frühwarnung binnen **24 h** → Meldung binnen **72 h** → Abschlussbericht nach **1 Monat**.
 
 ---
 
@@ -1667,7 +1147,7 @@ Weitere Betroffenenrechte: Berichtigung, **Löschung** („Recht auf Vergessenwe
 - **Verordnung** → **unmittelbar geltend** (keine Richtlinie, kein Umsetzungsgesetz nötig), in Kraft seit 2023, verpflichtend **ab Januar 2025**.
 - Gilt für den **Finanzsektor** (Banken, Versicherungen, Wertpapierfirmen) und **kritische IKT-Drittdienstleister** (z. B. Cloud).
 - Vier Säulen: **IKT-Risikomanagement**, **Meldepflichten**, **Tests der digitalen Resilienz** (z. B. Threat-Led Penetration Testing), **Drittanbieter-Risiken**.
-- **Lex specialis zu NIS-2.** Die nationale Aufsicht (BaFin) und Sanktionen regelt das **FinmadiG**.
+- Die nationale Aufsicht (BaFin) und Sanktionen regelt das **FinmadiG**.
   - > **Hinweis:** DORA ist eine **Verordnung**, nicht wie oft verwechselt eine Richtlinie. Krämer prüft diesen Unterschied gern.
 
 **DORA-Audit: sieben Schwerpunkte mit Prüffrage (Folien 235–239)**
@@ -1707,9 +1187,7 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | § 202b StGB | Abfangen | nichtöffentliche Übermittlung mit technischen Mitteln; keine Sicherung nötig |
 | § 202c StGB | Vorbereiten | Dual-Use-Tools/Passwörter; **Offizialdelikt**; Rechtsausschuss schützt Gutwillige |
 | § 202d StGB | Datenhehlerei | Handel mit rechtswidrig erlangten Daten |
-| § 203 StGB | Geheimnisverrat | Verletzung von Privatgeheimnissen (Berufsgeheimnisträger) *(ergänzt)* |
 | § 205 StGB | Strafantrag | Antragsgrundlage für §§ 202a/b (nicht 202c); 2026 neu gefasst |
-| § 253 StGB | Erpressung | Lösegeldforderung bei Ransomware |
 | § 263a StGB | Computerbetrug | Datenverarbeitung beeinflussen, um sich einen Vermögensvorteil zu verschaffen (z. B. Phishing) |
 | § 404 AktG | Geheimhaltung | Organe und Prüfer offenbaren Betriebsgeheimnisse; auch durch Unterlassen möglich |
 | § 42 BDSG | Datenweitergabe | unberechtigt und gewerbsmäßig, nicht allgemein zugängliche Personendaten |
@@ -1718,7 +1196,6 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | § 303a StGB | Datenveränderung | löschen/unterdrücken/unbrauchbar; bis 2 J.; **Versuch strafbar** |
 | § 303b StGB | Computersabotage | Störung wesentlicher DV; Abs. 2 fremder Betrieb (5 J.); Abs. 4 besonders schwer (6 Mon.–10 J.) |
 | § 303c StGB | Strafantrag | Antragsgrundlage für §§ 303a/b |
-| § 316b StGB | öffentliche Betriebe | Störung von Versorgungsbetrieben |
 | Art. 2 I i.V.m. 1 I GG | inform. Selbstbestimmung | Volkszählungsurteil 1983 |
 | Art. 5 DSGVO | Grundsätze | Zweckbindung, Datenminimierung, Speicherbegrenzung … |
 | Art. 25 DSGVO | Privacy by Design/Default | |
@@ -1731,8 +1208,7 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | § 93 **II S. 2** AktG | Beweislastumkehr | (Folie nennt fälschlich Abs. 1 S. 2 = Business Judgment Rule) |
 | § 43 GmbHG | GmbH-Geschäftsführer | Sorgfalt (Abs. 1), Haftung (Abs. 2) |
 | IT-SiG / BSIG | KRITIS | Meldepflicht ans BSI |
-| NIS-2 (RL 2022/2555) | Meldestufen | 24 h / 72 h / 1 Monat |
-| DORA (VO 2022/2554) | Finanzsektor | Verordnung, ab 2025, lex specialis zu NIS-2 |
+| DORA (VO 2022/2554) | Finanzsektor | Verordnung, ab 2025 |
 
 ---
 
@@ -1743,15 +1219,10 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | Begriff | Bedeutung |
 |---|---|
 | **AEAD** | Authenticated Encryption with Associated Data: Verschlüsselung + Integrität (AES-GCM, ChaCha20-Poly1305) |
-| **AH / ESP** | IPsec: Authentication Header (nur Integrität) / Encapsulating Security Payload (Verschlüsselung + Integrität) |
-| **ALE / SLE** | Annualized / Single Loss Expectancy: erwarteter Jahresverlust / Schaden je Vorfall |
 | **APT** | Advanced Persistent Threat: zielgerichteter, langfristiger Angriff |
-| **ASN.1** | Abstract Syntax Notation One: sprachunabhängige Datenstrukturbeschreibung |
 | **ATT&CK** | Wissensmatrix von MITRE: Taktiken und Techniken realer Angreifer |
-| **BER / DER** | Basic / Distinguished Encoding Rules: Byte-Kodierung von ASN.1; DER ist eindeutig |
 | **BSI** | Bundesamt für Sicherheit in der Informationstechnik |
 | **CA / RA** | Certification / Registration Authority im Trust-Center |
-| **CMS** | Cryptographic Message Syntax (signierte/verschlüsselte Nachrichten, S/MIME) |
 | **CRL / OCSP** | Sperrliste / Online-Statusabfrage für Zertifikate |
 | **CVSS** | Common Vulnerability Scoring System: Schwere einer Schwachstelle (0–10) |
 | **DDoS** | Distributed Denial of Service |
@@ -1760,11 +1231,8 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | **DSGVO** | Datenschutz-Grundverordnung |
 | **EDR** | Endpoint Detection and Response |
 | **GF(q)** | Galois-Körper (endlicher Körper) mit q = pᵐ Elementen |
-| **HMAC** | Hash-based Message Authentication Code |
 | **HSM** | Hardware Security Module (schützt private Schlüssel) |
-| **ICV** | Integrity Check Value: der Tag im IPsec-Paket |
 | **IDS / SIEM** | Intrusion Detection System / Security Information and Event Management |
-| **IKEv2** | Internet Key Exchange: handelt IPsec-SAs aus |
 | **ISMS** | Informationssicherheits-Managementsystem (ISO 27001) |
 | **ITRC** | Information Technology Risk Council: funktionsübergreifender Sicherheitsausschuss |
 | **KDF** | Key Derivation Function (z. B. HKDF, PBKDF2) |
@@ -1776,20 +1244,15 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | **MITM** | Man-in-the-Middle |
 | **ML-KEM / ML-DSA** | Post-Quanten-Standards: Schlüsselkapselung (FIPS 203) / Signatur (FIPS 204) |
 | **NTLM / Kerberos** | Windows-Authentisierung: hash- bzw. ticket-basiert |
-| **OAEP / PSS** | sichere Paddings für RSA-Verschlüsselung / -Signatur (PKCS#1) |
-| **OID** | Object Identifier (hierarchische Kennung) |
+| **OAEP / PSS** | sichere Paddings für RSA-Verschlüsselung / -Signatur |
 | **OTP** | One-Time-Pad (perfekt sicher bei einmaligem Zufallsschlüssel) |
 | **Pentest** | Penetrationstest |
-| **PKCS** | Public-Key Cryptography Standards (#1 RSA, #7/CMS, #8, #10 CSR, #11 HSM, #12 Container) |
 | **PKI** | Public Key Infrastructure |
 | **PtH** | Pass-the-Hash |
-| **RTU / HMI / SCADA** | Fernwirkeinheit / Bedienoberfläche / Leitsystem (OT) |
 | **RACI** | Responsible, Accountable, Consulted, Informed |
-| **SA / SPI** | Security Association / Security Parameter Index (IPsec) |
 | **SAN** | Subject Alternative Name (Domainnamen im Zertifikat) |
 | **SBOM / SSDLC** | Software-Stückliste / sicherer Entwicklungslebenszyklus |
 | **TOM** | technische und organisatorische Maßnahmen (Art. 32 DSGVO) |
-| **TSA** | Time Stamping Authority (RFC 3161) |
 | **Wiper** | Malware, die Daten unwiederbringlich zerstört |
 | **X.509** | Standard für digitale Zertifikate |
 
@@ -1797,7 +1260,7 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 
 *(Abschnittsverweise in Klammern.)*
 
-**Nach der offiziellen Themenliste (zuerst üben)**
+**Kernfragen**
 - A. Bestimme ggT(1071, 462) mit vollständigem Rechenweg. Warum bleibt der ggT beim Ersetzen von (a, b) durch (b, r) gleich? (8.3)
 - B. Welches Schutzziel hat bei Katastrophenwarnung, Smart Grid und Onlinebanking Vorrang, und warum? (1.2)
 - C. Warum ist Routine zugleich Risiko und Schutz? Was bedeutet „Assume Breach“? (1.4, 1.5)
@@ -1822,59 +1285,43 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 3. Erkläre den roten Faden Angriff → Risiko → Strategie → Mechanismus → Schutzziel. (1.1)
 4. Nenne acht Angriffsvektoren und je eine Gegenmaßnahme. (2)
 5. Erkläre die Kette Bedrohung → Ereignis → Vorfall → Schaden. (3.1)
-6. Berechne ALE: Anlagenwert 3,6 Mio. €, Schadensfaktor 50 %, Häufigkeit 4 %. Lohnt eine Maßnahme für 50.000 €, die auf 1 % senkt? (3.3)
-7. Nenne die vier Optionen der Risikobehandlung und die vier Strategien. Wer entscheidet den Risikoappetit? (3.4, 4)
-8. Was ist der „Stand der Technik“, und wer fordert ihn? (5.1)
+6. Nenne die vier Optionen der Risikobehandlung und die vier Strategien. Wer entscheidet den Risikoappetit? (3.2, 4)
+7. Was ist der „Stand der Technik“, und wer fordert ihn? (5.1)
 
 **Kryptografie**
-9. Wann ist ℤ/nℤ ein Körper? Berechne in GF(2³) mit f = x³+x+1 das Inverse von x+1. (8.1, 8.2)
-10. Bestimme mit dem erweiterten Euklid 7⁻¹ mod 40. (8.3)
-11. Nenne die vier AES-Rundenschritte. Was macht SubBytes mathematisch? (9.1)
-12. Vergleiche ECB, CBC, CTR und GCM. Warum ist ECB unsicher? (9.3)
-13. Welche Voraussetzungen braucht ein OTP? Was verrät die Wiederverwendung? (9.4)
-14. Erzeuge ein RSA-Schlüsselpaar für p=3, q=11, e=3 und verschlüssele m=4. (10.1)
-15. Warum ist Lehrbuch-RSA unsicher? Was leisten OAEP und PSS? (10.1)
-16. Rechne Diffie-Hellman für p=23, g=5, a=6, b=15. Warum schützt ein längerer Schlüssel nicht vor MITM? (10.2)
-17. Verschlüssele mit EC-ElGamal M=4G (d=7, k=3) auf der Beispielkurve. (10.4)
-18. Welche Schlüssellängen entsprechen 128 Bit Sicherheit bei RSA und ECC? (10.5)
-19. Warum verschlüsselt man 14 GB Video hybrid statt direkt mit RSA? (11)
-20. Was schützt HMAC vor Length Extension, und warum? (12.4, 12.5)
-21. Welche ESP-Felder deckt der HMAC ab? Wie groß ist der ICV bei HMAC-SHA-256-128? (12.7)
+8. Nenne die vier AES-Rundenschritte. Was macht SubBytes mathematisch? (9.1)
+9. Vergleiche ECB, CBC, CFB und OFB. Warum ist ECB unsicher? (9.3)
+10. Welche Voraussetzungen braucht ein OTP? Was verrät die Wiederverwendung? (9.4)
+11. Warum ist Lehrbuch-RSA unsicher? Was leisten OAEP und PSS? (10.1)
+12. Erkläre Diffie-Hellman ohne Zahlen. Warum schützt ein längerer Schlüssel nicht vor MITM? (10.2)
+13. Warum verschlüsselt man große Daten hybrid statt direkt mit RSA? (11)
 
-**PKI und Kodierung**
-22. Nenne die vier Schritte der Zertifikatsausstellung und die vier der Browserprüfung. (14.1, 14.3)
-23. Warum ist eine Issuing-CA sinnvoll? Was macht eine Root-CA vertrauenswürdig? (14.2)
-24. Nenne fünf X.509-Felder und ihre Bedeutung. (14.4)
-25. Warum braucht man DER und nicht nur BER? (15.2)
-26. Kodiere SEQUENCE {INTEGER 128, BOOLEAN TRUE, OCTET STRING 'DEAD'H} in DER. Wie viele Byte? (15.3)
-27. Wandle 02 01 1E in Base64 um. Wann braucht man Padding? (15.4)
-28. Wofür stehen PKCS #10, #11 und #12? (15.6)
-29. Welche Fehlermeldung deutet auf ein fehlendes Zwischenzertifikat hin, und wie behebt man sie? (16)
+**PKI**
+14. Nenne die vier Schritte der Zertifikatsausstellung und die vier der Browserprüfung. (14.1, 14.3)
+15. Warum ist eine Issuing-CA sinnvoll? Was macht eine Root-CA vertrauenswürdig? (14.2)
+16. Was steht in einem Zertifikat, und was nie? (14.4)
 
-**Angriffe, Pentest, Forensik**
-30. Nenne vier DoS-Varianten und je einen Schutz. (17.1)
-31. Unterscheide Virus, Wurm, Trojaner, Ransomware und Wiper. (17.2)
-32. Erkläre Buffer Overflow und zwei Gegenmaßnahmen. (17.5)
-33. Was ist der Base-Score bei CVSS, und was kennt er nicht? (17.6)
-34. Welche drei Dokumente braucht ein Pentest vorab? Warum ist der Letter of Authorization das wichtigste? (18.1)
-35. Unterscheide passive und aktive Reconnaissance. (18.2)
-36. Wie entsteht eine SQL-Injection, und wie behebt man sie richtig? (18.4)
-37. Warum klappt eine Reverse Shell öfter als eine Bind Shell? Was ist die Gegenmaßnahme? (18.5)
-38. Was ist das SUID-Bit, und wie wird es zur Privilege Escalation genutzt? (18.7)
-39. Erkläre AS-REP Roasting und Golden Ticket samt Gegenmaßnahmen. (18.8)
-40. Nenne die forensischen Grundsätze (Order of Volatility, Image, Hash, Chain of Custody). (19.1)
-41. Nenne drei kommerzielle Forensikwerkzeuge und ihre Open-Source-Alternativen. (19.2)
-42. Welche sieben Lehren zieht der CERT-Polska-Bericht? (19.3)
+**Angriffe und Pentest**
+17. Nenne vier DoS-Varianten und je einen Schutz. (17.1)
+18. Unterscheide Virus, Wurm, Trojaner, Ransomware und Wiper. (17.2)
+19. Erkläre Buffer Overflow und zwei Gegenmaßnahmen. (17.5)
+20. Was ist der Base-Score bei CVSS, und was kennt er nicht? (17.6)
+21. Welche drei Dokumente braucht ein Pentest vorab? Warum ist der Letter of Authorization das wichtigste? (18.1)
+22. Unterscheide passive und aktive Reconnaissance. (18.2)
+23. Wie entsteht eine SQL-Injection, und wie behebt man sie richtig? (18.4)
+24. Warum klappt eine Reverse Shell öfter als eine Bind Shell? Was ist die Gegenmaßnahme? (18.5)
+25. Was ist das SUID-Bit, und wie wird es zur Privilege Escalation genutzt? (18.7)
+26. Erkläre AS-REP Roasting und Golden Ticket samt Gegenmaßnahmen. (18.8)
 
 **Recht**
-43. Unterscheide Antrags- und Offizialdelikt. Welche Computerdelikte sind welcher Typ? (20.1)
-44. Grenze § 202a, § 202b und § 202c voneinander ab. (20.2)
-45. Warum ist der gutwillige Umgang mit Dual-Use-Tools nicht nach § 202c strafbar? (20.3)
-46. Ordne einen Ransomware-Angriff auf ein Krankenhaus den Paragraphen zu. (20.2, 25)
-47. Woher stammt die informationelle Selbstbestimmung, und auf welchen Grundrechten beruht sie? (21.1)
-48. Nenne vier Grundsätze aus Art. 5 DSGVO und die Fristen aus Art. 33, 34 und 15. (21.2, 21.3)
-49. Welche Pflichten und welche Haftung treffen den Vorstand bei IT-Sicherheit? Wo steht die Beweislastumkehr wirklich? (23)
-50. Was ist DORA, und warum ist der Unterschied Verordnung/Richtlinie wichtig? (24)
+27. Unterscheide Antrags- und Offizialdelikt. Welche Computerdelikte sind welcher Typ? (20.1)
+28. Grenze § 202a, § 202b und § 202c voneinander ab. (20.2)
+29. Warum ist der gutwillige Umgang mit Dual-Use-Tools nicht nach § 202c strafbar? (20.3)
+30. Ordne einen Ransomware-Angriff auf ein Krankenhaus den Paragraphen zu. (20.2, 25)
+31. Woher stammt die informationelle Selbstbestimmung, und auf welchen Grundrechten beruht sie? (21.1)
+32. Nenne vier Grundsätze aus Art. 5 DSGVO und die Fristen aus Art. 33, 34 und 15. (21.2, 21.3)
+33. Welche Pflichten und welche Haftung treffen den Vorstand bei IT-Sicherheit? Wo steht die Beweislastumkehr wirklich? (23)
+34. Was ist DORA, und warum ist der Unterschied Verordnung/Richtlinie wichtig? (24)
 
 ---
 
