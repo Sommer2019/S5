@@ -14,41 +14,46 @@
 
 ## Inhalt
 
-0. [Klausur-Fahrplan](#0-klausur-fahrplan)
+- 0 · [Klausur-Fahrplan](#0-klausur-fahrplan)
 
 **Teil A: Grundlagen**
-1. [Roter Faden und Schutzziele](#1-roter-faden-und-schutzziele)
-2. [Angriffsvektoren](#2-angriffsvektoren)
-3. [Risiko: Begriffe und Behandlung](#3-risiko-begriffe-und-behandlung)
-4. [Die vier Sicherheitsstrategien](#4-die-vier-sicherheitsstrategien)
-5. [Stand der Technik, Organisation, Standards](#5-stand-der-technik-organisation-standards)
-6. [Angreifer und Tätertypen](#6-angreifer-und-tätertypen)
+
+- 1 · [Roter Faden und Schutzziele](#1-roter-faden-und-schutzziele)
+- 2 · [Angriffsvektoren](#2-angriffsvektoren)
+- 3 · [Risiko: Begriffe und Behandlung](#3-risiko-begriffe-und-behandlung)
+- 4 · [Die vier Sicherheitsstrategien](#4-die-vier-sicherheitsstrategien)
+- 5 · [Stand der Technik, Organisation, Standards](#5-stand-der-technik-organisation-standards)
+- 6 · [Angreifer und Tätertypen](#6-angreifer-und-tätertypen)
 
 **Teil B: Kryptografie**
-7. [Begriffe, Klassiker, Steganografie](#7-begriffe-klassiker-steganografie)
-8. [Mathematische Grundlagen: Restklassen, Körper, Euklid](#8-mathematische-grundlagen-restklassen-körper-euklid)
-9. [Symmetrisch: AES, Betriebsmodi, OTP](#9-symmetrisch-aes-betriebsmodi-otp)
-10. [Asymmetrisch: RSA, Diffie-Hellman, ElGamal, ECC](#10-asymmetrisch-rsa-diffie-hellman-elgamal-ecc)
-11. [Hybride Verschlüsselung](#11-hybride-verschlüsselung)
-12. [Hash, MAC und Signatur](#12-hash-mac-und-signatur)
-14. [PKI und Zertifikate](#14-pki-und-zertifikate)
-16a. [Post-Quanten-Kryptografie](#16a-post-quanten-kryptografie-kapitel-8)
+
+- 7 · [Begriffe, Klassiker, Steganografie](#7-begriffe-klassiker-steganografie)
+- 8 · [Mathematische Grundlagen: Restklassen, Körper, Euklid](#8-mathematische-grundlagen-restklassen-körper-euklid)
+- 9 · [Symmetrisch: AES, Betriebsmodi, OTP](#9-symmetrisch-aes-betriebsmodi-otp)
+- 10 · [Asymmetrisch: RSA, Diffie-Hellman, ElGamal, ECC](#10-asymmetrisch-rsa-diffie-hellman-elgamal-ecc)
+- 11 · [Hybride Verschlüsselung](#11-hybride-verschlüsselung)
+- 12 · [Hash, MAC und Signatur](#12-hash-mac-und-signatur)
+- 14 · [PKI und Zertifikate](#14-pki-und-zertifikate)
+- 16a · [Post-Quanten-Kryptografie](#16a-post-quanten-kryptografie-kapitel-8)
 
 **Teil C: Angriffe und Pentest**
-17. [Angriffsarten im Überblick](#17-angriffsarten-im-überblick)
-18. [Pentesting](#18-pentesting)
+
+- 17 · [Angriffsarten im Überblick](#17-angriffsarten-im-überblick)
+- 18 · [Pentesting](#18-pentesting)
 
 **Teil D: Recht und Compliance**
-20. [Strafrecht: §§ 202a–202d, 303a–303c StGB](#20-strafrecht--202a202d-303a303c-stgb)
-21. [Informationelle Selbstbestimmung und DSGVO](#21-informationelle-selbstbestimmung-und-dsgvo)
-22. [IT-Sicherheitsgesetz und KRITIS](#22-it-sicherheitsgesetz-und-kritis)
-23. [Sorgfaltspflichten und Haftung (AktG, GmbHG, Arbeitnehmer)](#23-sorgfaltspflichten-und-haftung-aktg-gmbhg-arbeitnehmer)
-24. [DORA und weitere Regelwerke](#24-dora-und-weitere-regelwerke)
-25. [Paragraphen-Spickzettel](#25-paragraphen-spickzettel)
+
+- 20 · [Strafrecht: §§ 202a–202d, 303a–303c StGB](#20-strafrecht--202a202d-303a303c-stgb)
+- 21 · [Informationelle Selbstbestimmung und DSGVO](#21-informationelle-selbstbestimmung-und-dsgvo)
+- 22 · [IT-Sicherheitsgesetz und KRITIS](#22-it-sicherheitsgesetz-und-kritis)
+- 23 · [Sorgfaltspflichten und Haftung (AktG, GmbHG, Arbeitnehmer)](#23-sorgfaltspflichten-und-haftung-aktg-gmbhg-arbeitnehmer)
+- 24 · [DORA und weitere Regelwerke](#24-dora-und-weitere-regelwerke)
+- 25 · [Paragraphen-Spickzettel](#25-paragraphen-spickzettel)
 
 **Anhang**
-26. [Glossar](#26-glossar)
-27. [Kontrollfragen zum Selbsttest](#27-kontrollfragen-zum-selbsttest)
+
+- 26 · [Glossar](#26-glossar)
+- 27 · [Kontrollfragen zum Selbsttest](#27-kontrollfragen-zum-selbsttest)
 
 ---
 

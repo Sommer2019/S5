@@ -1,7 +1,7 @@
 # Zusammenfassung Computational Intelligence
 
 **Modul:** Computational Intelligence (Prof. Dr. Susanne Rosenthal)
-**Grundlage:** Vorlesungen 01–07 (Clustering, Evolutionäre Algorithmen, MOEA, KNN, CNN, Fuzzy-Logik), Übungen (wine.csv, Titanic, berlin52/jMetal) und die Literatur im Ordner `Literatur/`.
+**Grundlage:** Vorlesungen zu Evolutionären Algorithmen, MOEA, KNN, CNN und Fuzzy-Logik, Übungen (Titanic, berlin52/jMetal) und die Literatur im Ordner `Literatur/`.
 **Prüfung:** Portfolioprüfung: Projektarbeit in Gruppen von 2–3 Personen (Konzeption eines Benchmarkproblems aus NN, EA oder Fuzzy-Logik), Präsentation (ca. 15 min) und schriftliche Prüfung mit **3 Fragen in ca. 15 min**.
 
 > **Hinweis zur Befragung:** Laut dem offiziellen [Hinweisblatt](CI_Hinweise_Befragung_und_Projektarbeit.pdf) müssen **keine Formeln** gelernt werden, und es wird **kein Programmcode** erfragt oder gegeben. Gefragt ist ein **Grundverständnis**. Die **Kurzübungen in den Folien** sind Hinweise auf mögliche Fragen, die Antworten stehen in [Abschnitt 11](#11-kurzübungen-aus-den-folien-mit-antworten). Formeln sind hier nur selten und mit *(Hintergrund)* markiert. Zum Üben: [`Probeklausur_CI.md`](Probeklausur_CI.md) mit [Musterlösung](Probeklausur_CI_Loesung.md). **Stift mitbringen.**
@@ -23,25 +23,24 @@
 | Grundprinzipien CNN: **Ablauf, Faltung, Pooling** | CNN | 7.3–7.6 |
 | Grundprinzipien Fuzzy-Logik, **Funktionsweise von Reglersystemen** | Fuzzy | 8.2, 8.5, 8.7, 8.8 |
 
-**Clustering (Abschnitt 2) steht nicht auf dem Hinweisblatt.** Ausdrücklich ausgeschlossen ist es dort aber auch nicht. Deshalb zuletzt lernen, außer es kommt in eurem Projekt vor. Zum Projekt selbst siehe [Abschnitt 10](#10-projektarbeit-und-experimentelles-vorgehen).
+Diese Zusammenfassung ist auf das Hinweisblatt gekürzt. Clustering steht dort nicht, deshalb fehlt die Nummer 2. Zum Projekt selbst siehe [Abschnitt 10](#10-projektarbeit-und-experimentelles-vorgehen).
 
 ---
 
 ## Inhalt
 
-1. [Einordnung: Was ist Computational Intelligence?](#1-einordnung-was-ist-computational-intelligence)
-2. [Unüberwachtes Lernen und Clustering](#2-unüberwachtes-lernen-und-clustering)
-3. [Optimierungsprobleme und Heuristiken](#3-optimierungsprobleme-und-heuristiken)
-4. [Evolutionäre Algorithmen (EA)](#4-evolutionäre-algorithmen-ea)
-5. [Multikriterielle Optimierung mit EA (MOEA)](#5-multikriterielle-optimierung-mit-ea-moea)
-6. [Künstliche Neuronale Netze (KNN)](#6-künstliche-neuronale-netze-knn)
-7. [Convolutional Neural Networks (CNN)](#7-convolutional-neural-networks-cnn)
-8. [Fuzzy-Logik](#8-fuzzy-logik)
-9. [Querschnitt: Vergleich der Verfahren](#9-querschnitt-vergleich-der-verfahren)
-10. [Projektarbeit und experimentelles Vorgehen](#10-projektarbeit-und-experimentelles-vorgehen)
-11. [Kurzübungen aus den Folien mit Antworten](#11-kurzübungen-aus-den-folien-mit-antworten)
-12. [Glossar](#12-glossar)
-13. [Kontrollfragen zum Selbsttest](#13-kontrollfragen-zum-selbsttest)
+- 1 · [Einordnung: Was ist Computational Intelligence?](#1-einordnung-was-ist-computational-intelligence)
+- 3 · [Optimierungsprobleme und Heuristiken](#3-optimierungsprobleme-und-heuristiken)
+- 4 · [Evolutionäre Algorithmen (EA)](#4-evolutionäre-algorithmen-ea)
+- 5 · [Multikriterielle Optimierung mit EA (MOEA)](#5-multikriterielle-optimierung-mit-ea-moea)
+- 6 · [Künstliche Neuronale Netze (KNN)](#6-künstliche-neuronale-netze-knn)
+- 7 · [Convolutional Neural Networks (CNN)](#7-convolutional-neural-networks-cnn)
+- 8 · [Fuzzy-Logik](#8-fuzzy-logik)
+- 9 · [Querschnitt: Vergleich der Verfahren](#9-querschnitt-vergleich-der-verfahren)
+- 10 · [Projektarbeit und experimentelles Vorgehen](#10-projektarbeit-und-experimentelles-vorgehen)
+- 11 · [Kurzübungen aus den Folien mit Antworten](#11-kurzübungen-aus-den-folien-mit-antworten)
+- 12 · [Glossar](#12-glossar)
+- 13 · [Kontrollfragen zum Selbsttest](#13-kontrollfragen-zum-selbsttest)
 
 ---
 
@@ -54,141 +53,17 @@ Computational Intelligence (CI) fasst **naturinspirierte Verfahren** zusammen. S
 | **Neuronale Netze** (KNN, CNN) | Nervensystem, Gehirn, Sehrinde | Klassifikation, Mustererkennung, Funktionsapproximation | Ziffern erkennen (MNIST), Titanic-Überleben vorhersagen |
 | **Evolutionäre Algorithmen** (EA, MOEA) | Darwins Evolution | Optimierung, vor allem kombinatorisch und NP-schwer | Rundreise (TSP), Rucksackproblem, Flügelprofil |
 | **Fuzzy-Logik** | menschliches, unscharfes Denken und Sprechen | Regelung, Entscheiden mit vagem Wissen | Badewassertemperatur, Expertensysteme in der Medizin |
-| **Clustering** (unüberwachtes Lernen) | Gruppenbildung | Strukturen in Daten ohne Labels finden | Weinsorten aus Messwerten gruppieren |
 
 **Lernstile im maschinellen Lernen:**
 - **Überwachtes Lernen:** Trainingsdaten mit bekanntem Ergebnis (Label). Das Modell lernt die Zuordnung Eingabe → Ausgabe (z. B. MLP mit Backpropagation).
-- **Unüberwachtes Lernen:** keine Labels. Das Verfahren sucht selbst Strukturen. Zwei Kategorien laut Vorlesung: **Clusteralgorithmen** (z. B. k-means) und **Hauptkomponentenanalyse (PCA)**.
+- **Unüberwachtes Lernen:** keine Labels. Das Verfahren sucht selbst Strukturen.
 - **Bestärkendes Lernen** (nur zur Abgrenzung): Ein Agent lernt durch Belohnung und Bestrafung.
 
 **Gemeinsamkeiten aller CI-Verfahren:**
 - Sie liefern **gute, aber nicht beweisbar optimale** Lösungen (Heuristik bzw. Approximation).
 - Sie sind **robust** gegenüber Rauschen, unvollständigen Daten und unscharfem Wissen.
-- Sie haben viele **Parameter bzw. Hyperparameter** (k, Populationsgröße, Mutationsrate, Schichten, Kernelgröße, Zugehörigkeitsfunktionen), die man durch Experimente einstellen muss.
+- Sie haben viele **Parameter bzw. Hyperparameter** (Populationsgröße, Mutationsrate, Schichten, Kernelgröße, Zugehörigkeitsfunktionen), die man durch Experimente einstellen muss.
 - Laut **No-Free-Lunch-Theorem** (Wolpert & Macready 1997) ist gemittelt über *alle* Probleme kein Optimierungsverfahren besser als ein anderes. Ein Verfahren ist nur für eine bestimmte Problemklasse besser, deshalb braucht man Benchmarks und Problemwissen.
-
----
-
-## 2. Unüberwachtes Lernen und Clustering
-
-> Steht nicht auf dem Hinweisblatt zur Befragung, deshalb nachrangig lernen.
-
-### 2.1 Motivation
-
-- **Ziel:** Gruppen (**Cluster**) verwandter bzw. ähnlicher Objekte in einem Datensatz finden, ohne dass vorher bekannt ist, welche Gruppen es gibt.
-- **Wichtig:** Die Merkmale, nach denen gruppiert werden soll, **müssen in den Daten enthalten sein**. Beispiel Emoticons: Gruppiert man nach dem Gesichtsausdruck, entsteht „glücklich vs. traurig“. Nimmt man die Merkmale Farbe (orange/gelb) oder Bart (mit/ohne), entsteht ein ganz anderes Clustering. Das Ergebnis hängt also von der Wahl der Merkmale ab.
-- **Innerhalb eines Clusters** sollen die Objekte möglichst ähnlich sein (Homogenität). **Zwischen den Clustern** sollen sie möglichst verschieden sein (Heterogenität).
-
-### 2.2 Arten von Clusterverfahren
-
-| Kriterium | Ausprägungen |
-|---|---|
-| Struktur | **flach/partitionierend** (k-means: eine Aufteilung in k Gruppen) vs. **hierarchisch** (Baum von Clustern, Dendrogramm) |
-| Zuordnung | **hart** (jeder Punkt gehört genau zu einem Cluster) vs. **weich/unscharf** (Zugehörigkeitsgrade, z. B. Fuzzy-c-means) |
-| Richtung (hierarchisch) | **Top-down/divisiv** vs. **Bottom-up/agglomerativ** |
-
-### 2.3 k-means-Clustering
-
-**Idee:** Einfacher iterativer Algorithmus (**Lloyd 1957**). Er teilt N Datenpunkte in **k disjunkte Teilmengen** ein, sodass die **Summe der quadrierten Abstände** der Punkte zu ihrem Clusterzentrum (Varianz innerhalb der Cluster) minimal wird.
-
-**Ablauf:**
-1. **Initialisierung:** k Datenpunkte zufällig oder manuell als Startzentren wählen.
-2. **Zuordnung:** Jeden Datenpunkt dem Cluster zuordnen, dessen Zentrum am nächsten liegt, sodass die Varianz minimal ist.
-3. **Aktualisierung:** Jedes Zentrum als **Schwerpunkt** („gravity point“, Mittelwert) seiner zugeordneten Punkte neu berechnen.
-4. **Wiederholung** ab Schritt 2, bis sich die Zuordnung bzw. die Lage der Zentren nicht mehr ändert (bzw. unter einer Toleranzschwelle bleibt).
-
-**Distanzmaße:**
-
-| Distanz | Bedeutung | Einsatz |
-|---|---|---|
-| **Euklidisch** | Luftlinie, kürzester Weg | Standard bei metrischen Merkmalen |
-| **Manhattan** | Summe der Beträge je Achse („Häuserblöcke“) | diskrete, ordinale Merkmale; robuster gegen Ausreißer |
-| **Minkowski** | Verallgemeinerung mit Parameter p (p = 1 Manhattan, p = 2 Euklid) | hohe Dimensionen |
-
-**Herausforderungen und Schwächen:**
-- **Empfindlich gegenüber den Startzentren und der Wahl von k.** Unterschiedliche Startpunkte können zu unterschiedlichen Ergebnissen führen (lokales Optimum). In der Praxis rechnet man mehrere Läufe (`n_init`) oder nimmt k-means++ für eine bessere Initialisierung.
-- **Empfindlich gegenüber der Skalierung:** Ein Merkmal mit großen Zahlenwerten wird stärker gewichtet. Deshalb vorher **normieren bzw. standardisieren**.
-- **Zentren sind „rund“:** k-means findet kompakte, kugelförmige Cluster. Bei Formen wie **Halbmonden** oder Ringen versagt es (dort helfen dichtebasierte oder hierarchische Verfahren).
-- **Ausreißer** verschieben die Schwerpunkte.
-- k muss **vorgegeben** werden.
-
-### 2.4 Wahl von k: Ellbogenkriterium und Silhouettenkoeffizient
-
-**Ellbogenkriterium:**
-- Für k = 1, 2, 3, … wird die **TWSS** (Total Within-cluster Sum of Squares, in scikit-learn `inertia_`) berechnet: die Summe der quadrierten Abstände aller Punkte zu ihrem Clusterzentrum.
-- Kleine TWSS bedeutet ähnliche Punkte innerhalb der Cluster. Die TWSS **sinkt grundsätzlich mit wachsendem k** (bei k = N ist sie 0), deshalb sucht man einen **Trade-off**.
-- Man wählt das k, an dem die Kurve einen **Knick („Ellbogen“)** hat, ab dem weitere Cluster kaum noch Verbesserung bringen.
-- **Problem:** Oft ist kein klarer Knick erkennbar. Die Entscheidung erfolgt „nach Augenmaß“. Dann braucht man ein anderes Maß.
-
-**Silhouettenkoeffizient:**
-- Für jeden Punkt werden zwei Werte verglichen:
-  - **a** = durchschnittlicher Abstand zu allen anderen Punkten **im eigenen Cluster**
-  - **b** = durchschnittlicher Abstand zu allen Punkten im **nächstgelegenen Nachbarcluster**
-- Der Wert liegt zwischen **−1 und 1**:
-  - **nahe 1:** b ist deutlich größer als a. Der Punkt liegt tief im eigenen Cluster und weit weg von anderen, ist also gut zugeordnet.
-  - **nahe 0:** a ≈ b. Der Punkt liegt an der Grenze zwischen zwei Clustern.
-  - **negativ:** a ist größer als b. Der Punkt liegt näher an einem fremden Cluster und ist eher falsch zugeordnet.
-- Der **Gesamtscore** ist der Durchschnitt über alle Punkte. Man wählt das k mit dem höchsten Durchschnitt.
-- *(Hintergrund)* s(i) = (b − a) / max(a, b)
-
-**Vergleich:** Beide Maße sind **interne Validierung** (ohne Labels). Das Ellbogenkriterium ist einfach und schnell zu berechnen, aber nicht immer eindeutig. Der Silhouettenkoeffizient liefert eine **belastbarere Entscheidung**, ist aber aufwendiger, weil er paarweise Abstände braucht.
-
-### 2.5 Hierarchisches Clustering
-
-**Strategien:**
-- **Top-down (divisiv):** Man startet mit einem einzigen Cluster aus allen Punkten. Der vom Zentrum am weitesten entfernte Punkt wird zum zweiten Zentrum, alle Punkte werden dem näheren Zentrum zugeordnet, und das wird fortgesetzt.
-- **Bottom-up (agglomerativ):** Man startet mit jedem Punkt als eigenem Cluster. In jedem Schritt werden die beiden **nächstliegenden Cluster** fusioniert, bis nur noch ein Cluster übrig ist.
-- Beide lassen sich als **Baum (Dendrogramm)** darstellen. Die Höhe einer Verzweigung zeigt den Abstand, bei dem fusioniert wurde. Schneidet man den Baum auf einer bestimmten Höhe, erhält man eine konkrete Clusteranzahl.
-
-**Vor- und Nachteile (laut Folien):**
-- **Vorteile:** gut für detaillierte Datenanalyse, mehr Information als ein flaches Clustering, hierarchische Beziehungen zwischen Clustern leicht erkennbar.
-- **Nachteile:** hohe Zeitkomplexität (alle paarweisen Abstände, mindestens quadratisch in N), die Anzahl der Cluster muss für die finale Aufteilung festgelegt werden, und einmal getroffene Fusionen werden nicht mehr rückgängig gemacht.
-
-**Fusionsverfahren (Linkage), also wie der Abstand zwischen zwei Clustern definiert wird:**
-
-| Verfahren | Clusterabstand = … | Eigenschaft | Voraussetzung |
-|---|---|---|---|
-| **Single-Linkage** („Nearest Neighbor“) | **kleinster** Abstand zwischen zwei Objekten der beiden Cluster | neigt zur **Kettenbildung** (lange, dünne Cluster), erkennt aber auch ungewöhnliche Formen | auch nominale Merkmale |
-| **Complete-Linkage** („Furthest Neighbor“) | **größter** Abstand zwischen zwei Objekten der beiden Cluster | bildet **kompakte**, ähnlich große Cluster und ist empfindlich gegenüber Ausreißern | auch nominale Merkmale |
-| **Average-Linkage** | **mittlerer** (arithmetischer) Abstand aller Objektpaare | Kompromiss zwischen Single und Complete | auch nominale Merkmale |
-| **Zentroid-/Medianverfahren** | Abstand der **Clusterschwerpunkte** | – | metrische Merkmale |
-| **Ward-Verfahren** | fusioniert die Cluster, deren Zusammenlegung die **Streuung innerhalb der Klassen am wenigsten erhöht** | sehr homogene, ähnlich große Cluster; in der Praxis beliebt | metrische Merkmale |
-
-In jedem Schritt werden die Clusterabstände neu bestimmt und die beiden Cluster mit dem **minimalen** Clusterabstand fusioniert.
-
-**Übungsbeispiel (5 Objekte A–E, Lösung aus der Vorlesung):** Bei allen drei Verfahren ist die Fusionsreihenfolge gleich: erst {B, D}, dann C dazu, dann A, zuletzt E. Die **Fusionshöhen** unterscheiden sich aber und damit das Dendrogramm:
-
-| Schritt | Single | Complete | Average |
-|---|---|---|---|
-| {B, D} + C | 2 | 3 | 2,5 |
-| {B, C, D} + A | 5 | 10 | 8 |
-| {A, B, C, D} + E | 7 | 11 | 9,25 |
-
-Merke: Single nimmt immer das Minimum, Complete das Maximum und Average den Mittelwert der Einzelabstände. Deshalb liegen die Average-Werte immer zwischen den beiden anderen.
-
-### 2.6 Modellgüte: interne und externe Validierung
-
-- **Interne Validierung** (ohne Labels): TWSS bzw. Summe der quadrierten Abstände zu den Zentren, Silhouettenkoeffizient.
-- **Externe Validierung** (nur möglich, wenn ungewöhnlicherweise doch Labels vorliegen, z. B. bei wine.csv): Man vergleicht das Clustering mit den echten Klassen.
-  - **Adjusted Rand Index (ARI):** misst die Übereinstimmung zweier Aufteilungen und ist um den Zufall bereinigt. **1** = perfekte Übereinstimmung, **≈ 0** = nicht besser als Zufall, negativ = schlechter als Zufall. Vorteil: Die Nummerierung der Cluster spielt keine Rolle.
-  - **„Mapped Accuracy“:** Jede Clusternummer wird dem häufigsten echten Label in diesem Cluster zugeordnet, danach zählt man die Treffer. Das ist anschaulich, aber nicht garantiert eindeutig (keine Bijektivität).
-
-### 2.7 Praxis mit Python (scikit-learn)
-
-- `KMeans(n_clusters=k).fit(X)` bzw. `k_means(X, n_clusters=k)` liefern Zentren (`cluster_centers_`), Labels (`labels_`), Iterationen (`n_iter_`) und TWSS (`inertia_`).
-- `silhouette_score(X, labels)`, `adjusted_rand_score(y, labels)`
-- `AgglomerativeClustering(n_clusters=k, linkage="single" | "complete" | "average" | "ward")`
-- **Übung wine.csv:** 178 chemisch analysierte italienische Weine aus einer Region, erste Spalte = Label (3 Sorten) und **nicht Teil des Clusterings**. Ablauf: k-means für k = 2…15 rechnen, das optimale k per Ellbogen oder Silhouette bestimmen, extern gegen das Label validieren, hierarchisch mit Euklid/Manhattan und Single/Complete/Average vergleichen. Erkenntnis: Ohne Standardisierung dominieren Merkmale mit großen Werten (z. B. Prolin), und das Ergebnis wird schlechter.
-
-### 2.8 PCA (Hauptkomponentenanalyse), kurz
-
-Die PCA ist die zweite Kategorie des unüberwachten Lernens. Sie **reduziert die Dimension**, indem sie die Daten auf wenige neue Achsen (Hauptkomponenten) projiziert, die möglichst viel Varianz erklären. Typischer Einsatz: Visualisierung in 2D und Vorverarbeitung vor dem Clustering.
-
-### 2.9 Ausblick: AutoML
-
-- **Ziel:** keine individuellen Einzelentwicklungen mehr, sondern ein **generisches, selbstoptimierendes Werkzeug**, das Modellwahl und Hyperparameter automatisch bestimmt, auch für **Nicht-Experten**.
-- **Herausforderungen:** Definition des Suchraums, **Transparenz** der Entscheidungsfindung, **Effizienz** des Suchprozesses.
-- **Beispiel:** DeepMol (2024) für molekulare Optimierung. Bekannte Open-Source-Werkzeuge sind z. B. auto-sklearn, TPOT, AutoGluon und H2O AutoML. Die Suche dort erfolgt oft selbst mit EA oder Bayes-Optimierung.
 
 ---
 
@@ -859,18 +734,18 @@ scharfer Messwert → [1. Fuzzifizierung] → Zugehörigkeitsgrade
 
 ## 9. Querschnitt: Vergleich der Verfahren
 
-| | Clustering | EA / MOEA | KNN / CNN | Fuzzy-Logik |
-|---|---|---|---|---|
-| **Aufgabe** | Gruppen finden (ohne Labels) | Optimieren (Suche im Lösungsraum) | Lernen aus Beispielen: Klassifikation, Regression | Schließen und Regeln mit vagem Wissen |
-| **Eingabe** | ungelabelte Daten | Fitnessfunktion und Kodierung | gelabelte Daten (viele) | Expertenwissen als Regeln |
-| **Ergebnis** | Clusterzuordnung | (Menge von) guten Lösungen | trainiertes Modell | scharfer Stellwert |
-| **Erklärbarkeit** | mittel | mittel (Lösung sichtbar, Weg zufällig) | gering (**Black Box**) | **hoch** (lesbare Regeln) |
-| **Hauptschwäche** | k und Skalierung, runde Cluster | keine Optimalitätsgarantie, Parametertuning | Datenhunger, Overfitting, lokale Minima | Regelbasis per Hand, keine Optimalität |
-| **Typischer Einsatz** | Kundensegmente, Weinsorten | TSP, Rucksack, Designoptimierung | Bilderkennung, Prognose | Regelung, Medizin-Expertensysteme |
+| | EA / MOEA | KNN / CNN | Fuzzy-Logik |
+|---|---|---|---|
+| **Aufgabe** | Optimieren (Suche im Lösungsraum) | Lernen aus Beispielen: Klassifikation, Regression | Schließen und Regeln mit vagem Wissen |
+| **Eingabe** | Fitnessfunktion und Kodierung | gelabelte Daten (viele) | Expertenwissen als Regeln |
+| **Ergebnis** | (Menge von) guten Lösungen | trainiertes Modell | scharfer Stellwert |
+| **Erklärbarkeit** | mittel (Lösung sichtbar, Weg zufällig) | gering (**Black Box**) | **hoch** (lesbare Regeln) |
+| **Hauptschwäche** | keine Optimalitätsgarantie, Parametertuning | Datenhunger, Overfitting, lokale Minima | Regelbasis per Hand, keine Optimalität |
+| **Typischer Einsatz** | TSP, Rucksack, Designoptimierung | Bilderkennung, Prognose | Regelung, Medizin-Expertensysteme |
 
 **Gemeinsame Grenze:** Alle Verfahren liefern **Näherungen ohne Optimalitätsbeweis**, hängen stark von **Parametern und Daten** ab und müssen **empirisch** (viele Läufe, Statistik, Benchmarks) bewertet werden. Nach dem **No-Free-Lunch-Theorem** gibt es kein universell bestes Verfahren.
 
-**Kombinationen (Hybride):** EA optimieren Gewichte oder Architekturen von NN (Neuroevolution) bzw. Hyperparameter (AutoML). NN lernen Fuzzy-Regeln (Neuro-Fuzzy). EA optimieren Fuzzy-Regler. Clustering dient der Vorverarbeitung für überwachtes Lernen.
+**Kombinationen (Hybride):** EA optimieren Gewichte oder Architekturen von NN (Neuroevolution) bzw. deren Hyperparameter. NN lernen Fuzzy-Regeln (Neuro-Fuzzy). EA optimieren Fuzzy-Regler.
 
 ---
 
@@ -1059,15 +934,12 @@ Die Ausgabe ist immer gleich, weil sich N1 und N2 genau zu 1 ergänzen. Mit dies
 
 | Begriff | Erklärung |
 |---|---|
-| **Adjusted Rand Index (ARI)** | externes Gütemaß für Clustering, um den Zufall bereinigt (1 = perfekt, ≈ 0 = Zufall) |
 | **Aktivierungsfunktion** | bildet die Netzeingabe eines Neurons auf seine Aktivierung ab (Sigmoid, tanh, ReLU) |
 | **Backpropagation** | Lernverfahren für MLP: Der Fehler wird rückwärts durch das Netz geführt, die Gewichte werden per Gradientenabstieg angepasst. |
 | **Crossover** | Rekombination zweier Eltern zu Nachkommen |
 | **Crowding Distance** | Diversitätsmaß in NSGA-II (Abstand zu den Nachbarn auf der Front) |
 | **Defuzzifizierung** | Umwandlung einer Fuzzy-Ausgabemenge in einen scharfen Wert (z. B. Schwerpunkt) |
-| **Dendrogramm** | Baumdarstellung des hierarchischen Clusterings |
 | **Elitismus** | Die besten Individuen werden unverändert übernommen. |
-| **Ellbogenkriterium** | Wahl von k am Knick der TWSS-Kurve |
 | **Exploration / Exploitation** | breit suchen vs. gute Bereiche verfeinern |
 | **Feature Map** | Ergebnis eines Faltungsfilters in einem CNN |
 | **Fitness** | Güte eines Lösungskandidaten |
@@ -1078,7 +950,6 @@ Die Ausgabe ist immer gleich, weil sich N1 und N2 genau zu 1 ergänzen. Mit dies
 | **IGD / IGD+** | Abstand der Referenzfront zur gefundenen Front (kleiner ist besser) |
 | **Kernel / Filter** | kleine Gewichtsmatrix, die im CNN über das Bild geschoben wird |
 | **Linguistische Variable** | Größe, deren Werte sprachliche Terme (Fuzzy-Mengen) sind |
-| **Linkage** | Definition des Abstands zwischen Clustern (single, complete, average, Ward) |
 | **Metaheuristik** | allgemeine, problemunabhängige Suchstrategie |
 | **MLP** | mehrschichtiges Perzeptron (Feed-Forward-Netz mit verdeckten Schichten) |
 | **Mutation** | kleine zufällige Änderung eines Individuums |
@@ -1092,12 +963,10 @@ Die Ausgabe ist immer gleich, weil sich N1 und N2 genau zu 1 ergänzen. Mit dies
 | **Pooling** | Verdichtung der Feature Maps (Max/Average), bringt Translationsinvarianz |
 | **Schwellenwertelement** | einfachstes Neuron: feuert, sobald die gewichtete Summe den Schwellwert erreicht |
 | **Selektionsdruck** | Stärke der Bevorzugung fitter Individuen |
-| **Silhouettenkoeffizient** | internes Clustermaß von −1 bis 1 (eigener Cluster gegen Nachbarcluster) |
 | **Steady-State-EA** | erzeugt pro Schritt nur einen Nachkommen (μ + 1) statt einer ganzen Generation |
 | **Transfer Learning** | ein vortrainiertes Modell auf eine neue Aufgabe übertragen |
 | **Translationsinvarianz** | Erkennung unabhängig von kleinen Verschiebungen |
 | **Truncated Selection** | nur die besten x % überleben |
-| **TWSS / Inertia** | Summe der quadrierten Abstände zu den Clusterzentren |
 | **Zugehörigkeitsfunktion** | ordnet jedem Element einen Grad in [0, 1] zu |
 
 ---
@@ -1158,9 +1027,6 @@ Geordnet nach dem Hinweisblatt. Erst selbst laut formulieren, dann im genannten 
 34. Beschreibe die drei Schritte eines Fuzzy-Reglers am Badewasserbeispiel. (8.7, 8.8)
 35. Was sind Vor- und Nachteile, und wie helfen neuronale Netze dabei? (8.9, 8.10)
 
-**Nachrangig (nicht auf dem Hinweisblatt)**
+**Übergreifend**
 
-36. Beschreibe k-means in vier Schritten und nenne drei Schwächen. (2.3)
-37. Wie findet man ein gutes k? (2.4)
-38. Erkläre Single-, Complete- und Average-Linkage. (2.5)
-39. Was sagt das No-Free-Lunch-Theorem? (1, 9, 11.2)
+36. Was sagt das No-Free-Lunch-Theorem? (1, 9, 11.2)
