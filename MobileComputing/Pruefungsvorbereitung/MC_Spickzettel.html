@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Mobile Computing – Spickzettel (Apps, eigene App, Funk, MDM)</title>
+<title>Spickzettel Mobile Computing</title>
 <style>
   :root{
     --brn:#5a3825; --ink:#141414; --mut:#575049; --line:#e0cdbd; --bg:#faf6f2; --box:#efe6df;
@@ -27,7 +27,7 @@
   h2.g{background:var(--green);} h2.c{background:var(--coral);} h2.o{background:var(--orange);}
   h3{font-size:7.9pt; color:var(--brn); margin:1.1mm 0 .3mm; font-weight:700;}
   section{break-inside:auto; margin-bottom:1.5mm;}
-  ul,ol,table,.lead,.mnem,.flow,.rules,.sketch{break-inside:avoid;}
+  ul,ol,table,.lead,.mnem,.flow,.sketch{break-inside:avoid;}
   p{margin:0 0 .8mm;}
   ul,ol{margin:0 0 .8mm; padding-left:3.2mm;}
   li{margin:0 0 .5mm;}
@@ -53,15 +53,6 @@
           padding:1mm 1.5mm; font-family:"SFMono-Regular",Consolas,monospace;
           font-size:6.8pt; line-height:1.3; white-space:pre; overflow:hidden; margin:.4mm 0 .3mm;}
   .sketch .c{color:#8a6f5a;}
-  /* Regeln-Box */
-  .rules{background:#f2effb; border:.5pt solid #d6ccef; border-radius:3px; padding:1.2mm 1.7mm; margin:0 0 1.6mm; font-size:7.7pt;}
-  .rules b{color:var(--violet);}
-  /* Gewichts-Streifen */
-  .weights{display:flex; gap:1.8mm; margin:0 0 1.6mm;}
-  .wi{flex:1; min-width:0;}
-  .wl{font-size:6.6pt; font-weight:700; color:#2a2a2a; line-height:1.08; margin-bottom:.5mm; height:5.2mm;}
-  .wtrack{background:#eceae6; border-radius:2px; height:3.1mm; overflow:hidden;}
-  .wbar{height:100%; border-radius:2px;}
   .foot{position:absolute; bottom:2.2mm; left:7.5mm; right:7.5mm; font-size:6.6pt; color:#9a8a7c;
         display:flex; justify-content:space-between; border-top:.3pt solid var(--line); padding-top:.6mm;}
   .page:not(.first){font-size:7.8pt; line-height:1.2;}
@@ -71,14 +62,13 @@
   .page:not(.first) section{margin-bottom:1.1mm;}
   .tag{display:inline-block; font-size:6.4pt; font-weight:700; color:#fff; border-radius:6px; padding:0 1.2mm; vertical-align:.2mm;}
   /* Anpassungen Mobile Computing */
-  .page.first{font-size:8.2pt; line-height:1.2;} .page:not(.first){font-size:8.25pt; line-height:1.21;} .page:not(.first) table{font-size:7.9pt;} .page:not(.first) section{margin-bottom:1.5mm;}
+  .page.first{font-size:8.4pt; line-height:1.2;} .page:not(.first){font-size:8.4pt; line-height:1.21;} .page:not(.first) table{font-size:8pt;} .page:not(.first) section{margin-bottom:1.5mm;}
   .page.first li{margin-bottom:.25mm;}
-  .page.first table{font-size:7.8pt;}
+  .page.first table{font-size:8pt;}
   .page.first td,.page.first th{padding:.32mm 1mm;}
   .page.first section{margin-bottom:1.4mm;}
   .page.first .lead{margin-bottom:.8mm;padding:.7mm 1.4mm;}
   .page.first h3,.page:not(.first) h3{margin-top:.7mm;}
-  .rules{margin-bottom:1.1mm;}
   h2 b{color:#fff;}
 </style>
 </head>
@@ -86,8 +76,7 @@
 
 <!-- ================= SEITE 1: APPS ================= -->
 <div class="page first">
-  <h1>Mobile Computing · Seite 1: Apps und eigene App</h1>
-  <div class="sub">120 min · ein Blatt erlaubt · Formeln für Funk werden gestellt → hier stehen Fakten, Begründungen und Rechenwege. Eigene App: <b>Mobile Games</b> (Stand Build 158).</div>
+  <h1>Apps und eigene App: Mobile Games</h1>
   <div class="cols">
 
     <section>
@@ -96,7 +85,7 @@
       <p><b>Technik:</b> Flutter/Dart · Android 10+, iOS 15+, Web, Windows, macOS, Linux · 42 400 Zeilen Dart, 551 Zeilen Kotlin, dazu Swift (Widgets) · 351 Tests.</p>
       <p><span class="why">Warum Flutter?</span> eine Codebasis für 6 Plattformen, AOT-kompiliert, eigene Render-Engine (überall gleich), Hot Reload. <b>Preis:</b> native Funktionen nur über <b>Platform Channels</b> (Gamepad, 2. Display, Widgets), größere App. <b>Verworfen:</b> nativ (doppelter Code), React Native, MAUI, KMP, PWA (zu wenig Hardware), Unity (Overkill), Firebase (Server + Konto).</p>
 <svg viewBox="0 0 372 112" style="width:100%;display:block;margin:.5mm 0" font-family="Arial,sans-serif" font-size="8"><defs><marker id="a" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="1" y="1" width="214" height="110" rx="3" fill="#faf6f2" stroke="#33497a" stroke-dasharray="3 2"/><text x="5" y="10" fill="#575049" font-size="7" text-anchor="start">App (Dart/Flutter)</text><rect x="8" y="15" width="92" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="54.0" y="25.8" text-anchor="middle">UI: Widgets, Screens</text><rect x="8" y="45" width="92" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="54.0" y="55.8" text-anchor="middle">Spiel-Logik (rein Dart)</text><rect x="8" y="75" width="92" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="54.0" y="85.8" text-anchor="middle">Core-Services</text><rect x="122" y="75" width="86" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="165.0" y="85.8" text-anchor="middle">Netz + Krypto</text><rect x="122" y="15" width="86" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="165.0" y="25.8" text-anchor="middle">Kotlin / Swift</text><rect x="122" y="45" width="86" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="165.0" y="55.8" text-anchor="middle">SharedPreferences</text><line x1="40" y1="31" x2="40" y2="43" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="36" y="40" fill="#575049" font-size="7" text-anchor="end">Eingabe</text><line x1="66" y1="45" x2="66" y2="33" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="70" y="40" fill="#575049" font-size="7" text-anchor="start">notify</text><line x1="54" y1="61" x2="54" y2="73" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="100" y1="83" x2="120" y2="83" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="100" y1="23" x2="120" y2="23" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="100" y1="78" x2="120" y2="60" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="110" y="107" fill="#575049" font-size="7" text-anchor="middle">P2P zuerst, sonst Relay-Fallback</text><rect x="262" y="75" width="104" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="314.0" y="85.8" text-anchor="middle">5 Nostr-Relays (wss)</text><rect x="262" y="15" width="104" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="314.0" y="25.8" text-anchor="middle">Freund:in (gleiche App)</text><line x1="208" y1="83" x2="260" y2="83" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="235" y="93" fill="#575049" font-size="7" text-anchor="middle">NIP-44</text><line x1="208" y1="76" x2="260" y2="30" stroke="#141414" stroke-width=".9" marker-end="url(#a)" marker-start="url(#a)"/><text x="246" y="56" fill="#575049" font-size="7" text-anchor="start">WebRTC (DTLS)</text><line x1="330" y1="75" x2="330" y2="33" stroke="#141414" stroke-width=".9" marker-end="url(#a)" marker-start="url(#a)"/></svg>
-      <p><b>Muster ehrlich:</b> <b>MVC im Flutter-Stil + Observer</b>, kein strenges MVVM. Model = <code>*_logic.dart</code>, View = <code>build()</code>, Controller = <code>State</code>. Dienste: Singleton (<code>Services.I</code>) mit <code>ChangeNotifier</code>. Austauschbar per Strategy (<code>P2pTransport</code>). <b>Nächster Schritt:</b> ein ViewModel je Screen.</p>
+      <p><b>Muster:</b> <b>MVC im Flutter-Stil + Observer</b>, kein strenges MVVM. Model = <code>*_logic.dart</code>, View = <code>build()</code>, Controller = <code>State</code>. Dienste: Singleton (<code>Services.I</code>) mit <code>ChangeNotifier</code>. Austauschbar per Strategy (<code>P2pTransport</code>). <b>Nächster Schritt:</b> ein ViewModel je Screen.</p>
     </section>
 
     <section>
@@ -118,11 +107,11 @@
         <tr><td>keine Löschfunktion</td><td>Art. 17 DSGVO: Löschen anbieten</td></tr>
       </table>
       <p><b>Im Unternehmen (MDM):</b> Arbeitsprofil = andere ANDROID_ID = eigenes Konto · Firewall sperrt UDP → Relay über 443 · Remote-Wipe löscht das Konto · Verteilung über Managed Google Play.</p>
-      <h3>Zwei Publikumssichten (typische Aufgabe)</h3>
+      <h3>Nutzen und Herausforderung</h3>
       <ul>
-        <li><b>Geldgeber:</b> Nutzen in Alltagssprache, Zielgruppe, Alleinstellung („spielen ohne Anmeldung, niemand liest mit“), Kosten (kein Serverbetrieb), Erlösidee (Freemium, Extras). <b>Keine</b> Technikwörter.</li>
-        <li><b>Entwicklungsteam:</b> Schichten, Datenfluss, Protokolle, Teststrategie, bekannte Schulden und Fixes.</li>
-        <li><b>Echter Nachteil + Lösung:</b> Flutter kennt keine Gamepad-Achsen und kein 2. Display → Kotlin über Platform Channel.</li>
+        <li><b>Für Geldgeber:</b> spielen ohne Anmeldung, niemand liest mit, kein Serverbetrieb und damit kaum laufende Kosten. Erlösidee: Freemium mit Extras.</li>
+        <li><b>Für Entwickler:</b> Logik ohne Flutter testbar, Dienste austauschbar, CI prüft jeden Stand.</li>
+        <li><b>Problem → Lösung:</b> Flutter kennt keine Gamepad-Achsen und kein 2. Display → Kotlin über Platform Channel.</li>
       </ul>
     </section>
 
@@ -173,7 +162,7 @@
     <section>
       <h2 class="c">Stores und <b>Monetarisierung</b></h2>
       <ul>
-        <li><b>Gebühren (Folie):</b> Apple 99 USD/Jahr (Enterprise 299, nur intern), Google 25 USD einmalig. Firmen: D-U-N-S-Nummer.</li>
+        <li><b>Gebühren:</b> Apple 99 USD/Jahr (Enterprise 299, nur intern), Google 25 USD einmalig. Firmen: D-U-N-S-Nummer.</li>
         <li><b>Modelle:</b> Paid · Freemium (In-App, Abo) · Werbung (Banner wenig, Interstitial hoch, Rewarded sehr hoch; eCPM = je 1000 Einblendungen).</li>
         <li><b>Play Billing:</b> Query → Launch → Token <b>serverseitig prüfen</b> → <b>acknowledge in 3 Tagen</b>, sonst Rückbuchung (Käuferschutz: Ware evtl. nie geliefert). Consumable: <code>consumeAsync</code>.</li>
         <li><b>StoreKit 2:</b> <code>products</code> → <code>purchase</code> → JWS prüfen → <code>finish()</code>.</li>
@@ -184,20 +173,16 @@
       </ul>
     </section>
   </div>
-  <div class="foot"><span>Mobile Computing · Spickzettel</span><span>Seite 1 / 2</span></div>
+  <div class="foot"><span>Mobile Computing</span><span>1 / 2</span></div>
 </div>
 
 <!-- ================= SEITE 2: FUNK + MDM ================= -->
 <div class="page">
-  <h1>Seite 2: Funk und MDM/EMM</h1>
-  <div class="rules">
-    <b>Antwortgerüst („Roter Faden“):</b> <b>1</b> Anforderung (messbar) → <b>2</b> Hypothese (Engpass?) → <b>3</b> Rechnung/Messung → <b>4</b> Alternativen mit Preis → <b>5</b> Entscheidung (dominante Ursache!) → <b>6</b> Prüfung: Was würde sie <b>widerlegen</b>?<br>
-    <b>Immer dazuschreiben:</b> Einheiten · Annahmen · „gilt nur, wenn …“ · Plausibilität · Sensitivität. <b>Die Rechnung unterstützt die Entscheidung, sie ersetzt sie nicht.</b>
-  </div>
+  <h1>Funk und MDM/EMM</h1>
   <div class="cols">
 
     <section>
-      <h2 class="b">Pegel und <b>Linkbudget</b> (Übung A1)</h2>
+      <h2 class="b">Pegel und <b>Linkbudget</b></h2>
       <table>
         <tr><th>dB</th><th>Leistung ×</th><th>dB</th><th>Leistung ×</th><th>dBm</th><th>W</th></tr>
         <tr><td>3</td><td>2</td><td>10</td><td>10</td><td>30</td><td>1 W</td></tr>
@@ -209,17 +194,17 @@
         <li><b>Weg:</b> λ → FSPL (km, MHz!) → P_RX → N (20 MHz: −101 dBm + NF) → SNR → MCS → Reserve.</li>
         <li><b>dB übrig/fehlen → Distanz:</b> d · 10^(±ΔdB/20). Doppelte Frequenz = +6 dB = halbe Distanz.</li>
         <li><b>Zwei Pfade (kohärent):</b> Umweg λ/2 → <b>0</b> · λ/4 oder ¾ λ → ×2 · λ → <b>×4 (+6 dB)</b>. Folge: Fading → Reserve, Diversität.</li>
-        <li><b>Beispiel A1:</b> L = 95,6 dB, P_RX = −69,6 dBm, SNR = 20,4 dB → 64-QAM; max. 2,65 km.</li>
+        <li><b>Beispiel (2 km, 3 GHz; Modell 80 dB bei 1 GHz/1 km):</b> L = 80 + 9,5 + 6 = 95,6 dB, P_RX = −69,6 dBm, SNR = 20,4 dB → 64-QAM; max. 2,65 km.</li>
       </ul>
     </section>
 
     <section>
-      <h2 class="b">Digitalisieren und <b>Bandbreite</b> (Übung A2)</h2>
+      <h2 class="b">Digitalisieren und <b>Bandbreite</b></h2>
       <div class="flow"><span class="node">f_s = 2·f_max·Reserve</span><span class="arr">→</span><span class="node">· Bit q · Kanäle</span><span class="arr">→</span><span class="node">· Rahmen</span><span class="arr">→</span><span class="node">: (log₂M · R) = R_s</span><span class="arr">→</span><span class="node">· (1+α) = B</span></div>
       <ul>
         <li><b>Shannon</b> mit der <b>Informationsrate</b> (vor dem Kanalcode) vergleichen. SNR <b>linear</b> einsetzen. C ist Obergrenze, kein Bauplan.</li>
         <li><b>Passt nicht?</b> mehr B · höhere QAM (braucht SNR) · höhere Code-Rate (weniger Schutz) · weniger Bit (−6 dB Quantisierungs-SNR je Bit) · kleineres α (Timing).</li>
-        <li><b>Beispiel A2:</b> 36 kSa/s · 12 bit · 2 = 864 kbit/s → 1,037 Mbit/s mit Rahmen. 400 kHz: Shannon 1,2, real 1,024 → passt nicht. Lösung 405 kHz oder 11 bit (371 kHz).</li>
+        <li><b>Beispiel:</b> 36 kSa/s · 12 bit · 2 = 864 kbit/s → 1,037 Mbit/s mit Rahmen. 400 kHz: Shannon 1,2, real 1,024 → passt nicht. Lösung 405 kHz oder 11 bit (371 kHz).</li>
         <li><b>Doppelte Bandbreite:</b> SNR gleich → C × 2; Leistung gleich → SNR halbiert, nur ×1,49 (bei 10 dB).</li>
         <li><b>Aliasing:</b> f_A ≤ 2·f_max → falsche tiefe Frequenzen → Tiefpass <b>vor</b> dem ADC. <b>Rechteck</b> = Grundwelle + ungerade Harmonische (1/n).</li>
         <li><b>QAM:</b> QPSK 2, 16→4, 64→6, 256→8 Bit. 16-QAM ¾ = 64-QAM ½ = 3 Bit → BLER entscheidet. <b>Gray:</b> Nachbarn unterscheiden sich in 1 Bit.</li>
@@ -227,7 +212,7 @@
     </section>
 
     <section>
-      <h2 class="b">OFDM, LTE und <b>5G NR</b> (Übung A3)</h2>
+      <h2 class="b">OFDM, LTE und <b>5G NR</b></h2>
       <table>
         <tr><th>μ</th><th>Δf</th><th>Slot</th><th>T_Nutz</th><th>CP (mittel)</th></tr>
         <tr><td>0</td><td>15 kHz</td><td>1 ms</td><td>66,7 µs</td><td>4,76 µs</td></tr>
@@ -238,7 +223,7 @@
       <ul>
         <li><b>μ wählen:</b> Doppler ≤ x % von Δf → μ <b>mindestens</b>; CP &gt; Laufzeitspreizung → μ <b>höchstens</b>.</li>
         <li><b>Zählen:</b> RB = B_nutz/(12·Δf) · RE je RB = 12·14 − Overhead · Bit = RE·log₂M·R·Layer · Paket → RB <b>auf</b>runden · Pakete/Slot <b>ab</b>runden.</li>
-        <li><b>Höheres μ ≠ schneller:</b> A3: 25 RB/0,5 ms = 50 RB/1 ms = 21,6 Mbit/s.</li>
+        <li><b>Höheres μ ≠ schneller:</b> 25 RB/0,5 ms = 50 RB/1 ms = 21,6 Mbit/s.</li>
         <li><b>OFDM:</b> viele langsame Unterträger → Echo relativ kurz, flacher Teilkanal, einfache Entzerrung. <b>CP</b> = Kopie des Endes vorn. Overhead = CP/(N+CP).</li>
         <li><b>CP hilft nicht gegen</b> Rauschen, Interferenz, Frequenzoffset, schnelle Bewegung.</li>
         <li><b>OFDMA:</b> Scheduler verteilt RBs an Nutzer. Max-Rate (Summe), Round Robin (Zeit gleich), Proportional Fair (Kompromiss).</li>
@@ -248,7 +233,7 @@
     </section>
 
     <section>
-      <h2 class="b">Kurz gefragt: <b>Grundlagen und Kernnetz</b></h2>
+      <h2 class="b">Grundlagen und <b>Kernnetz</b></h2>
       <ul>
         <li><b>Antenne:</b> Leitung ↔ Freiraum. Größe ≈ λ/2 oder λ/4 → höhere Frequenz, kleinere Antenne (3,5 GHz: λ = 8,6 cm).</li>
         <li><b>Zeitbereich</b> = Verlauf (Oszilloskop), <b>Frequenzbereich</b> = enthaltene Frequenzen (Spektrum).</li>
@@ -262,7 +247,8 @@
     </section>
 
     <section>
-      <h2 class="v">Roter Faden: <b>Campusnetz in 4 Fällen</b></h2>
+      <h2 class="v">5G-Campusnetz: <b>4 Entwurfsfälle</b></h2>
+      <p><b>Vorgehen:</b> Anforderung (messbar) → Hypothese (Engpass) → Rechnung/Messung → Alternativen mit Preis → Entscheidung (dominante Ursache) → Prüfung (was würde sie widerlegen?)</p>
       <h3>1 · Roboter: RSRP gut, BLER hoch → SINR</h3>
       <p>S −83, I −88, N −98 → I+N = −87,6 → <b>SINR 4,6 dB</b> (nötig 12) → <b>interferenzbegrenzt</b>. S +3 dB → 7,6 ✗ · I −10 dB → 12 (ohne Reserve) · robustere MCS (5 dB) knapp ✗, weniger Rate · neue Zelle: neue Interferenz. <b>Nicht zuerst Leistung erhöhen.</b> Prüfung: Messfahrt, Störer ein/aus.</p>
       <h3>2 · Kameras: Uplink-Kapazität R = B · η · a</h3>
@@ -293,7 +279,7 @@
       <p>Sensible Daten (Art. 9 DSGVO) → <b>COBO</b> oder <b>COPE mit Arbeitsprofil</b>, weil Patchstand und Wipe durchsetzbar sind.</p>
     </section>
   </div>
-  <div class="foot"><span>Mobile Computing · Spickzettel</span><span>Seite 2 / 2</span></div>
+  <div class="foot"><span>Mobile Computing</span><span>2 / 2</span></div>
 </div>
 </body>
 </html>
