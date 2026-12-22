@@ -29,7 +29,13 @@ Die Formeln muss man nicht auswendig können, aber sicher anwenden. Bewertet wer
 | Rauschleistung | N [dBm] = −174 dBm/Hz + 10 · log₁₀(B / Hz) + NF [dB] (thermische Rauschdichte bei ca. 290 K) |
 | SNR und Reserve | SNR [dB] = P_RX [dBm] − N [dBm]; Link Margin [dB] = SNR − SNR_erforderlich |
 | Shannon-Kapazität | C = B · log₂(1 + SNR), SNR linear = 10^(SNR [dB] / 10); bei weißem Rauschen N = N₀ · B |
-| OFDM-Symbol | T_Symbol = T_Nutz + T_CP |
+| Bitrate und Symbolrate | R_b = f_s · q (q Bit je Abtastwert); R_s = R_Info / (log₂(M) · R) |
+| HF-Bandbreite | B = (1 + α) · R_s (Roll-off α) |
+| Zwei kohärente Pfade gleicher Leistung P₁ | P = 2 · P₁ · (1 + cos φ), φ = 2π · Δd / λ |
+| SINR | SINR = S / (I + N), alle Leistungen **linear** |
+| Doppler | f_D = (v / c) · f |
+| Kapazität im Lehrmodell | R = B · η · a (η effektive Effizienz, a Zeitanteil) |
+| OFDM-Symbol | T_Nutz = 1 / Δf; T_Symbol = T_Nutz + T_CP |
 | 5G-NR-Numerologie | Δf = 15 kHz · 2^μ; Slotdauer = 1 ms / 2^μ (14 OFDM-Symbole pro Slot bei normalem CP) |
 
 **Hilfswerte (dürfen ohne Herleitung verwendet werden)**
@@ -105,71 +111,57 @@ d) **Plattformspezifika:** Nennen Sie zwei Stellen, an denen die App Besonderhei
 
 ## Teil B – Funk (46 Punkte)
 
-### Aufgabe B1 – Signale (8 Punkte)
+> Aufbau wie in den Übungen A1–A3 und im „Roten Faden“: rechnen, entscheiden, Entscheidung prüfen.
+
+### Aufgabe B1 – Signale (6 Punkte)
 
 a) Was ist eine Antenne? Erklären Sie, warum die Antennengröße mit der Wellenlänge zusammenhängt. *(2 P.)*
 
-b) Wie kann man ein Rechtecksignal annähern? Erklären Sie, was die Darstellung im Frequenzbereich zeigt, und warum ein ideales Rechteck unendlich viel Bandbreite bräuchte. *(3 P.)*
+b) Wie kann man ein Rechtecksignal annähern? Warum bräuchte ein ideales Rechteck unendlich viel Bandbreite? *(2 P.)*
 
-c) Erklären Sie in eigenen Worten, was das Abtasttheorem (Formelsammlung) aussagt. Was passiert, wenn es verletzt wird? Mit welcher Frequenz muss man ein Audiosignal mit Frequenzen bis 20 kHz mindestens abtasten? *(3 P.)*
+c) Was sagt das Abtasttheorem aus, und was passiert, wenn es verletzt wird? *(2 P.)*
 
-### Aufgabe B2 – Modulation und QAM (8 Punkte)
+### Aufgabe B2 – Digitalisierung und Bandbreite (10 Punkte)
 
-a) Erklären Sie, welche drei Eigenschaften einer Trägerschwingung man modulieren kann. Nennen Sie zwei Nachteile der Amplitudenmodulation. *(3 P.)*
+Eine Maschine wird mit **zwei** Mikrofonen überwacht. Die Signale sind auf 20 kHz bandbegrenzt. Die Abtastrate liegt 20 % über dem theoretischen Minimum, quantisiert wird mit 16 bit. Rahmen und Prüfsummen erhöhen die Datenmenge um 10 %. Gesendet wird mit 16-QAM, Code-Rate R = ¾ und Roll-off α = 0,25. Es steht ein Funkkanal von **600 kHz** zur Verfügung.
 
-b) Ein System kann 16-QAM mit Code-Rate ¾ oder 64-QAM mit Code-Rate ½ verwenden. Symbolrate und mittlere Sendeleistung sind gleich. Berechnen Sie die Informationsbits pro Symbol für beide Varianten. Welche Variante ist besser, und welche Angaben fehlen für eine eindeutige Entscheidung? *(5 P.)*
+a) Berechnen Sie die Abtastrate, die Bitrate beider Mikrofone zusammen und die Informationsrate einschließlich Rahmen. *(3 P.)*
 
-### Aufgabe B3 – Rechnen mit Pegeln und Linkbudget (14 Punkte)
+b) Welche Symbolrate und welche HF-Bandbreite sind nötig? Passt das Signal in den Kanal? *(3 P.)*
 
-a) Zwei unkorrelierte Signale kommen mit je −90 dBm am Empfänger an. Wie groß ist die Summenleistung in dBm? Rechnen Sie nachvollziehbar. *(2 P.)*
+c) Das SNR beträgt 12 dB (linear ≈ 15,85). Berechnen Sie die Shannon-Kapazität des Kanals. Warum widerspricht das Ergebnis nicht Ihrer Antwort aus b)? *(2 P.)*
 
-b) Berechnen Sie die Freiraumdämpfung über 1 km bei 700 MHz und bei 3,5 GHz. Um wie viel dB unterscheiden sie sich? Um welchen Faktor sinkt die Reichweite im Freiraummodell, wenn das Linkbudget gleich bleibt? *(4 P.)*
+d) Prüfen Sie rechnerisch **zwei** Abhilfen: 64-QAM bei gleicher Code-Rate, oder 12 statt 16 bit. Nennen Sie jeweils den Preis. *(2 P.)*
 
-c) Eine Verbindung hat folgende Werte:
+### Aufgabe B3 – Pegel, Linkbudget und Mehrwege (12 Punkte)
 
-| Größe | Wert |
-|---|---|
-| Sendeleistung | 30 dBm |
-| Antennengewinn Sender | 8 dBi |
-| Antennengewinn Empfänger | 0 dBi |
-| Pfaddämpfung | 110 dB |
-| Sonstige Verluste (Kabel, Körper) | 3 dB |
-| Kanalbandbreite | 20 MHz |
-| Rauschzahl des Empfängers | 5 dB |
-| Benötigtes SNR für das gewählte MCS | 10 dB |
+a) Zwei unkorrelierte Störer kommen mit je −90 dBm am Empfänger an. Wie groß ist die Summenleistung in dBm? Rechnen Sie nachvollziehbar. *(2 P.)*
 
-Berechnen Sie den Empfangspegel, die Rauschleistung, das SNR und die verbleibende Reserve (Link Margin). Bewerten Sie das Ergebnis kurz. *(5 P.)*
+b) Eine Campuszelle sendet bei 3,6 GHz mit 30 dBm und 10 dBi Antennengewinn (Endgerät 0 dBi). Die Distanz beträgt 500 m, Wände und Kabel dämpfen zusätzlich 24 dB. Kanalbandbreite 20 MHz, Rauschzahl 7 dB. Berechnen Sie Freiraumdämpfung, Empfangspegel, Rauschleistung und SNR. (Hilfswert: 20 · log₁₀ 3600 = 71,13) *(5 P.)*
 
-d) Eine Verbindung hat ein SNR von 10 dB. Die Bandbreite wird verdoppelt. Berechnen Sie, um welchen Faktor die Shannon-Kapazität wächst,
-- Fall 1: wenn das SNR gleich bleibt,
-- Fall 2: wenn die empfangene Gesamtleistung gleich bleibt und weißes Rauschen dominiert.
+c) Für 64-QAM sind 18 dB SNR nötig. Wie viel fehlt, und auf welche Distanz müsste das Endgerät heran, wenn alles andere gleich bleibt? *(2 P.)*
 
-Erklären Sie den Unterschied. *(3 P.)*
+d) Am Empfänger treffen direkter und reflektierter Pfad mit je −80 dBm ein. Wie groß ist die Empfangsleistung, wenn der Umweg 4,17 cm bzw. 8,33 cm beträgt? Was folgt daraus für ein bewegtes Endgerät? (Die Reflexion verursacht hier keinen zusätzlichen Phasensprung.) *(3 P.)*
 
-### Aufgabe B4 – OFDM und OFDMA (8 Punkte)
+### Aufgabe B4 – OFDM, Numerologie und Ressourcen (10 Punkte)
 
-a) Warum verteilt OFDM die Daten auf viele langsame Unterträger statt auf einen schnellen Einzelträger? *(2 P.)*
+a) Warum verteilt OFDM die Daten auf viele langsame Unterträger, und wozu dient das zyklische Präfix (CP)? *(2 P.)*
 
-b) Wie wird das zyklische Präfix (CP) gebildet, und wozu dient es? *(2 P.)*
+b) Ein Fahrzeug bewegt sich mit 40 m/s, die Trägerfrequenz ist 3,5 GHz, die Laufzeitspreizung 2 µs. Der Doppler soll höchstens 2 % des Unterträgerabstands betragen, das mittlere CP muss länger als die Laufzeitspreizung sein (4,76 / 2,38 / 1,19 µs bei 15 / 30 / 60 kHz). Welche Numerologie μ wählen Sie? *(3 P.)*
 
-c) Ein OFDM-Nutzblock umfasst 1024 Samples, das CP 72 Samples. Berechnen Sie den Anteil des CP an der gesamten Symbolzeit und bezogen auf die Nutzzeit. *(2 P.)*
+c) Bei Δf = 30 kHz sind 18 MHz nutzbar. Ein Resource Block (RB) hat pro Slot 14 Symbole, 24 Resource Elements gehen für Steuerung und Referenzsignale ab. Gesendet wird mit 16-QAM und R = ¾, eine Übertragungsschicht. Wie viele Nachrichten zu je 200 Byte passen in einen Slot, wenn jede Nachricht ganze RBs belegt? Wie hoch ist die Spitzenrate? *(3 P.)*
 
-d) Erklären Sie Resource Element und Resource Block. Was unterscheidet OFDMA von OFDM? *(2 P.)*
+d) Unterscheiden Sie 5G Non-Standalone (NSA) und Standalone (SA). *(2 P.)*
 
-### Aufgabe B5 – LTE und 5G (8 Punkte)
+### Aufgabe B5 – Fallstudie Campusnetz (8 Punkte)
 
-a) Erklären Sie die Numerologie in 5G NR. Ergänzen Sie die Tabelle für normales CP mit 14 OFDM-Symbolen pro Slot. *(3 P.)*
+Ein autonomer Stapler verliert in einer Ecke der Halle immer wieder Pakete. Das RSRP ist unauffällig. Gemessen werden S = −80 dBm, I = −86 dBm und N = −97 dBm. Nötig sind 10 dB SINR.
 
-| μ | Unterträgerabstand Δf | Slotdauer |
-|---|---|---|
-| 0 | | |
-| 1 | | |
-| 2 | | |
-| 3 | | |
+a) Berechnen Sie das SINR. Ist die Verbindung rausch- oder interferenzbegrenzt? (Hilfswert: 10 · log₁₀(1 + 10⁻¹·¹) ≈ 0,33) *(3 P.)*
 
-b) Unterscheiden Sie 5G Non-Standalone (NSA) und Standalone (SA). *(2 P.)*
+b) Vergleichen Sie zwei Maßnahmen rechnerisch: Nutzsignal um 3 dB erhöhen, oder Interferenz um 10 dB senken. Entscheiden Sie sich. Was geschieht, wenn auch die Nachbarzelle ihre Leistung um 3 dB erhöht? *(3 P.)*
 
-c) Ein Automobilzulieferer plant ein privates 5G-Campusnetz. Es soll fahrerlose Transportsysteme mit niedriger Latenz steuern und gleichzeitig Tablets der Mitarbeiter mit Breitband versorgen. Erklären Sie, wie Network Slicing und eine lokale UPF (Edge) dabei helfen. Nennen Sie eine Grenze von Slicing. *(3 P.)*
+c) Mit welchem Versuch prüfen Sie Ihre Diagnose, und welches Ergebnis würde sie **widerlegen**? *(2 P.)*
 
 ---
 
@@ -190,3 +182,67 @@ Ein ambulanter Pflegedienst mit 80 Pflegekräften dokumentiert Pflegeleistungen 
 a) Welche grundsätzlichen Strategien zur Zulassung mobiler Geräte kann der Pflegedienst verfolgen? Nennen Sie je einen Vor- und einen Nachteil. Empfehlen Sie eine Strategie und begründen Sie die Empfehlung. *(4 P.)*
 
 b) Eine Pflegekraft meldet, dass ihr Diensthandy gestohlen wurde. In welcher Reihenfolge sollten Remote-Wipe und Sperrung der SIM-Karte erfolgen, und warum? Welche Sicherheitsfunktionen von iOS/Android schützen die Daten, falls der Wipe nicht ankommt? *(2 P.)*
+
+---
+
+## Anhang – Zusatzaufgaben Funk (nicht Teil der 120 Punkte)
+
+Weitere Aufgaben zu Themen, die oben nicht vorkommen: Amplitudenmodulation, MCS-Vergleich, Bandbreite und Shannon, CP-Overhead, Slicing. Die Lösungen stehen im Anhang der Musterlösung.
+
+### Zusatzaufgabe Z1 – Modulation und QAM
+
+a) Erklären Sie, welche drei Eigenschaften einer Trägerschwingung man modulieren kann. Nennen Sie zwei Nachteile der Amplitudenmodulation.
+
+b) Ein System kann 16-QAM mit Code-Rate ¾ oder 64-QAM mit Code-Rate ½ verwenden. Symbolrate und mittlere Sendeleistung sind gleich. Berechnen Sie die Informationsbits pro Symbol für beide Varianten. Welche Variante ist besser, und welche Angaben fehlen für eine eindeutige Entscheidung?
+
+### Zusatzaufgabe Z2 – Rechnen mit Pegeln und Linkbudget
+
+a) Zwei unkorrelierte Signale kommen mit je −90 dBm am Empfänger an. Wie groß ist die Summenleistung in dBm? Rechnen Sie nachvollziehbar.
+
+b) Berechnen Sie die Freiraumdämpfung über 1 km bei 700 MHz und bei 3,5 GHz. Um wie viel dB unterscheiden sie sich? Um welchen Faktor sinkt die Reichweite im Freiraummodell, wenn das Linkbudget gleich bleibt?
+
+c) Eine Verbindung hat folgende Werte:
+
+| Größe | Wert |
+|---|---|
+| Sendeleistung | 30 dBm |
+| Antennengewinn Sender | 8 dBi |
+| Antennengewinn Empfänger | 0 dBi |
+| Pfaddämpfung | 110 dB |
+| Sonstige Verluste (Kabel, Körper) | 3 dB |
+| Kanalbandbreite | 20 MHz |
+| Rauschzahl des Empfängers | 5 dB |
+| Benötigtes SNR für das gewählte MCS | 10 dB |
+
+Berechnen Sie den Empfangspegel, die Rauschleistung, das SNR und die verbleibende Reserve (Link Margin). Bewerten Sie das Ergebnis kurz.
+
+d) Eine Verbindung hat ein SNR von 10 dB. Die Bandbreite wird verdoppelt. Berechnen Sie, um welchen Faktor die Shannon-Kapazität wächst,
+- Fall 1: wenn das SNR gleich bleibt,
+- Fall 2: wenn die empfangene Gesamtleistung gleich bleibt und weißes Rauschen dominiert.
+
+Erklären Sie den Unterschied.
+
+### Zusatzaufgabe Z3 – OFDM und OFDMA
+
+a) Warum verteilt OFDM die Daten auf viele langsame Unterträger statt auf einen schnellen Einzelträger?
+
+b) Wie wird das zyklische Präfix (CP) gebildet, und wozu dient es?
+
+c) Ein OFDM-Nutzblock umfasst 1024 Samples, das CP 72 Samples. Berechnen Sie den Anteil des CP an der gesamten Symbolzeit und bezogen auf die Nutzzeit.
+
+d) Erklären Sie Resource Element und Resource Block. Was unterscheidet OFDMA von OFDM?
+
+### Zusatzaufgabe Z4 – LTE und 5G
+
+a) Erklären Sie die Numerologie in 5G NR. Ergänzen Sie die Tabelle für normales CP mit 14 OFDM-Symbolen pro Slot.
+
+| μ | Unterträgerabstand Δf | Slotdauer |
+|---|---|---|
+| 0 | | |
+| 1 | | |
+| 2 | | |
+| 3 | | |
+
+b) Unterscheiden Sie 5G Non-Standalone (NSA) und Standalone (SA).
+
+c) Ein Automobilzulieferer plant ein privates 5G-Campusnetz. Es soll fahrerlose Transportsysteme mit niedriger Latenz steuern und gleichzeitig Tablets der Mitarbeiter mit Breitband versorgen. Erklären Sie, wie Network Slicing und eine lokale UPF (Edge) dabei helfen. Nennen Sie eine Grenze von Slicing.

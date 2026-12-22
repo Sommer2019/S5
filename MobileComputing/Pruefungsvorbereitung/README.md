@@ -1,7 +1,7 @@
-# Prüfungsvorbereitung Mobile Computing: App-Präsentation „Mobile Games“
+# Prüfungsvorbereitung Mobile Computing
 
-Material für die App-Präsentation am **18.12.2026** (Teil „Apps“, Prof. Dr. Martin Hüfner) und für
-die Klausur (120 min, ein Blatt erlaubt). Grundlage ist eine Analyse des Repos
+Material für die **Klausur** (120 min, ein Blatt erlaubt) und zur App-Präsentation „Mobile Games“
+(Termin 18.12.2026, Teil „Apps“, Prof. Dr. Martin Hüfner). Grundlage ist eine Analyse des Repos
 [`Sommer2019/MobileGames`](https://github.com/Sommer2019/MobileGames), Stand `main`, Build 158.
 
 | Datei | Inhalt | Wofür |
@@ -10,7 +10,18 @@ die Klausur (120 min, ein Blatt erlaubt). Grundlage ist eine Analyse des Repos
 | [`MobileGames_Handout.md`](MobileGames_Handout.md) | Handout als Doppelseite: Steckbrief, alle Themen kurz, 2 Mermaid-Diagramme | für die Zuhörer; GitHub rendert die Diagramme direkt |
 | [`MobileGames_Handout.pdf`](MobileGames_Handout.pdf) | dasselbe Handout als PDF: ein A4-Blatt, beidseitig, zweispaltig | zum Ausdrucken und Verteilen |
 | [`MobileGames_Ausarbeitung.md`](MobileGames_Ausarbeitung.md) | ausführliche Fassung: alle Themen mit Tabellen, 5 Mermaid-Diagramme, Glossar, Zeitplan, Demo-Regieplan | zum Lernen und für Nachfragen |
-| [`MobileGames_Fragen_und_Klausur.md`](MobileGames_Fragen_und_Klausur.md) | 10 wahrscheinliche Fragen mit Antworten, Musterlösung zur Beispielaufgabe (Folie 538), Kontrollfragen der Vorlesung mit App-Bezug, fehlende Themen, Spickzettel | Fragerunde und Klausur. Abschnitt 5 ist die Vorlage für das erlaubte Blatt. |
+| [`MobileGames_Fragen_und_Klausur.md`](MobileGames_Fragen_und_Klausur.md) | 10 wahrscheinliche Fragen mit Antworten, Musterlösung zur Beispielaufgabe (Folie 538), Kontrollfragen der Vorlesung mit App-Bezug, fehlende Themen, Spickzettel | Fragerunde und Klausur. Abschnitt 5 ist die ausführliche App-Vorlage; das fertige Blatt ist `MC_Spickzettel.pdf`. |
+
+## Für die Klausur (Reihenfolge zum Lernen)
+
+| Datei | Inhalt |
+|---|---|
+| [`Zusammenfassung_MC.md`](Zusammenfassung_MC.md) | kompletter Stoff: Apps, Funk, MDM/EMM. Neu: Abschnitt 18.1 (Übungen A1–A3) und 18.2 („Roter Faden“, 5G-Campusnetz) |
+| [`Probeklausur_MC.md`](Probeklausur_MC.md) · [Lösung](Probeklausur_MC_Loesung.md) | 120 Punkte; der Funkteil ist wie A1–A3 und der Rote Faden aufgebaut. Zusatzaufgaben im Anhang |
+| [`MC_Spickzettel.pdf`](MC_Spickzettel.pdf) ([HTML-Quelle](MC_Spickzettel.html)) | **das erlaubte Blatt**: A4, beidseitig. Vorn Apps und eigene App, hinten Funk und MDM |
+
+> Vor dem Drucken klären, ob ein **gedrucktes** Blatt erlaubt ist oder nur ein handgeschriebenes.
+> Die Folien sagen nur „ein Blatt“. Drucken: A4, beidseitig, 100 % (nicht „an Seite anpassen“).
 
 ## Aufbau des Vortrags (10 Minuten)
 
@@ -23,7 +34,10 @@ B5 MDM.
 
 Minutengenauer Zeitplan und Demo-Ablauf: Ausarbeitung, Anhang B.
 
-## Offene Punkte (vor dem 18.12. erledigen)
+## Checkliste Vortrag (Termin 18.12.2026)
+
+Für die Klausur bleibt davon vor allem eines wichtig: die **Rückfragen aus der Fragerunde** notieren
+und die Antworten in `MobileGames_Fragen_und_Klausur.md` ergänzen.
 
 - [ ] **Redezeit prüfen:** Es war keine angegeben, alles ist auf **10 Minuten** ausgelegt. Bei
       anderer Zeit: Demo (Folie 3) und Folie 5/6 skalieren, Folien 11 und 12 zuerst kürzen.

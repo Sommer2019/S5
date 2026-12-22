@@ -1,10 +1,10 @@
 # Zusammenfassung Mobile Computing
 
 **Modul:** Mobile Computing (Prof. Dr. Martin Hüfner: „Apps“ und „MDM“; Stephan Krämer: „Funk“)
-**Grundlage:** Folien `01_MobComp_Intro_und_Apps`, `02_MobComp_Funk`, `00_abtasttheorem_script`, `03_MobComp_Funk_Selflearn` (Selbstlernskript LTE/5G/6G, Stand Oktober 2026), `04_MobComp_MDM`, `05_MobComp_Apps_2`.
+**Grundlage:** Folien `01_MobComp_Intro_und_Apps`, `02_MobComp_Funk`, `00_abtasttheorem_script`, `03_MobComp_Funk_Selflearn` (Selbstlernskript LTE/5G/6G, Stand Oktober 2026), `04_MobComp_MDM`, `05_MobComp_Apps_2`, `06_MobComp_Funk_DerRoteFaden`; Übungsblätter A1–A3 mit Musterlösungen (`Uebungen/`) und Funk-Glossar (`Glossar/`).
 **Prüfung:** Klausur 120 Minuten, **ein selbst erstelltes Blatt erlaubt**. Es kommen Fragen zur **eigenen App** (App-Präsentation am **18.12.2026**). Für den Funkteil werden die **Formeln gestellt**, man muss sie aber sicher anwenden können.
 
-> **So nutzt du dieses Dokument:** Teil A (Apps) und Teil C (MDM/EMM) sind Verständnis- und Begriffsstoff. Teil B (Funk) enthält die Rechenwege. Jedes Rechenbeispiel steht mit Ergebnis in Abschnitt 18. Zum Üben: [`Probeklausur_MC.md`](Probeklausur_MC.md) mit [Musterlösung](Probeklausur_MC_Loesung.md). Material zur eigenen App: [`MobileGames_Fragen_und_Klausur.md`](MobileGames_Fragen_und_Klausur.md) (Abschnitt 5 ist eine Vorlage für das erlaubte Blatt).
+> **So nutzt du dieses Dokument:** Teil A (Apps) und Teil C (MDM/EMM) sind Verständnis- und Begriffsstoff. Teil B (Funk) enthält die Rechenwege. Jedes Rechenbeispiel steht mit Ergebnis in Abschnitt 18; **18.1 fasst die Übungen A1–A3 zusammen, 18.2 den „Roten Faden“ (5G-Campusnetz)**. Beide zeigen, wie der Funkteil inzwischen geübt wird: rechnen, entscheiden, überprüfen. Zum Üben: [`Probeklausur_MC.md`](Probeklausur_MC.md) mit [Musterlösung](Probeklausur_MC_Loesung.md). Für das erlaubte Blatt: [`MC_Spickzettel.pdf`](MC_Spickzettel.pdf). Material zur eigenen App: [`MobileGames_Fragen_und_Klausur.md`](MobileGames_Fragen_und_Klausur.md).
 
 **Gewichtung in der Probeklausur:** Apps 62 Punkte · Funk 46 Punkte · MDM/EMM 12 Punkte.
 
@@ -736,6 +736,121 @@ C = B · log₂(1 + SNR) mit SNR **linear** (SNR_lin = 10^(SNR_dB/10)).
 | Duplikation | 2 × p = 0,01 | 10⁻⁴ |
 | Sensing | 100 MHz / 1 GHz | 1,5 m / 0,15 m |
 
+### 18.1 Übungen A1–A3: Rechenwege und Ergebnisse
+
+Die vollständigen Lösungen stehen in `Uebungen/A*-Musterloesung.pdf`. Hier stehen Weg, Kontrollwerte und die Aussage, die man in der Klausur dazuschreiben sollte.
+
+**A1 Funkstrecke** (Reihenfolge: Wellenlänge → Dämpfung → Empfangspegel → SNR → MCS → Reichweite)
+
+| Schritt | Ansatz | Ergebnis |
+|---|---|---|
+| Wellenlänge | λ = c/f | 0,1 m (3 GHz) |
+| Dämpfung und Pegel | Freiraumformel, Linkbudget | L ≈ 95,56 dB, P_RX ≈ −69,56 dBm |
+| Qualität | SNR = P_RX − N | ≈ 20,44 dB → 64-QAM ist möglich |
+| Informationsrate | R_s · log₂ M · R | 9 Mbit/s |
+| Maximale Reichweite | überschüssige dB in Distanz: d · 10^(ΔdB/20) | 2 km · 10^(2,44/20) ≈ 2,65 km |
+| Zwei Pfade, je −70 dBm (10⁻¹⁰ W) | Phasenunterschied φ = 2π · Δd/λ | 5 cm = λ/2 → **Auslöschung**, 0 W; 7,5 cm = ¾ λ → 2 · 10⁻¹⁰ W ≈ −67 dBm |
+
+- **Zwei gleich starke, kohärente Pfade:** P = 2 · P₁ · (1 + cos φ). Gleichphasig entsteht die **vierfache** Leistung (+6 dB), gegenphasig nichts. Bei **unkorrelierten** Signalen (Störer, Rauschen) addieren sich dagegen nur die Leistungen (+3 dB).
+- **Aussage:** Wenige Zentimeter Bewegung entscheiden über Empfang oder Funkloch (Fading). Deshalb braucht man Reserve und Diversität.
+
+**A2 Digitalisierung** (Kette: abtasten → quantisieren → Rahmen → Code → Symbole → Bandbreite)
+
+| Schritt | Ansatz | Ergebnis |
+|---|---|---|
+| Abtastrate mit Reserve | 2 · f_max · Zuschlag | 36 kSa/s |
+| Bitrate je Kanal, beide Kanäle | f_s · q | 432 kbit/s, 864 kbit/s |
+| mit Rahmen (+20 %) | · 1,2 | 1,0368 Mbit/s |
+| mit Kanalcodierung (R = 0,8) | : 0,8 | 1,296 Mbit/s |
+| Shannon-Grenze, 400 kHz | B · log₂(1 + SNR), SNR = 7 | 1,2 Mbit/s **netto** |
+| Reales Verfahren, 16-QAM | R_s = B/(1 + α) = 320 ksym/s; · 4 · 0,8 | 1,024 Mbit/s < 1,0368 → **passt nicht** |
+| Abhilfe 1: Bandbreite | R_s = 324 ksym/s · 1,25 | 405 kHz |
+| Abhilfe 2: weniger Bit | q = 11 → 2048 Stufen, 950,4 kbit/s, codiert 1,188 Mbit/s | 297 ksym/s, 371,25 kHz |
+
+- **Falle:** Shannon vergleicht man mit der **Informationsrate** (vor der Kanalcodierung), nicht mit der codierten Rate.
+- **Aussage:** Shannon ist eine Obergrenze, kein Bauplan. Dass C reicht, heißt nicht, dass das gewählte Verfahren mit seinem Roll-off und Code reicht.
+
+**A3 LTE und 5G** (Numerologie wählen, dann Ressourcen zählen)
+
+| Schritt | Ansatz | Ergebnis |
+|---|---|---|
+| Doppler | f_D = v/c · f (30 m/s, 3 GHz) | 300 Hz; Vorgabe f_D ≤ 1 % von Δf → Δf ≥ 30 kHz, also μ ≥ 1 |
+| Mehrwege | CP muss länger sein als die Laufzeitspreizung (2 µs) | mittleres CP 4,76 / 2,38 / 1,19 µs bei μ = 0/1/2 → μ ≤ 1 |
+| Auswahl | beide Bedingungen | **μ = 1 (30 kHz)** |
+| Resource Blocks | nutzbare Bandbreite / (12 · Δf) | 9 MHz / 360 kHz = 25 RB |
+| Bedarf je Paket | Bits / Bits je RB, **aufrunden** | 1568 / 432 → 4 RB |
+| Pakete je Slot | 25 / 4, **abrunden** | 6 Pakete, 1 RB bleibt übrig |
+| Vergleich NR/LTE | NR 25 RB in 0,5 ms, LTE 50 RB in 1 ms | beide 21,6 Mbit/s |
+
+- **Aussage:** Eine höhere Numerologie macht bei gleicher Bandbreite **nicht schneller**. Sie macht Slots kürzer und hilft gegen Doppler, kostet aber CP-Länge.
+
+### 18.2 Der Rote Faden: Entwurf eines 5G-Campusnetzes
+
+Durchgehendes Beispiel der Folien `06_MobComp_Funk_DerRoteFaden`: Ein Campus versorgt **Kameras** (Uplink-Durchsatz), **mobile Roboter** (Latenz, Zuverlässigkeit) und **Studierende** (Best Effort).
+
+**Sechs Schritte für jeden Fall** (als Antwortgerüst merken):
+
+1. **Anforderung:** Was muss der Dienst leisten? Messbar, mit Lastfall und Quantil.
+2. **Hypothese:** Wo könnte der Engpass liegen?
+3. **Analyse:** Welche Rechnung oder Messung hilft?
+4. **Alternativen:** Welche Maßnahmen gibt es, mit welchem Preis?
+5. **Entscheidung:** Welche Maßnahme behebt die dominante Ursache?
+6. **Prüfung:** Wie könnte die Entscheidung **widerlegt** werden?
+
+> Die Rechnung unterstützt die Entscheidung, sie ersetzt sie nicht. Zu jeder Antwort gehören Annahmen und Aussagegrenzen.
+
+**Fall 1: Roboter hinter der Hallenwand (SINR)**
+- Gemessen: S = −83 dBm, I = −88 dBm, N = −98 dBm, nötig sind 12 dB SINR. RSRP ist noch gut, die BLER steigt.
+- I + N linear addieren: ≈ −87,6 dBm. **SINR ≈ 4,6 dB**, es fehlen 7,4 dB. I ist 10 dB stärker als N → **interferenzbegrenzt**.
+
+| Maßnahme | Ergebnis | Bewertung |
+|---|---|---|
+| Nutzsignal +3 dB | 7,6 dB | reicht nicht, stört andere Zellen zusätzlich |
+| Interferenz −10 dB | 12 dB | trifft die Ursache, aber ohne Reserve |
+| robustere MCS (5 dB nötig) | 0,4 dB fehlen | Rückfalloption, weniger Rate |
+| zusätzliche Hallenzelle | offen | kürzerer Weg, aber neue Interferenz, Handover und Kosten |
+
+- **Entscheidung:** nicht zuerst die Sendeleistung erhöhen, sondern Störer finden sowie Antennen und Zellen prüfen.
+- **Prüfung:** Messfahrt mit RSRP, SINR, BLER, MCS, HARQ und Goodput, Störer ein/aus. Widerlegt, wenn das SINR ohne Störer niedrig bleibt.
+
+**Fall 2: 24 Kameras im Uplink (Kapazität)**
+- Bedarf: 24 · 6 = 144 Mbit/s, mit 25 % Reserve **180 Mbit/s**. Verfügbar: R = B · η · a_UL = 100 MHz · 2,4 · 0,65 = **156 Mbit/s**. Es fehlen 24 Mbit/s.
+
+| Hebel | nötiger Wert | Preis |
+|---|---|---|
+| Bandbreite | 115,4 MHz | Spektrum nicht vorhanden |
+| Uplink-Anteil (TDD) | 75 % statt 65 % | weniger Downlink, Nachbarzellen beachten |
+| Videorate | 5,2 statt 6 Mbit/s | Bildqualität |
+| Effizienz | 2,77 statt 2,4 bit/s/Hz | höheres SINR nötig, nicht garantiert |
+| lokale Vorverarbeitung | weniger Daten vor dem Funk | Rechenaufwand, Software |
+| zweite Zelle | räumliche Wiederverwendung | Kosten, Interferenz, Kapazität verdoppelt sich nicht automatisch |
+
+- **Entscheidung:** erst reversible Maßnahmen (Videorate, TDD-Anteil), dann Infrastruktur.
+- **Sensitivität:** Bei η = 2,0 bleiben nur 130 Mbit/s. Die Effizienz ist die kritische Annahme.
+- **Prüfung:** Lasttest mit Goodput **je Kamera**, denn die Summe verdeckt benachteiligte Kameras.
+
+**Fall 3: OFDM in der Werkhalle (zyklisches Präfix)**
+- CP_min = 14 Samples Echo + 2 Samples Timingreserve = **16 Samples**. T_u = 1/30 kHz = 33,33 µs, T_s = T_u/1024 ≈ 32,6 ns.
+
+| CP | Dauer | Overhead | Urteil |
+|---|---|---|---|
+| 8 | 0,26 µs | 0,78 % | zu kurz, nur als negativer Kontrollfall nützlich |
+| 16 | 0,52 µs | 1,54 % | genügt dem Modell, Baseline |
+| 32 | 1,04 µs | 3,03 % | mehr Reserve, doppelter Overhead |
+
+- **Das CP löst nicht:** Rauschen, externe Interferenz, Frequenzoffset, schnelle Kanaländerung, Phasenrauschen.
+- **Prüfung:** nur das CP ändern, EVM und BLER mit **unterschiedlichen** aufeinanderfolgenden Blöcken vergleichen.
+
+**Fall 4: Latenz der Robotersteuerung**
+- Budget: Scheduling 1,5 + Funk 0,5 + RAN 1 + Transport 6 + Anwendung 7 = **16 ms**, gefordert sind 13 ms.
+- Funkzeit halbieren: 15,75 ms → reicht nicht. **Lokale UPF und lokale Anwendung** (Transport 6 → 2 ms): **12 ms**, 1 ms Reserve.
+- **Bedingungen:** Die Anwendung steht wirklich lokal, das Routing nutzt den lokalen Pfad, keine neue Warteschlange.
+- **Grenzen:** Eine HARQ-Wiederholung (+3 ms) ergibt 15 ms → zugestellt, aber zu spät. Braucht die Anwendung unter Last 10 statt 7 ms, sind es ebenfalls 15 ms.
+- **Duplikation** über zwei Wege mit p = 0,02: Ausfall 0,0004, Erfolg 99,96 %, aber **nur bei unabhängigen Wegen**.
+- **Anforderung richtig formulieren:** „99,9 % der Steuerpakete kommen bei voller Campuslast innerhalb von 13 ms an.“ Der Mittelwert genügt nicht. Einweg-Latenz braucht eine gemeinsame Zeitbasis; die RTT ist eine andere Größe.
+
+**Messgrößen auseinanderhalten:** RSRP = Signalstärke, SINR = Signalqualität, BLER = Decodiererfolg, Goodput = was bei der Anwendung ankommt.
+
 ---
 
 # Teil C: MDM und EMM
@@ -948,6 +1063,17 @@ Bei MCM zählt nicht nur, welche Dateiformate unterstützt werden, sondern auch 
 37. Was ist Network Slicing, und was leistet es nicht automatisch? (17.3)
 38. Was ist der Unterschied zwischen NSA und SA? (17.3)
 39. Welche Nutzungsszenarien nennt IMT-2030? Was ist ISAC? (17.5)
+
+**Funk: Übungen und Roter Faden** (neu)
+
+- Zwei gleich starke Pfade treffen ein: Wann kommt nichts an, wann +6 dB? Warum gilt bei zwei Störern nur +3 dB? (18.1)
+- Mit welcher Datenrate vergleicht man die Shannon-Kapazität, und warum genügt der Vergleich nicht? (18.1)
+- Welche zwei Bedingungen grenzen die Numerologie nach unten und nach oben ein? (18.1)
+- Warum rundet man benötigte Resource Blocks auf, Pakete pro Slot aber ab? (18.1)
+- Nenne die sechs Schritte des Entwurfs. Was bedeutet „Widerlegungskriterium“? (18.2)
+- RSRP gut, BLER hoch: Welche Ursachen kommen in Frage, und warum hilft mehr Sendeleistung oft nicht? (18.2)
+- Welche vier Größen kann man ändern, wenn die Uplink-Kapazität nicht reicht? (18.2)
+- Warum ist „mit lokaler UPF ist die Latenz sicher eingehalten“ zu stark formuliert? (18.2)
 
 **MDM und EMM**
 40. Was ist der Unterschied zwischen MDM und EMM? (19.1, 20.1)
