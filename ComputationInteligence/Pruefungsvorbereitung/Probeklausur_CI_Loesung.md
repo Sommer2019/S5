@@ -6,18 +6,7 @@ Zu [`Probeklausur_CI.md`](Probeklausur_CI.md). Jede Aufgabe hat 5 Punkte. Die St
 
 ## Variante A
 
-### A1 – Clustering (5 P.)
-
-- **Überwacht vs. unüberwacht (1 P.):** Beim überwachten Lernen gibt es Trainingsdaten mit bekanntem Ergebnis (Label), das Modell lernt die Zuordnung Eingabe → Ausgabe. Beim unüberwachten Lernen gibt es keine Labels. Das Verfahren sucht selbst Strukturen in den Daten, z. B. Gruppen ähnlicher Objekte (Cluster). Die Merkmale, nach denen gruppiert werden soll, müssen in den Daten enthalten sein.
-- **Ablauf k-means (2 P.):**
-  1. k Datenpunkte zufällig oder manuell als Startzentren wählen.
-  2. Jeden Datenpunkt dem nächstgelegenen Zentrum zuordnen (Abstand z. B. euklidisch), sodass die Streuung im Cluster klein wird.
-  3. Jedes Zentrum als Schwerpunkt seiner zugeordneten Punkte neu berechnen.
-  4. Schritte 2 und 3 wiederholen, bis sich die Zuordnung bzw. die Lage der Zentren nicht mehr (oder kaum noch) ändert.
-- **Schwächen (1 P., zwei davon):** empfindlich gegenüber den Startzentren und der Wahl von k · empfindlich gegenüber der Skalierung der Merkmale (große Zahlenwerte wiegen stärker, deshalb vorher normieren) · findet eher runde, kompakte Cluster, versagt bei Formen wie Halbmonden · Ausreißer verschieben die Zentren.
-- **Wahl von k (1 P.):** **Ellbogenkriterium:** Die Streuung innerhalb der Cluster für verschiedene k auftragen und das k am „Knick“ wählen, also dort, wo zusätzliche Cluster kaum noch Verbesserung bringen. Der Knick ist nicht immer eindeutig. **Silhouettenkoeffizient:** Er vergleicht für jeden Punkt den Abstand zum eigenen Cluster mit dem zum nächsten Nachbarcluster. Werte nahe 1 bedeuten gut getrennt, nahe 0 an der Grenze, negativ falsch zugeordnet. Das k mit dem besten Durchschnitt ist belastbarer als der Ellbogen. Beides sind interne Validierungsmaße.
-
-### A2 – Evolutionäre Algorithmen (5 P.)
+### A1 – Evolutionäre Algorithmen (5 P.)
 
 - **Grundprinzip (1 P.):** EA sind Metaheuristiken, die die biologische Evolution nachahmen (Darwin). Auf eine Menge von Lösungskandidaten (Population) werden Selektion, Rekombination und Mutation angewendet, um eine hinreichend gute, nicht unbedingt optimale Lösung zu finden. Einsatz bei Problemen ohne effizientes exaktes Verfahren.
 - **Ablauf (1 P.):** Startpopulation erzeugen → Fitness jedes Individuums bewerten → Eltern auswählen → durch Rekombination und Mutation Nachkommen erzeugen → Nachkommen bewerten → Überlebende für die nächste Generation auswählen → wiederholen bis zu einem Abbruchkriterium (Generationszahl, Zeit, Lösungsqualität, Stagnation).
@@ -26,6 +15,14 @@ Zu [`Probeklausur_CI.md`](Probeklausur_CI.md). Jede Aufgabe hat 5 Punkte. Die St
   - **Rekombination (Crossover):** kombiniert das Erbgut zweier Eltern neu (Ein-/Zwei-/n-Punkt, Uniform). Sie bringt nichts grundsätzlich Neues, setzt aber gute Teile neu zusammen.
   - **Mutation:** kleine zufällige Änderung eines Individuums (Bit kippen, Gauß-Rauschen, Tausch). Sie bringt neue Varianten und wirkt wie eine lokale Suche.
 - **Exploration/Exploitation (1 P.):** Exploration heißt, den Suchraum breit zu durchsuchen, damit man nicht in einem lokalen Optimum hängen bleibt. Exploitation heißt, gute Bereiche gezielt zu verfeinern. Ist der Selektionsdruck zu hoch, konvergiert der EA zu früh, ist er zu niedrig, sucht er ziellos. Sinnvoll ist ein **zeitabhängiger Selektionsdruck**: am Anfang gering (breit suchen, Teilpopulationen in allen vielversprechenden Bereichen), später höher (die besten Varianten herausarbeiten).
+
+### A2 – Multikriterielle Optimierung (5 P.)
+
+- **Beispiel (1 P.):** Beim Gebrauchtwagen will man einen niedrigen Preis, wenig Kilometer und viel Ausstattung. Diese Ziele widersprechen sich: Das billigste Auto hat meist mehr Kilometer. Es gibt deshalb keine Lösung, die in allen Zielen gleichzeitig die beste ist, sondern viele **Kompromisse**.
+- **Pareto-Dominanz (1 P.):** Eine Lösung dominiert eine andere, wenn sie in **keinem** Ziel schlechter und in **mindestens einem** Ziel besser ist.
+- **Pareto-Menge/-Front (1 P.):** Die Pareto-Menge enthält alle nicht dominierten Lösungen, also die besten Kompromisse. Ihr Abbild im Zielraum heißt **Pareto-Front**. Die Auswahl aus der Front trifft am Ende ein Mensch nach seinen Präferenzen.
+- **Zwei Qualitätsziele (1 P.):** **Konvergenz**: möglichst nah an die wahre Pareto-Front herankommen. **Diversität**: die Front möglichst gleichmäßig und breit abdecken, damit es eine echte Auswahl gibt.
+- **NSGA-II (1 P.):** **Nicht-dominierte Sortierung** teilt die Population in Fronten (Ränge) ein, Lösungen der besten Front werden bevorzugt. Das sorgt für Konvergenz. Die **Crowding Distance** bevorzugt innerhalb einer Front Lösungen in dünn besiedelten Bereichen. Das sorgt für Diversität und kommt ohne extra Parameter aus. **Elitismus**: Eltern und Nachkommen werden gemeinsam sortiert, und die besten bilden die nächste Generation, sodass gute Lösungen nicht verloren gehen. Vergleichen lassen sich MOEAs z. B. mit Hypervolumen oder IGD, die Konvergenz und Diversität gleichzeitig bewerten.
 
 ### A3 – Fuzzy-Logik (5 P.)
 
@@ -41,13 +38,13 @@ Zu [`Probeklausur_CI.md`](Probeklausur_CI.md). Jede Aufgabe hat 5 Punkte. Die St
 
 ## Variante B
 
-### B1 – Multikriterielle Optimierung (5 P.)
+### B1 – Optimierungsprobleme und Encoding (5 P.)
 
-- **Beispiel (1 P.):** Beim Gebrauchtwagen will man einen niedrigen Preis, wenig Kilometer und viel Ausstattung. Diese Ziele widersprechen sich: Das billigste Auto hat meist mehr Kilometer. Es gibt deshalb keine Lösung, die in allen Zielen gleichzeitig die beste ist, sondern viele **Kompromisse**.
-- **Pareto-Dominanz (1 P.):** Eine Lösung dominiert eine andere, wenn sie in **keinem** Ziel schlechter und in **mindestens einem** Ziel besser ist.
-- **Pareto-Menge/-Front (1 P.):** Die Pareto-Menge enthält alle nicht dominierten Lösungen, also die besten Kompromisse. Ihr Abbild im Zielraum heißt **Pareto-Front**. Die Auswahl aus der Front trifft am Ende ein Mensch nach seinen Präferenzen.
-- **Zwei Qualitätsziele (1 P.):** **Konvergenz**: möglichst nah an die wahre Pareto-Front herankommen. **Diversität**: die Front möglichst gleichmäßig und breit abdecken, damit es eine echte Auswahl gibt.
-- **NSGA-II (1 P.):** **Nicht-dominierte Sortierung** teilt die Population in Fronten (Ränge) ein, Lösungen der besten Front werden bevorzugt. Das sorgt für Konvergenz. Die **Crowding Distance** bevorzugt innerhalb einer Front Lösungen in dünn besiedelten Bereichen. Das sorgt für Diversität und kommt ohne extra Parameter aus. **Elitismus**: Eltern und Nachkommen werden gemeinsam sortiert, und die besten bilden die nächste Generation, sodass gute Lösungen nicht verloren gehen. Vergleichen lassen sich MOEAs z. B. mit Hypervolumen oder IGD, die Konvergenz und Diversität gleichzeitig bewerten.
+- **TSP (1 P.):** Gesucht ist die kürzeste oder günstigste Rundreise, die jede Stadt genau einmal besucht und zum Start zurückkehrt. Anwendung: Tourenplanung, Bohren von Leiterplatten.
+- **Rucksackproblem (1 P.):** Aus Gegenständen mit Gewicht und Nutzen wird die Auswahl mit dem größten Gesamtnutzen gesucht, ohne das erlaubte Gewicht zu überschreiten. Anwendung: Beladung, Projektauswahl bei festem Budget.
+- **Warum heuristisch (1 P.):** Beide sind NP-schwer, und die Zahl der Möglichkeiten wächst explosionsartig. Exakte Verfahren dauern bei realen Größen zu lange. Heuristiken liefern in vertretbarer Zeit gute, zulässige Lösungen, garantieren das Optimum aber nicht.
+- **Kodierung (1 P.):** TSP als **Permutation** der Städte, Rucksack als **Bitstring** (1 = eingepackt). Der Genotyp ist die Kodierung, der Phänotyp die tatsächliche Rundreise bzw. Packliste.
+- **Kriterien (1 P.):** Ähnlich kodierte Lösungen haben ähnliche Fitness · die Kodierung bildet den gesamten Suchraum ab und nur diesen · der Suchraum ist unter den genetischen Operatoren abgeschlossen, sie erzeugen also wieder gültige Lösungen.
 
 ### B2 – Künstliche Neuronale Netze (5 P.)
 
@@ -57,16 +54,13 @@ Zu [`Probeklausur_CI.md`](Probeklausur_CI.md). Jede Aufgabe hat 5 Punkte. Die St
 - **Lernen mit Backpropagation (1 P.):** Die Gewichte starten zufällig. Ein Trainingsbeispiel läuft vorwärts durch das Netz, die Ausgabe wird mit dem gewünschten Wert verglichen. Der Fehler wird von der Ausgabeschicht schichtweise zurück zu den vorderen Schichten propagiert, und jedes Gewicht wird ein kleines Stück in die Richtung geändert, die den Fehler verringert (Gradientenabstieg auf der Fehlerfläche). Das wiederholt sich über viele Durchläufe. Das ist überwachtes Lernen.
 - **Nachteile (1 P., zwei davon):** Blackbox: Die Entscheidung ist kaum nachvollziehbar · braucht viele, gute Trainingsdaten · man weiß nie, ob das globale Optimum erreicht ist (lokale Minima) · bei mathematisch beschreibbaren Problemen oft nicht besser als ein numerisches Verfahren · Gefahr von Overfitting.
 
-### B3 – Hierarchisches Clustering (5 P.)
+### B3 – NSGA-II und SPEA2 (5 P.)
 
-- **Vergleich mit k-means (1 P.):** k-means liefert eine flache Einteilung in k Cluster, k muss vorher feststehen. Hierarchisches Clustering liefert eine ganze Hierarchie von Clustern. Man sieht, welche Cluster wie eng verwandt sind, und kann die Clusteranzahl nachträglich wählen. Nachteil: hohe Rechenzeit bei vielen Datenpunkten.
-- **Strategien (1 P.):** **Bottom-up (agglomerativ):** Jeder Punkt ist zuerst ein eigenes Cluster, schrittweise werden die zwei ähnlichsten Cluster verschmolzen. **Top-down (divisiv):** Alles beginnt als ein Cluster, das schrittweise geteilt wird.
-- **Dendrogramm (1 P.):** Ein Baum, in dem jede Verschmelzung ein Knoten ist. Die Höhe des Knotens zeigt den Abstand, bei dem verschmolzen wurde. Schneidet man den Baum auf einer bestimmten Höhe, erhält man die Cluster. Ein großer Sprung in der Höhe deutet auf eine natürliche Clustergrenze hin.
-- **Fusionsverfahren (2 P.):**
-  - **Single-Linkage:** Abstand zweier Cluster = **kleinster** Abstand zwischen ihren Objekten. Findet auch lang gezogene Cluster, neigt aber zur Kettenbildung.
-  - **Complete-Linkage:** Abstand = **größter** Abstand zwischen ihren Objekten. Führt zu kompakten, ähnlich großen Clustern.
-  - (Average-Linkage: mittlerer Abstand aller Paare, ein Kompromiss.)
-  - **Ward:** Verschmilzt die Cluster, deren Zusammenlegung die Streuung innerhalb der Cluster am wenigsten erhöht. Setzt metrische Merkmale voraus und liefert meist gut interpretierbare, homogene Gruppen.
+- **Gemeinsamkeit (1 P.):** Beide sind elitäre MOEA auf Basis der Pareto-Dominanz. Eltern und Nachkommen konkurrieren gemeinsam um die Plätze der nächsten Generation, die Eltern werden per Turnier mit zwei Teilnehmern gewählt.
+- **Bewertung (1 P.):** NSGA-II sortiert in **Fronten** und vergibt Ränge. SPEA2 zählt, wie viele Lösungen jede Lösung dominiert (**Stärke**), und summiert für jede Lösung die Stärken derer, von denen sie dominiert wird. Dazu kommt ein Wert für die **Dichte**. Null bei der Rohfitness heißt nicht dominiert.
+- **Elitismus (1 P.):** NSGA-II füllt die neue Population Front für Front auf. SPEA2 übernimmt alle nicht dominierten Lösungen aus Eltern und Nachkommen und füllt bei Bedarf nach Fitness auf (im Originalpaper mit einem Archiv fester Größe).
+- **Diversität (1 P.):** NSGA-II bevorzugt innerhalb der letzten Front Lösungen mit großer **Crowding Distance**, also in dünn besiedelten Bereichen. SPEA2 nutzt den Abstand zum **k-ten nächsten Nachbarn** und löscht bei Überfüllung schrittweise Lösungen an dichten Stellen.
+- **Metrik (1 P., eine davon):** **Hypervolumen:** dominierter Raum bis zu einem Referenzpunkt, größer ist besser. **IGD/IGD+:** mittlerer Abstand der wahren Front zur gefundenen Lösungsmenge, kleiner ist besser. Beide erfassen Konvergenz und Diversität.
 
 ---
 
@@ -83,24 +77,48 @@ Zu [`Probeklausur_CI.md`](Probeklausur_CI.md). Jede Aufgabe hat 5 Punkte. Die St
 - **Pooling und Translationsinvarianz (1 P.):** Pooling reduziert die Datenmenge und Parameterzahl, verallgemeinert und senkt so die Gefahr von Overfitting. **Translationsinvarianz**: Ein Merkmal (z. B. ein Auge) wird auch dann erkannt, wenn es um einige Pixel verschoben, leicht gedreht oder verzerrt ist.
 - **Datenaufteilung (1 P.):** Mit der **Trainingsmenge** werden die Gewichte gelernt. Mit der **Validierungsmenge** wird das Modell während des Trainings bewertet, um Hyperparameter (Filtergröße, Schichtzahl) zu wählen und Overfitting zu erkennen. Mit der **Testmenge** wird das fertige Modell einmal am Ende auf ungesehenen Daten bewertet, z. B. bei einer Aufteilung 80/10/10. Problem bei kleinen Datensätzen (z. B. Medizin): wenig Daten für alle drei Mengen.
 
-### C2 – Heuristiken und Kodierung (5 P.)
+### C2 – Selektion (5 P.)
 
-- **Warum Heuristiken (1 P.):** TSP und Rucksackproblem sind NP-schwere kombinatorische Probleme. Die Zahl möglicher Lösungen wächst mit der Problemgröße explosionsartig (beim TSP jede Reihenfolge der Städte). Exakte Verfahren liefern das Optimum, brauchen aber für reale Größen zu lange. Heuristiken liefern in vertretbarer Zeit gute, zulässige Lösungen nahe am Optimum, garantieren das Optimum aber nicht.
-- **Genotyp/Phänotyp (1 P.):** Der **Genotyp** ist die kodierte Darstellung, mit der der Algorithmus arbeitet. Der **Phänotyp** ist die tatsächliche Lösung, die man bewertet. Beim Rucksackproblem ist der Genotyp ein Bitstring (1 = Gegenstand eingepackt), der Phänotyp die konkrete Packliste mit Gewicht und Wert. Beim TSP ist der Genotyp eine Permutation der Städte, der Phänotyp die Rundreise mit ihrer Länge.
-- **Gute Kodierung (1 P., zwei davon):** Ähnlich kodierte Lösungen sollten ähnliche Fitness haben · die Kodierung bildet den ganzen Suchraum ab und nur diesen (keine ungültigen Lösungen) · die genetischen Operatoren führen nicht aus dem Suchraum heraus. Beim TSP würde z. B. ein normales Crossover Städte doppelt erzeugen, deshalb braucht es Permutationsoperatoren.
-- **Elitismus (1 P.):** Die besten Individuen werden unverändert in die nächste Generation übernommen. So geht die beste bisher gefundene Lösung nie durch Mutation oder Rekombination verloren. Alternativ führt man ein Archiv der besten Lösungen.
-- **Nischentechniken (1 P.):** Sie verhindern „Übervölkerung“ (Crowding), also dass sich viele fast gleiche Individuen in einem Bereich sammeln und die Vielfalt verloren geht. Dazu braucht man ein Ähnlichkeitsmaß, bei Bitstrings z. B. den Hamming-Abstand. Das erhält die Diversität und schützt vor vorzeitiger Konvergenz.
+- **Fitnessproportional (1 P.):** Glücksrad, jedes Individuum bekommt einen Sektor passend zu seiner Fitness. Einfach, aber ein „Superindividuum“ kann dominieren. Liegen alle Werte nah beieinander, verschwindet der Selektionsdruck.
+- **Rangbasiert (1 P.):** Nach Fitness sortieren und die Wahrscheinlichkeit nach dem **Rang** vergeben. Nur die Reihenfolge zählt, nicht der absolute Wert. Das vermeidet das Dominanzproblem, kostet aber Sortieraufwand und konvergiert langsamer.
+- **Truncated (1 P.):** Nur die besten x % überleben, der Rest scheidet sicher aus. Einfach und deterministisch, aber hoher Selektionsdruck und schneller Verlust an Diversität.
+- **Elitismus (1 P.):** Das beste oder die k besten Individuen kommen **unverändert** in die nächste Generation. So geht die beste gefundene Lösung nicht durch Zufall, Mutation oder Rekombination verloren. Eine Alternative ist ein Archiv.
+- **Zu hoher Selektionsdruck (1 P.):** Wenige gute Individuen verdrängen alle anderen, die Diversität geht verloren, und der EA bleibt in einem lokalen Optimum hängen (**vorzeitige Konvergenz**). Besser ist ein Druck, der anfangs gering ist und später steigt.
 
-### C3 – Einordnung der Verfahren (5 P.)
+### C3 – Aktivierungsfunktionen und Propagation (5 P.)
 
-| Verfahren | Problemart | Beispiel |
-|---|---|---|
-| **Clustering** (unüberwacht) | Gruppen in Daten ohne Labels finden | Kundensegmentierung, Weine nach chemischen Merkmalen gruppieren (Datensatz `wine`) |
-| **Evolutionäre Algorithmen** (auch MOEA) | Optimierung, wenn exakte Verfahren zu langsam sind oder mehrere Ziele im Konflikt stehen | Tourenplanung (TSP, z. B. `berlin52`), Rucksackproblem, Konstruktion mit Kosten vs. Qualität |
-| **Neuronale Netze / CNN** (überwacht) | Klassifikation, Mustererkennung, Funktionsapproximation aus Beispieldaten | Überlebensvorhersage (Titanic), Bilderkennung, Handschrift, medizinische Bilder |
-| **Fuzzy-Logik** | Regeln mit unscharfen, sprachlichen Begriffen; Regelung ohne exaktes Modell | Temperaturregler, Waschmaschine, Expertensysteme |
+- **Wozu (1 P.):** Das Neuron summiert die gewichteten Eingänge, die Aktivierungsfunktion macht daraus seine Ausgabe. Ist sie nur linear, bleibt das ganze Netz trotz vieler Schichten eine einzige lineare Abbildung und kann keine nicht-linearen Probleme lösen.
+- **Drei Funktionen (2 P.):**
+  - **Sigmoid:** Werte zwischen 0 und 1, glatt. Gut für kleine MLP und als Ausgabe bei zwei Klassen. In tiefen Netzen verschwindet der Gradient.
+  - **tanh:** Werte zwischen −1 und 1, um 0 zentriert. Gut für verdeckte Schichten kleiner Netze.
+  - **ReLU:** negative Werte werden 0, positive bleiben. Sehr schnell, Standard in tiefen Netzen und CNN.
+  - (Auch möglich: Sprungfunktion für einfache Schwellenwertelemente, Softmax für die Ausgabe bei mehreren Klassen.)
+- **Forward und Backward (1 P.):** **Forward:** Die Eingabe läuft Schicht für Schicht durch das Netz bis zur Ausgabe. **Backward:** Die Abweichung vom gewünschten Wert wird von hinten nach vorne auf die Gewichte verteilt, und jedes Gewicht wird ein kleines Stück so geändert, dass der Fehler sinkt.
+- **Sprungfunktion (1 P.):** Sie ist am Sprung nicht differenzierbar und überall sonst flach (Steigung 0). Es gibt also keine Richtung, in die man die Gewichte verbessern könnte.
 
-(je Zeile ca. 1 P.)
+---
 
-- **Gemeinsamkeit (0,5 P.):** Alle sind von der Natur oder vom Menschen inspiriert (Evolution, Gehirn, menschliches Denken in unscharfen Begriffen). Sie lösen Probleme, die sich schwer exakt formalisieren lassen, und liefern brauchbare statt beweisbar optimale Lösungen.
-- **Grenze (0,5 P.):** Es gibt keine Garantie für das globale Optimum, und die Ergebnisse hängen stark von Daten, Parametern bzw. Regeln ab. Neuronale Netze sind zudem schwer erklärbar (Blackbox). Wenn ein Problem exakt und effizient lösbar ist, ist ein klassisches Verfahren meist besser.
+## Variante D
+
+### D1 – Mutation und Rekombination (5 P.)
+
+- **Aufgaben (1 P.):** Die **Mutation** verändert ein einzelnes Individuum leicht und zufällig. Sie bringt Neues ein und wirkt wie eine lokale Suche. Die **Rekombination** mischt das Erbgut zweier Eltern und kann gute Teillösungen zusammenführen, erzeugt aber keine neuen Genwerte.
+- **Mutationen (1 P., zwei davon):** Bit-Flip (Bit kippen) · Gaußmutation (kleine Zufallszahl addieren) · Tausch zweier Positionen · Inversion (Abschnitt umdrehen).
+- **Rekombinationen (1 P., zwei davon):** Ein-/Zwei-Punkt-Crossover (Abschnitte tauschen) · Uniform Crossover (für jedes Gen zufällig ein Elter) · Ordnungsrekombination (Abschnitt von Elter 1, Rest in der Reihenfolge von Elter 2) · Kantenrekombination (möglichst nur Kanten der Eltern übernehmen).
+- **Kein Ein-Punkt-Crossover beim TSP (1 P.):** Er kann Städte doppelt und andere gar nicht enthalten. Das Kind ist dann keine gültige Rundreise. Der Suchraum wäre unter dem Operator nicht abgeschlossen.
+- **Inversion statt Tausch (1 P.):** Eine Mutation soll nur wenig ändern. Beim Tausch zweier nicht benachbarter Städte ändern sich vier Kanten, bei der Inversion nur zwei.
+
+### D2 – Steady-State-MOEA (5 P.)
+
+- **Unterschied (1 P.):** Generationell heißt, dass viele Nachkommen auf einmal entstehen und die Population pro Generation neu gebildet wird (z. B. NSGA-II). Steady-State heißt, dass pro Schritt nur **ein** Nachkomme entsteht und sofort eingeordnet wird.
+- **ε-MOEA (2 P.):** Es gibt eine **Population** und ein **Archiv**. Je ein Elternteil kommt aus beiden, zusammen erzeugen sie einen Nachkommen. In die Population kommt er, wenn er dort jemanden dominiert. Ins Archiv kommt er nach der **ε-Dominanz**: Der Zielraum ist in Kästchen eingeteilt, und pro Kästchen bleibt höchstens eine Lösung.
+- **SMS-EMOA (1 P.):** Zwei zufällige Eltern erzeugen einen Nachkommen. Danach muss ein Individuum weichen: das am häufigsten dominierte oder, wenn keines dominiert ist, das mit dem **kleinsten Beitrag zum Hypervolumen**.
+- **Diversität (1 P.):** ε-MOEA über das **Gitter**, weil sich Lösungen nicht in einem Kästchen häufen können. SMS-EMOA über das **Hypervolumen**, weil dicht beieinander liegende Lösungen kaum etwas beitragen und deshalb zuerst wegfallen.
+
+### D3 – Schwellenwertelement und Netz (5 P.)
+
+- **Vorbild (1 P.):** Eine Nervenzelle sammelt über die Dendriten Signale. Überschreitet die Spannung einen Schwellwert, feuert sie und gibt über das Axon einen Impuls weiter.
+- **Funktionsweise (1 P.):** Die Eingaben werden gewichtet und summiert. Erreicht die Summe den Schwellwert, ist die Ausgabe 1, sonst 0. So lassen sich z. B. UND, ODER und NICHT umsetzen.
+- **Linear separierbar (1 P.):** Zwei Klassen lassen sich durch eine **einzige** Gerade (allgemein Hyperebene) trennen. Bei XOR liegen gleiche Ausgaben auf den Diagonalen, dafür gibt es keine solche Gerade.
+- **Lösung (1 P.):** Mehrere Elemente in Schichten verbinden. Zwei Elemente ziehen je eine Trenngerade, ein drittes verknüpft die Ergebnisse. Das ist die Idee des MLP.
+- **Netzarten (1 P.):** Im **Feed-Forward-Netz** fließt die Information nur vorwärts, ohne Zyklen. Im **rekurrenten Netz** gibt es Rückkopplungen zu sich selbst, zur eigenen oder zu früheren Schichten. Es hat dadurch eine Art Gedächtnis und eignet sich für Folgen wie Sprache oder Handschrift.

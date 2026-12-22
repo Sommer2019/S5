@@ -4,7 +4,26 @@
 **Grundlage:** Vorlesungen 01–07 (Clustering, Evolutionäre Algorithmen, MOEA, KNN, CNN, Fuzzy-Logik), Übungen (wine.csv, Titanic, berlin52/jMetal) und die Literatur im Ordner `Literatur/`.
 **Prüfung:** Portfolioprüfung: Projektarbeit in Gruppen von 2–3 Personen (Konzeption eines Benchmarkproblems aus NN, EA oder Fuzzy-Logik), Präsentation (ca. 15 min) und schriftliche Prüfung mit **3 Fragen in ca. 15 min**.
 
-> **Hinweis zur Klausur:** In der schriftlichen Prüfung werden **keine Formeln und keine Rechnungen** verlangt, nur Verständnis in eigenen Worten. Formeln stehen hier deshalb nur selten und sind mit *(Hintergrund)* markiert. Zum Üben: [`Probeklausur_CI.md`](Probeklausur_CI.md) mit [Musterlösung](Probeklausur_CI_Loesung.md).
+> **Hinweis zur Befragung:** Laut dem offiziellen [Hinweisblatt](CI_Hinweise_Befragung_und_Projektarbeit.pdf) müssen **keine Formeln** gelernt werden, und es wird **kein Programmcode** erfragt oder gegeben. Gefragt ist ein **Grundverständnis**. Die **Kurzübungen in den Folien** sind Hinweise auf mögliche Fragen, die Antworten stehen in [Abschnitt 11](#11-kurzübungen-aus-den-folien-mit-antworten). Formeln sind hier nur selten und mit *(Hintergrund)* markiert. Zum Üben: [`Probeklausur_CI.md`](Probeklausur_CI.md) mit [Musterlösung](Probeklausur_CI_Loesung.md). **Stift mitbringen.**
+
+### Was laut Hinweisblatt drankommen kann
+
+| Thema auf dem Hinweisblatt | Vorlesung | Hier |
+|---|---|---|
+| Klassische Optimierungsprobleme: Ziel und Anwendung von **Knapsack** und **TSP** | EA | 3.4 |
+| Grundlagen und Prinzipien der EA, **Ablauf eines generischen EA** | EA | 4.1–4.3 |
+| **Encoding** (Kriterien für ein gutes Encoding) | EA | 4.4 |
+| **Selektion:** fitnessproportional, truncated, rangbasiert, Elitismus | EA | 4.5 |
+| Methoden der **Mutation** und **Rekombination** | EA | 4.6, 4.7 |
+| Grundprinzipien MOEA: **Pareto-Fronten, Dominanzkriterien** | MOEA | 5.1–5.3 |
+| State-of-the-Art-MOEA (Unterschiede, zentrale Prinzipien, Ablauf): **NSGA-II, Steady-State-EA, ε-MOEA, SMS-EMOA, SPEA2** | MOEA | 5.6–5.10 |
+| Neuronale Netze: **Schwellenwertelement und KNN** | KNN | 6.2, 6.3 |
+| **Aktivierungsfunktionen:** Arten und wann empfehlenswert | KNN | 6.4 |
+| **Forward- und Backward-Propagation** | KNN | 6.6 |
+| Grundprinzipien CNN: **Ablauf, Faltung, Pooling** | CNN | 7.3–7.6 |
+| Grundprinzipien Fuzzy-Logik, **Funktionsweise von Reglersystemen** | Fuzzy | 8.2, 8.5, 8.7, 8.8 |
+
+**Clustering (Abschnitt 2) steht nicht auf dem Hinweisblatt.** Ausdrücklich ausgeschlossen ist es dort aber auch nicht. Deshalb zuletzt lernen, außer es kommt in eurem Projekt vor. Zum Projekt selbst siehe [Abschnitt 10](#10-projektarbeit-und-experimentelles-vorgehen).
 
 ---
 
@@ -20,8 +39,9 @@
 8. [Fuzzy-Logik](#8-fuzzy-logik)
 9. [Querschnitt: Vergleich der Verfahren](#9-querschnitt-vergleich-der-verfahren)
 10. [Projektarbeit und experimentelles Vorgehen](#10-projektarbeit-und-experimentelles-vorgehen)
-11. [Glossar](#11-glossar)
-12. [Kontrollfragen zum Selbsttest](#12-kontrollfragen-zum-selbsttest)
+11. [Kurzübungen aus den Folien mit Antworten](#11-kurzübungen-aus-den-folien-mit-antworten)
+12. [Glossar](#12-glossar)
+13. [Kontrollfragen zum Selbsttest](#13-kontrollfragen-zum-selbsttest)
 
 ---
 
@@ -50,6 +70,8 @@ Computational Intelligence (CI) fasst **naturinspirierte Verfahren** zusammen. S
 ---
 
 ## 2. Unüberwachtes Lernen und Clustering
+
+> Steht nicht auf dem Hinweisblatt zur Befragung, deshalb nachrangig lernen.
 
 ### 2.1 Motivation
 
@@ -200,6 +222,7 @@ Die PCA ist die zweite Kategorie des unüberwachten Lernens. Sie **reduziert die
 - Ein Reisender besucht eine Liste von Städten, die paarweise verbunden sind. Er startet in einer beliebigen Stadt, besucht **jede Stadt genau einmal** und kehrt zum Start zurück. Gesucht ist die Reihenfolge mit **minimalen Gesamtkosten**.
 - Es ist ein kombinatorisches Optimierungsproblem. Bei n Städten gibt es (n − 1)!/2 verschiedene Rundreisen, wenn man Startpunkt und Fahrtrichtung nicht unterscheidet (6 Städte: 60; laut Folie n! = 720 ohne diese Reduktion). Die Anzahl **explodiert** mit n.
 - **Nearest-Neighbor-Heuristik:** Von der aktuellen Stadt immer zur nächstgelegenen, noch nicht besuchten Stadt gehen. Das ist schnell, aber das Ergebnis hängt von der Startstadt ab und ist oft nicht optimal (Übung „Rheinlandproblem“ mit 6 Städten und Start in Frankfurt, Köln oder Aachen).
+- **Anwendungen:** Touren- und Lieferplanung, Bohren von Leiterplatten, Wege von Lagerrobotern, also überall, wo eine günstige **Reihenfolge** gesucht ist.
 - Benchmarkinstanz in der Übung: **berlin52** (52 Orte in Berlin, TSPLIB).
 
 **0-1-Rucksackproblem (Knapsack):**
@@ -209,6 +232,8 @@ Die PCA ist die zweite Kategorie des unüberwachten Lernens. Sie **reduziert die
 - **Vorlesungsbeispiel:** 10 Gegenstände, a = (3, 7, 4, 12, 8, 10, 9, 14, 10, 12), w = (3, 5, 2, 11, 4, 6, 2, 15, 12, 9), Kapazität 60 kg.
   - Die vorgeschlagene Lösung mit den Gewichten 3, 12, 8, 9, 14, 12 entspricht dem **Individuum (1, 0, 0, 1, 1, 0, 1, 1, 0, 1)**: Gewicht 58 kg, Wert 44.
   - Das Optimum (per Durchprobieren aller 1024 Kombinationen) ist (1, 1, 0, 1, 0, 0, 0, 1, 1, 1) mit 58 kg und dem **Wert 55**. Das zeigt: Eine zulässige Lösung ist noch lange keine gute.
+- **Anwendungen:** Beladung von Lkw und Containern, Auswahl von Projekten bei festem Budget, also überall, wo aus vielen Dingen eine **Auswahl** unter einer Obergrenze gesucht ist.
+- **Merksatz zum Unterschied:** Beim TSP sucht man die beste **Reihenfolge** (Permutation, Kosten minimieren), beim Rucksack die beste **Auswahl** (Bitstring, Nutzen maximieren).
 - **Zulässigkeit prüfen:** Eine potenzielle Lösung ist nur zulässig, wenn die Nebenbedingung erfüllt ist. Für unzulässige Individuen braucht ein EA eine Strategie: Straffunktion (Fitness verringern), Reparatur (Gegenstände entfernen) oder Verwerfen.
 
 **Weitere Benchmarkprobleme:** Pack- und Schnittprobleme (cutting stock), Anordnungs- und Standortprobleme (Warehouse Location), Strategieprobleme (Gefangenendilemma, Spieltheorie), Bioinformatik, Ingenieurwesen (Parameteroptimierung, z. B. Krümmung von Flugzeugflügeln, Wasserqualität).
@@ -269,6 +294,8 @@ EA sind die beliebtesten, ältesten und am besten erforschten **Metaheuristiken*
 4. Bestes gefundenes Individuum ausgeben
 ```
 
+**Sieben Bausteine eines EA (Folie):** Kodierung · Methode für die Anfangspopulation · Fitnessfunktion · Selektionsmethode · genetische Operatoren · Abbruchkriterium · Parameterwerte.
+
 **Abbruchkriterien:** feste Anzahl Generationen oder Fitnessauswertungen (in jMetal „Evaluations“), Zeitlimit, ausreichende Lösungsqualität, Stagnation (keine Verbesserung mehr).
 
 ### 4.4 Kodierung
@@ -278,7 +305,7 @@ EA sind die beliebtesten, ältesten und am besten erforschten **Metaheuristiken*
 - **Permutation:** TSP, Reihenfolgeprobleme
 - **Baum:** GP (Programme, Formeln)
 
-**Anforderungen an eine gute Kodierung:**
+**Anforderungen an eine gute Kodierung (Encoding):** Sie muss zum Problem passen und gut mit den genetischen Operatoren zusammenspielen.
 1. **Ähnlich kodierte** Kandidaten sollten **ähnliche Fitness** haben (Kausalität bzw. Lokalität). Kleine Änderungen am Genotyp sollen kleine Änderungen der Lösung bewirken.
 2. Die Kodierung sollte den **gesamten Suchraum** abbilden und **nur diesen** (möglichst keine unzulässigen Lösungen).
 3. Der Suchraum sollte unter den genetischen Operatoren **abgeschlossen** sein: Mutation und Crossover erzeugen wieder gültige Kandidaten. Beim TSP würde ein einfacher 1-Punkt-Crossover auf Permutationen doppelte Städte erzeugen, deshalb braucht man spezielle Operatoren.
@@ -296,10 +323,10 @@ Ist der Selektionsdruck zu hoch, kommt es zu **vorzeitiger Konvergenz** (Diversi
 
 | Verfahren | Funktionsweise | Bewertung |
 |---|---|---|
-| **Fitnessproportional (Glücksrad, Roulette Wheel)** | Die Auswahlwahrscheinlichkeit ist proportional zur Fitness, also ein Sektor auf dem Glücksrad je nach Fitness. | Einfach. Probleme: Ein „Superindividuum“ dominiert früh, das führt zu vorzeitiger Konvergenz. Liegen die Fitnesswerte nah beieinander, **verschwindet der Selektionsdruck**. Abhängig von Verschiebungen der Fitnessfunktion. |
-| **Rangbasiert** | Individuen nach Fitness sortieren, jedem Rang eine Wahrscheinlichkeit zuordnen (bessere Ränge höher), dann Glücksradauswahl auf die Ränge. | **Fitnesswert und Selektionswahrscheinlichkeit sind entkoppelt.** Nur die Reihenfolge zählt, nicht der absolute Wert. So bleibt der Selektionsdruck kontrollierbar. |
+| **Fitnessproportional (Glücksrad, Roulette Wheel)** | Die Auswahlwahrscheinlichkeit ist proportional zur Fitness, also ein Sektor auf dem Glücksrad je nach Fitness. | Einfach umzusetzen. Probleme: Ein „Superindividuum“ dominiert früh, das führt zu vorzeitiger Konvergenz. Liegen die Fitnesswerte nah beieinander, **verschwindet der Selektionsdruck**. Abhängig von Verschiebungen der Fitnessfunktion. |
+| **Rangbasiert** | Individuen nach Fitness sortieren, jedem Rang eine Wahrscheinlichkeit zuordnen (bessere Ränge höher), dann Glücksradauswahl auf die Ränge. | **Fitnesswert und Selektionswahrscheinlichkeit sind entkoppelt.** Nur die Reihenfolge zählt, nicht der absolute Wert. So bleibt der Selektionsdruck kontrollierbar, und die Diversität bleibt eher erhalten. Nachteile: Sortieren nötig, langsamere Konvergenz. |
 | **Turnierauswahl** | k Individuen (k = 2 … Populationsgröße) zufällig ziehen, das beste gewinnt (bei Gleichstand zufällig). | Der Selektionsdruck lässt sich über die Turniergröße k steuern (großes k = hoher Druck). Einfach und parallelisierbar. Binäres Turnier (k = 2) ist Standard, z. B. in NSGA-II. |
-| **Truncation (Abschneiden)** | Nur die besten x % überleben (Übung: 50 % aus Eltern und Kindern). | Deterministisch, hoher Druck |
+| **Truncated Selection (Truncation, Abschneiden)** | Nach Fitness sortieren und nur die besten x % behalten (Übung: 50 % aus Eltern und Kindern). Der Rest scheidet sicher aus. | Einfach und deterministisch. Hoher Selektionsdruck, deshalb geht **Diversität schnell verloren** und vorzeitige Konvergenz droht. Der Druck lässt sich über x steuern (kleines x = hoher Druck). |
 | **Deterministisch (μ, λ) / (μ + λ)** | aus der Evolutionsstrategie, siehe 4.9 | – |
 
 **Elitismus:** Das beste Individuum (bzw. die k besten) wird **unverändert** in die nächste Generation übernommen. So geht die beste bisher gefundene Lösung nie verloren und wird nicht durch genetische Operatoren zerstört. Alternativ führt man ein **Archiv**. Kopien der Elite durchlaufen trotzdem weiter die normale Variation, in der Hoffnung auf Verbesserung.
@@ -446,40 +473,64 @@ Die Umsetzung: **Elitismus** sichert die Konvergenz (gute, nicht dominierte Lös
 - **Crowded-Comparison-Operator:** Beim Vergleich zweier Lösungen gewinnt die mit dem **besseren Rang**. Bei gleichem Rang gewinnt die mit der **größeren Crowding Distance**. Er wird für das Turnier und die Survival Selection genutzt.
 - **Crowding Distance (in Worten):** Für jede Lösung der Front wird pro Ziel der Abstand zwischen dem linken und rechten Nachbarn aufsummiert, also der Umfang des „Quaders“ um die Lösung. Die Randlösungen bekommen den Wert unendlich, damit die Extrempunkte erhalten bleiben.
 
-### 5.7 ε-MOEA
+### 5.7 Steady-State-EA und ε-MOEA
+
+**Steady-State-EA (Grundprinzip):**
+- Ein **generationeller** EA erzeugt viele Nachkommen und ersetzt die Population pro Generation auf einmal (z. B. NSGA-II).
+- Ein **Steady-State-EA** erzeugt pro Schritt nur **einen** (oder sehr wenige) Nachkommen. Er wird sofort eingeordnet und verdrängt höchstens ein schlechteres Individuum, Schreibweise **(μ + 1)**.
+- **Ablauf:** Eltern wählen → ein Nachkomme durch Rekombination und Mutation → bewerten → entscheiden, wer aus der Population fällt → wiederholen.
+- **Vorteile:** Gute Lösungen stehen sofort als Eltern bereit, und gute bleiben erhalten (elitär). **Nachteile:** höherer Selektionsdruck, also Gefahr von Diversitätsverlust, und schlechter parallelisierbar.
+- Vertreter unter den MOEA: **ε-MOEA** und **SMS-EMOA**.
+
+**ε-MOEA:**
 
 - **Deb et al., 2003.** **Steady-State**-Verfahren mit **zwei Populationen**: der normalen Population P und einem **Archiv E** mit den ε-nicht-dominierten Lösungen.
 - Ablauf: Ein Individuum p aus P (binäres Turnier nach Pareto-Dominanz) und ein Individuum e aus E erzeugen Nachkommen λ.
   - λ kommt in P, wenn es mindestens ein Individuum dominiert. Das dominierte wird (zufällig) gelöscht.
   - λ kommt in E, wenn es Archivmitglieder **ε-dominiert**. Alle dominierten werden gelöscht.
-- **ε-Dominanz und Hyperboxen:** Der Zielraum wird in ein Gitter aus Kästchen der Kantenlänge ε eingeteilt. **Pro Kästchen bleibt höchstens ein Individuum** im Archiv. Das sichert **Diversität** und begrenzt die Archivgröße. ε bestimmt die Auflösung der Front.
+- **ε-Dominanz und Hyperboxen:** Der Zielraum wird in ein Gitter aus Kästchen der Kantenlänge ε eingeteilt. **Pro Kästchen bleibt höchstens ein Individuum** im Archiv. Das sichert **Diversität** und begrenzt die Archivgröße. ε bestimmt die Auflösung der Front. Die ε-Dominanz gilt **nur im Archiv**, in der normalen Population gilt die gewöhnliche Pareto-Dominanz.
 
 ### 5.8 SMS-EMOA (S-Metric Selection EMOA)
 
 - **Beume, Naujoks, Rudolph (2007/2008).** **Indikatorbasiert:** Die Selektion nutzt direkt die **S-Metrik = Hypervolumen**.
 - **Hypervolumen:** die Fläche bzw. das Volumen im Zielraum, das die Lösungsmenge gegenüber einem **Referenzpunkt** dominiert. Größer ist besser. Es misst Konvergenz und Diversität gleichzeitig.
-- **Ablauf (Steady-State, (μ + 1)):** Pro Schritt wird **ein** Nachkomme erzeugt. Danach erfolgt eine nicht-dominierte Sortierung. Aus der **schlechtesten Front** wird das Individuum entfernt, das den **kleinsten Beitrag zum Hypervolumen** leistet.
+- **Ablauf (Steady-State, (μ + 1)):**
+  1. Zwei Eltern **zufällig gleichverteilt** wählen und durch Rekombination und Mutation **einen** Nachkommen erzeugen.
+  2. Aus den μ + 1 Individuen muss eines weichen. **Gibt es dominierte Individuen,** fliegt das mit der **höchsten Dominanzzahl** raus, also das, das von den meisten anderen dominiert wird.
+  3. **Sind alle nicht dominiert,** fliegt das mit dem **kleinsten Beitrag zum Hypervolumen** raus.
+  - Das ist die ausführliche Fassung der Folien. Die Kurzfassung dort nennt nur „ersetze das Individuum mit kleinstem S-Metrik-Beitrag“. In anderen Quellen wird stattdessen zuerst nicht-dominiert sortiert und dann in der schlechtesten Front nach Hypervolumenbeitrag entfernt.
+- Das Hypervolumen der Population kann dadurch **nur steigen oder gleich bleiben**. Parameter sind nur die Populationsgröße und die Variationsoperatoren.
 - **Vorteil:** sehr gute Approximationen. **Nachteil:** Die Hypervolumenberechnung ist bei vielen Zielen sehr teuer.
 
 ### 5.9 SPEA2 (Strength Pareto Evolutionary Algorithm 2)
 
 - **Zitzler, Laumanns, Thiele 2001.** Grundsätzlich ähnlich wie NSGA-II aufgebaut, aber mit anderer **Fitnessberechnung und Selektion**.
-- **Externes Archiv fester Größe** (Elitismus), in das die nicht dominierten Lösungen kommen.
+- **Elternwahl:** binäres Turnier mit Zurücklegen. **Überlebensauswahl:** Plus-Selektion (μ + λ) aus Eltern **und** Nachkommen, das ist der **Elitismus**.
+- Die Folien beschreiben SPEA2 mit **einer** Population. Im Originalpaper übernimmt ein **Archiv fester Größe** diese Rolle, die Idee ist dieselbe.
 - **Fitness:**
   - **Stärke S(i):** wie viele Lösungen i dominiert
-  - **Rohfitness R(i):** Summe der Stärken aller Lösungen, **die i dominieren**. R = 0 heißt nicht dominiert.
+  - **Rohfitness R(i):** Summe der Stärken aller Lösungen, **die i dominieren**. R = 0 heißt nicht dominiert. Die Fitness wird **minimiert**.
   - **Dichte D(i):** aus dem Abstand zum **k-ten nächsten Nachbarn**. Dicht besiedelt bedeutet schlechter.
   - *(Hintergrund)* F(i) = R(i) + D(i), mit D(i) = 1/(σᵢᵏ + 2), sodass D < 1 ist und nur bei gleicher Rohfitness den Ausschlag gibt.
-- **Survival Selection bzw. Archiv-Truncation:** Ist das Archiv zu voll, wird iterativ die Lösung mit dem **geringsten Abstand zu ihrem nächsten Nachbarn** entfernt. Ist es zu leer, wird mit den besten dominierten Lösungen aufgefüllt. Die **Randlösungen bleiben erhalten**.
+- **Überlebensauswahl in drei Schritten:**
+  1. **Alle nicht dominierten** Lösungen aus Eltern und Nachkommen übernehmen.
+  2. Sind es **zu wenige**, mit den besten dominierten Lösungen (nach Fitness) auffüllen.
+  3. Sind es **zu viele**, nacheinander die Lösung mit dem **geringsten Abstand zu ihren nächsten Nachbarn** löschen. So werden dichte Stellen ausgedünnt, und die Randlösungen bleiben erhalten.
 
 ### 5.10 Vergleich der State-of-the-Art-MOEA
 
 | | Elitismus | Diversität | Typ |
 |---|---|---|---|
 | **NSGA-II** | Vereinigung von Eltern und Nachkommen, (μ + λ) | **Crowding Distance** | generationell, Pareto-Rang |
-| **SPEA2** | **externes Archiv** fester Größe | **k-nächster-Nachbar-Dichte**, Archiv-Truncation | generationell, Stärke-Fitness |
-| **SMS-EMOA** | (μ + 1), nur der schlechteste Beitrag fliegt raus | **Hypervolumenbeitrag** | steady-state, indikatorbasiert |
+| **SPEA2** | (μ + λ), alle nicht dominierten Lösungen bleiben (Original: **Archiv** fester Größe) | **k-nächster-Nachbar-Dichte**, Archiv-Truncation | generationell, Stärke-Fitness |
+| **SMS-EMOA** | (μ + 1), nur das schlechteste Individuum fliegt raus | **Hypervolumenbeitrag** | steady-state, indikatorbasiert |
 | **ε-MOEA** | **ε-Archiv** | **ε-Gitter**, ein Individuum pro Hyperbox | steady-state |
+
+**In einem Satz:**
+- **NSGA-II:** Fronten sortieren, dann dünn besiedelte Stellen bevorzugen.
+- **SPEA2:** Zählen, wie stark die dominierenden Lösungen sind, dazu die Dichte. Zu dichte Stellen ausdünnen.
+- **ε-MOEA:** ein Nachkomme pro Schritt, Archiv mit Gitter, höchstens eine Lösung pro Kästchen.
+- **SMS-EMOA:** ein Nachkomme pro Schritt, es geht, wer am wenigsten zum Hypervolumen beiträgt.
 
 ### 5.11 Gütemaße (Vergleichbarkeit von MOEA)
 
@@ -548,11 +599,25 @@ Die **Gewichte** geben den **Einfluss** der verbundenen Neuronen an. Zu Beginn w
 | Funktion | Wertebereich | Kommentar |
 |---|---|---|
 | **Sprungfunktion (Heaviside)** | {0, 1} | klassisches Perzeptron, nicht differenzierbar, daher ungeeignet für Backpropagation |
+| **Semi-linear** | [0, 1] | wie die Sprungfunktion, aber mit linearer Rampe statt Sprung |
 | **Linear / Identität** | unbeschränkt | keine Nichtlinearität, nur für die Ausgabeschicht bei Regression |
 | **Sigmoid (logistisch)** | (0, 1) | glatt, differenzierbar, klassisch für MLP. Schwelle Θ und „Temperatur“ T steuern Lage und Steilheit. Problem bei tiefen Netzen: **verschwindender Gradient** |
 | **tanh** | (−1, 1) | wie Sigmoid, aber um 0 zentriert |
 | **ReLU** | [0, ∞) | max(0, x): sehr schnell, kein verschwindender Gradient für x > 0, **Standard in tiefen Netzen und CNN**. Verletzt formal die Beschränktheit, funktioniert in der Praxis aber am besten. |
 | **Softmax** | Wahrscheinlichkeiten, Summe 1 | Ausgabeschicht bei Mehrklassen-Klassifikation |
+
+**Wann ist welche empfehlenswert?**
+
+| Situation | Empfehlung | Warum |
+|---|---|---|
+| einfache Ja/Nein-Logik, einzelnes Schwellenwertelement | **Sprungfunktion** | klare Entscheidung, aber kein Lernen mit Backpropagation |
+| kleines MLP, verdeckte Schicht | **tanh** oder **Sigmoid** | glatt, beschränkt, überall differenzierbar; tanh ist um 0 zentriert und lernt meist schneller |
+| tiefes Netz oder CNN, verdeckte Schichten | **ReLU** | schnell, kaum verschwindende Gradienten |
+| Ausgabe bei zwei Klassen | **Sigmoid** | Wert zwischen 0 und 1, als Wahrscheinlichkeit lesbar |
+| Ausgabe bei mehreren Klassen | **Softmax** | Wahrscheinlichkeiten, die zusammen 1 ergeben |
+| Ausgabe bei Regression | **linear** | beliebige Zahlenwerte möglich |
+
+Die KNN-Folien zeigen Sprungfunktion, semi-lineare Funktion, Sigmoid und tanh. ReLU nennt die CNN-Vorlesung als Standard. Softmax und die lineare Ausgabe sind Zusatzwissen.
 
 ### 6.5 Matrixdarstellung
 
@@ -565,6 +630,8 @@ Die **Gewichte** geben den **Einfluss** der verbundenen Neuronen an. Zu Beginn w
 
 - **Überwachtes Lernen:** Das Netz wird so verändert, dass es zu einer Eingabe die **gewünschte Ausgabe** liefert.
 - **Unüberwachtes Lernen:** Das Netz soll Cluster in den Eingaben erkennen. Lernregel ist die **Hebbsche Lernregel**: Verbindungen zwischen gleichzeitig aktiven Neuronen werden verstärkt („what fires together, wires together“).
+
+**Forward- und Backward-Propagation:** Vorwärts wird **gerechnet** (Eingabe → Ausgabe), rückwärts wird **gelernt** (Fehler → Gewichte). Ein fertig trainiertes Netz braucht nur noch den Forward Pass.
 
 **Backpropagation (Fehlerrückführung):**
 1. **Forward Pass:** Die Trainingsdaten durchlaufen das Netz, man erhält die Ausgabe.
@@ -725,6 +792,7 @@ Bild → [Convolution → ReLU → Pooling] × n → Flattening → Fully Connec
 ### 8.4 Darstellung und Niveaumengen
 
 - **Darstellung:** als **Funktion** (Dreieck, Trapez, Gauß-Glocke, Sigmoid) oder bei endlicher, diskreter Grundmenge als Liste „Element / Zugehörigkeitsgrad“.
+- **Kern:** alle Elemente mit voller Zugehörigkeit (1). **Träger:** alle Elemente mit einer Zugehörigkeit über 0. **Höhe:** der größte vorkommende Zugehörigkeitsgrad.
 - **Niveaumengen (α-Schnitte):** alle Elemente mit einer Zugehörigkeit von **mindestens α**. Mit ihnen lassen sich Operationen auf Fuzzy-Mengen auf gewöhnliche Mengenoperationen zurückführen.
 - **Konvexität:** Eine Fuzzy-Menge über den reellen Zahlen ist genau dann **konvex**, wenn **alle** ihre Niveaumengen Intervalle sind (eine „Hügelform“ ohne Einbuchtungen).
 
@@ -809,6 +877,45 @@ scharfer Messwert → [1. Fuzzifizierung] → Zugehörigkeitsgrade
 ## 10. Projektarbeit und experimentelles Vorgehen
 
 - **Projektarbeit:** Konzeption eines **Benchmarkproblems** aus NN, EA oder Fuzzy-Logik in Gruppen (2–3 Personen), dazu eine Präsentation (ca. 15 min). Sie ist kombinierbar mit dem Bachelorprojekt (separate Bewertung der Praxisarbeit, Erweiterung zur kleinen Bachelorarbeit durch Theorieteil und Beschreibung).
+- **Abgabe:** Projektarbeit und Präsentationsfolien **am Prüfungstag bis 18 Uhr** in die „Übung“ im ILIAS-Ordner hochladen, auch erst nach der Prüfung. Eine Person pro Gruppe reicht.
+
+### 10.1 Bewertungskriterien (laut Hinweisblatt)
+
+Übergeordnet: **Konsistenz und hinreichende Ausführung des Entwicklungsprozesses.**
+
+- [ ] **Datensatz:** Herkunft, Umfang, Merkmale, Datenstruktur und Vorverarbeitung beschrieben
+- [ ] **Problem:** Problemstellung, Zielsetzung und Lösungsstrategie nachvollziehbar
+- [ ] **Verfahren:** Algorithmus bzw. Modell fachlich korrekt erklärt und die Wahl begründet
+- [ ] **Darstellung:** Entwicklungs- und Lösungsprozess visualisiert (Flowchart, Ablaufdiagramm, Pseudocode)
+- [ ] **Experimente:** Konfigurationen transparent, Parametervariation dokumentiert, Performance analysiert
+- [ ] **Innovation:** eigener konzeptioneller, methodischer oder technischer Beitrag erkennbar
+- [ ] **Evaluation:** Methoden und Kennzahlen begründet, Ergebnisse kritisch interpretiert, Schwächen und Grenzen benannt
+
+### 10.2 Häufige Fehler (laut Hinweisblatt)
+
+| Fehler | So vermeiden |
+|---|---|
+| Metrik steht da, kann aber nicht erklärt werden | Zu jeder Metrik drei Sätze können: Was misst sie? Was ist gut? Was heißt unser Wert? |
+| Abbildung nicht selbsterklärend | Überschrift, Beschriftung von x- und y-Achse, Parameter in der Legende |
+| y-Achse automatisch skaliert, kleine Unterschiede wirken riesig („Lügen mit Zahlen“) | Achse selbst setzen, möglichst bei 0 beginnen oder den Ausschnitt deutlich kennzeichnen, Zahlenwerte dazuschreiben |
+| Schritte des Verfahrens oder der Entwicklung nicht erklärbar | **Jede Person** kann jeden Schritt erklären, auch den Teil der anderen |
+| Eigene Leistung nicht vom Stand der Technik abgegrenzt | Klar trennen: Das gab es schon (Bibliothek, Paper), das ist von uns |
+
+### 10.3 Mögliche Fragen zum Projekt
+
+*(Abgeleitet aus den Kriterien, nicht offiziell. Mit euren eigenen Zahlen beantworten.)*
+
+1. Woher stammt euer Datensatz bzw. Benchmarkproblem, und was habt ihr vorverarbeitet?
+2. Warum dieses Verfahren und nicht ein anderes aus der Vorlesung?
+3. Erklärt den Ablauf eures Algorithmus an eurem Diagramm.
+4. Welche Parameter habt ihr variiert, und welche Wirkung hatte das?
+5. Was sagt eure Metrik aus, und warum ist sie geeignet?
+6. Ist die Verbesserung wirklich groß, oder sieht sie nur im Diagramm so aus?
+7. Was ist euer eigener Beitrag gegenüber fertigen Lösungen?
+8. Wo sind die Grenzen, und was würdet ihr als Nächstes verbessern?
+
+### 10.4 Vorgehen bei Experimenten
+
 - **Empfohlene Dokumentation (laut Vorlesung):**
   - **Algorithmus** benennen (z. B. Steady-State-GA, SMS-EMOA)
   - **Pseudocode oder Flowchart**
@@ -821,7 +928,134 @@ scharfer Messwert → [1. Fuzzifizierung] → Zugehörigkeitsgrade
 
 ---
 
-## 11. Glossar
+## 11. Kurzübungen aus den Folien mit Antworten
+
+Laut Hinweisblatt zeigen die Kurzübungen, in welche Richtung die Fragen gehen. Rechnungen sind in der Befragung nicht zu erwarten, die Ergebnisse stehen hier zum Nachvollziehen. Die Antworten sind selbst erarbeitet, es gibt keine offizielle Musterlösung dazu.
+
+### 11.1 Evolutionäre Algorithmen
+
+**Erläutern Sie Mutation, Rekombination, Fitness und Selektion in der darwinschen Theorie.**
+- **Mutation:** zufälliger Fehler beim Kopieren der DNA, Quelle echter Neuerungen.
+- **Rekombination:** Das Erbgut der Eltern wird neu gemischt, es entsteht nichts grundsätzlich Neues.
+- **Fitness:** wie gut ein Lebewesen angepasst ist, also seine Chance zu überleben und sich fortzupflanzen.
+- **Selektion:** Weil Ressourcen knapp sind, setzen sich besser Angepasste häufiger durch.
+
+**DNA-Strang C-T-G-A-G-T-G:** Punktmutation an Stelle 5 ersetzt das G durch eine andere Base, z. B. C-T-G-A-**A**-T-G. Einfügen von T nach Stelle 3 ergibt C-T-G-**T**-A-G-T-G. Die Ergebnisse der Rekombination stehen in 4.7.
+
+**Rucksack mit 6 Gegenständen** (Nutzen 8, 8, 6, 10, 12, 12; Gewicht 1, 2, 2, 4, 6, 10; Kapazität 12): Ziel ist maximaler Nutzen, Nebenbedingung ist ein Gewicht von höchstens 12.
+
+| Lösung | Gewicht | Nutzen | zulässig? |
+|---|---|---|---|
+| (0, 1, 1, 0, 1, 1) | 20 | 38 | nein |
+| (1, 0, 1, 0, 1, 0) | 9 | 26 | **ja** |
+| (1, 1, 1, 1, 1, 1) | 25 | 56 | nein |
+
+**Welche Nachteile haben Permutationsmutation und Ordnungsrekombination?**
+- **Permutationsmutation (Tausch):** Beim TSP ändern sich bis zu vier Kanten, die Veränderung ist also eher groß. Eine Mutation soll aber nur wenig verändern. Besser ist die Inversion mit nur zwei neuen Kanten.
+- **Ordnungsrekombination:** Es können Kanten entstehen, die **kein Elter** hatte. Gute Teilstrecken gehen verloren. Besser ist die Kantenrekombination.
+
+**Beispiel Uniform Crossover:** Eltern 1-1-1-1 und 0-0-0-0, Münzwurf je Stelle „E1, E2, E2, E1“ ergibt die Kinder 1-0-0-1 und 0-1-1-0.
+**Beispiel Misch-Crossover (Shuffle):** Beide Eltern gleich durchmischen, z. B. Stellen in der Reihenfolge 3-1-4-2, dann einen 1-Punkt-Crossover ausführen und die Stellen zurücksortieren. So hängt das Ergebnis nicht davon ab, welche Gene nebeneinander stehen.
+
+**Gaußmutation auf (2,7; 2,1; 3,0; 1,8; 1,9):** Zu jedem Wert kommt eine kleine normalverteilte Zufallszahl, z. B. (2,8; 2,0; 3,0; 1,9; 1,7). Kleine Änderungen sind häufig, große selten.
+
+### 11.2 MOEA
+
+**Welche zwei Qualitätsziele gibt es? Beschreiben Sie sie an einer Abbildung.** Konvergenz und Diversität. Skizze: zwei Achsen f₁ und f₂ (beide minimieren), eine Kurve als wahre Pareto-Front. Punkte **nah an der Kurve** zeigen Konvergenz, Punkte **gleichmäßig entlang der ganzen Kurve** zeigen Diversität. Schlechte Fälle: Punkte weit weg von der Kurve oder alle auf einem Haufen.
+
+**Vergleichen Sie NSGA-II und SPEA2 bei Elitismus und Diversität.**
+
+| | NSGA-II | SPEA2 |
+|---|---|---|
+| **Elitismus** | Eltern und Nachkommen gemeinsam sortieren, beste Fronten übernehmen | alle nicht dominierten Lösungen aus Eltern und Nachkommen übernehmen (Original: Archiv) |
+| **Bewertung** | Rang der Front | Summe der Stärken der dominierenden Lösungen plus Dichte |
+| **Diversität** | Crowding Distance (Abstand zu den direkten Nachbarn je Ziel) | Abstand zum k-ten Nachbarn, dichte Stellen werden schrittweise ausgedünnt |
+
+**Welche Metriken gibt es?** Hypervolumen (S-Metrik), GD, IGD und IGD+. Einzelheiten in 5.11.
+
+**Was besagt das No-Free-Lunch-Theorem?** Über alle denkbaren Probleme gemittelt ist kein Optimierungsverfahren besser als ein anderes. Deshalb wählt man das Verfahren passend zum Problem und vergleicht es mit Benchmarks.
+
+**Pareto-optimale Lösungen** (zwei Kriterien, beide minimieren; in Klammern, wie viele andere die Lösung dominiert):
+
+| Front | Lösungen |
+|---|---|
+| 1 (Pareto-Front) | (10, 34) [9] · (66, 15) [3] · (82, 7) [1] |
+| 2 | (32, 67) [6] · (37, 49) [6] |
+| 3 | (33, 84) [3] · (70, 79) [0] · (78, 72) [0] · (94, 65) [0] |
+| 4 | (47, 84) [1] · (46, 92) [0] |
+| 5 | (64, 85) [0] |
+
+**Problem bei vielen Zielen:** Je mehr Ziele, desto seltener ist eine Lösung in allen mindestens gleich gut. Fast alle Lösungen sind dann nicht dominiert, und die Pareto-Dominanz kann kaum noch auswählen. Außerdem braucht man viel mehr Punkte für die Front, sie lässt sich schlecht darstellen, und das Hypervolumen wird sehr teuer.
+
+### 11.3 Neuronale Netze
+
+**Schwellenwertelemente** (Ausgabe 1, wenn die gewichtete Summe ≥ θ ist):
+
+| Aufgabe | Lösung |
+|---|---|
+| w₁ = 2, w₂ = −4, θ = −1 | berechnet **NICHT x₂** |
+| x₁ ODER x₂ | w = (1, 1), θ = 1 |
+| x₁ UND NICHT x₂ | w = (1, −1), θ = 1 |
+| x₁ UND NICHT x₂ UND NICHT x₃ | w = (1, −1, −1), θ = 1 |
+| (x₁ UND x₂) ODER NICHT x₃ | w = (1, 1, −2), θ = 0 |
+| (x₁ ODER x₂) UND x₃ | w = (1, 1, 2), θ = 3 |
+
+**Netz aus drei Schwellenwertelementen (Übung 2):** Das erste feuert bei „x₁ und nicht x₂“, das zweite bei „x₂ und nicht x₁“, das dritte verknüpft beide mit ODER. Das Netz berechnet **XOR**, was ein einzelnes Element nicht kann.
+
+**Tabelle mit Sigmoid-Neuronen (Kurzübung):**
+
+| x₁ | x₂ | N1 Eingabe → Ausgabe | N2 Eingabe → Ausgabe | N3 Eingabe → Ausgabe |
+|---|---|---|---|---|
+| 0 | 0 | 0 → 0,5 | 0 → 0,5 | 1 → 0,731 |
+| 0 | 1 | 1 → 0,731 | −1 → 0,269 | 1 → 0,731 |
+| 1 | 0 | 1 → 0,731 | −1 → 0,269 | 1 → 0,731 |
+| 1 | 1 | 2 → 0,881 | −2 → 0,119 | 1 → 0,731 |
+
+Die Ausgabe ist immer gleich, weil sich N1 und N2 genau zu 1 ergänzen. Mit diesen Gewichten unterscheidet das Netz also nichts, es müsste erst **trainiert** werden.
+
+**Adjazenzmatrix, Eingabe (1, 1):** Die Zeilen sind die Zielneuronen S₁ bis S₅: (0,1 0,9), (0,1 0,3), (0,5 0,7), (0,9 0,3), (0,9 0,9). Die Eingaben der S-Neuronen sind damit **1,0 / 0,4 / 1,2 / 1,2 / 1,8**.
+
+**Um welche Netze handelt es sich?**
+1. Neuronen 3, 4 und 5 mit Schleife auf sich selbst: **rekurrent** (direkte Rückkopplung).
+2. Alle Pfeile zeigen nach oben, einige überspringen eine Schicht: **Feed-Forward** mit Abkürzungen (Shortcut-Verbindungen). Kein streng geschichtetes MLP.
+3. Verbindungen zwischen den Neuronen 3, 4 und 5 derselben Schicht: **rekurrent** (seitliche, laterale Rückkopplung).
+
+**Erläutern Sie das MLP und das Prinzip der Backpropagation.** Siehe 6.3 und 6.6.
+
+### 11.4 CNN
+
+- **Ausgabegröße** bei 32×32, Filter 6×6, Padding 2, Stride 2: **16×16**. Mit Filter 5×5 und Stride 3 geht die Rechnung nicht auf (11,33). In der Praxis wird abgerundet, also **11×11**. Merke: Ein größerer Stride macht die Ausgabe kleiner.
+- **Wie viel Padding hält die Größe gleich?** Bei Stride 1 an jedem Rand (Filtergröße − 1) / 2 Reihen, also 1 bei 3×3 und 2 bei 5×5. Das geht glatt nur bei ungeraden Filtern.
+- **Pooling mit 2×2 und Stride 2** auf die 6×6-Matrix der Folie:
+
+| Max-Pooling | Average-Pooling | L2-Norm-Pooling |
+|---|---|---|
+| 6 · 7 · 8 | 3,25 · 3,75 · 4,75 | 7,94 · 9,43 · 10,63 |
+| 3 · 4 · 3 | 1,5 · 1,75 · 1 | 3,74 · 4,36 · 3,16 |
+| 4 · 7 · 8 | 1,25 · 3 · 4,5 | 4,12 · 7,62 · 10,30 |
+
+- **Warum Pooling, welche Vorteile?** weniger Daten und Rechenaufwand, weniger Overfitting, unempfindlicher gegen kleine Verschiebungen.
+- **Warum meist Max-Pooling?** Es behält das stärkste Signal, also die Information „Merkmal ist hier vorhanden“. Der Mittelwert verwässert es. Außerdem ist es sehr einfach zu berechnen.
+
+### 11.5 Fuzzy-Logik
+
+**Kern, Träger, Höhe und α-Schnitt (Übung 1):**
+
+| | A | B |
+|---|---|---|
+| **Kern** (Zugehörigkeit 1) | 2 bis 3 | nur 5 |
+| **Träger** (Zugehörigkeit > 0) | 2 bis unter 8 | zwischen 0 und 6 |
+| **Höhe** | 1 | 1 |
+| **α-Schnitt 0,5** (≥ 0,5) | 2 bis 7 | 3,5 bis 5,5 |
+| **strenger α-Schnitt** (> 0,5) | 2 bis unter 5 | zwischen 3,5 und 5,5 |
+
+**Zeichnerisch:** Komplement = Kurve an der Höhe 0,5 spiegeln. Durchschnitt = immer die **untere** der beiden Kurven. Vereinigung = immer die **obere**.
+
+**Übung 2b:** Die zweite Funktion auf der Folie passt nicht zur Zeichnung in 2a. Vermutlich sind die Werte 1 und 0 außen vertauscht: „POS“ müsste links von −1 den Wert 0 und rechts von 1 den Wert 1 haben.
+
+---
+
+## 12. Glossar
 
 | Begriff | Erklärung |
 |---|---|
@@ -837,6 +1071,7 @@ scharfer Messwert → [1. Fuzzifizierung] → Zugehörigkeitsgrade
 | **Exploration / Exploitation** | breit suchen vs. gute Bereiche verfeinern |
 | **Feature Map** | Ergebnis eines Faltungsfilters in einem CNN |
 | **Fitness** | Güte eines Lösungskandidaten |
+| **Forward / Backward Pass** | Berechnung der Ausgabe bzw. Rückführung des Fehlers zu den Gewichten |
 | **Fuzzifizierung** | Übersetzung eines scharfen Werts in Zugehörigkeitsgrade |
 | **Genotyp / Phänotyp** | kodierte Darstellung vs. tatsächliche Lösung |
 | **Hypervolumen (S-Metrik)** | dominiertes Volumen im Zielraum bis zu einem Referenzpunkt |
@@ -855,46 +1090,77 @@ scharfer Messwert → [1. Fuzzifizierung] → Zugehörigkeitsgrade
 | **Pareto-Front / -Menge** | nicht dominierte Lösungen im Ziel- bzw. Entscheidungsraum |
 | **Perzeptron** | Schwellenwertelement, kann nur linear separierbare Probleme lösen |
 | **Pooling** | Verdichtung der Feature Maps (Max/Average), bringt Translationsinvarianz |
+| **Schwellenwertelement** | einfachstes Neuron: feuert, sobald die gewichtete Summe den Schwellwert erreicht |
 | **Selektionsdruck** | Stärke der Bevorzugung fitter Individuen |
 | **Silhouettenkoeffizient** | internes Clustermaß von −1 bis 1 (eigener Cluster gegen Nachbarcluster) |
+| **Steady-State-EA** | erzeugt pro Schritt nur einen Nachkommen (μ + 1) statt einer ganzen Generation |
 | **Transfer Learning** | ein vortrainiertes Modell auf eine neue Aufgabe übertragen |
 | **Translationsinvarianz** | Erkennung unabhängig von kleinen Verschiebungen |
+| **Truncated Selection** | nur die besten x % überleben |
 | **TWSS / Inertia** | Summe der quadrierten Abstände zu den Clusterzentren |
 | **Zugehörigkeitsfunktion** | ordnet jedem Element einen Grad in [0, 1] zu |
 
 ---
 
-## 12. Kontrollfragen zum Selbsttest
+## 13. Kontrollfragen zum Selbsttest
 
-Die Antworten stehen in den jeweiligen Abschnitten. Erst selbst formulieren, dann nachlesen.
+Geordnet nach dem Hinweisblatt. Erst selbst laut formulieren, dann im genannten Abschnitt nachlesen.
 
-1. Was unterscheidet überwachtes von unüberwachtem Lernen? Warum müssen die Gruppierungsmerkmale in den Daten enthalten sein? (2.1)
-2. Beschreibe k-means in vier Schritten und nenne drei Schwächen. (2.3)
-3. Wann nimmt man den Silhouettenkoeffizienten statt des Ellbogenkriteriums? Was bedeuten Werte nahe 1, 0 und −1? (2.4)
-4. Erkläre Single-, Complete- und Average-Linkage und welche Clusterformen sie bevorzugen. (2.5)
-5. Was ist der Unterschied zwischen interner und externer Validierung? (2.6)
-6. Warum setzt man bei NP-schweren Problemen Heuristiken ein? Nenne die vier Klassen heuristischer Verfahren. (3)
-7. Erkläre Genotyp und Phänotyp am Rucksackproblem. Wie geht man mit unzulässigen Lösungen um? (3.4, 4.2)
-8. Welche drei Anforderungen stellt man an eine Kodierung? (4.4)
-9. Vergleiche fitnessproportionale, rangbasierte und Turnierselektion. Was ist zeitabhängiger Selektionsdruck? (4.5)
-10. Wozu dienen Elitismus und Nischentechniken? (4.5)
-11. Warum ist beim TSP die invertierende Mutation besser als der Tausch? (4.6)
-12. Erkläre Ordnungs- und Kantenrekombination. (4.7)
-13. Unterscheide GA, ES, EP und GP sowie (μ, λ) und (μ + λ). (4.9)
-14. Was sagt das No-Free-Lunch-Theorem? (1, 9)
-15. Erkläre Pareto-Dominanz, Pareto-Menge und Pareto-Front am Autokauf. (5.1, 5.2)
-16. Welche zwei Qualitätsziele hat ein MOEA, und wie setzen NSGA-II und SPEA2 sie um? (5.3, 5.6, 5.9, 5.10)
-17. Was misst das Hypervolumen, was IGD bzw. IGD+? Was ist jeweils besser? (5.11)
-18. Warum kann ein Perzeptron XOR bzw. die Biimplikation nicht lösen, und wie löst ein MLP das? (6.2)
-19. Welche Eigenschaften soll eine Aktivierungsfunktion haben? Warum ist sie nicht-linear? (6.3, 6.4)
-20. Erkläre Backpropagation in Worten. Welche Probleme gibt es? (6.6)
-21. Nenne vier Nachteile neuronaler Netze. Woran erkennt man Overfitting? (6.7)
-22. Warum eignen sich CNN für Bilder? Beschreibe Convolution, Pooling und Fully Connected Layer. (7)
-23. Was haben Hubel und Wiesel entdeckt, und wie findet sich das im CNN wieder? (7.2)
-24. Wozu dienen Padding und Stride? Was bewirkt 2×2-Max-Pooling? (7.4, 7.5)
-25. Wozu Trainings-, Validierungs- und Testmenge? Was ist Transfer Learning? (7.7)
-26. Welche drei Arten von Unsicherheit gibt es, und welche adressiert die Fuzzy-Logik? (8.1)
-27. Warum ist ein Zugehörigkeitsgrad keine Wahrscheinlichkeit (Flaschenbeispiel)? (8.3)
-28. Wie werden UND, ODER und NICHT in der Fuzzy-Logik umgesetzt? (8.5)
-29. Beschreibe die drei Schritte eines Fuzzy-Reglers am Badewasserbeispiel. (8.7, 8.8)
-30. Wie lassen sich Fuzzy-Logik und neuronale Netze kombinieren? (8.9)
+**Optimierungsprobleme**
+1. Was ist das Ziel beim TSP, was beim Rucksackproblem? Nenne je eine Anwendung. (3.4)
+2. Warum setzt man bei NP-schweren Problemen Heuristiken ein? (3.1, 3.2)
+3. Wie geht ein EA mit unzulässigen Rucksacklösungen um? (3.4)
+
+**Evolutionäre Algorithmen**
+
+4. Nenne die Prinzipien der Evolution und ihre Entsprechung im EA. (4.1, 4.2)
+5. Beschreibe den Ablauf eines generischen EA. Welche sieben Bausteine braucht er? (4.3)
+6. Welche drei Kriterien erfüllt ein gutes Encoding? Nenne ein Gegenbeispiel. (4.4)
+7. Vergleiche fitnessproportionale, rangbasierte und Truncated Selection. (4.5)
+8. Wozu dient Elitismus, und welche Gefahr hat er? (4.5)
+9. Was sind Exploration, Exploitation und zeitabhängiger Selektionsdruck? (4.5)
+10. Nenne je eine Mutation für Bitstring, reelle Zahlen und Permutation. Warum ist beim TSP die Inversion besser als der Tausch? (4.6)
+11. Erkläre Ein-Punkt-, Uniform-, Ordnungs- und Kantenrekombination. (4.7)
+
+**MOEA**
+
+12. Erkläre Pareto-Dominanz, Pareto-Menge und Pareto-Front am Autokauf. (5.1, 5.2)
+13. Welche zwei Qualitätsziele hat ein MOEA? Zeichne sie. (5.3, 11.2)
+14. Beschreibe den Ablauf von NSGA-II. Was macht die Crowding Distance? (5.6)
+15. Was unterscheidet einen Steady-State-EA von einem generationellen EA? (5.7)
+16. Was bedeutet ε-Dominanz, und wie sichert ε-MOEA die Diversität? (5.7)
+17. Welches Individuum entfernt SMS-EMOA? Was ist das Hypervolumen? (5.8)
+18. Woraus setzt sich die Fitness bei SPEA2 zusammen, und was passiert bei zu vielen nicht dominierten Lösungen? (5.9)
+19. Vergleiche alle vier Verfahren bei Elitismus und Diversität. (5.10)
+20. Was sagen Hypervolumen und IGD aus, und was ist jeweils besser? (5.11)
+
+**Neuronale Netze**
+
+21. Wie funktioniert ein Schwellenwertelement, und warum scheitert es an XOR? Wie löst ein MLP das? (6.2)
+22. Was passiert in einem Neuron, und wozu dienen die Gewichte? (6.3)
+23. Welche Aktivierungsfunktionen gibt es, und wann nimmt man welche? (6.4)
+24. Warum muss die Aktivierungsfunktion nicht-linear und differenzierbar sein? (6.3, 6.4)
+25. Erkläre Forward- und Backward-Propagation in Worten. (6.6)
+26. Woran erkennt man Overfitting, und was hilft? (6.7)
+
+**CNN**
+
+27. Warum eignen sich CNN besser für Bilder als ein MLP? (7.1)
+28. Beschreibe den Ablauf vom Bild bis zur Klasse. (7.3)
+29. Was macht eine Faltung, und was wird dabei gelernt? Wozu Padding und Stride? (7.4)
+30. Was bewirkt Pooling, und warum meist Max-Pooling? (7.5, 11.4)
+
+**Fuzzy-Logik**
+
+31. Was unterscheidet eine Fuzzy-Menge von einer klassischen Menge? (8.2)
+32. Warum ist ein Zugehörigkeitsgrad keine Wahrscheinlichkeit? (8.3)
+33. Wie werden UND, ODER und NICHT umgesetzt? (8.5)
+34. Beschreibe die drei Schritte eines Fuzzy-Reglers am Badewasserbeispiel. (8.7, 8.8)
+35. Was sind Vor- und Nachteile, und wie helfen neuronale Netze dabei? (8.9, 8.10)
+
+**Nachrangig (nicht auf dem Hinweisblatt)**
+
+36. Beschreibe k-means in vier Schritten und nenne drei Schwächen. (2.3)
+37. Wie findet man ein gutes k? (2.4)
+38. Erkläre Single-, Complete- und Average-Linkage. (2.5)
+39. Was sagt das No-Free-Lunch-Theorem? (1, 9, 11.2)
