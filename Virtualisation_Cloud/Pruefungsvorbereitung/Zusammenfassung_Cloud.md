@@ -1,7 +1,7 @@
 # Zusammenfassung Virtualisierung und Cloud Computing
 
 **Modul:** Virtualisierung und Cloud Computing (Prof. Dr. Hüffmeyer, RH Köln)
-**Grundlage:** Foliensätze `01_Virt_Cloud_gesamt`, `02_Cloud_bis0812_gesamt`, `06_Cloud-Computing-Gesamt-mit-Lösungen`, `04_Cloud_1012`, `05_Cloud_1712_Compliance_Souveraenitaet` sowie das Fallbeispiel [Weinkeller-AWS-Konzept](Weinkeller_AWS_Cloud-Native_Konzept.md).
+**Grundlage:** Foliensätze `01_Virt_Cloud_gesamt`, `02_Cloud_bis0812_gesamt`, `06_Cloud-Computing-Gesamt-mit-Lösungen`, `04_Cloud_1012`, `05_Cloud_1712_Compliance_Souveraenitaet` sowie das Fallbeispiel Weinkeller-AWS-Konzept.
 **Prüfung:** Klausur 120 Minuten, ein Blatt als Hilfsmittel. Aufbau siehe [Klausur und roter Faden](#0-klausur-und-roter-faden).
 
 > **So nutzt du dieses Dokument:** Teil A/B ist Technikwissen (Virtualisierung, Container, Kubernetes), Teil C das Cloud-Begriffsgerüst (NIST, Service-/Bereitstellungsmodelle, Cloud-native), Teil D der Betrieb (HA/DR, Netzwerk, IAM, Krypto, IaC), Teil E Recht und Souveränität, Teil F ein durchgerechnetes Cloud-native-Beispiel. Zum Üben: [`Probeklausur_Cloud.md`](Probeklausur_Cloud.md) mit [Musterlösung](Probeklausur_Cloud_Loesung.md).
@@ -591,7 +591,7 @@ Beispiel: App 0,995 redundant → 1 − (1−0,995)² = 0,999975; gesamt 0,9999 
 
 ## 24. Fallbeispiel Weinkeller
 
-Durchgerechnetes Beispiel einer **serverlosen Cloud-native-App** (Details im [Konzept](Weinkeller_AWS_Cloud-Native_Konzept.md)). Eignet sich als Vorlage für Teil F (eigene App).
+Durchgerechnetes Beispiel einer **serverlosen Cloud-native-App**. Eignet sich als Vorlage für Teil F (eigene App).
 
 **Architektur:** Android-App → **Cognito** (OIDC + PKCE, JWT) → **API Gateway HTTP API** (JWT-Authorizer, Throttling, TLS) → 5 **Lambdas** (Python, arm64, keine VPC) → **DynamoDB** (Single-Table-Design, On-Demand, PITR 35 d) / **S3** (Fotos via Presigned URLs) → **Textract** per S3-Event (async, SQS-DLQ). Betrieb: CloudWatch, X-Ray, SNS. IaC **SAM**, CI/CD **GitHub Actions**. Region eu-central-1.
 
@@ -755,4 +755,4 @@ Beispiel aus der Vorlesung vom 17.12. für den [roten Faden](#0-klausur-und-rote
 
 ---
 
-*Viel Erfolg in der Klausur! Zum Üben: [Probeklausur](Probeklausur_Cloud.md) mit [Musterlösung](Probeklausur_Cloud_Loesung.md) · [weitere Übungsaufgaben](Uebungsaufgaben_Cloud.md) mit [Lösung](Uebungsaufgaben_Cloud_Loesung.md). Als erlaubtes Blatt: [Café-Spickzettel](CloudNativeCafe_Spickzettel.pdf) oder [Weinkeller-Spickzettel](Weinkeller_Spickzettel.pdf).*
+*Viel Erfolg in der Klausur! Zum Üben: [Probeklausur](Probeklausur_Cloud.md) mit [Musterlösung](Probeklausur_Cloud_Loesung.md) · [weitere Übungsaufgaben](Uebungsaufgaben_Cloud.md) mit [Lösung](Uebungsaufgaben_Cloud_Loesung.md). Als erlaubtes Blatt: [Café-Spickzettel](CloudNativeCafe_Spickzettel.pdf).*

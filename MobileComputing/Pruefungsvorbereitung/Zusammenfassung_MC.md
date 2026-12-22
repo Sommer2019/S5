@@ -745,12 +745,13 @@ Die vollständigen Lösungen stehen in `Uebungen/A*-Musterloesung.pdf`. Hier ste
 | Schritt | Ansatz | Ergebnis |
 |---|---|---|
 | Wellenlänge | λ = c/f | 0,1 m (3 GHz) |
-| Dämpfung und Pegel | Freiraumformel, Linkbudget | L ≈ 95,56 dB, P_RX ≈ −69,56 dBm |
+| Dämpfung und Pegel | **vorgegebenes Referenzmodell** L = 80 dB + 20 · log₁₀(f/1 GHz) + 20 · log₁₀(d/1 km), dann Linkbudget | L ≈ 95,56 dB, P_RX ≈ −69,56 dBm |
 | Qualität | SNR = P_RX − N | ≈ 20,44 dB → 64-QAM ist möglich |
 | Informationsrate | R_s · log₂ M · R | 9 Mbit/s |
 | Maximale Reichweite | überschüssige dB in Distanz: d · 10^(ΔdB/20) | 2 km · 10^(2,44/20) ≈ 2,65 km |
 | Zwei Pfade, je −70 dBm (10⁻¹⁰ W) | Phasenunterschied φ = 2π · Δd/λ | 5 cm = λ/2 → **Auslöschung**, 0 W; 7,5 cm = ¾ λ → 2 · 10⁻¹⁰ W ≈ −67 dBm |
 
+- **Falle:** Das Modell aus A1 liefert andere Werte als die allgemeine Freiraumformel (dort wären es bei 2 km und 3 GHz rund 108 dB). Immer das Modell aus der Aufgabe nehmen.
 - **Zwei gleich starke, kohärente Pfade:** P = 2 · P₁ · (1 + cos φ). Gleichphasig entsteht die **vierfache** Leistung (+6 dB), gegenphasig nichts. Bei **unkorrelierten** Signalen (Störer, Rauschen) addieren sich dagegen nur die Leistungen (+3 dB).
 - **Aussage:** Wenige Zentimeter Bewegung entscheiden über Empfang oder Funkloch (Fading). Deshalb braucht man Reserve und Diversität.
 
