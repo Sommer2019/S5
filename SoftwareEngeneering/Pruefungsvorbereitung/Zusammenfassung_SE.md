@@ -8,7 +8,9 @@
 >
 > Ergänzungen, die nicht auf den Folien stehen, sind mit *(ergänzt)* markiert. **Folienfehler** sind ausdrücklich gekennzeichnet.
 
-**Gewichtung in der Probeklausur:** Grundlagen/Agilität 22 · Rollen/Verträge/Schätzung 30 · Anforderungen 26 · Architektur/Entwurf/Tests/Persistenz 42 Punkte.
+**Gewichtung in der Probeklausur** (eigene Annahme): Grundlagen/Agilität 18 · Rollen/Verträge/Schätzung 29 · Anforderungen 24 · Architektur/Entwurf/Tests/Persistenz 36 · Sicherheit/Deployment 13 Punkte.
+
+**Neu aus den letzten Folien (ab 284):** Passwörter und Login (Abschnitt 15), `CascadeType.REMOVE` und `orphanRemoval` (14.1), Kapitel 10 „Deployment“ (Abschnitt 16).
 
 ---
 
@@ -36,9 +38,13 @@
 13. [Testgetriebene Entwicklung](#13-testgetriebene-entwicklung)
 14. [Persistenz (JPA) und Plattform](#14-persistenz-jpa-und-plattform)
 
+**Teil E: Sicherheit und Einführung**
+15. [Sicherheit der Webanwendung](#15-sicherheit-der-webanwendung)
+16. [Deployment](#16-deployment)
+
 **Anhang**
-15. [Glossar](#15-glossar)
-16. [Kontrollfragen zum Selbsttest](#16-kontrollfragen-zum-selbsttest)
+17. [Glossar](#17-glossar)
+18. [Kontrollfragen zum Selbsttest](#18-kontrollfragen-zum-selbsttest)
 
 ---
 
@@ -485,6 +491,19 @@ GRASP-**Erzeuger** ist ein Prinzip der **Verantwortungszuweisung** („wer erzeu
 
 - **Configuration by Exception:** ohne `@Table`/`@Column` heißen Tabellen und Spalten wie Klassen und Attribute (z. B. Tabelle `APPLICATION` mit Fremdschlüssel `STUDENT_ID`).
 
+**`CascadeType.REMOVE` vs. `orphanRemoval`:** Ein Kind kann seinen Parent auf zwei Wegen verlieren: Der Parent wird gelöscht, oder die Beziehung wird gekappt.
+
+| | `CascadeType.REMOVE` | `orphanRemoval = true` |
+|---|---|---|
+| Leitfrage | Was passiert mit den Kindern, wenn ich den **Parent lösche**? | Darf ein Kind **ohne diesen Parent** überhaupt existieren? |
+| Parent gelöscht | Kinder werden gelöscht | Kinder werden gelöscht (auch ohne `CascadeType.REMOVE`) |
+| Kind aus der Liste entfernt | Kind **bleibt** in der DB | Kind wird **gelöscht** |
+| Entspricht | – | **Komposition** in UML (private ownership) |
+
+`orphanRemoval` gibt es nur bei `@OneToOne` und `@OneToMany`. Bei `@ManyToMany` kann ein Kind mehrere Eltern haben, eine „Waise“ ist dort nicht sinnvoll definiert. **Beispiel SemA:** Ein `LearningAgreementItem` wird per Papierkorb aus der Liste entfernt → `orphanRemoval = true`, sonst bleibt der Datensatz in der Datenbank zurück.
+
+**Fachregel Learning-Agreement:** Bei der Anerkennung sind **1:n und n:1 erlaubt, n:m ist verboten**, weil sonst unklar ist, welche Lehrveranstaltung wofür anerkannt wird.
+
 ### 14.2 Schlüsselwahl
 
 - **Fachlicher Schlüssel als PK? Eher nein:** ein Name (z. B. Ländername) kann sich ändern (Birma → Myanmar) → alle Fremdschlüssel müssten angepasst werden. Besser **Surrogatschlüssel** (ID/UUID), Name ggf. `unique`.
@@ -510,9 +529,131 @@ GRASP-**Erzeuger** ist ein Prinzip der **Verantwortungszuweisung** („wer erzeu
 
 ---
 
+# Teil E: Sicherheit und Einführung
+
+## 15. Sicherheit der Webanwendung
+
+### 15.1 Passwörter speichern
+
+**Was ist am Referenzcode von Rau/Schuster inkonsistent?**
+- Konstruktor und **ein** Setter von `User` hashen das Passwort. Die **JPQL-Abfrage** beim Login vergleicht aber mit dem **Originalpasswort** aus dem Request.
+- Die `min`-Längenprüfung sitzt auf dem **gehashten** Wert. Ein SHA-256-Hash ist immer lang genug, also rutschen zu kurze Passwörter durch.
+- **Lösung** *(ergänzt)*: Länge am **DTO** prüfen, dann an genau **einer** Stelle im Service hashen. Beim Login den Nutzer per Benutzername laden und mit `matches()` vergleichen.
+
+| | SHA-256 ohne Salt (Rau/Schuster) | BCrypt (Variante der Vorlesung) |
+|---|---|---|
+| Gleiches Passwort | **gleicher** Hash → Rainbow Tables, Gleichheit erkennbar | **unterschiedliche** Hashes durch zufälligen Salt |
+| Geschwindigkeit | sehr schnell, gut für Angreifer *(ergänzt)* | absichtlich langsam, Kosten einstellbar |
+| Speicherung | nur der Hash | ein String `$2a$10$<Salt><Hash>` |
+
+- `$2a$` = BCrypt-Version, `10` = Cost-Faktor → **2¹⁰ = 1024 Runden** (Spring-Standard). Cost 11 verdoppelt den Aufwand.
+- **Keine eigene Salt-Spalte nötig:** `matches()` liest den Salt aus dem gespeicherten String und rechnet damit neu.
+
+### 15.2 Übertragung, CORS und CSRF
+
+- **Klartext-Passwort in Request und Response:** Gegen Mitlesen hilft **HTTPS/TLS**. In die **Response** gehört das Passwort nie, auch nicht gehasht → Response-DTO ohne dieses Feld *(ergänzt)*. Hashen im Browser ersetzt TLS nicht: Der Hash wäre dann selbst das Passwort.
+- **CORS** (Cross-Origin Resource Sharing): Der Browser blockiert per **Same-Origin-Policy**, dass Skripte Antworten einer anderen Origin (Schema + Host + Port) lesen. CORS-Header des Servers **lockern** das gezielt für erlaubte Origins.
+- **CSRF** (Cross-Site Request Forgery): Eine fremde Seite löst im Browser des **angemeldeten** Nutzers einen ungewollten Request aus. Der Browser schickt das Session-Cookie automatisch mit. Schutz: **CSRF-Token**, `SameSite`-Cookies.
+- **Merksatz:** CORS ist eine kontrollierte Öffnung, CSRF ein Angriff. **CORS schützt nicht vor CSRF.**
+- **Frontend und Backend auf verschiedenen Ports** (z. B. 5173 und 8080): entweder **Vite-Proxy** (der Browser sieht nur eine Origin, nur für die Entwicklung) oder **CORS-Konfiguration im Backend** (nur die eigene Frontend-Origin erlauben, nicht `*`).
+
+### 15.3 Login-Status: Session-Cookie oder JWT?
+
+| Kriterium | Session-Cookie | JWT |
+|---|---|---|
+| Zustand | beim **Server**, der Client hat nur die Session-ID | **zustandslos**, das signierte Token trägt die Angaben selbst |
+| Abmelden/Sperren | sofort, Session löschen | schwierig bis zum Ablauf → kurze Laufzeit, Refresh-Token |
+| Skalierung | gemeinsamer Session-Speicher nötig | jeder Server kann die Signatur prüfen |
+| Hauptrisiko | **CSRF** | Diebstahl per **XSS**, wenn im `localStorage` |
+| Passt zu | klassische Webanwendung mit einem Backend | mehrere Dienste, mobile Apps, APIs |
+
+**Empfehlung für SemA** *(eigene Begründung)*: **Session-Cookie** mit `HttpOnly`, `Secure`, `SameSite`, weil es nur ein Backend gibt, das Abmelden sofort wirkt und Spring Security es mitbringt. Ein JWT ist **signiert, nicht verschlüsselt** → keine geheimen Daten hineinschreiben.
+
+---
+
+## 16. Deployment
+
+### 16.1 Einordnung
+
+> **Deployment (Einführung):** Phase, in der das System das „Labor“ des Entwicklers verlässt und beim Kunden produktiv geht. Dazu gehören Installation, Konfiguration und Bereitstellung auf der Zielplattform.
+
+- **Ziel: Go Live.** Das System unterstützt das reale Geschäft des Kunden.
+- **„No-surprise-Software“:** Das Verhalten in der Kundenumgebung ist vorhersehbar.
+- **Vorher prüfen:** Sind Benutzerdokumentation und Schulungen vollständig und verständlich?
+- Deployment ist **nicht trivial**, besonders über Ländergrenzen hinweg (Sprache, Kultur, Recht).
+
+### 16.2 Strategien
+
+| Strategie | Idee | Vorteil | Nachteil |
+|---|---|---|---|
+| **Big Bang** | alles an **einem Stichtag** | kurze Umstellung, kein Parallelbetrieb *(ergänzt)* | radikaler Umbruch, hohes Risiko eines Totalausfalls |
+| **Step-by-Step** | Baugruppen **nacheinander** | Fehler in Teilmodulen leichter abzufangen | dauert länger, Übergangsschnittstellen *(ergänzt)* |
+| **Release-Zyklen** | inkrementelle Releases | Nutzen früh sichtbar | erfordert Automatisierung und Routine |
+
+**Übung Campingplatz-Kette (7 Plätze), möglicher Plan:**
+1. **Risiken eines Big Bang am Sommerwochenende:** Ausfall bei voller Belegung, Doppelbuchungen, Schlangen an der Rezeption, ungeübtes Personal, kaum Support, kein einfacher Rückweg.
+2. **Reihenfolge:** erst **Marketing** (Website, unkritisch) → **Kiosk** an einem Platz → **Platzverwaltung und Buchung** an **einem Pilotplatz in der Nebensaison** → übrige sechs Plätze nacheinander.
+3. **Begründung:** Der Kern (Buchung) hat den größten Nutzen, aber auch das größte Risiko. Deshalb kommt er erst, wenn Technik und Team Routine haben.
+
+### 16.3 Umgebungen und Abstufung der Abnahme
+
+- **Entwicklungsumgebung:** Rechner des IT-Dienstleisters, die „Werkstatt“.
+- **Produktionsumgebung (Echtumgebung):** Rechner, auf denen das tatsächliche Geschäft läuft.
+- **Schulungsumgebung:** eigene Infrastruktur, der Produktion ähnlich.
+- **Ablauf laut Folie:** **vorläufige Abnahme** (Entwicklungsumgebung) → **Überführung in den produktiven Betrieb** → **Schlussabnahme** (Produktionsumgebung) → **Freischaltung des Systems**.
+
+### 16.4 UML-Verteilungsdiagramm
+
+Bindeglied zwischen Entwurf und Installation. Frage: **Welches Artefakt läuft auf welchem Knoten?**
+
+| Element | Bedeutung | Darstellung |
+|---|---|---|
+| **Knoten** (Node) | Hardware-Ressource (Server, Client) | Quader |
+| **Artefakt** | konkrete Einheit, z. B. Datenbank oder ausführbare Datei | Rechteck im Knoten |
+| **Kommunikationspfad** | Verbindung zwischen Knoten | Linie mit Protokoll, z. B. «HTTPS», «JDBC», «SMB» |
+
+**Übung WeserTourist (Campingplatzverwaltung):**
+
+```mermaid
+flowchart LR
+    subgraph T["Knoten: Tablet des Platzwarts"]
+        A["«artifact» Browser / Web-Oberfläche"]
+    end
+    subgraph W["Knoten: Webserver"]
+        B["«artifact» Buchungs-Komponente (JAR)"]
+    end
+    subgraph D["Knoten: Datenbankserver"]
+        E["«artifact» Datenbank-Schema (PostgreSQL)"]
+    end
+    A ---|HTTPS| B
+    B ---|JDBC| E
+```
+
+**Webserver neu, Datenbank mit altem Schema?** Der neue Code erwartet Spalten oder Tabellen, die es nicht gibt → Laufzeitfehler bei Buchungen, Start der Anwendung schlägt fehl oder Daten werden falsch geschrieben. **Abhilfe** *(ergänzt)*: Schema-Migrationen versionieren (Flyway, Liquibase) und mit ausliefern, vorher Backup, erst **abwärtskompatibel erweitern**, dann Code umstellen, zuletzt Altes entfernen.
+
+**Analogie Hausbau:** Einrichtungsplan ≙ Verteilungsdiagramm, Leitungen ≙ Protokolle, Ziegel ≙ Code-Zeilen. Bewohnbar ist das Haus erst, wenn der Strom fließt und die Bewohner die Heizung bedienen können (Schulung, Go Live).
+
+### 16.5 Anwender, Schulung, Abnahme
+
+- **KeyUser** (Schlüsselanwender) **früh** einbeziehen, ab der Konzeption. Anwender entscheiden über Erfolg oder Misserfolg.
+- **Train the Trainer:** Zuerst werden Multiplikatoren (KeyUser) geschult, sie geben ihr Wissen an die Masse der Anwender weiter.
+- **Benutzerhandbuch** nach Vorwissen der Zielgruppe. **Technische Systemdokumentation** richtet sich an Entwickler für spätere Wartung und ist oft detaillierter.
+- **Abnahmeprotokoll:** Die Unterschrift des Auftraggebers besiegelt das Ende des Auftrags und entlastet den Auftragnehmer. Die **Mängelliste** dokumentiert nötige Nacharbeiten.
+- **Archivierung:** Dokumente und Programme nach dem Go Live **revisionssicher** sichern.
+
+### 16.6 Automatisierung und DevOps
+
+- **Continuous Integration (CI):** Das System wird mindestens täglich automatisch **gebaut und getestet**. Alle arbeiten mit der neuesten getesteten Version.
+- **Continuous Deployment:** erweitert CI. Nach erfolgreichen Tests wird **automatisch in die Zielumgebung eingespielt**. Vorteil: weniger manuelle, fehleranfällige Schritte. *(Ergänzt: Bei Continuous **Delivery** ist die Software auslieferbar, die Freigabe erfolgt aber von Hand.)*
+- **Build-Management:** Maven oder Ant automatisieren vom Kompilieren bis zum fertigen Archiv. Kette der Folie: Push → Git → Jenkins → Maven → Tests (JUnit, Selenium).
+- **DevOps** = Development + Operations: Silos überwinden, **gemeinsame Verantwortung** für das laufende System. Profil **T-Shape**: Tiefenwissen im eigenen Feld, Breitenwissen im anderen. Nutzen: schnellere Releases und höhere Stabilität.
+- **Rollout-Tipps** (Eilebrecht/Starke): eine **Single Source of Truth** für Version und Anleitung · **oft ausrollen** (kleiner Umfang, Routine) · **Roll-Forward vor Rollback**, weil ein Rollback als Scheitern gilt und ein neues Rollout nötig macht.
+
+---
+
 # Anhang
 
-## 15. Glossar
+## 17. Glossar
 
 | Begriff | Bedeutung |
 |---|---|
@@ -520,26 +661,35 @@ GRASP-**Erzeuger** ist ein Prinzip der **Verantwortungszuweisung** („wer erzeu
 | **ACID** | Atomarität, Konsistenz, Isolation, Dauerhaftigkeit (Transaktionen) |
 | **Backlog** | priorisierte Liste aller Anforderungen (DEEP) |
 | **Burndown-Chart** | zeigt verbleibende Arbeit über die Iterationen |
+| **BCrypt** | langsame Passwort-Hashfunktion mit eingebautem Salt und Cost-Faktor |
+| **Big Bang / Step-by-Step** | Einführung an einem Stichtag / in Etappen |
 | **CDI** | Contexts and Dependency Injection (Jakarta EE) |
 | **DAD** | Disciplined Agile Delivery: Rahmen für angepasstes agiles Vorgehen |
 | **DEEP** | Detailed appropriately, Emergent, Estimated, Prioritized |
 | **Dependency Injection** | Abhängigkeiten werden von außen eingesetzt (Spring-Container) |
 | **DoD** | Definition of Done: übergreifendes „fertig“-Kriterium |
+| **CI / Continuous Deployment** | automatisch bauen und testen / zusätzlich automatisch einspielen |
+| **CORS / CSRF** | kontrollierte Öffnung der Same-Origin-Policy / untergeschobener Request im Namen des Nutzers |
+| **DevOps** | Entwicklung und Betrieb mit gemeinsamer Verantwortung |
 | **DTO** | Data Transfer Object (Datenübertragung zwischen Schichten) |
 | **GAF / SAF** | Geschäftsanwendungsfall / Systemanwendungsfall (Use Case) |
 | **GRASP** | General Responsibility Assignment Software Patterns |
 | **JPA** | Jakarta Persistence API (ORM, z. B. Hibernate) |
+| **JWT** | signiertes, zustandsloses Token (nicht verschlüsselt) |
+| **KeyUser** | Schlüsselanwender, Multiplikator bei Schulungen |
 | **Kohäsion / Kopplung** | Zusammenhalt in einer Klasse / Abhängigkeit zwischen Klassen |
 | **ORM** | Object-Relational Mapping |
+| **orphanRemoval** | löscht ein Kind, sobald es seinen Parent verliert (Komposition) |
 | **POJO** | Plain Old Java Object (einfache Klasse, kein Framework-Zwang) |
 | **Refactoring** | verhaltenserhaltende Strukturverbesserung |
 | **Story Point / Velocity** | relatives Umfangsmaß / erledigte SP pro Iteration |
 | **Technischer Durchstich** | vertikaler Schnitt durch alle Schichten mit minimaler Funktion |
 | **TDD** | Test Driven Development (Red-Green-Refactor) |
 | **User Story** | „Als <Rolle> möchte ich <Funktion>, damit <Nutzen>“ |
+| **Verteilungsdiagramm** | UML: Artefakte auf Knoten, verbunden über Protokolle |
 | **V-Modell XT** | zuschneidbares Vorgehensmodell (öffentliche Auftraggeber) |
 
-## 16. Kontrollfragen zum Selbsttest
+## 18. Kontrollfragen zum Selbsttest
 
 *(Abschnittsverweise in Klammern.)*
 
@@ -588,6 +738,21 @@ GRASP-**Erzeuger** ist ein Prinzip der **Verantwortungszuweisung** („wer erzeu
 36. Warum kein fachlicher Schlüssel als PK? (14.2)
 37. Nenne die vier Entity-Zustände und ACID. (14.3)
 38. Unterscheide Java SE, Jakarta EE und Spring Boot. Warum sind EE und Spring Boot keine Gegensätze? (14.4)
+
+**Sicherheit und Deployment**
+
+39. `CascadeType.REMOVE` oder `orphanRemoval`: Was passiert, wenn ein Kind aus der Liste entfernt wird? (14.1)
+40. Welche zwei Fehler hat der Passwort-Code von Rau/Schuster? (15.1)
+41. Was steht in `$2a$10$…`, und warum braucht man keine Salt-Spalte? (15.1)
+42. Unterscheide CORS und CSRF. Wozu dient ein Vite-Proxy? (15.2)
+43. Session-Cookie oder JWT? Nenne drei Kriterien. (15.3)
+44. Was bedeutet „No-surprise-Software“? (16.1)
+45. Warum wählen viele Firmen Step-by-Step, obwohl es länger dauert? (16.2)
+46. Nenne die Stufen der Abnahme und die jeweilige Umgebung. (16.3)
+47. Woraus besteht ein Verteilungsdiagramm? Skizziere WeserTourist. (16.4)
+48. Was passiert bei neuem Webserver und altem Datenbankschema? (16.4)
+49. Was bedeutet „Train the Trainer“? Welche Wirkung hat das Abnahmeprotokoll? (16.5)
+50. Unterscheide CI und Continuous Deployment. Was ist ein T-Shape-Profil? (16.6)
 
 ---
 
