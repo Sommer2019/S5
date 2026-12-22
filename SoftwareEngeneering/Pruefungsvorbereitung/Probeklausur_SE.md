@@ -8,17 +8,18 @@
 
 | Teil | Thema | Punkte |
 |---|---|---|
-| A | Grundlagen, Vorgehensmodelle, Agilität | 22 |
-| B | Rollen, Verträge, Schätzung, Planung, Priorisierung | 30 |
-| C | Anforderungen (funktional, nicht-funktional, Begriffsmodell) | 26 |
-| D | Architektur, GRASP, Entwurfsmuster, Tests, Persistenz | 42 |
+| A | Grundlagen, Vorgehensmodelle, Agilität | 18 |
+| B | Rollen, Verträge, Schätzung, Planung, Priorisierung | 29 |
+| C | Anforderungen (funktional, nicht-funktional, Begriffsmodell) | 24 |
+| D | Architektur, GRASP, Entwurfsmuster, Tests, Persistenz | 36 |
+| E | Sicherheit und Deployment | 13 |
 | | **Summe** | **120** |
 
 ---
 
-## Teil A – Grundlagen, Vorgehensmodelle, Agilität (22 Punkte)
+## Teil A – Grundlagen, Vorgehensmodelle, Agilität (18 Punkte)
 
-### Aufgabe A1 – Ziele und Scheitern (6 Punkte)
+### Aufgabe A1 – Ziele und Scheitern (5 Punkte)
 
 Die Bundesagentur für Arbeit stoppte das Projekt ROBASO nach rund 60 Mio. € Kosten. Es lief seit 2010 nach einer „klassischen, etablierten Entwicklungsmethode“ in einer fünfjährigen „Labor“-Phase. Erst ein Pilottest zeigte, dass die Software zu unflexibel für die Praxis war.
 
@@ -26,19 +27,13 @@ a) Nennen Sie drei Ursachen für das Scheitern, die sich aus dem Text ableiten l
 
 b) Nennen Sie die drei Zielkategorien in Softwareprojekten. Ordnen Sie zu: (1) Verkürzung der Durchlaufzeit eines Beschaffungsvorgangs, (2) Termintreue, (3) Fehlertoleranz, (4) Wartbarkeit. *(2 P.)*
 
-c) Ziele sollen operational formuliert werden. Was unterscheidet eine nominale von einer kardinalen Zielausprägung? Geben Sie je ein Beispiel. *(1 P.)*
-
-### Aufgabe A2 – Vorgehensmodelle (10 Punkte)
+### Aufgabe A2 – Vorgehensmodelle (7 Punkte)
 
 a) Nennen Sie die Phasen des Wasserfallmodells nach IEEE und drei Nachteile des Modells. *(3 P.)*
 
 b) Was kennzeichnet das Spiralmodell, und warum wird es selten in Reinform eingesetzt? *(1 P.)*
 
 c) Ist iterative Softwareentwicklung zwingend auch inkrementell? Definieren Sie beide Begriffe und begründen Sie Ihre Antwort mit einem Beispiel. *(3 P.)*
-
-d) Für wen ist das V-Modell XT Standard? Was bedeutet „Tailoring“, und welche Vorgehensbausteine sind immer enthalten? *(2 P.)*
-
-e) Nennen Sie zwei Merkmale des Unified Process. *(1 P.)*
 
 ### Aufgabe A3 – Agiles Manifest (6 Punkte)
 
@@ -50,15 +45,13 @@ c) Beurteilen Sie die Aussage: „Gemäß dem Agilen Manifest sind Regeln zum En
 
 ---
 
-## Teil B – Rollen, Verträge, Schätzung, Planung (30 Punkte)
+## Teil B – Rollen, Verträge, Schätzung, Planung (29 Punkte)
 
-### Aufgabe B1 – Disciplined Agile Delivery und Scrum (6 Punkte)
+### Aufgabe B1 – Disciplined Agile Delivery und Scrum (5 Punkte)
 
 a) Nennen Sie die drei Phasen von DAD. Welche Ergebnisse liefert die Vorbereitungsphase? Nennen Sie vier. *(2 P.)*
 
 b) Beschreiben Sie die Aufgaben von Product Owner, Scrum Master und Architekturverantwortlichem (Architecture Owner). *(3 P.)*
-
-c) Nennen Sie die drei Säulen von Scrum mit je einem Hilfsmittel. *(1 P.)*
 
 ### Aufgabe B2 – Vertragsgestaltung (6 Punkte)
 
@@ -107,17 +100,15 @@ Ordnen Sie jeder Frage einen Fachbegriff bzw. ein Priorisierungskriterium aus de
 
 ---
 
-## Teil C – Anforderungen (26 Punkte)
+## Teil C – Anforderungen (24 Punkte)
 
-### Aufgabe C1 – Funktionale Anforderungen (12 Punkte)
+### Aufgabe C1 – Funktionale Anforderungen (10 Punkte)
 
 a) Erklären Sie Geschäftsprozess, Geschäftsanwendungsfall (GAF) und Systemanwendungsfall (SAF) und wie sie zusammenhängen. *(3 P.)*
 
 b) Nennen Sie die Schablone einer User Story und einen Unterschied zum Use Case. Formulieren Sie für die Fallstudie MedLogX (Patiententransporte im Klinikverbund) zwei User Stories mit je zwei Akzeptanzkriterien. *(4 P.)*
 
 c) Das Epic „Leistungsnachweise anerkennen“ ist zu groß für eine Iteration. Nennen Sie die drei Prinzipien zum Zerlegen und wenden Sie jedes auf das Beispiel an. *(3 P.)*
-
-d) Bewerten Sie diese Story und verbessern Sie sie: „Als Entwickler möchte ich eine Tabelle `transport` in MySQL anlegen.“ *(2 P.)*
 
 ### Aufgabe C2 – Nicht-funktionale Anforderungen: Fallstudie MedLogX (8 Punkte)
 
@@ -141,7 +132,7 @@ Kennzeichnen Sie, wo eine Komposition vorliegt. *(4 P.)*
 
 ---
 
-## Teil D – Architektur, Entwurf, Tests, Persistenz (42 Punkte)
+## Teil D – Architektur, Entwurf, Tests, Persistenz (36 Punkte)
 
 ### Aufgabe D1 – Architektur (5 Punkte)
 
@@ -151,7 +142,7 @@ b) Was ist ein technischer Durchstich (vertical prototype), und wozu dient er? *
 
 c) Erklären Sie, wie man mit Polymorphie Abhängigkeiten zwischen Schichten umkehrt. Skizzieren Sie das am Beispiel Fachkonzept → Datenhaltung. *(2 P.)*
 
-### Aufgabe D2 – Verantwortungsorientierter Entwurf (GRASP) (8 Punkte)
+### Aufgabe D2 – Verantwortungsorientierter Entwurf (GRASP) (5 Punkte)
 
 a) Erklären Sie Kohäsion und Kopplung. Welche Kombination ist anzustreben? *(1 P.)*
 
@@ -161,14 +152,7 @@ b) In einem Vertriebssystem gibt es die Klassen `Kunde`, `Angebot`, `Angebotspos
 3. Wer nimmt den Aufruf der System-Operation „Angebot anlegen“ aus der Oberfläche entgegen und steuert den Ablauf?
 4. Wer berechnet das Bruttoentgelt, das für Sachbearbeiter, Verkäufer und leitende Angestellte unterschiedlich ermittelt wird?
 
-c) Sind die folgenden Aussagen richtig? Begründen Sie jeweils. *(3 P.)*
-1. Das Experten-Muster ordnet die Verantwortung der Klasse zu, die über die nötigen Informationen verfügt.
-2. Beim Polymorphismus-Muster führen Erweiterungen der Vererbungshierarchie stets zu massiven Änderungen der verwendenden Klassen.
-3. Das Erzeuger-Muster besagt, dass die Oberklasse die Objekte ihrer Unterklassen erzeugt.
-4. Das Controller-Muster legt fest, welche Klasse den Kontrollfluss einer System-Operation übernimmt.
-5. Das Erzeuger-Muster (GRASP) gehört nicht zu den Erzeugungsmustern der Gang of Four.
-
-### Aufgabe D3 – Entwurfsmuster (11 Punkte)
+### Aufgabe D3 – Entwurfsmuster (10 Punkte)
 
 a) Nennen Sie die drei Kategorien von Entwurfsmustern nach der Gang of Four und die alternative Einteilung in Klassen- und Objektmuster. *(2 P.)*
 
@@ -183,9 +167,7 @@ c) Vergleichen Sie Zustandsmuster (State) und Strategiemuster (Strategy). Gehen 
 
 d) Eine Speisekarte enthält Gerichte und Unter-Speisekarten (z. B. „Desserts“), die wiederum Gerichte enthalten. Skizzieren Sie die Klassenstruktur nach dem Kompositum-Muster und nennen Sie den Vorteil für den Client. *(2 P.)*
 
-e) Ein Streamingdienst erzeugt Monatsberichte für verschiedene Abo-Typen. Der Ablauf ist immer gleich (Daten laden, aufbereiten, formatieren, versenden), nur das Aufbereiten unterscheidet sich je Abo-Typ. Welches Muster passt, und warum? *(1 P.)*
-
-### Aufgabe D4 – Testgetriebene Entwicklung (9 Punkte)
+### Aufgabe D4 – Testgetriebene Entwicklung (7 Punkte)
 
 Gegeben ist folgender Test aus dem Projekt SemA:
 
@@ -213,18 +195,6 @@ b) Ordnen Sie die Zeilen des Tests den drei Schritten eines Unit-Tests zu. Warum
 
 c) Schreiben Sie einen zweiten Testfall für einen Sonderfall. *(2 P.)*
 
-d) Eine frühere Version des Controllers sah so aus:
-
-```java
-List<ApplicationItem> result = new ArrayList<>();
-for (Application a : student.getApplications())
-    for (ApplicationItem i : a.getApplicationItems())
-        if (i.isAdmitted()) result.add(i);
-return result;
-```
-
-Gegen welche Regel verstößt das? Wie sieht die Verbesserung aus? *(2 P.)*
-
 ### Aufgabe D5 – Persistenz mit JPA und Plattform (9 Punkte)
 
 ```java
@@ -248,4 +218,81 @@ b) Wäre `countryName` ein guter Primärschlüssel für `Country`? Könnte `posN
 
 c) Beschreiben Sie die Zustände einer Entity im Persistenzkontext. Nennen Sie die vier ACID-Eigenschaften einer Transaktion. *(2 P.)*
 
-d) Grenzen Sie Java SE, Jakarta EE (früher Java EE) und Spring Boot voneinander ab. *(2 P.)*
+d) Im Projekt SemA entfernt ein Student eine Position per Papierkorb aus seinem Learning-Agreement: `agreement.getItems().remove(item)`. Der Datensatz bleibt in der Datenbank, obwohl `cascade = CascadeType.REMOVE` gesetzt ist. Erklären Sie, warum, und beheben Sie das. Warum gibt es die Lösung nicht für `@ManyToMany`? *(2 P.)*
+
+---
+
+## Teil E – Sicherheit und Deployment (13 Punkte)
+
+### Aufgabe E1 – Passwörter und Login (6 Punkte)
+
+a) Eine Anwendung hasht Passwörter im Konstruktor von `User` mit SHA-256 ohne Salt. Die Login-Abfrage lautet `… WHERE u.email = :mail AND u.password = :pw`, wobei `:pw` direkt aus dem Request stammt. Die Annotation `@Size(min = 8)` steht am Attribut `password` der Entity. Nennen Sie zwei Fehler. Erklären Sie dann, warum BCrypt besser ist und warum man für den gespeicherten Wert `$2a$10$…` keine eigene Salt-Spalte braucht. *(3 P.)*
+
+b) Unterscheiden Sie CORS und CSRF. Entscheiden Sie sich für SemA (eine Weboberfläche, ein Backend) zwischen Session-Cookie und JWT, und begründen Sie mit zwei Kriterien. *(3 P.)*
+
+### Aufgabe E2 – Einführung eines Buchungssystems (7 Punkte)
+
+Die Kette „WeserTourist“ führt auf sieben Campingplätzen ein neues Buchungssystem ein. Es besteht aus einem Datenbankserver (PostgreSQL), einem Webserver und Tablets der Platzwarte.
+
+a) Der Geschäftsführer möchte am ersten Ferienwochenende auf allen Plätzen gleichzeitig umstellen. Wie heißt diese Strategie, und welche Alternative empfehlen Sie? Skizzieren Sie einen Plan mit Begründung. *(2 P.)*
+
+b) Zeichnen Sie ein grobes UML-Verteilungsdiagramm mit Knoten, Artefakten und beschrifteten Kommunikationspfaden. Was passiert, wenn der Webserver aktualisiert wird, die Datenbank aber das alte Schema behält? *(3 P.)*
+
+c) Unterscheiden Sie Continuous Integration und Continuous Deployment. Erklären Sie außerdem „Train the Trainer“ und die Wirkung des Abnahmeprotokolls. *(2 P.)*
+
+---
+
+## Anhang – Zusatzaufgaben (nicht Teil der 120 Punkte)
+
+Aufgaben aus der früheren Fassung, die für Teil E Platz gemacht haben. Lösungen im Anhang der Musterlösung.
+
+### Z1 – Zielausprägung
+
+Ziele sollen operational formuliert werden. Was unterscheidet eine nominale von einer kardinalen Zielausprägung? Geben Sie je ein Beispiel.
+
+### Z2 – V-Modell XT
+
+Für wen ist das V-Modell XT Standard? Was bedeutet „Tailoring“, und welche Vorgehensbausteine sind immer enthalten?
+
+### Z3 – Unified Process
+
+Nennen Sie zwei Merkmale des Unified Process.
+
+### Z4 – Säulen von Scrum
+
+Nennen Sie die drei Säulen von Scrum mit je einem Hilfsmittel.
+
+### Z5 – Story bewerten
+
+Bewerten Sie diese Story und verbessern Sie sie: „Als Entwickler möchte ich eine Tabelle `transport` in MySQL anlegen.“
+
+### Z6 – Aussagen zu GRASP
+
+Sind die folgenden Aussagen richtig? Begründen Sie jeweils.
+1. Das Experten-Muster ordnet die Verantwortung der Klasse zu, die über die nötigen Informationen verfügt.
+2. Beim Polymorphismus-Muster führen Erweiterungen der Vererbungshierarchie stets zu massiven Änderungen der verwendenden Klassen.
+3. Das Erzeuger-Muster besagt, dass die Oberklasse die Objekte ihrer Unterklassen erzeugt.
+4. Das Controller-Muster legt fest, welche Klasse den Kontrollfluss einer System-Operation übernimmt.
+5. Das Erzeuger-Muster (GRASP) gehört nicht zu den Erzeugungsmustern der Gang of Four.
+
+### Z7 – Muster erkennen
+
+Ein Streamingdienst erzeugt Monatsberichte für verschiedene Abo-Typen. Der Ablauf ist immer gleich (Daten laden, aufbereiten, formatieren, versenden), nur das Aufbereiten unterscheidet sich je Abo-Typ. Welches Muster passt, und warum?
+
+### Z8 – Regel von Demeter
+
+Eine frühere Version des Controllers sah so aus:
+
+```java
+List<ApplicationItem> result = new ArrayList<>();
+for (Application a : student.getApplications())
+    for (ApplicationItem i : a.getApplicationItems())
+        if (i.isAdmitted()) result.add(i);
+return result;
+```
+
+Gegen welche Regel verstößt das? Wie sieht die Verbesserung aus?
+
+### Z9 – Plattformen
+
+Grenzen Sie Java SE, Jakarta EE (früher Java EE) und Spring Boot voneinander ab.

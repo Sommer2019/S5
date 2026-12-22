@@ -163,111 +163,101 @@ Bewertet werden Konsistenz, Fachbegriffe und Ehrlichkeit, nicht die gewählte Ap
 
 ## Teil B – Funk (46 P.)
 
-### B1 – Signale (8 P.)
-
-**a) Antenne (2 P.)**
-- Eine Antenne wandelt leitungsgebundene elektrische Schwingungen in elektromagnetische Wellen im freien Raum um (Senden) und umgekehrt (Empfangen). Sie ist der Übergang zwischen Leitung und Funkkanal (1 P.).
-- Effizient abstrahlen kann sie, wenn ihre Abmessung in der Größenordnung der Wellenlänge liegt, z. B. λ/2-Dipol oder λ/4-Monopol. Aus λ = c/f folgt: Höhere Frequenz bedeutet kleinere Antenne. Bei 3,5 GHz ist λ ≈ 8,6 cm, deshalb passen dort mehrere Antennen bzw. MIMO-Arrays ins Gerät (1 P.).
-
-**b) Rechteck (3 P.)**
-- **Fourier (1 P.):** Ein periodisches Signal lässt sich als Summe von Sinusschwingungen darstellen. Beim Rechteck sind das Grundschwingung plus **ungerade Oberschwingungen** (3f, 5f, 7f …), deren Amplituden mit 1/n abnehmen. Je mehr Oberschwingungen, desto steiler die Flanken.
-- **Frequenzbereich (1 P.):** Er zeigt, welche Frequenzen mit welcher Amplitude (und Phase) im Signal enthalten sind. Im Zeitbereich sieht man dagegen den Verlauf über der Zeit.
-- **Unendliche Bandbreite (1 P.):** Eine ideal senkrechte Flanke braucht unendlich viele Oberschwingungen. Jeder reale Kanal ist bandbegrenzt, deshalb werden Flanken verschliffen. Folge: Die Bandbreite begrenzt die Symbolrate.
-
-**c) Abtasttheorem (3 P.)**
-- **Aussage (1 P.):** Die Formel f_A > 2 · f_max steht in der Formelsammlung. Erwartet wird die Erklärung: Ein auf die Höchstfrequenz f_max (bzw. Bandbreite B) begrenztes Signal lässt sich aus seinen Abtastwerten fehlerfrei rekonstruieren, wenn man mehr als doppelt so schnell abtastet, wie die höchste enthaltene Frequenz schwingt (Nyquist/Shannon). Pro Periode der schnellsten Schwingung braucht man also mehr als zwei Abtastwerte.
-- **Verletzung (1 P.):** **Aliasing**. Höhere Frequenzen erscheinen als falsche, niedrigere Frequenzen, z. B. Moiré-Muster oder rückwärts drehende Räder im Film. Das lässt sich nachträglich nicht korrigieren, deshalb filtert man vor dem Abtasten mit einem Tiefpass (Anti-Aliasing-Filter).
-- **Audio (1 P.):** f_A > 2 · 20 kHz = 40 kHz. In der Praxis werden 44,1 kHz (CD) oder 48 kHz verwendet, mit Reserve für den nicht idealen Filter.
-
-### B2 – Modulation und QAM (8 P.)
-
-**a) (3 P.)**
-- Modulierbar sind **Amplitude, Frequenz und Phase** des Trägers (AM/FM/PM, digital ASK/FSK/PSK). QAM kombiniert Amplitude und Phase (1 P.).
-- **Nachteile AM, zwei davon (2 P.):**
-  - Rauschen und Störungen wirken direkt auf die Amplitude, also auf die Information.
-  - Schlechte Leistungseffizienz, weil viel Leistung im Träger steckt.
-  - Braucht lineare Verstärker.
-  - Doppelte Bandbreite durch zwei Seitenbänder.
-  - Pegelschwankungen durch Fading verfälschen das Signal.
-
-**b) (5 P.)**
-- **16-QAM:** log₂ 16 = 4 codierte Bit/Symbol, × ¾ = **3 Informationsbit/Symbol** (1,5 P.).
-- **64-QAM:** log₂ 64 = 6 codierte Bit/Symbol, × ½ = **3 Informationsbit/Symbol** (1,5 P.).
-- **Ergebnis (1 P.):** Nominell gleich, es gibt keinen eindeutigen Gewinner. 64-QAM hat einen viel kleineren Punktabstand (normiert etwa 0,31 statt 0,63) und braucht ein höheres SNR. Dafür hat sie mehr Redundanz (r = ½) zur Fehlerkorrektur.
-- **Fehlende Angaben (1 P.):** Kanalqualität bzw. SNR, Fehlerkurven (BLER über SNR) beider MCS, Wiederholungsaufwand (HARQ) und damit der Goodput, Ressourcenaufwand, Dienstanforderungen (Latenz).
-
-### B3 – Pegel und Linkbudget (14 P.)
+### B1 – Signale (6 P.)
 
 **a) (2 P.)**
-- −90 dBm entspricht 10⁻¹² W. Zwei unkorrelierte Leistungen addieren sich linear: 2 · 10⁻¹² W (1 P.).
-- 10 · log₁₀(2 · 10⁻¹² W / 1 mW) = −90 dBm + 10 · log₁₀ 2 = **−87 dBm**. Doppelte Leistung entspricht +3 dB, nicht −180 dBm (1 P.).
-
-**b) (4 P.)**
-- **700 MHz:** 20 · log₁₀ 1 + 20 · log₁₀ 700 + 32,45 = 0 + 20 · (2 + 0,845) + 32,45 = 56,90 + 32,45 ≈ **89,35 dB** (1 P.).
-- **3,5 GHz = 3500 MHz:** 20 · log₁₀ 3500 = 20 · (3 + log₁₀ 7 − log₁₀ 2) = 20 · 3,544 = 70,88. Plus 32,45 ≈ **103,33 dB** (1 P.).
-- **Differenz:** 20 · log₁₀(3500/700) = 20 · log₁₀ 5 ≈ **14 dB** (1 P.).
-- **Reichweite (1 P.):** Die FSPL wächst mit 20 · log₁₀ d. 14 dB mehr Dämpfung bei gleichem Budget heißt: Die Distanz muss um den Faktor 10^(14/20) ≈ **5** kleiner werden. Die Fläche einer Zelle sinkt damit etwa um Faktor 25. Darum nutzt man niedrige Bänder für die Fläche und 3,5 GHz für Kapazität bzw. Hotspots, mit MIMO-Gewinn als Ausgleich.
-
-**c) (5 P.)**
-- **Empfangspegel (1 P.):** 30 dBm + 8 dBi + 0 dBi − 110 dB − 3 dB = **−75 dBm**.
-- **Rauschleistung (2 P.):**
-  - −174 dBm/Hz + 10 · log₁₀(20 · 10⁶ Hz) = −174 + 73 = −101 dBm.
-  - Plus Rauschzahl 5 dB = **−96 dBm**.
-- **SNR (1 P.):** −75 − (−96) = **21 dB**.
-- **Reserve (1 P.):** 21 dB − 10 dB = **11 dB Link Margin**. Bewertung: Die Verbindung funktioniert mit Reserve für Fading, Abschattung und Gebäudedämpfung. Alternativ ließe sich ein höheres MCS (z. B. 64-QAM) nutzen.
-
-**d) (3 P.)**
-- SNR 10 dB entspricht linear 10. C₀ = B · log₂ 11 = 3,459 · B.
-- **Fall 1 (1 P.):** C₁ = 2B · log₂ 11. Faktor **2** (+100 %).
-- **Fall 2 (1 P.):** Die Rauschleistung verdoppelt sich mit der Bandbreite, das SNR halbiert sich auf 5. C₂ = 2B · log₂ 6 = 5,170 · B. Faktor 5,170 / 3,459 ≈ **1,49** (+49,4 %).
-- **Erklärung (1 P.):** Im Fall 2 verteilt sich dieselbe Leistung auf doppelt so viel Spektrum, pro Hertz steht weniger Signalqualität zur Verfügung. Die Randbedingung entscheidet, welches Modell gilt.
-
-### B4 – OFDM und OFDMA (8 P.)
-
-**a) (2 P.)**
-- Bei Mehrwegeausbreitung kommen Echos verzögert an. Ein schneller Einzelträger hat sehr kurze Symbole. Ein Echo überlappt dann mehrere Folgesymbole (Intersymbolinterferenz), und man bräuchte einen aufwendigen Entzerrer.
-- Bei N langsamen Unterträgern ist jedes Teilsymbol N-mal länger. Dieselbe Echolaufzeit ist relativ zur Symboldauer klein. Jeder schmale Unterträger erfährt einen nahezu flachen Kanal und lässt sich mit einer einfachen Multiplikation entzerren (FFT-basiert).
+- Eine Antenne wandelt leitungsgebundene Schwingungen in elektromagnetische Wellen im freien Raum um und umgekehrt (1 P.).
+- Sie strahlt effizient, wenn ihre Abmessung in der Größenordnung der Wellenlänge liegt (λ/2-Dipol, λ/4-Monopol). Wegen λ = c/f gilt: höhere Frequenz, kleinere Antenne. Bei 3,5 GHz ist λ ≈ 8,6 cm (1 P.).
 
 **b) (2 P.)**
-- **Bildung:** Der Sender kopiert das **Ende** des OFDM-Nutzblocks und setzt es **vor** den Block. Der Empfänger verwirft das CP vor der FFT (1 P.).
-- **Zweck (1 P.):**
-  - Schutzintervall gegen Echos des vorherigen Symbols. Das CP muss mindestens so lang sein wie die Kanalimpulsantwort.
-  - Die lineare Faltung mit dem Kanal wirkt dadurch wie eine zyklische. Die Unterträger bleiben orthogonal (keine Inter-Carrier-Interference), die Entzerrung bleibt einfach.
-  - Kosten: Overhead, denn das CP trägt keine neue Information.
+- **Fourier:** Grundschwingung plus **ungerade Oberschwingungen** (3f, 5f, …) mit Amplituden 1/n. Je mehr davon, desto steiler die Flanken (1 P.).
+- Eine senkrechte Flanke bräuchte unendlich viele Oberschwingungen, also unendliche Bandbreite. Reale Kanäle verschleifen Flanken (1 P.).
 
 **c) (2 P.)**
-- Anteil an der gesamten Symbolzeit: 72 / (1024 + 72) = 72 / 1096 ≈ **6,57 %**. Der Nutzanteil ist 93,43 % (1 P.).
-- Bezogen auf die Nutzzeit: 72 / 1024 ≈ **7,03 %**. Beide Werte beschreiben dasselbe CP mit verschiedenen Nennern (1 P.).
+- Ein auf f_max bandbegrenztes Signal lässt sich fehlerfrei rekonstruieren, wenn f_A > 2 · f_max ist (1 P.).
+- Sonst entsteht **Aliasing**: Hohe Frequenzen erscheinen als falsche, niedrige. Das ist nachträglich nicht korrigierbar, deshalb Tiefpass **vor** dem A/D-Wandler (1 P.).
+
+### B2 – Digitalisierung und Bandbreite (10 P.)
+
+**a) (3 P.)**
+- f_s = 2 · 20 kHz · 1,2 = **48 kSa/s** (1 P.).
+- R_b = 48 kSa/s · 16 bit · 2 = **1,536 Mbit/s** (1 P.).
+- Mit Rahmen: 1,536 · 1,1 = **1,6896 Mbit/s** Informationsrate (1 P.).
+
+**b) (3 P.)**
+- Informationsbit pro Symbol: log₂ 16 · ¾ = 3 (0,5 P.).
+- R_s = 1,6896 Mbit/s / 3 = **563,2 ksym/s** (1 P.).
+- B = 1,25 · 563,2 = **704 kHz** (1 P.). Das sind mehr als 600 kHz, das Signal **passt nicht** (0,5 P.).
+
+**c) (2 P.)**
+- C = 600 kHz · log₂(1 + 15,85) = 600 kHz · 4,075 ≈ **2,44 Mbit/s** (1 P.).
+- C liegt über 1,69 Mbit/s. Shannon erlaubt die Übertragung also grundsätzlich. Die Formel ist aber eine **Obergrenze** für ideale Codierung. Das konkrete Verfahren (16-QAM, R = ¾, α = 0,25) schafft in 600 kHz nur 480 ksym/s · 3 = 1,44 Mbit/s (1 P.).
+
+**d) (2 P., je 1 P. mit Rechnung und Preis)**
+- **64-QAM, R = ¾:** 4,5 Informationsbit/Symbol → R_s = 375,5 ksym/s → B ≈ **469 kHz**, passt. Preis: deutlich höheres SNR nötig. Bei 12 dB ist das kaum zuverlässig: 1,6896 Mbit/s in 375,5 kHz (Nyquist-Bandbreite) verlangen schon theoretisch mindestens 2^4,5 − 1 ≈ 21,6, also 13,4 dB.
+- **12 bit:** Informationsrate 1,2672 Mbit/s → R_s = 422,4 ksym/s → B = **528 kHz**, passt. Preis: gröbere Quantisierung, das Quantisierungs-SNR sinkt um etwa 6 dB je Bit, also rund 24 dB.
+- **Empfehlung:** 12 bit, weil die Funkstrecke unverändert robust bleibt. Vorher prüfen, ob die Maschinendiagnose mit der geringeren Auflösung auskommt.
+
+### B3 – Pegel, Linkbudget und Mehrwege (12 P.)
+
+**a) (2 P.)**
+- −90 dBm entspricht 10⁻¹² W. Unkorrelierte Leistungen addieren sich linear: 2 · 10⁻¹² W (1 P.).
+- Zurück in dBm: −90 + 10 · log₁₀ 2 = **−87 dBm**. Nicht −180 dBm (1 P.).
+
+**b) (5 P.)**
+- FSPL = 20 · log₁₀ 0,5 + 71,13 + 32,45 = −6,02 + 71,13 + 32,45 ≈ **97,56 dB** (1,5 P.).
+- P_RX = 30 + 10 + 0 − 97,56 − 24 ≈ **−81,56 dBm** (1 P.).
+- N = −174 + 73 + 7 = **−94 dBm** (1,5 P.).
+- SNR = −81,56 − (−94) ≈ **12,4 dB** (1 P.).
+
+**c) (2 P.)**
+- Es fehlen 18 − 12,4 = **5,6 dB** (0,5 P.).
+- Im Freiraummodell: d = 500 m / 10^(5,6/20) ≈ 500 m / 1,9 ≈ **263 m** (1 P.).
+- Einschränkung: Die Rechnung gilt nur bei gleicher Zusatzdämpfung. Fällt eine Wand weg, reicht auch eine größere Distanz (0,5 P.).
+
+**d) (3 P.)**
+- λ = 3 · 10⁸ / 3,6 · 10⁹ = 8,33 cm. −80 dBm entspricht 10⁻¹¹ W.
+- **4,17 cm = λ/2:** φ = 180°, P = 2 · P₁ · (1 − 1) = **0**, vollständige Auslöschung (1 P.).
+- **8,33 cm = λ:** φ = 360°, P = 4 · P₁ = 4 · 10⁻¹¹ W ≈ **−74 dBm**, also +6 dB (1 P.).
+- **Folge (1 P.):** Schon wenige Zentimeter Bewegung führen zu starken Einbrüchen (Fading). Man braucht Reserve im Linkbudget, Diversität (mehrere Antennen, Frequenzen) und eine laufend angepasste MCS.
+
+### B4 – OFDM, Numerologie und Ressourcen (10 P.)
+
+**a) (2 P.)**
+- Lange Symbole auf schmalen Unterträgern: Echos sind relativ zur Symboldauer kurz, jeder Unterträger sieht einen fast flachen Kanal und ist einfach zu entzerren (1 P.).
+- Das CP ist eine Kopie des Blockendes **vor** dem Block. Es fängt Echos des vorherigen Symbols ab und erhält die Orthogonalität. Preis: Overhead (1 P.).
+
+**b) (3 P.)**
+- f_D = 40 / (3 · 10⁸) · 3,5 · 10⁹ ≈ **467 Hz** (1 P.).
+- 467 Hz ≤ 2 % · Δf → Δf ≥ 23,3 kHz → **μ ≥ 1** (1 P.).
+- CP > 2 µs erfüllen 4,76 µs und 2,38 µs, nicht 1,19 µs → **μ ≤ 1**. Also **μ = 1 (30 kHz)** (1 P.).
+
+**c) (3 P.)**
+- 18 MHz / (12 · 30 kHz) = **50 RB** (0,5 P.).
+- Je RB: 12 · 14 − 24 = 144 RE · 4 · ¾ = **432 bit** (1 P.).
+- Nachricht: 1600 bit / 432 = 3,7 → aufrunden auf **4 RB**. 50 / 4 = 12,5 → **12 Nachrichten**, 2 RB bleiben übrig (1 P.).
+- Spitzenrate: 50 · 432 bit / 0,5 ms = **43,2 Mbit/s** (0,5 P.).
 
 **d) (2 P.)**
-- **Resource Element:** ein Unterträger in einem OFDM-Symbol, die kleinste Ressource.
-- **Resource Block:** 12 Unterträger in LTE und NR. Die zeitliche Ausdehnung wird separat festgelegt, in LTE z. B. ein Slot mit 7 Symbolen bei normalem CP (1 P.).
-- **OFDM** ist das Übertragungsverfahren für einen Nutzer. **OFDMA** ist Vielfachzugriff: Der Scheduler in der Basisstation teilt Resource Blocks in Zeit und Frequenz verschiedenen Nutzern zu, je nach Kanalqualität und Bedarf (1 P.).
+- **NSA:** NR als zusätzlicher Funkzugang, LTE bleibt Anker, Kernnetz ist das EPC. Schnell eingeführt, aber ohne neue Kernnetzfunktionen (1 P.).
+- **SA:** NR mit eigenem 5G Core (AMF, SMF, UPF). Erst damit gibt es Slicing und eine flexibel platzierte lokale UPF (1 P.).
 
-### B5 – LTE und 5G (8 P.)
+### B5 – Fallstudie Campusnetz (8 P.)
 
-**a) Numerologie (3 P.)**
-NR nutzt ein skalierbares OFDM-Raster. Jede Stufe μ verdoppelt den Unterträgerabstand Δf = 15 kHz · 2^μ. Symbol- und Slotdauer halbieren sich dadurch. Ein Slot hat bei normalem CP 14 Symbole, ein Subframe (1 ms) enthält 2^μ Slots. Kleine μ eignen sich für große Zellen und niedrige Frequenzen mit langem CP. Große μ eignen sich für niedrige Latenz und hohe Frequenzen (mmWave), weil sie robuster gegen Phasenrauschen und Doppler sind (1 P.).
+**a) (3 P.)**
+- I ist 11 dB stärker als N. Linear addieren: I + N = −86 + 10 · log₁₀(1 + 10⁻¹·¹) ≈ **−85,7 dBm** (1 P.).
+- SINR = −80 − (−85,7) ≈ **5,7 dB**. Es fehlen gut 4 dB (1 P.).
+- **Interferenzbegrenzt**, weil I die Störsumme fast allein bestimmt. Das erklärt auch das gute RSRP: Es misst Stärke, nicht Qualität (1 P.).
 
-| μ | Δf | Slotdauer |
-|---|---|---|
-| 0 | 15 kHz | 1 ms |
-| 1 | 30 kHz | 0,5 ms |
-| 2 | 60 kHz | 0,25 ms |
-| 3 | 120 kHz | 0,125 ms |
+**b) (3 P.)**
+- **Nutzsignal +3 dB:** 8,7 dB, immer noch unter 10 dB (0,5 P.).
+- **Interferenz −10 dB:** I = −96 dBm, I + N ≈ −93,5 dBm, SINR ≈ **13,5 dB**. Erfüllt mit 3,5 dB Reserve (1 P.).
+- **Entscheidung:** Interferenz senken (Antennenneigung, Frequenz- oder Ressourcenkoordination, Störquelle abstellen). Das behebt die dominante Ursache (0,5 P.).
+- **Nachbarzelle auch +3 dB:** I = −83 dBm, SINR = −77 − (−82,8) ≈ **5,8 dB**. Praktisch nichts gewonnen, nur mehr Energieverbrauch und Störung (1 P.).
 
-(2 P. für die Tabelle)
-
-**b) NSA vs. SA (2 P.)**
-- **NSA (Non-Standalone, EN-DC):** NR wird als zusätzlicher Funkzugang genutzt. LTE bleibt Anker für die Steuerung (Master), Kernnetz ist das LTE-EPC. Das ermöglicht schnelle Einführung und höhere Datenraten, aber keine neuen Kernnetzfunktionen wie Slicing.
-- **SA (Standalone):** NR mit eigenem **5G Core** (SBA mit AMF, SMF, UPF). Erst damit gibt es volle 5G-Funktionen: Network Slicing, niedrige Latenz, flexible Platzierung der UPF bzw. Edge.
-
-**c) Campusnetz (3 P.)**
-- **Slicing (1 P.):** Ein Slice ist ein logisches Ende-zu-Ende-Netz mit eigenen Eigenschaften auf gemeinsamer Infrastruktur.
-  - Slice A „FTS-Steuerung“: URLLC-artig, niedrige Latenz, hohe Zuverlässigkeit, Priorität.
-  - Slice B „Tablets“: eMBB, hohe Datenrate, Best Effort.
-- **Lokale UPF / Edge (1 P.):** Die UPF steht auf dem Werksgelände. Nutzdaten gehen vom gNB direkt zum lokalen Steuerungsserver statt über ein entferntes Kernnetz. Das bringt kurze Wege, geringe Latenz, und die Daten bleiben im Werk (Datenschutz, Ausfallsicherheit).
-- **Grenze (1 P.):** Ein Slice-Name allein reserviert noch keine Funkkapazität. Die Eigenschaften müssen durch Scheduling, Ressourcenzuteilung und Kernnetzkonfiguration tatsächlich umgesetzt werden. Physik (Abschattung, Interferenz) bleibt bestehen.
+**c) (2 P.)**
+- **Versuch (1 P.):** Messfahrt durch die Ecke mit Position, Zeit, RSRP, SINR, BLER, MCS und HARQ-Wiederholungen. Vermuteten Störer ein- und ausschalten, sonst nichts ändern.
+- **Widerlegt (1 P.), eines davon:** Das SINR bleibt auch ohne Störer niedrig. Der Nutzsignalpegel bricht ein (dann Abschattung). Die Fehler treten nur in Bewegung auf (dann Kanalschätzung bzw. Doppler).
 
 ---
 
@@ -325,3 +315,95 @@ Heute sind die meisten MDM-Produkte zugleich EMM-Produkte.
   - Datenlöschung nach einer festgelegten Zahl von Fehlversuchen.
   - Vollständige Dateiverschlüsselung mit hardwaregestütztem Schlüssel (Secure Enclave bzw. TEE, Keystore/Keychain).
   - Sandbox, Secure Boot, Aktivierungssperre bzw. Factory Reset Protection.
+
+---
+
+## Anhang – Lösungen der Zusatzaufgaben Funk
+
+### Z1 – Modulation und QAM
+
+**a)**
+- Modulierbar sind **Amplitude, Frequenz und Phase** des Trägers (AM/FM/PM, digital ASK/FSK/PSK). QAM kombiniert Amplitude und Phase.
+- **Nachteile AM, zwei davon:**
+  - Rauschen und Störungen wirken direkt auf die Amplitude, also auf die Information.
+  - Schlechte Leistungseffizienz, weil viel Leistung im Träger steckt.
+  - Braucht lineare Verstärker.
+  - Doppelte Bandbreite durch zwei Seitenbänder.
+  - Pegelschwankungen durch Fading verfälschen das Signal.
+
+**b)**
+- **16-QAM:** log₂ 16 = 4 codierte Bit/Symbol, × ¾ = **3 Informationsbit/Symbol**.
+- **64-QAM:** log₂ 64 = 6 codierte Bit/Symbol, × ½ = **3 Informationsbit/Symbol**.
+- **Ergebnis:** Nominell gleich, es gibt keinen eindeutigen Gewinner. 64-QAM hat einen viel kleineren Punktabstand (normiert etwa 0,31 statt 0,63) und braucht ein höheres SNR. Dafür hat sie mehr Redundanz (r = ½) zur Fehlerkorrektur.
+- **Fehlende Angaben:** Kanalqualität bzw. SNR, Fehlerkurven (BLER über SNR) beider MCS, Wiederholungsaufwand (HARQ) und damit der Goodput, Ressourcenaufwand, Dienstanforderungen (Latenz).
+
+### Z2 – Pegel und Linkbudget
+
+**a)**
+- −90 dBm entspricht 10⁻¹² W. Zwei unkorrelierte Leistungen addieren sich linear: 2 · 10⁻¹² W.
+- 10 · log₁₀(2 · 10⁻¹² W / 1 mW) = −90 dBm + 10 · log₁₀ 2 = **−87 dBm**. Doppelte Leistung entspricht +3 dB, nicht −180 dBm.
+
+**b)**
+- **700 MHz:** 20 · log₁₀ 1 + 20 · log₁₀ 700 + 32,45 = 0 + 20 · (2 + 0,845) + 32,45 = 56,90 + 32,45 ≈ **89,35 dB**.
+- **3,5 GHz = 3500 MHz:** 20 · log₁₀ 3500 = 20 · (3 + log₁₀ 7 − log₁₀ 2) = 20 · 3,544 = 70,88. Plus 32,45 ≈ **103,33 dB**.
+- **Differenz:** 20 · log₁₀(3500/700) = 20 · log₁₀ 5 ≈ **14 dB**.
+- **Reichweite:** Die FSPL wächst mit 20 · log₁₀ d. 14 dB mehr Dämpfung bei gleichem Budget heißt: Die Distanz muss um den Faktor 10^(14/20) ≈ **5** kleiner werden. Die Fläche einer Zelle sinkt damit etwa um Faktor 25. Darum nutzt man niedrige Bänder für die Fläche und 3,5 GHz für Kapazität bzw. Hotspots, mit MIMO-Gewinn als Ausgleich.
+
+**c)**
+- **Empfangspegel:** 30 dBm + 8 dBi + 0 dBi − 110 dB − 3 dB = **−75 dBm**.
+- **Rauschleistung:**
+  - −174 dBm/Hz + 10 · log₁₀(20 · 10⁶ Hz) = −174 + 73 = −101 dBm.
+  - Plus Rauschzahl 5 dB = **−96 dBm**.
+- **SNR:** −75 − (−96) = **21 dB**.
+- **Reserve:** 21 dB − 10 dB = **11 dB Link Margin**. Bewertung: Die Verbindung funktioniert mit Reserve für Fading, Abschattung und Gebäudedämpfung. Alternativ ließe sich ein höheres MCS (z. B. 64-QAM) nutzen.
+
+**d)**
+- SNR 10 dB entspricht linear 10. C₀ = B · log₂ 11 = 3,459 · B.
+- **Fall 1:** C₁ = 2B · log₂ 11. Faktor **2** (+100 %).
+- **Fall 2:** Die Rauschleistung verdoppelt sich mit der Bandbreite, das SNR halbiert sich auf 5. C₂ = 2B · log₂ 6 = 5,170 · B. Faktor 5,170 / 3,459 ≈ **1,49** (+49,4 %).
+- **Erklärung:** Im Fall 2 verteilt sich dieselbe Leistung auf doppelt so viel Spektrum, pro Hertz steht weniger Signalqualität zur Verfügung. Die Randbedingung entscheidet, welches Modell gilt.
+
+### Z3 – OFDM und OFDMA
+
+**a)**
+- Bei Mehrwegeausbreitung kommen Echos verzögert an. Ein schneller Einzelträger hat sehr kurze Symbole. Ein Echo überlappt dann mehrere Folgesymbole (Intersymbolinterferenz), und man bräuchte einen aufwendigen Entzerrer.
+- Bei N langsamen Unterträgern ist jedes Teilsymbol N-mal länger. Dieselbe Echolaufzeit ist relativ zur Symboldauer klein. Jeder schmale Unterträger erfährt einen nahezu flachen Kanal und lässt sich mit einer einfachen Multiplikation entzerren (FFT-basiert).
+
+**b)**
+- **Bildung:** Der Sender kopiert das **Ende** des OFDM-Nutzblocks und setzt es **vor** den Block. Der Empfänger verwirft das CP vor der FFT.
+- **Zweck:**
+  - Schutzintervall gegen Echos des vorherigen Symbols. Das CP muss mindestens so lang sein wie die Kanalimpulsantwort.
+  - Die lineare Faltung mit dem Kanal wirkt dadurch wie eine zyklische. Die Unterträger bleiben orthogonal (keine Inter-Carrier-Interference), die Entzerrung bleibt einfach.
+  - Kosten: Overhead, denn das CP trägt keine neue Information.
+
+**c)**
+- Anteil an der gesamten Symbolzeit: 72 / (1024 + 72) = 72 / 1096 ≈ **6,57 %**. Der Nutzanteil ist 93,43 %.
+- Bezogen auf die Nutzzeit: 72 / 1024 ≈ **7,03 %**. Beide Werte beschreiben dasselbe CP mit verschiedenen Nennern.
+
+**d)**
+- **Resource Element:** ein Unterträger in einem OFDM-Symbol, die kleinste Ressource.
+- **Resource Block:** 12 Unterträger in LTE und NR. Die zeitliche Ausdehnung wird separat festgelegt, in LTE z. B. ein Slot mit 7 Symbolen bei normalem CP.
+- **OFDM** ist das Übertragungsverfahren für einen Nutzer. **OFDMA** ist Vielfachzugriff: Der Scheduler in der Basisstation teilt Resource Blocks in Zeit und Frequenz verschiedenen Nutzern zu, je nach Kanalqualität und Bedarf.
+
+### Z4 – LTE und 5G
+
+**a) Numerologie**
+NR nutzt ein skalierbares OFDM-Raster. Jede Stufe μ verdoppelt den Unterträgerabstand Δf = 15 kHz · 2^μ. Symbol- und Slotdauer halbieren sich dadurch. Ein Slot hat bei normalem CP 14 Symbole, ein Subframe (1 ms) enthält 2^μ Slots. Kleine μ eignen sich für große Zellen und niedrige Frequenzen mit langem CP. Große μ eignen sich für niedrige Latenz und hohe Frequenzen (mmWave), weil sie robuster gegen Phasenrauschen und Doppler sind.
+
+| μ | Δf | Slotdauer |
+|---|---|---|
+| 0 | 15 kHz | 1 ms |
+| 1 | 30 kHz | 0,5 ms |
+| 2 | 60 kHz | 0,25 ms |
+| 3 | 120 kHz | 0,125 ms |
+
+**b) NSA vs. SA**
+- **NSA (Non-Standalone, EN-DC):** NR wird als zusätzlicher Funkzugang genutzt. LTE bleibt Anker für die Steuerung (Master), Kernnetz ist das LTE-EPC. Das ermöglicht schnelle Einführung und höhere Datenraten, aber keine neuen Kernnetzfunktionen wie Slicing.
+- **SA (Standalone):** NR mit eigenem **5G Core** (SBA mit AMF, SMF, UPF). Erst damit gibt es volle 5G-Funktionen: Network Slicing, niedrige Latenz, flexible Platzierung der UPF bzw. Edge.
+
+**c) Campusnetz**
+- **Slicing:** Ein Slice ist ein logisches Ende-zu-Ende-Netz mit eigenen Eigenschaften auf gemeinsamer Infrastruktur.
+  - Slice A „FTS-Steuerung“: URLLC-artig, niedrige Latenz, hohe Zuverlässigkeit, Priorität.
+  - Slice B „Tablets“: eMBB, hohe Datenrate, Best Effort.
+- **Lokale UPF / Edge:** Die UPF steht auf dem Werksgelände. Nutzdaten gehen vom gNB direkt zum lokalen Steuerungsserver statt über ein entferntes Kernnetz. Das bringt kurze Wege, geringe Latenz, und die Daten bleiben im Werk (Datenschutz, Ausfallsicherheit).
+- **Grenze:** Ein Slice-Name allein reserviert noch keine Funkkapazität. Die Eigenschaften müssen durch Scheduling, Ressourcenzuteilung und Kernnetzkonfiguration tatsächlich umgesetzt werden. Physik (Abschattung, Interferenz) bleibt bestehen.

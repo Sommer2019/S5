@@ -1,18 +1,20 @@
 # Zusammenfassung Virtualisierung und Cloud Computing
 
 **Modul:** Virtualisierung und Cloud Computing (Prof. Dr. Hüffmeyer, RH Köln)
-**Grundlage:** Foliensätze `01_Virt_Cloud_gesamt`, `02_Cloud_bis0812_gesamt`, `03_Cloud-Computing-Gesamt` (inklusive der Kontrollfragen und Quiz-Lösungen auf den Folien) sowie das Fallbeispiel [Weinkeller-AWS-Konzept](Weinkeller_AWS_Cloud-Native_Konzept.md).
-**Prüfung:** Klausur 120 Minuten, 120 Punkte.
+**Grundlage:** Foliensätze `01_Virt_Cloud_gesamt`, `02_Cloud_bis0812_gesamt`, `06_Cloud-Computing-Gesamt-mit-Lösungen`, `04_Cloud_1012`, `05_Cloud_1712_Compliance_Souveraenitaet` sowie das Fallbeispiel [Weinkeller-AWS-Konzept](Weinkeller_AWS_Cloud-Native_Konzept.md).
+**Prüfung:** Klausur 120 Minuten, ein Blatt als Hilfsmittel. Aufbau siehe [Klausur und roter Faden](#0-klausur-und-roter-faden).
 
 > **So nutzt du dieses Dokument:** Teil A/B ist Technikwissen (Virtualisierung, Container, Kubernetes), Teil C das Cloud-Begriffsgerüst (NIST, Service-/Bereitstellungsmodelle, Cloud-native), Teil D der Betrieb (HA/DR, Netzwerk, IAM, Krypto, IaC), Teil E Recht und Souveränität, Teil F ein durchgerechnetes Cloud-native-Beispiel. Zum Üben: [`Probeklausur_Cloud.md`](Probeklausur_Cloud.md) mit [Musterlösung](Probeklausur_Cloud_Loesung.md).
 >
 > Angaben, die über die Folien hinausgehen (Paragraphen, Daten, Preise), sind als *(Zusatzwissen)* markiert. **[veränderlich]** steht an Werten, die sich bei Anbietern oder im Recht ändern. **Folienfehler** sind ausdrücklich gekennzeichnet.
 
-**Gewichtung in der Probeklausur:** Virtualisierung 22 · Container/Docker/K8s 18 · Cloud-Grundlagen 24 · Infrastruktur/Netz/Security/Betrieb 32 · Compliance/Souveränität 14 · eigene App 10 Punkte.
+**Gewichtung laut Vorlesung (17.12.):** Kurzfragen ca. 23 % · Virtualisierung ca. 27 % · Cloud-Architektur der **eigenen Anwendung** ca. 50 %.
 
 ---
 
 ## Inhalt
+
+0. [Klausur und roter Faden](#0-klausur-und-roter-faden)
 
 **Teil A: Virtualisierung**
 1. [Virtualisierung und Hypervisor](#1-virtualisierung-und-hypervisor)
@@ -38,9 +40,13 @@
 **Teil D: Infrastruktur, Netzwerk, Sicherheit, Betrieb**
 16. [Verfügbarkeit, HA und DR](#16-verfügbarkeit-ha-und-dr)
 17. [Cloud Networking](#17-cloud-networking)
+17a. [Speicher und Datenbanken](#17a-speicher-und-datenbanken)
+17b. [Kommunikationsmuster](#17b-kommunikationsmuster)
 18. [Shared Responsibility und IAM](#18-shared-responsibility-und-iam)
+18a. [Pentests in der Cloud](#18a-pentests-in-der-cloud)
 19. [Verschlüsselung und Schlüsselverwaltung](#19-verschlüsselung-und-schlüsselverwaltung)
 20. [Infrastructure as Code und GitOps](#20-infrastructure-as-code-und-gitops)
+20a. [DevOps und Betrieb](#20a-devops-und-betrieb)
 
 **Teil E: Compliance und digitale Souveränität**
 21. [Compliance vs. Souveränität, Regelwerke](#21-compliance-vs-souveränität-regelwerke)
@@ -49,11 +55,38 @@
 
 **Teil F: Cloud-native in der Praxis**
 24. [Fallbeispiel Weinkeller](#24-fallbeispiel-weinkeller)
+24a. [Fallstudie Medizintechnik](#24a-fallstudie-medizintechnik)
 
 **Anhang**
 25. [Formeln und Merkwerte](#25-formeln-und-merkwerte)
 26. [Glossar](#26-glossar)
 27. [Kontrollfragen zum Selbsttest](#27-kontrollfragen-zum-selbsttest)
+
+---
+
+## 0. Klausur und roter Faden
+
+| Aufgabe | Anteil | Was erwartet wird |
+|---|---|---|
+| **1 Kurzfragen** | ca. 23 % | je 1–2 Punkte, unabhängig voneinander, Cloud **und** Virtualisierung: kurz, präzise, **mit Begründung** |
+| **2 Virtualisierung** | ca. 27 % | Teile A und B dieses Dokuments |
+| **3 Cloud-Architektur** | ca. 50 % | die **eigene Anwendung** (Projekt oder AWS-Café-Lab) beschreiben und begründen |
+
+**Spielregeln:** immer begründen · Skizzen sind ausdrücklich erwünscht · gefragt ist die **Herleitung**, nicht das Auswendiglernen von Diensten · nicht Umgesetztes darf fiktiv sein, muss aber als **Annahme** gekennzeichnet werden.
+
+**Aufgabe 3, Gewicht der Teile (Reihenfolge der Folie, Balkenlänge):** Architektur und Cloud-native Microservices (am meisten) · Ziele und Anforderungen · Kommunikation, Deployment, Betrieb · Sicherheit und Datenschutz · Weiterentwicklung.
+
+**Der rote Faden in sieben Schritten** (Fallstudie der Vorlesung: „Genau so gehen Sie in der Klausur für Ihre eigene Anwendung vor.“)
+
+1. **Szenario verstehen:** Nutzer, Geschäftsziel, Rahmenbedingungen.
+2. **Anforderungen ordnen:** funktional, nicht-funktional, daraus benötigte Fähigkeiten (*Capabilities*).
+3. **Qualitätsziele messbar machen:** „95 % der Anfragen unter 500 ms“, „RTO 4 h, RPO 5 min“ statt „schnell und sicher“.
+4. **Prinzipien und Patterns ableiten:** *Ziel → Prinzip → Pattern*. Patterns begründen, nicht sammeln.
+5. **Grobe Architektur** von außen nach innen: Edge → Eingang → Compute → Daten → Betrieb.
+6. **Resilienz:** HA über mehrere AZs, DR über eine zweite Region.
+7. **Entscheidungen begründen:** „X statt Y, weil Anforderung Z“, dazu ein Nachteil.
+
+**Beispielkette:** *Mittagsspitze ohne Eingriff* → Elastizität → horizontale, zustandslose Skalierung → erst jetzt der Dienst (Lambda oder Container mit Autoscaling).
 
 ---
 
@@ -259,8 +292,12 @@ Fünf **wesentliche Eigenschaften** — alle fünf müssen vorliegen, sonst ist 
 | Dienst | Typ | Kennzeichen |
 |---|---|---|
 | **Lambda** | FaaS | ereignisgesteuert, **Scale-to-Zero**, Abrechnung pro Aufruf/ms, max. 15 min |
-| **Fargate** | serverlose Container-Engine (ECS/EKS) | keine Serververwaltung, Abrechnung pro vCPU/GB, Tasks laufen dauerhaft (**kein** Scale-to-Zero) |
+| **Fargate** | serverlose Container-Engine (ECS/EKS) | keine Serververwaltung, Abrechnung pro vCPU/GB und Zeit. Kein automatisches, anfragegesteuertes Scale-to-Zero wie bei Lambda; man kann die Anzahl der Tasks aber selbst auf 0 setzen |
 | **Elastic Beanstalk** | **PaaS, nicht serverlos** | legt EC2, Auto Scaling, LB an und verwaltet sie; Instanzen laufen und kosten dauerhaft |
+
+**Welche Laufzeit wähle ich?** *Lambda* für kurze, ereignisgesteuerte Aufgaben mit schwankender Last · *Fargate* für Container ohne Serververwaltung und Laufzeiten über 15 Minuten · *Beanstalk* für eine klassische Web-App mit wenig Aufwand · *EC2* für Spezialanforderungen (GPU, Kernel, dauerhaft hohe Last).
+
+**ECS oder EKS:** ECS ist einfacher und AWS-spezifisch, die Steuerungsebene kostet nichts extra. EKS ist Standard-Kubernetes, portabler, aber aufwendiger, die Control Plane kostet laut Folie rund 73 $/Monat **[veränderlich]**.
 
 **„Serverless“ ist irreführend:** Es gibt Server, sie werden nur vom Provider betrieben und abstrahiert. Gemeint sind: keine Serververwaltung, automatische Skalierung bis null, Pay-per-Use.
 
@@ -336,6 +373,15 @@ Fünf **wesentliche Eigenschaften** — alle fünf müssen vorliegen, sonst ist 
 Beispiel: App 0,995 redundant → 1 − (1−0,995)² = 0,999975; gesamt 0,9999 · 0,999975 · 0,9995 ≈ **99,94 %** (≈ 5,5 h/Jahr). Ein Server ohne Redundanz: ≈ 99,44 % (≈ 49 h/Jahr). → Redundanz der schwächsten Komponente bringt fast eine Größenordnung.
 
 ### 16.2 DR-Strategien und Deployments
+| DR-Strategie *(Einteilung nach AWS)* | Was läuft in der zweiten Region? | RTO/RPO | Kosten |
+|---|---|---|---|
+| **Backup & Restore** | nichts, nur Backups | Stunden | gering |
+| **Pilot Light** | nur der Datenkern, repliziert | Zehn Minuten bis Stunden | niedrig |
+| **Warm Standby** | alles, in kleiner Ausführung | Minuten | mittel |
+| **Active-Active** | alles, unter Last | nahe null | hoch |
+
+**Auswahl:** RPO 5 min schließt reines Backup & Restore aus. RTO nahe null würde Active-Active verlangen; ist das zu teuer, ist Warm Standby der begründete Kompromiss (so auch die Fallstudie der Vorlesung).
+
 - **Zero-Footprint-DR:** in der Sekundärregion **keine aktive Infrastruktur**; Wiederherstellung über **Backups + IaC**. Für unkritische Workloads mit Kostenfokus.
 - **Standby:** wichtige Komponenten vorab bereitgestellt (meist offline) → deutlich kleineres RTO, für halbkritische Workloads.
 - **Canary:** zunächst nur ein **kleiner Teil des Verkehrs** auf die neue Version, dann schrittweise mehr.
@@ -351,6 +397,54 @@ Beispiel: App 0,995 redundant → 1 − (1−0,995)² = 0,999975; gesamt 0,9999 
 - **Load Balancer:** **ALB** = OSI-**Schicht 7** (HTTP/HTTPS, host-/pfadbasiert); AWS verlangt Subnetze in **mindestens zwei AZs**, damit der LB selbst hochverfügbar ist.
 - **Site-to-Site VPN:** verschlüsselte **IPsec**-Verbindung übers Internet (AWS: Virtual Private Gateway, Firma: Customer Gateway); ohne Internet: **Direct Connect**. **Überlappende CIDR** (beide 10.0.0.0/16) → Routing nicht eindeutig, die VPC-`local`-Route gewinnt → vorab überschneidungsfrei planen.
 - **Transit Gateway (Hub-and-Spoke):** Vollvermaschung kostet n(n−1)/2 Peerings (12 VPCs = 66, nicht transitiv). Mit TGW hängt jede VPC/VPN **einmal** am Hub → zentrale Route-Tables.
+
+---
+
+## 17a. Speicher und Datenbanken
+
+| Speicher | Zugriff | Einsatz |
+|---|---|---|
+| **Block** (EBS) | wie eine Festplatte an einer VM | Betriebssystem, Datenbank |
+| **File** (EFS) | gemeinsames Dateisystem | mehrere Server, gleiche Dateien |
+| **Object** (S3) | per HTTP-API, Objekt + Metadaten | Bilder, Backups, statische Website |
+
+**S3:** Haltbarkeit 11×9, regional über mehrere AZs, standardmäßig **privat**. *Versionierung* schützt vor versehentlichem Überschreiben, *Lifecycle-Regeln* verschieben alte Daten in günstigere Klassen oder löschen sie. Davor CloudFront für Cache und TLS. **Haltbarkeit ist nicht Verfügbarkeit:** Haltbar heißt „geht nicht verloren“, verfügbar heißt „gerade erreichbar“.
+
+| | **RDS (relational)** | **DynamoDB (NoSQL)** |
+|---|---|---|
+| Stark bei | Joins, SQL-Auswertungen, Transaktionen über Tabellen | bekannten Zugriffen per Schlüssel, großer schwankender Last |
+| Skalierung | vor allem vertikal, Lesen über Read Replicas | horizontal über den Partition Key |
+| Ausfallschutz | **Multi-AZ:** synchrone Standby-Kopie, Failover laut Folie 1–2 min | automatisch über drei AZs |
+| Grenzen | Verbindungen, Instanzgröße | 400 KB je Eintrag, keine Joins, **Hot Partition** bei schlecht gewähltem Schlüssel |
+
+**Klassische Verwechslung:** Die **Multi-AZ-Standby** dient der **Verfügbarkeit** und beantwortet (in der klassischen Variante) keine Lesezugriffe. Die **Read Replica** dient der **Leseleistung** und wird asynchron aktualisiert.
+
+**Polyglot Persistence:** je Aufgabe die passende Datenbank, z. B. Bilder in S3, Buchungen in RDS, Speisekarte in DynamoDB.
+
+---
+
+## 17b. Kommunikationsmuster
+
+**Drei Fragen vor jeder Entscheidung:** Wartet der Sender auf die Antwort? Wer soll empfangen (einer, viele)? Wer steuert den Ablauf?
+
+| Situation | Muster | Dienst (Beispiel) |
+|---|---|---|
+| Nutzer wartet auf das Ergebnis | synchroner Aufruf über Gateway | API Gateway → Lambda |
+| Arbeit darf später erledigt werden, genau ein Bearbeiter | **Queue** | SQS |
+| ein Ereignis, viele Interessenten | **Publish/Subscribe** (Fan-out) | SNS, dahinter je eine SQS |
+| Ereignisse nach Regeln verteilen | **Event Bus** | EventBridge |
+| geordneter Datenstrom, mehrfach lesbar | **Streaming** | Kinesis |
+| mehrere Schritte mit Fehlerbehandlung | **Orchestrierung** (Saga) | Step Functions |
+| auf Datenänderung reagieren | **Change Data Capture** | DynamoDB Streams |
+
+**Faustregel:** Synchron nur, wenn jemand sofort auf die Antwort wartet.
+
+**Wichtige Begriffe:**
+- **Idempotenz:** Queues liefern *mindestens einmal*. Doppelte Verarbeitung darf nichts kaputt machen.
+- **Dead-Letter Queue:** fängt Nachrichten auf, die wiederholt scheitern.
+- **Saga:** Statt einer verteilten Transaktion hat jeder Schritt eine **Kompensation** (Platz reserviert → Zahlung scheitert → Platz freigeben).
+- **Dual Write vermeiden:** Nicht getrennt in Datenbank und Queue schreiben, eines von beiden kann scheitern. Besser das Ereignis aus der Datenbankänderung ableiten.
+- **Circuit Breaker, Retry mit Backoff:** verhindern, dass ein langsamer Dienst alle anderen mitreißt.
 
 ---
 
@@ -371,6 +465,15 @@ Beispiel: App 0,995 redundant → 1 − (1−0,995)² = 0,999975; gesamt 0,9999 
 - **Authentifizierung** = „Wer bist du?“ (Identität); **Autorisierung** = „Was darfst du?“ (Befugnis). Angemeldet **ohne Policy** = darf nichts (bei AWS implizit **Deny**).
 - **Benutzer** = dauerhafte Identität mit **langlebigen Credentials** (Mensch). **Rolle** = **keine dauerhaften Credentials**, wird **temporär übernommen**, kurzlebige Credentials — besser für Dienste (Lambda, EC2).
 - **Federation** = **Vertrauensbeziehung** IdP ↔ Service Provider; Anwendung hält keine Passwörter, bekommt ein Token (SAML/OIDC), verbindet Sicherheitsdomänen. **SSO** = die **Nutzersicht** (einmal anmelden). Federation ist die Technik, SSO das Erlebnis.
+
+---
+
+## 18a. Pentests in der Cloud
+
+- **Der Scope folgt der Shared Responsibility:** Testen darf man nur, was man selbst verantwortet, also eigene Anwendungen, Konfiguration und Rechte.
+- **Erlaubt:** eigene Ressourcen scannen, Web- und API-Tests, IAM-Fehlkonfigurationen und Rechteausweitung, Prüfung der eigenen Erkennung.
+- **Tabu:** DoS/DDoS (auch simuliert), Flooding, fremde Mandanten, Angriffe auf die Plattform des Providers.
+- **Genehmigung:** Die großen Anbieter verlangen für gelistete Dienste keine Vorabgenehmigung mehr, aber ihre Regeln gelten **[veränderlich]**. Schriftliche Rules of Engagement mit dem eigenen Auftraggeber braucht man immer.
 
 ---
 
@@ -404,6 +507,27 @@ Beispiel: App 0,995 redundant → 1 − (1−0,995)² = 0,999975; gesamt 0,9999 
 
 ---
 
+**Terraform-Ablauf:** `init` (Provider laden) → `plan` (Änderungen anzeigen) → `apply` (umsetzen) → `destroy` (abbauen). Der **State** gehört geschützt in einen gemeinsamen Speicher mit Sperre, nicht ins Git, weil er Geheimnisse enthalten kann *(Zusatzwissen)*.
+
+**Werkzeuge:** Anbietergebunden sind CloudFormation, CDK, Bicep; anbieterübergreifend Terraform, OpenTofu, Pulumi. „Übergreifend“ heißt gleiches Werkzeug, **nicht** gleicher Code: Die Ressourcen bleiben anbieterspezifisch.
+
+**GitOps Push oder Pull:** *Push:* Die Pipeline hat Zugriff auf die Umgebung und rollt aus. *Pull:* Ein Operator im Cluster (Argo CD, Flux) holt sich den Sollzustand aus Git und korrigiert Drift laufend. Vorteil Pull: Die Pipeline braucht keine Produktionszugänge.
+
+---
+
+## 20a. DevOps und Betrieb
+
+- **You build it, you run it:** Das Team, das entwickelt, betreibt auch. Weg vom *Projekt* (endet mit Übergabe) zum *Produkt* (dauerhafte Verantwortung).
+- **CALMS:** Culture, Automation, Lean, Measurement, Sharing.
+- **Rollen:** *DevOps* ist vor allem eine Arbeitsweise; *SRE* betreibt mit Softwaremethoden und Fehlerbudgets; *Platform Engineering* baut Selbstbedienungsplattformen für andere Teams.
+- **DORA-Metriken** (nicht mit der EU-Verordnung DORA verwechseln!): Deployment-Frequenz, Lead Time for Changes, Change-Failure-Rate, Time to Restore. Die ersten zwei messen **Tempo**, die letzten zwei **Stabilität**.
+- **SLI → SLO → SLA:** Messwert (SLI), internes Ziel (SLO), vertragliche Zusage (SLA). **Fehlerbudget** = 100 % − SLO. Bei 99,9 % sind das rund 43 Minuten im Monat. Ist es verbraucht, geht Stabilität vor neuen Funktionen.
+- **Beobachtbarkeit:** Metriken (*wie viel?*), Logs (*was ist passiert?*), Traces (*wo unterwegs?*). Alarme nur auslösen, wenn jemand handeln muss, sonst droht Alarmmüdigkeit. Dazu Runbooks und Postmortems ohne Schuldzuweisung.
+- **FinOps:** Kosten sichtbar machen (Tags, Budgets) und als Architekturkriterium behandeln.
+- **Backups zählen erst, wenn der Restore geübt ist.**
+
+---
+
 # Teil E: Compliance und digitale Souveränität
 
 > **Hinweis:** Die Folien nennen Regelwerke meist nur mit Namen. Artikel-/Paragraphenangaben sind **Zusatzwissen**, das Punkte sichert. Recht ändert sich — vor der Klausur gegen die aktuellen Fassungen prüfen (eur-lex.europa.eu, gesetze-im-internet.de).
@@ -428,7 +552,9 @@ Beispiel: App 0,995 redundant → 1 − (1−0,995)² = 0,999975; gesamt 0,9999 
 | **DORA** | EU-**Verordnung** (2022/2554), seit 17.01.2025 | digitale Resilienz im **Finanzsektor**; IKT-Drittparteienrisiko inkl. Cloud (Art. 28–30) |
 | **EU AI Act** | EU-**Verordnung** (2024/1689) | risikobasierte KI-Regulierung |
 
-> **⚠ Folienfehler:** Die Folie nennt „NIS2 / DORA“ gemeinsam **„EU-Richtlinien“**. **DORA ist eine Verordnung**, nur NIS2 ist eine Richtlinie. (Verordnung = gilt unmittelbar; Richtlinie = muss national umgesetzt werden.)
+> **Merke:** **DORA ist eine Verordnung** (gilt unmittelbar), **NIS2 eine Richtlinie** (muss national umgesetzt werden). Die Folien vom 17.12. stellen das richtig dar; ein älterer Foliensatz nannte beide „EU-Richtlinien“.
+
+**Was der Kunde selbst tun muss (sinngemäß nach den Folien vom 17.12.):** Anforderungen kennen → Daten klassifizieren → passende Region und Dienste wählen → sicher konfigurieren (IAM, Verschlüsselung) → Verträge schließen → Nachweise sammeln → laufend überwachen. Das Zertifikat des Providers deckt nur dessen Teil ab.
 
 ---
 
@@ -449,6 +575,11 @@ Beispiel: App 0,995 redundant → 1 − (1−0,995)² = 0,999975; gesamt 0,9999 
 ## 23. Souveräne Cloud und Verträge
 
 - **Data Residency** = **wo** liegen Daten (S3 in Frankfurt). **Data Boundary** = in welchem Bereich Daten **verarbeitet** werden dürfen — inkl. Metadaten, Logs, Telemetrie, Identitäts- und Control-Plane-Daten, Backups → **stärker** als der Speicherort. Merksatz: **Datenresidenz ≠ Datensouveränität.**
+- **Souveränität = Kontrolle + Wahlmöglichkeiten + Handlungsfähigkeit**, nicht Autarkie. Drei Dimensionen: **Daten** (wo, wer hat Zugriff, wer hält Schlüssel) · **operativ und juristisch** (wer betreibt, welches Recht gilt) · **technologisch** (offene Standards, Austauschbarkeit).
+- **Drei Anbietermodelle:** eigene EU-Einheit eines Hyperscalers (AWS European Sovereign Cloud) · **Partnermodell** (z. B. Delos Cloud, Bleu, Google mit T-Systems) · **europäischer Anbieter** (STACKIT, IONOS, OVHcloud, Open Telekom Cloud).
+- **Gaia-X** ist ein **Rahmenwerk** für Regeln und Interoperabilität, **kein Cloud-Anbieter**.
+- **„Europäisch“ ist nicht automatisch „souverän“:** Auch dort kann man in Abhängigkeit geraten. Der **Exit-Test** hilft: Könnten wir in vertretbarer Zeit wechseln, mit welchen Daten, welchem Code, welchen Kosten?
+- **Souveränität ist ein Trade-off** gegen Funktionsumfang, Kosten und Tempo. Man wählt sie je Workload nach Schutzbedarf.
 - **Vier Stufen:** (1) EU-Region (nur Residenz) → (2) Sovereign Controls → (3) Sovereign/Dedicated Cloud → (4) Private/air-gapped. Für Gesundheitsdaten mind. **Stufe 2–3**, Schlüssel per **KYOK/HYOK**.
 - **Verträge:** **AVV nach Art. 28 DSGVO** (Weisungsgebundenheit, TOMs, Unterauftragsverarbeiter nur mit Genehmigung, Auditrechte); bei Drittlandzugriff **Art. 44 ff.** (DPF Art. 45 oder SVK Art. 46 + TIA); **TOMs Art. 32**, **DSFA Art. 35**, **Verzeichnis Art. 30**. *(Zusatzwissen Sozialrecht: § 80 SGB X, § 393 SGB V für Cloud im Gesundheitswesen — vor der Klausur prüfen.)*
 - **Warum Zertifikate nicht reichen:** sie decken nur „Security **of** the cloud“ ab; die **regulatorische Verantwortung bleibt beim Kunden** (richtige Region, Datenklassifizierung, IAM/MFA/Least Privilege, Verschlüsselung, Backup, Incident Management 72 h nach Art. 33).
@@ -482,6 +613,25 @@ Durchgerechnetes Beispiel einer **serverlosen Cloud-native-App** (Details im [Ko
 **Sicherheit:** IAM — **eine Rolle pro Funktion**, keine Funktion hat `dynamodb:Scan`/`s3:DeleteObject`/`iam:*`; `dynamodb:LeadingKeys` begrenzt auf Präfixe. S3: Block Public Access, SSE-S3, TLS-Pflicht, Versionierung, Presigned POST (Valet Key). Secrets im SSM SecureString, **nie in Env-Variablen/Git**.
 
 **Lock-in & Exit:** gebunden an DynamoDB/Cognito/API Gateway/Lambda/SAM/Textract. Portabel bleibt die **Geschäftslogik** (reine Module ohne SDK, **Ports & Adapters**), dünne Handler. Aufwendig: Single-Table-Design für PostgreSQL neu entwerfen, IaC neu bauen. Maßnahmen: hexagonale Architektur, **Standard-OIDC**, OpenAPI, **CSV/JSON-Export**, S3-kompatible API, dokumentierte **Exit-Strategie**. Fazit: Lock-in als **bewusster Tausch** gegen Betriebsfreiheit und Kosten ≈ 0 — „Souveränität ist auch eine Architekturentscheidung.“
+
+---
+
+## 24a. Fallstudie Medizintechnik
+
+Beispiel aus der Vorlesung vom 17.12. für den [roten Faden](#0-klausur-und-roter-faden). Als **Muster für den Gedankengang** lernen, nicht als Musterarchitektur.
+
+| Anforderung (Beispielwerte der Folien) | Prinzip | Pattern bzw. Entscheidung |
+|---|---|---|
+| 95 % der Anfragen unter 500 ms | Skalierbarkeit, Nähe zum Nutzer | CDN, horizontale Skalierung, Cache |
+| Aufträge: RPO ≤ 5 min | Design for Failure | Multi-AZ-Datenbank, Replikation in zweite Region, **kein** reines Backup & Restore |
+| Aufträge: RTO 1 h (AZ) / 4 h (Region) | Design for Failure, Kosten | **Warm Standby** in zweiter EU-Region |
+| monatliche Releases ohne Ausfall | Automatisierung | CI/CD, Rolling Update, Health Checks |
+| Daten in der EU | Compliance by Design | Region, Schlüsselhoheit, AVV |
+| mehrere Kanäle (Web, App, Geräte) | lose Kopplung | API Gateway, **BFF** je Kanal, Event Bus |
+
+**Zielbild von außen nach innen:** Edge (DNS, CDN, WAF, DDoS-Schutz) → API Gateway → Kubernetes über drei AZs (BFFs und Fachdienste) → Multi-AZ-Datenbank und Event Bus; Altsysteme per Direct Connect mit VPN als Ersatzweg; zweite Region als Warm Standby.
+
+**Migration eines Altsystems:** **Strangler Fig**: neue Funktionen Stück für Stück daneben bauen und den Verkehr umleiten, bis das Alte leer läuft. **Bulkhead:** Ressourcen abschotten, damit ein überlasteter Teil die anderen nicht mitreißt.
 
 ---
 
@@ -583,13 +733,21 @@ Durchgerechnetes Beispiel einer **serverlosen Cloud-native-App** (Details im [Ko
 
 **Compliance und Souveränität**
 37. Unterscheide Compliance und Souveränität. (21)
-38. Ordne DSGVO, C5, ISO 27001, SOC 2, NIS2, DORA ein. Wo liegt der Folienfehler? (21)
+38. Ordne DSGVO, C5, ISO 27001, SOC 2, NIS2, DORA ein. Welches davon ist Verordnung, welches Richtlinie? (21)
 39. Was besagen CLOUD Act, FISA 702, Schrems II und das DPF? (22)
 40. Unterscheide Data Residency und Data Boundary. Nenne die vier Souveränitätsstufen. (23)
 41. Welche Verträge braucht man, und warum reichen Zertifikate nicht? (23)
 42. Ist die AWS European Sovereign Cloud eine „europäische Cloud“? (23)
 
 **Eigene App**
+- Leite für deine App eine Kette *Ziel → Prinzip → Pattern → Dienst* her. (0)
+- Welche DR-Strategie passt zu RPO 5 min und RTO 4 h, und warum nicht die billigste? (16.2)
+- Multi-AZ-Standby oder Read Replica: Wofür ist was? (17a)
+- Wann Queue, wann Publish/Subscribe, wann synchron? (17b)
+- Was darf ein Pentest in der Cloud nicht? (18a)
+- Was messen die vier DORA-Metriken? Was ist ein Fehlerbudget? (20a)
+- Warum ist „europäischer Anbieter“ nicht dasselbe wie „souverän“? (23)
+
 43. Skizziere Datenfluss und Servicemodelle einer serverlosen App. (24)
 44. Warum Lambda statt EC2, DynamoDB statt RDS? (24)
 45. Wo liegt der Zustand, und warum sind die Funktionen zustandslos? (24)
@@ -597,4 +755,4 @@ Durchgerechnetes Beispiel einer **serverlosen Cloud-native-App** (Details im [Ko
 
 ---
 
-*Viel Erfolg in der Klausur! Zum Üben: [Probeklausur](Probeklausur_Cloud.md) · [Musterlösung](Probeklausur_Cloud_Loesung.md).*
+*Viel Erfolg in der Klausur! Zum Üben: [Probeklausur](Probeklausur_Cloud.md) mit [Musterlösung](Probeklausur_Cloud_Loesung.md) · [weitere Übungsaufgaben](Uebungsaufgaben_Cloud.md) mit [Lösung](Uebungsaufgaben_Cloud_Loesung.md). Als erlaubtes Blatt: [Café-Spickzettel](CloudNativeCafe_Spickzettel.pdf) oder [Weinkeller-Spickzettel](Weinkeller_Spickzettel.pdf).*

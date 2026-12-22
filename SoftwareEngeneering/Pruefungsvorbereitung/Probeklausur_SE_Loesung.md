@@ -4,9 +4,9 @@ Zu [`Probeklausur_SE.md`](Probeklausur_SE.md). Die Stichpunkte sind ein **Erwart
 
 ---
 
-## Teil A – Grundlagen, Vorgehensmodelle, Agilität (22 P.)
+## Teil A – Grundlagen, Vorgehensmodelle, Agilität (18 P.)
 
-### A1 – Ziele und Scheitern (6 P.)
+### A1 – Ziele und Scheitern (5 P.)
 
 **a) (3 P.)**
 
@@ -35,11 +35,7 @@ Maßnahmen, drei davon (je 0,5 P.):
   3. Produktziel (Zuverlässigkeit)
   4. Produktziel (Wartbarkeit)
 
-**c) (1 P.)**
-- **Nominal:** Das Ziel ist erfüllt oder nicht (ja/nein). Beispiel: „Kann man Rechte für unterschiedliche Benutzergruppen vergeben?“
-- **Kardinal:** Das Ziel ist messbar auf einer Skala. Beispiele: Lernbarkeit („Wie lange dauert es, die Geschäftstransaktionen selbstständig abzuwickeln?“), Analysierbarkeit („Wie lange dauert es, fremde Software zu verstehen, um einen Fehler zu beheben?“).
-
-### A2 – Vorgehensmodelle (10 P.)
+### A2 – Vorgehensmodelle (7 P.)
 
 **a) (3 P.)**
 - **Phasen (1,5 P.):**
@@ -66,19 +62,6 @@ Maßnahmen, drei davon (je 0,5 P.):
 - **Inkrementell (1 P.):** Nach jedem Schritt entsteht ein **funktionsfähiges, auslieferbares Teilprodukt**, das das bestehende um Funktionen erweitert. Nach der Folie: Kernsystem, dann Ausbaustufen.
 - **Antwort (1 P.):** **Nein.** Iterativ heißt nicht zwingend inkrementell. Beispiel: Ein Prototyp wird mehrfach überarbeitet und erst nach mehreren Iterationen als nutzbares Inkrement ausgeliefert, z. B. in frühen Prototypphasen. Umgekehrt muss inkrementell nicht zwingend iterativ sein. Scrum kombiniert beides: Jede Iteration liefert ein getestetes, integriertes, ausführbares Inkrement, keinen Wegwerf-Prototyp.
 
-**d) (2 P.)**
-- Das V-Modell XT ist Standard bei **deutschen öffentlichen Auftraggebern** (0,5 P.).
-- **Tailoring** (eXtreme Tailoring) heißt, das Modell projektspezifisch zuzuschneiden. Man wählt passend zum Projekttyp weitere Vorgehensbausteine aus, z. B. bei „Auftragnehmerprojekt mit Entwicklung“ inkrementell, komponentenbasiert oder prototypisch (0,75 P.).
-- **Pflichtbausteine (0,75 P.):** Projektmanagement, Qualitätssicherung, Problem- und Änderungsmanagement, Konfigurationsmanagement.
-- Das V steht für die Zuordnung von Entwurfsstufen (links) zu Teststufen (rechts).
-
-**e) (1 P., zwei davon)**
-- Iterativ-inkrementell.
-- Risiken (technisch, Missverständnisse) werden früh abgeschwächt.
-- Zyklisches, frühes Feedback und Einbeziehung der Nutzer.
-- Komplexität ist beherrschbar, weil die Analysen überschaubar sind.
-- Er ist flexibler als der Wasserfall, aber ein umfassendes, formalisiertes Regelwerk.
-
 ### A3 – Agiles Manifest (6 P.)
 
 **a) (2 P., je 0,5 P.)**
@@ -102,9 +85,9 @@ Maßnahmen, drei davon (je 0,5 P.):
 
 ---
 
-## Teil B – Rollen, Verträge, Schätzung, Planung (30 P.)
+## Teil B – Rollen, Verträge, Schätzung, Planung (29 P.)
 
-### B1 – DAD und Scrum (6 P.)
+### B1 – DAD und Scrum (5 P.)
 
 **a) (2 P.)**
 - **Phasen (0,75 P.):** Vorbereitung (Inception), Entwicklung (Construction), Einführung (Transition).
@@ -132,11 +115,6 @@ Maßnahmen, drei davon (je 0,5 P.):
   - Achtet auf Standards, Frameworks, Muster und Subsysteme.
   - Hält die Software durch Design und Refactoring einfach, programmiert ggf. selbst.
   - Legt in der Vorbereitung initialen Scope und Lösungsarchitektur fest, inkl. nicht-funktionaler Anforderungen.
-
-**c) (1 P.)**
-- **Transparenz**, z. B. Jira-Board.
-- **Inspektion**, z. B. Burndown-Chart bzw. Kanban-Board.
-- **Adaption:** Fehler korrigieren, Chancen nutzen, z. B. in der Retrospektive.
 
 ### B2 – Verträge (6 P.)
 
@@ -234,9 +212,9 @@ Maßnahmen, drei davon (je 0,5 P.):
 
 ---
 
-## Teil C – Anforderungen (26 P.)
+## Teil C – Anforderungen (24 P.)
 
-### C1 – Funktionale Anforderungen (12 P.)
+### C1 – Funktionale Anforderungen (10 P.)
 
 **a) (3 P.)**
 - **Geschäftsprozess (1 P.):** betrieblicher Prozess, also Aktivitäten, die für das Unternehmen wichtig und wertvoll sind. Ein Prozesshierarchiediagramm zeigt dem IT-Dienstleister, wie der Betrieb organisiert ist und wo die neue Lösung helfen soll.
@@ -261,14 +239,6 @@ Maßnahmen, drei davon (je 0,5 P.):
 1. **Qualitätseigenschaften:** Werden wirklich alle sofort benötigt? Eigene Stories für Qualitätsaspekte bilden, z. B. erst manuelle Anerkennung, später automatische Plausibilitätsprüfung.
 2. **Geschäftsregeln bzw. Zustände:** Je nach Zustand ist die Verarbeitung unterschiedlich, also nach Zuständen aufspalten. Beispiel: Die **Umrechnung der Noten** hängt vom **Land** ab, also eine Story je Land bzw. Notensystem (z. B. USA, Spanien).
 3. **Was reicht?** Mit der einfachsten ausreichenden Lösung beginnen. Beispiel „Learning-Agreement drucken“: erst die Druckfunktion des Browsers, später PDF-Erzeugung, noch später ein Export in beliebige Formate.
-
-**d) (2 P.)**
-- **Schwächen (1 P.):**
-  - Keine Anwenderrolle („Entwickler“).
-  - Kein fachlicher Nutzen („damit …“ fehlt).
-  - Sie beschreibt eine **Lösung bzw. Technik** statt einer Anforderung.
-  - Sie ist nicht aus Anwendersicht testbar, kein Wert für den Auftraggeber.
-- **Verbesserung (1 P.):** Fachlich formulieren, z. B. „Als Stationsmitarbeiter möchte ich angelegte Transportaufträge später wiederfinden, damit …“. Die Tabelle ist dann eine **Teilaufgabe** dieser Story. Ist es wirklich eine technische Notwendigkeit, wird daraus eine **Technical Story** mit Begründung, z. B. ein technischer Durchstich.
 
 ### C2 – Nicht-funktionale Anforderungen MedLogX (8 P.)
 
@@ -336,7 +306,7 @@ classDiagram
 
 ---
 
-## Teil D – Architektur, Entwurf, Tests, Persistenz (42 P.)
+## Teil D – Architektur, Entwurf, Tests, Persistenz (36 P.)
 
 ### D1 – Architektur (5 P.)
 
@@ -362,7 +332,7 @@ Fachkonzept:   Student ──benutzt──▶ «interface» StudentRepository
 Datenhaltung:                       JpaStudentRepository
 ```
 
-### D2 – GRASP (8 P.)
+### D2 – GRASP (5 P.)
 
 **a) (1 P.)**
 - **Kohäsion:** Wie eng gehören die Verantwortlichkeiten innerhalb einer Klasse zusammen?
@@ -375,14 +345,7 @@ Datenhaltung:                       JpaStudentRepository
 3. **Controller:** Ein Controller-Objekt außerhalb der Präsentationsschicht, z. B. `AngebotController` bzw. ein Use-Case-Controller, empfängt den Aufruf der System-Operation und steuert den Ablauf.
 4. **Polymorphismus (inkl. Zustand):** Ein Interface `MitarbeiterKategorie` mit `ermittleBruttoEntgelt()` wird von `Sachbearbeiter`, `Verkäufer` und `LeitenderAngestellter` jeweils eigen implementiert. `Mitarbeiter` hat ein Attribut dieses Typs und delegiert. Das ersetzt `if`/`switch` über ein Kategorie-Attribut.
 
-**c) (3 P., je 0,6 P.)**
-1. **Richtig.** Das ist die Definition des Experten-Musters.
-2. **Falsch.** Gerade umgekehrt: Neue Unterklassen bzw. Implementierungen kommen hinzu, ohne dass die verwendenden Klassen geändert werden. Sie arbeiten gegen die Abstraktion.
-3. **Falsch.** Die Klasse erzeugt B, die B-Objekte enthält, aggregiert, eng nutzt bzw. kennen muss oder die Initialisierungsdaten hat. Mit Vererbung hat das nichts zu tun.
-4. **Richtig.** Der Controller ist das erste Objekt hinter der UI, das eine System-Operation entgegennimmt und ihren Ablauf steuert.
-5. **Richtig.** GRASP-Erzeuger ist ein Prinzip zur **Verantwortungszuweisung** („wer erzeugt?“). Die GoF-Erzeugungsmuster (Fabrik, Singleton …) **kapseln, wie** erzeugt wird. Eine sauber begründete Gegenposition bekommt Teilpunkte.
-
-### D3 – Entwurfsmuster (11 P.)
+### D3 – Entwurfsmuster (10 P.)
 
 **a) (2 P.)**
 - **Erzeugungsmuster:** Objekterzeugung kapseln (Fabrik, Singleton).
@@ -429,9 +392,7 @@ classDiagram
 - **Struktur (1 P.):** abstrakte **Komponente**; **Blatt** = `Gericht`; **Kompositum** = `Speisekarte`. Das Kompositum hält eine Liste von Komponenten und delegiert z. B. `drucke()` rekursiv an alle Kinder.
 - **Vorteil (1 P.):** Der Client, z. B. die Kellnerin, behandelt einzelne Gerichte und ganze (Unter-)Speisekarten **einheitlich** und muss sie nicht unterscheiden. Neue Ebenen kommen ohne Änderung am Client hinzu.
 
-**e) (1 P.)** **Schablonenmethode:** Die Oberklasse `Monatsbericht` legt in `erstelle()` den invarianten Ablauf fest (laden → aufbereiten → formatieren → versenden). Unterklassen je Abo-Typ überschreiben nur `aufbereiten()`. Das vermeidet doppelten Code und erzwingt den Standardablauf. Strategie wäre auch denkbar, wenn das Aufbereiten zur Laufzeit wechseln soll. Die Aufgabe beschreibt aber einen festen Rahmen mit variablem Teilschritt.
-
-### D4 – Testgetriebene Entwicklung (9 P.)
+### D4 – Testgetriebene Entwicklung (7 P.)
 
 **a) (2 P.)**
 - **Zyklus (1 P.):** Zuerst einen Test schreiben, der **scheitert**, weil die Funktionalität fehlt (rot). Dann nur so viel Code ergänzen, bis der Test gelingt (grün). Danach refaktorisieren und wiederholen.
@@ -466,18 +427,6 @@ void noItemApproved_returnsEmptyList() {
 
 Alternativ: gar keine Bewerbung vorhanden ergibt eine leere Liste, oder zwei Positionen mit nur einer freigegebenen ergeben genau diese eine. Jeder Testfall ist unabhängig. Das Framework erzeugt pro Testfall ein eigenes Objekt der Testklasse, gemeinsame Testdaten kommen in eine `@BeforeEach`-Methode.
 
-**d) (2 P.)**
-- **Regel von Demeter (1 P.):** Der Controller greift verschachtelt auf „Fremde“ zu (Student → Application → ApplicationItem). Ein Objekt soll nur mit sich selbst, seinen Attributen und den Argumenten seiner Methoden kommunizieren („Reden Sie nicht mit Fremden“). Hier ist die Kopplung hoch und die Wartbarkeit schlecht.
-- **Verbesserung (1 P.):** Nach dem Experten-Prinzip delegieren:
-
-```java
-// Controller
-return student.getApprovedApplicationItems();
-// Student
-for (Application a : applications) result.addAll(a.getApprovedApplicationItems());
-// Application filtert die eigenen Positionen (extractApplicationItems2List(true))
-```
-
 ### D5 – Persistenz und Plattform (9 P.)
 
 **a) (3 P.)**
@@ -511,6 +460,124 @@ for (Application a : applications) result.addAll(a.getApprovedApplicationItems()
   - **Dauerhaftigkeit:** Nach dem Commit sind die Daten persistent.
 
 **d) (2 P.)**
+- `CascadeType.REMOVE` greift nur, wenn der **Parent gelöscht** wird. Hier wird nur die **Beziehung gekappt**. Lösung: `@OneToMany(mappedBy = "agreement", orphanRemoval = true)`. Das löscht das Kind in beiden Fällen und entspricht der **Komposition** (1 P.).
+- Bei `@ManyToMany` kann ein Kind mehrere Eltern haben. Wann es „verwaist“ ist, wäre nicht sinnvoll definiert (1 P.).
+
+---
+
+## Teil E – Sicherheit und Deployment (13 P.)
+
+### E1 – Passwörter und Login (6 P.)
+
+**a) (3 P.)**
+- **Fehler (1,5 P.):**
+  - Die Datenbank enthält den Hash, die Abfrage vergleicht mit dem **Originalpasswort**. Der Login schlägt fehl, oder Passwörter müssten im Klartext gespeichert sein. Richtig: Nutzer per E-Mail laden, dann `matches(eingabe, gespeicherterHash)`.
+  - `@Size(min = 8)` prüft den **Hash**, und der ist immer lang genug. Richtig: Länge am DTO vor dem Hashen prüfen.
+  - Auch richtig: SHA-256 ohne Salt an sich.
+- **BCrypt (1 P.):** Ein zufälliger **Salt** je Passwort sorgt dafür, dass gleiche Passwörter verschiedene Hashes haben. Rainbow Tables nützen nichts. Der **Cost-Faktor** 10 (2¹⁰ Runden) macht jeden Rateversuch teuer.
+- **Salt-Spalte (0,5 P.):** Version, Cost-Faktor und Salt stehen **im String selbst**. `matches()` liest sie dort aus und rechnet neu.
+
+**b) (3 P.)**
+- **CORS (0,75 P.):** Der Server erlaubt dem Browser gezielt, dass Skripte einer anderen Origin seine Antworten lesen. Eine kontrollierte Lockerung der Same-Origin-Policy.
+- **CSRF (0,75 P.):** Angriff. Eine fremde Seite löst im Namen des angemeldeten Nutzers einen Request aus, das Cookie wird automatisch mitgeschickt. Schutz: CSRF-Token, `SameSite`. CORS schützt davor nicht.
+- **Entscheidung (1,5 P.):** **Session-Cookie** (`HttpOnly`, `Secure`, `SameSite`). Zwei Kriterien, z. B.: Abmelden und Sperren wirken sofort; `HttpOnly` verhindert Auslesen per XSS; nur ein Backend, daher kein Skalierungsvorteil durch JWT. **JWT** ist mit guter Begründung auch richtig (zustandslos, mehrere Dienste, spätere App), dann mit kurzer Laufzeit.
+
+### E2 – Einführung eines Buchungssystems (7 P.)
+
+**a) (2 P.)**
+- **Big Bang**, hier besonders riskant: volle Belegung, ungeübtes Personal, bei Fehlern stehen alle sieben Plätze still (0,5 P.).
+- **Empfehlung Step-by-Step (1,5 P.):** unkritische Teile zuerst (Marketing/Website, Kiosk), dann Buchung und Platzverwaltung an **einem Pilotplatz in der Nebensaison**, danach die übrigen Plätze nacheinander. Begründung: Fehler bleiben lokal, das Team lernt, das Risiko eines Totalausfalls sinkt. Preis: längere Dauer und zeitweiser Parallelbetrieb.
+
+**b) (3 P.)**
+
+```mermaid
+flowchart LR
+    subgraph T["Knoten: Tablet des Platzwarts"]
+        A["«artifact» Web-Oberfläche (Browser)"]
+    end
+    subgraph W["Knoten: Webserver"]
+        B["«artifact» Buchungs-Komponente (JAR)"]
+    end
+    subgraph D["Knoten: Datenbankserver"]
+        E["«artifact» Datenbank-Schema (PostgreSQL)"]
+    end
+    A ---|HTTPS| B
+    B ---|JDBC| E
+```
+
+- Drei Knoten mit passenden Artefakten (1 P.), Pfade mit HTTPS und JDBC (0,5 P.). In UML werden Knoten als Quader gezeichnet.
+- **Altes Schema (1,5 P.):** Der neue Code greift auf Spalten oder Tabellen zu, die es nicht gibt → Laufzeitfehler oder fehlgeschlagener Start, im schlimmsten Fall falsch gespeicherte Buchungen. Code und Schema müssen **zusammen** ausgerollt werden: versionierte Migration, Backup, abwärtskompatible Zwischenschritte, vorher auf einer produktionsähnlichen Umgebung testen.
+
+**c) (2 P.)**
+- **CI:** mindestens täglich automatisch bauen und testen. **Continuous Deployment:** zusätzlich nach erfolgreichen Tests automatisch in die Zielumgebung einspielen (1 P.).
+- **Train the Trainer:** zuerst KeyUser schulen, sie schulen die übrigen Anwender, hier z. B. ein Platzwart je Campingplatz (0,5 P.).
+- **Abnahmeprotokoll:** Die Unterschrift des Auftraggebers beendet den Auftrag und entlastet den Auftragnehmer. Offene Punkte stehen in der Mängelliste (0,5 P.).
+
+---
+
+## Anhang – Lösungen der Zusatzaufgaben
+
+### Z1 – Zielausprägung
+
+- **Nominal:** Das Ziel ist erfüllt oder nicht (ja/nein). Beispiel: „Kann man Rechte für unterschiedliche Benutzergruppen vergeben?“
+- **Kardinal:** Das Ziel ist messbar auf einer Skala. Beispiele: Lernbarkeit („Wie lange dauert es, die Geschäftstransaktionen selbstständig abzuwickeln?“), Analysierbarkeit („Wie lange dauert es, fremde Software zu verstehen, um einen Fehler zu beheben?“).
+
+### Z2 – V-Modell XT
+
+- Das V-Modell XT ist Standard bei **deutschen öffentlichen Auftraggebern**.
+- **Tailoring** (eXtreme Tailoring) heißt, das Modell projektspezifisch zuzuschneiden. Man wählt passend zum Projekttyp weitere Vorgehensbausteine aus, z. B. bei „Auftragnehmerprojekt mit Entwicklung“ inkrementell, komponentenbasiert oder prototypisch.
+- **Pflichtbausteine:** Projektmanagement, Qualitätssicherung, Problem- und Änderungsmanagement, Konfigurationsmanagement.
+- Das V steht für die Zuordnung von Entwurfsstufen (links) zu Teststufen (rechts).
+
+### Z3 – Unified Process
+
+- Iterativ-inkrementell.
+- Risiken (technisch, Missverständnisse) werden früh abgeschwächt.
+- Zyklisches, frühes Feedback und Einbeziehung der Nutzer.
+- Komplexität ist beherrschbar, weil die Analysen überschaubar sind.
+- Er ist flexibler als der Wasserfall, aber ein umfassendes, formalisiertes Regelwerk.
+
+### Z4 – Säulen von Scrum
+
+- **Transparenz**, z. B. Jira-Board.
+- **Inspektion**, z. B. Burndown-Chart bzw. Kanban-Board.
+- **Adaption:** Fehler korrigieren, Chancen nutzen, z. B. in der Retrospektive.
+
+### Z5 – Story bewerten
+
+- **Schwächen:**
+  - Keine Anwenderrolle („Entwickler“).
+  - Kein fachlicher Nutzen („damit …“ fehlt).
+  - Sie beschreibt eine **Lösung bzw. Technik** statt einer Anforderung.
+  - Sie ist nicht aus Anwendersicht testbar, kein Wert für den Auftraggeber.
+- **Verbesserung:** Fachlich formulieren, z. B. „Als Stationsmitarbeiter möchte ich angelegte Transportaufträge später wiederfinden, damit …“. Die Tabelle ist dann eine **Teilaufgabe** dieser Story. Ist es wirklich eine technische Notwendigkeit, wird daraus eine **Technical Story** mit Begründung, z. B. ein technischer Durchstich.
+
+### Z6 – Aussagen zu GRASP
+
+1. **Richtig.** Das ist die Definition des Experten-Musters.
+2. **Falsch.** Gerade umgekehrt: Neue Unterklassen bzw. Implementierungen kommen hinzu, ohne dass die verwendenden Klassen geändert werden. Sie arbeiten gegen die Abstraktion.
+3. **Falsch.** Die Klasse erzeugt B, die B-Objekte enthält, aggregiert, eng nutzt bzw. kennen muss oder die Initialisierungsdaten hat. Mit Vererbung hat das nichts zu tun.
+4. **Richtig.** Der Controller ist das erste Objekt hinter der UI, das eine System-Operation entgegennimmt und ihren Ablauf steuert.
+5. **Richtig.** GRASP-Erzeuger ist ein Prinzip zur **Verantwortungszuweisung** („wer erzeugt?“). Die GoF-Erzeugungsmuster (Fabrik, Singleton …) **kapseln, wie** erzeugt wird. Eine sauber begründete Gegenposition bekommt Teilpunkte.
+
+### Z7 – Muster erkennen
+
+**Schablonenmethode:** Die Oberklasse `Monatsbericht` legt in `erstelle()` den invarianten Ablauf fest (laden → aufbereiten → formatieren → versenden). Unterklassen je Abo-Typ überschreiben nur `aufbereiten()`. Das vermeidet doppelten Code und erzwingt den Standardablauf. Strategie wäre auch denkbar, wenn das Aufbereiten zur Laufzeit wechseln soll. Die Aufgabe beschreibt aber einen festen Rahmen mit variablem Teilschritt.
+
+### Z8 – Regel von Demeter
+
+- **Regel von Demeter:** Der Controller greift verschachtelt auf „Fremde“ zu (Student → Application → ApplicationItem). Ein Objekt soll nur mit sich selbst, seinen Attributen und den Argumenten seiner Methoden kommunizieren („Reden Sie nicht mit Fremden“). Hier ist die Kopplung hoch und die Wartbarkeit schlecht.
+- **Verbesserung:** Nach dem Experten-Prinzip delegieren:
+
+```java
+// Controller
+return student.getApprovedApplicationItems();
+// Student
+for (Application a : applications) result.addAll(a.getApprovedApplicationItems());
+// Application filtert die eigenen Positionen (extractApplicationItems2List(true))
+```
+
+### Z9 – Plattformen
 
 | | Java SE | Jakarta EE (früher Java EE) | Spring Boot |
 |---|---|---|---|

@@ -327,6 +327,9 @@ App-Bezug: Mobile Games hat bewusst keine Käufe (Ausarbeitung, Abschnitt 11).
 
 ## 5 Spickzettel (eine Seite)
 
+> Das druckfertige Blatt für die Klausur ist [`MC_Spickzettel.pdf`](MC_Spickzettel.pdf). Es enthält diesen
+> App-Teil gekürzt und dazu Apps-Theorie, Funk und MDM.
+
 **App:** Mobile Games · 27 Spiele · Flutter/Dart · Android 10+, iOS 15+, Web, Windows, macOS,
 Linux · 42 400 Zeilen Dart · 351 Tests / 79 Dateien · nativ: 4 Kotlin-Dateien (551 Zeilen) + Swift
 WidgetKit · Build 158 · kein eigener Server.
