@@ -1,18 +1,20 @@
 # Zusammenfassung IT-Sicherheit
 
 **Modul:** IT-Sicherheit (Stephan Krämer: Security-Präsentationen inkl. Recht; Karnas: Teil 1, Kryptografie, PKI, MAC/HMAC; Jonathan Hanschmann: Pentesting)
-**Grundlage:** Folien `00_RHK_IT-Sicherheit_Teil_1`, `01_Security_Präsentationen` (Kapitel 1–6), `02_Breaking_Bad_RSA_ECC_AES`, `03_Cyberkoffer_LKA_NRW`, `04_IT_Sicherheit_Kryptografie_mit_Uebung_und_Musterloesung`, `05_OpenSSL_PKI_Lab`, `06_MAC_und_HMAC_Length-Extension-Angriff`, `07_Vorlesung_MAC_und_HMAC_Praxis_IPsec`, `08_Pentesting`, `09_Pentest-Uebung-Setup`, `99_CERT_Polska_Energy_Sector_Incident_Report_2025`.
-**Prüfung:** Klausur 120 Minuten. **Formeln werden gestellt** (Formelsammlung in der Klausur), Gesetzestexte sind nicht zugelassen. Man muss die Formeln sicher anwenden und **die Paragraphen samt Inhalt auswendig** kennen.
+**Grundlage:** Folien `00_RHK_IT-Sicherheit_Teil_1`, `01_Security_Präsentationen` (Kapitel 1–6), `02_Breaking_Bad_RSA_ECC_AES`, `03_Cyberkoffer_LKA_NRW`, `04_IT_Sicherheit_Kryptografie_mit_Uebung_und_Musterloesung`, `05_OpenSSL_PKI_Lab`, `06_MAC_und_HMAC_Length-Extension-Angriff`, `07_Vorlesung_MAC_und_HMAC_Praxis_IPsec`, `08_Pentesting`, `09_Pentest-Uebung-Setup`, `99_CERT_Polska_Energy_Sector_Incident_Report_2025`, `10_Kapitel_8_Post_Quanten_Algorithmen` sowie die offizielle [Klausurvorbereitung v02](IT-Sicherheit_Klausurvorbereitung_v02.pdf) der drei Dozenten.
+**Prüfung (Stand Klausurvorbereitung v02):** Gefragt ist **Verständnis**: Begriffe in eigenen Worten erklären, Zusammenhänge erkennen, auf Beispiele anwenden. **Einzige Rechenaufgabe ist der einfache euklidische Algorithmus** (ggT mit vollständigem Rechenweg). Paragraphennummern muss man **nicht** auswendig können, wohl aber **Inhalt und Bedeutung** der Regelungen. Zu Post-Quanten-Algorithmen gibt es laut Folie keine Rechenaufgaben.
 
-> **So nutzt du dieses Dokument:** Teil A (Grundlagen) und Teil D (Recht) sind Begriffs- und Auswendigstoff. Teil B (Kryptografie) enthält alle Rechenwege, gesammelt mit Ergebnis in Abschnitt 13. Teil C (Angriffe, Pentest, Forensik) ist Verständnis- und Werkzeugwissen. Der Rechtsteil (Abschnitte 20–25) ist bewusst ausführlich, weil Paragraphen gern abgefragt werden. Zum Üben: [`Probeklausur_Security.md`](Probeklausur_Security.md) mit [Musterlösung](Probeklausur_Security_Loesung.md).
+> **So nutzt du dieses Dokument:** Zuerst den [Klausur-Fahrplan](#0-klausur-fahrplan) lesen: Er ordnet jedes offizielle Thema einem Abschnitt zu und sagt, was du nur überfliegen musst. Die Rechenwege zu RSA, Diffie-Hellman, ElGamal, GF(2ᵐ) und DER bleiben als Verständnishilfe drin, sind aber **kein Pflichtstoff zum Rechnen**. Zum Üben: [`Probeklausur_Security.md`](Probeklausur_Security.md) mit [Musterlösung](Probeklausur_Security_Loesung.md).
 >
 > Inhalte, die nicht auf den Folien stehen, sind mit *(ergänzt)* bzw. *(Allgemeinwissen)* markiert. Viele Krämer-Folien bestehen nur aus Überschrift und Bild. Dort ist der Inhalt aus den Bildfolien bzw. aus Allgemeinwissen rekonstruiert. **Folienfehler** sind ausdrücklich gekennzeichnet.
 
-**Gewichtung in der Probeklausur:** Grundlagen/Risiko 24 · Kryptografie 40 · Angriffe/Pentest 23 · Recht 18 · Fallstudie 15 Punkte.
+**Gewichtung in der Probeklausur (eigene Annahme, keine Vorgabe der Dozenten):** Grundlagen/Organisation/Standards 28 · Angriffe/Social Engineering 22 · Recht 16 · Kryptografie inkl. Euklid und Post-Quanten 30 · Pentesting 24 Punkte.
 
 ---
 
 ## Inhalt
+
+0. [Klausur-Fahrplan](#0-klausur-fahrplan)
 
 **Teil A: Grundlagen**
 1. [Roter Faden und Schutzziele](#1-roter-faden-und-schutzziele)
@@ -33,6 +35,7 @@
 14. [PKI, X.509, PGP](#14-pki-x509-pgp)
 15. [ASN.1, DER, Base64, PKCS](#15-asn1-der-base64-pkcs)
 16. [OpenSSL-PKI-Labor](#16-openssl-pki-labor)
+16a. [Post-Quanten-Kryptografie](#16a-post-quanten-kryptografie-kapitel-8)
 
 **Teil C: Angriffe, Pentest, Forensik**
 17. [Angriffsarten im Überblick](#17-angriffsarten-im-überblick)
@@ -50,6 +53,31 @@
 **Anhang**
 26. [Glossar](#26-glossar)
 27. [Kontrollfragen zum Selbsttest](#27-kontrollfragen-zum-selbsttest)
+
+---
+
+## 0. Klausur-Fahrplan
+
+Grundlage ist die [offizielle Themenliste](IT-Sicherheit_Klausurvorbereitung_v02.pdf). Sie ist laut Dozenten eine Orientierung, **keine Zusage**, was drankommt.
+
+| Offizieller Block | Wo hier | Was du können musst |
+|---|---|---|
+| **Grundlagen, Strategien, Schutzziele** (Kap. 1–3) | [1](#1-roter-faden-und-schutzziele), [2](#2-angriffsvektoren), [4](#4-die-vier-sicherheitsstrategien) | Schutzziele definieren und in einem Fall priorisieren, vier Strategien mit Beispielen, Design for Resilience, Routine, Denken wie ein Angreifer |
+| **Organisation** | [5.2](#52-it-sicherheitsorganisation-krämer) | Neugründung / KMU / Unternehmen unterscheiden, ITRC, CISO-Rolle, RACI lesen |
+| **Verantwortung, Haftung, Strafrecht** | [20](#20-strafrecht--202a202d-303a303c-stgb), [23](#23-sorgfaltspflichten-und-haftung-aktg-gmbhg-arbeitnehmer) | wer haftet wofür, Delegation, Strafbarkeit durch Unterlassen |
+| **Standards** | [5.3](#53-standards-und-zertifizierungen-überblick), [24](#24-dora-und-weitere-regelwerke) | Zweck und Unterschied der Standards, DORA-Audit-Schwerpunkte |
+| **Datenschutz, Incident Management, sichere Entwicklung** | [5.4–5.7](#54-datenschutz-und-informationssicherheit) | Abgrenzung am Logfile-Beispiel, 5 Phasen, SSDLC, Validierung vs. Bereinigung |
+| **Schwachstellen und Angriffe** | [6](#6-historische-fälle-angreifer-und-tätertypen), [17](#17-angriffsarten-im-überblick) | Angreifermodell, DoS-Techniken mit Gegenmaßnahmen, Malware-Typen, Mobile Code, Buffer Overflow, ATT&CK, CVSS |
+| **Social Engineering** (Kap. 4) | [17.3](#173-täuschung-und-informationssuche) | Kategorien, Eigenschaften guter Social Engineers, Gegenmaßnahmen |
+| **Recht** (Kap. 5) | [20](#20-strafrecht--202a202d-303a303c-stgb)–[22](#22-it-sicherheitsgesetz-kritis-nis-2) | Fälle dem Inhalt der Norm zuordnen, DSGVO-Pflichten und Fristen |
+| **Kryptografie** (Kap. 6–7) | [7](#7-begriffe-klassiker-steganografie), [9](#9-symmetrisch-aes-betriebsmodi-otp), [10](#10-asymmetrisch-rsa-diffie-hellman-elgamal-ecc), [12.1–12.2](#12-hash-mac-hmac-und-ipsec), [14](#14-pki-x509-pgp) | Klassiker (Polybios anwenden), AES-Schritte erklären, RSA/DH/ElGamal/ECC in eigenen Worten, Betriebsmodi, Signatur |
+| **Euklid** ← **einzige Rechenaufgabe** | [8.3](#83-euklidischer-algorithmus) | ggT mit vollständigem Rechenweg |
+| **Post-Quanten** (Kap. 8) | [16a](#16a-post-quanten-kryptografie-kapitel-8) | ML-KEM, ML-DSA, Shor/Grover, Migration, **ohne Rechnen** |
+| **Pentesting** | [18](#18-pentesting) | Phasen, Zweck der Werkzeuge, Schwachstelle → Folge → Schutz |
+
+**Steht nicht auf der Themenliste, deshalb zuletzt lernen:** Risikorechnung mit SLE/ALE (3.2–3.3), alle übrigen Rechenbeispiele (13), HMAC/Length Extension/IPsec (12.3–12.7), ASN.1/DER/Base64/PKCS (15), OpenSSL-Labor (16), Forensik und CERT-Polska-Fall (19). Als Beispiel für Zusammenhänge bleibt der CERT-Polska-Fall nützlich.
+
+**Antwortmuster für Verständnisfragen:** *Was ist es? → Wie funktioniert es (Ablauf)? → Welches Schutzziel betrifft es? → Beispiel → Gegenmaßnahme oder Grenze.*
 
 ---
 
@@ -84,6 +112,26 @@ Lernziel laut Folie: Schutzziele auf konkrete Systeme anwenden und einfache Thre
 - **CIA-Triade:** die drei klassischen Schutzziele. Die anderen heißen **erweiterte** Schutzziele (Krämer, „Erw. Schutzziele“).
 - **Wichtig:** Ein MAC liefert Integrität und Authentizität, aber **keine Nichtabstreitbarkeit**, weil beide Seiten den Schlüssel haben. Nur eine Signatur (privater Schlüssel) liefert Verbindlichkeit.
 
+**Erweiterte Schutzziele laut Folie (Krämer 112/113):** Vertraulichkeit, Integrität, Verfügbarkeit, dazu **Authentifizierung** (Identität verlässlich feststellen), **Autorisierung** (Was darf das Subjekt?), **Verbindlichkeit** (Handlungen nachweisbar), **Auditierbarkeit** (nachvollziehbar durch Logs), **Privatheit** (Datenschutz im Sinne der DSGVO).
+
+**Welches Ziel zählt zuerst? Das hängt vom System ab (Folien „Kenne die Bedrohungen“):**
+
+| System | Vorrang | Begründung |
+|---|---|---|
+| Katastrophenwarnung | **Verfügbarkeit**, dann Integrität und Authentizität | Warnungen müssen immer rausgehen; gefälschte Warnungen zerstören das Vertrauen |
+| Smart Grid | **Verfügbarkeit**, dann Integrität/Authentizität, zunehmend Privatheit | cyber-physisches System; Verbrauchsdaten verraten Verhalten |
+| Onlinebanking | **Authentizität**, dann Vertraulichkeit, Autorisierung, Verbindlichkeit | Angreifer fälschen Seiten und Transaktionen (Phishing) |
+
+**Threat Modeling in vier Schritten:** Schutzgut identifizieren → Annahmen dazu festhalten (wo, wofür eingesetzt) → Bedrohungen identifizieren → Handlungsempfehlungen ableiten. Danach Risikobewertung und Erfolgskontrolle.
+
+**Sieben IT-Sicherheitsbedürfnisse (Folie 58):** Vertraulichkeit (nur Berechtigte lesen) · Integrität (unverändert, original) · **Authentifikation** (Wer greift zu?) · **Authentizität** (Sind Information und Identität echt?) · Verbindlichkeit (Prozesse und Aktionen sind verbindlich) · Verfügbarkeit · **Anonymisierung/Pseudonymisierung** (Person nicht oder nicht unmittelbar identifizierbar).
+
+**Beispiel Vertraulichkeit von E-Mails (Folie 301):** Eine Mail läuft von Alice über ihren Mailserver durchs Internet zu Bobs Mailserver. Mitlesen können unterwegs z. B. neugierige Administratoren oder staatliche Stellen. TLS schützt nur die **Strecke zwischen** den Servern, auf den Servern liegt die Mail offen. Erst **Ende-zu-Ende-Verschlüsselung** (S/MIME, PGP) schützt durchgehend, Absender, Empfänger und Betreff bleiben aber meist sichtbar *(ergänzt)*.
+
+**Authentisierung, Authentifizierung, Autorisierung:** Der *Nutzer* authentisiert sich (legt einen Nachweis vor), das *System* authentifiziert ihn (prüft den Nachweis) und autorisiert ihn dann (räumt Rechte ein). Faktoren: **Wissen** (Passwort), **Besitz** (Smartcard), **Sein** (Fingerabdruck), dazu unterstützend Standort, Zeit, Gerät. MFA kombiniert verschiedene Klassen; **adaptive** Authentifizierung wählt die Stärke nach Risiko.
+
+**Zero Trust statt Perimeter:** Keiner Entität wird vertraut, auch nicht im eigenen Netz. Jede Kommunikation wird geprüft und authentifiziert. Perimeter-Sicherheit versagt, sobald ein Angreifer drinnen ist.
+
 ### 1.3 Security vs. Safety
 
 | | Security | Safety |
@@ -103,7 +151,33 @@ In Industrieanlagen (OT) hängen beide zusammen: Ein Cyberangriff kann ein Safet
 - **Keine Sicherheit durch Verschleierung** (Kerckhoffs-Prinzip): Die Sicherheit darf nur vom geheimen Schlüssel abhängen, nicht von der Geheimhaltung des Verfahrens.
 - **Vier-Augen-Prinzip, Funktionstrennung** (Separation of Duties).
 - **Fail-safe defaults:** Im Zweifel verweigern (Whitelist statt Blacklist).
-- **Design for Resilience:** Systeme so bauen, dass sie Angriffe und Ausfälle überstehen und schnell wieder anlaufen (Redundanz, Segmentierung, Backups, Notfallplanung). Das ist Thema eigener Folien.
+- **Design for Resilience (Folien 136–138):** Absolute Sicherheit gibt es nicht, deshalb **„Assume Breach“**: Der erfolgreiche Angriff ist eingeplant, Dienste sollen trotz Störung funktionieren. Vier Prinzipien: **Fail-Safe-Modus** (Rückfall in sicheren Zustand), **Wiederherstellbarkeit** (Recovery ist oft wertvoller als Prävention), **Redundanz und Verteilung** (kein Single Point of Failure), **Angriffsüberlebensfähigkeit** (Daten bleiben sicher, auch wenn Teilsysteme kompromittiert sind).
+
+**Acht IT-Sicherheitsmechanismen laut Folien 88–107**
+
+| Mechanismus | Kernidee in einem Satz |
+|---|---|
+| **Verschlüsselung** | Unbefugte können Daten nicht rekonstruieren; **Kryptoagilität** heißt, das Verfahren ohne großen Umbau tauschen zu können |
+| **Authentifikation** | Echtheit der Identität prüfen, Stand der Technik ist MFA |
+| **Firewall** | kontrolliert den Übergang zwischen Netzen mit unterschiedlichem Schutzbedarf, verkleinert die Angriffsfläche |
+| **Zero Trust** | keiner Entität vertrauen, jede Kommunikation prüfen |
+| **Blockchain** (Vertrauensdienst) | Nachweise ohne zentrale Instanz überprüfbar machen |
+| **Trusted Computing** | kleiner, vertrauenswürdiger Sicherheitskern plus Hardware-Sicherheitsmodul prüft die **Integrität** des Systems |
+| **Anti-Malware** | signaturbasiert erkennt Bekanntes, anomaliebasiert auch Neues; bei gezielten Angriffen laut Folie nur etwa 27 % Erkennung |
+| **Frühwarn- und Lagebildsystem** | viele Sensoren zeigen laufend den Sicherheitszustand und warnen früh |
+
+### 1.5 Haltung: Routine, Verantwortung, Angreiferdenken *(Folien 139–142)*
+
+- **Sicherheit ist aktiv und proaktiv**, nicht nur Abwehr.
+- **Routine hat zwei Seiten.** Negativ: Ein festes Muster ist für Angreifer beobachtbar und planbar. Wer es durchbricht, stört den Angriff schon in der Phase der Informationsbeschaffung. Positiv: Erprobte, als sicher bewertete Abläufe verhindern unnötige Risiken im Alltag.
+- **Sicherheit in Verantwortung:** Sicherheitsfachleute bewerten, entwerfen, leiten und kontrollieren. Das System funktioniert aber nur, wenn **alle** Personen einbezogen sind.
+- **Denken wie ein Angreifer:** Man sammelt Informationen über die eigene Infrastruktur so, wie ein Angreifer es täte. So sieht man, wo Schwachstellen liegen und was leicht zu erkunden ist. Das Vorgehen soll zur wahrscheinlichen Bedrohung passen (externer Angreifer oder Innentäter).
+
+### 1.6 Chancen und Risiken der Digitalisierung
+
+- **Chancen:** effizientere Prozesse, neue Geschäftsmodelle, Vernetzung, bessere Entscheidungen auf Datenbasis *(Beispiele ergänzt)*.
+- **Risiken:** Die IT-Sicherheitsrisiken **steigen mit dem Grad der Digitalisierung**, weil Abhängigkeit, Angriffsfläche und Wert der Daten wachsen.
+- **Folgerung der Folien:** Ohne IT-Sicherheit keine nachhaltige Digitalisierung. „Vermeiden“ senkt das Schadenspotenzial, hat aber Grenzen, weil die digitalen Aktivitäten ja gewollt sind. Den Rest müssen Entgegenwirken, Erkennen und Reagieren abdecken.
 
 ---
 
@@ -143,7 +217,7 @@ In Industrieanlagen (OT) hängen beide zusammen: Ein Cyberangriff kann ein Safet
 | **Schaden** | tatsächlicher Nachteil (finanziell, Reputation, Personen) |
 | **Risiko** | bewertete Möglichkeit, dass aus einer Bedrohung ein Schaden entsteht. Es ist **noch nicht** der Schaden. |
 
-### 3.2 Formeln *(werden in der Klausur gestellt)*
+### 3.2 Formeln *(nicht auf der Themenliste)*
 
 | Formel | Bedeutung |
 |---|---|
@@ -238,29 +312,110 @@ Merkhilfe: Regeln der Technik < **Stand der Technik** < Stand der Wissenschaft. 
 
 ### 5.2 IT-Sicherheitsorganisation (Krämer)
 
-- **ISMS** (Informationssicherheits-Managementsystem): Regeln, Verfahren und Zuständigkeiten, um Sicherheit dauerhaft zu steuern. Kern ist der **PDCA-Zyklus** (Plan–Do–Check–Act) *(Allgemeinwissen)*.
-- **CISO** (Chief Information Security Officer): verantwortet die Informationssicherheit. Er sollte **unabhängig** von der IT-Leitung berichten (Interessenkonflikt: Der CIO will Betrieb und Kosten, der CISO Sicherheit). Krämer behandelt die **Priorisierung der CISO-Rolle** und ein **CISO-RACI-Diagramm**:
-  - **R**esponsible (führt aus), **A**ccountable (trägt die Verantwortung, genau einer), **C**onsulted (wird gefragt), **I**nformed (wird informiert).
-- **IT Risk Council:** Gremium, das IT-Risiken bewertet und dem Management Entscheidungen vorlegt.
-- **KMU:** wenig Personal und Budget → pragmatische Standards (z. B. CISIS12, BSI-Grundschutz-Profile, VdS 10000 *(ergänzt)*), externe Dienstleister.
-- **Datenschutzbeauftragter** und Informationssicherheitsbeauftragter sind getrennte Rollen *(Allgemeinwissen)*.
+Sicherheit, Datenschutz und Compliance sind **keine rein technischen Probleme**, sondern Top-down-Themen: Es geht um Ruf, Kundenvertrauen und Fortbestand.
+
+**Beteiligte:** **Unternehmensführung** (Strategie, Ziele, Budget; Executive Sponsor) · **CISO** (eine Person, verantwortlich und rechenschaftspflichtig für das Programm) · **ITRC** (Information Technology Risk Council) · **Leiter der Funktionsbereiche** · **Sicherheitsbeauftragte/„Security Champions“** in jeder Abteilung (keine Vollzeitkräfte, aber geschulte Ansprechpartner).
+
+| | **Neugründung** | **KMU** | **Unternehmen** |
+|---|---|---|---|
+| Größe (Folie) | bis 250 Mitarbeitende | 250–2500 | über 2500 |
+| Profil | Cloud-Stack, flache Struktur, kaum Prozesse | Mischung aus modern und Altsystemen | viele Bereiche, viele etablierte Prozesse |
+| Problem | wenig Ressourcen, Kunden verlangen aber Nachweise | Sicherheit kann nicht mehr ad hoc laufen, größere Angriffsfläche, mittleres Management muss mitziehen | Veränderung langsam, viele Interessengruppen |
+| Schlüssel zum Erfolg | **geteilte Verantwortung, ITRC von Anfang an**, Sicherheit in Kultur und Cloud-Technik einbauen; meist kein CISO | **formelle Sicherheitsorganisation**: CISO und Team, Budget, Schulungen, KPIs für den Vorstand | erfahrene Führungskraft, formalisierte Struktur, ggf. eigene Sicherheitsorganisation je Geschäftsbereich |
+
+**ITRC:** funktionsübergreifender Ausschuss, laut Folie das **wichtigste Element** der Organisationsstruktur, unabhängig von der Unternehmensgröße. Er schafft das Gleichgewicht zwischen Führung und Freiheit der Fachbereiche.
+- *Mitglieder:* Geschäftsführung (oft CFO), CISO (häufig Vorsitz), IT, Recht, Personal, Produktentwicklung, weitere nach Bedarf.
+- *Steuerung:* Richtlinien ratifizieren, Ausnahmen genehmigen, Einhaltung sicherstellen.
+- *Risikobewertung:* jährlich bewerten, **Risikoregister** führen, Behandlungspläne genehmigen.
+- *Berichterstattung* an Geschäftsleitung und Vorstand.
+
+**Dringende Herausforderungen priorisieren (Folienbeispiel):** 1. Kunden fragen nach SOC 2/ISO 27001 (Compliance) · 2. Aufsichtsrat will Sicherheitsorganisation (Governance) · 3. neue Anwendung sammelt Personaldaten (Anwendungssicherheit) · 4. steigende Kosten (Governance) · 5. allgemeine Risikominderung (Governance).
+
+**CISO-Rolle, drei Aufgabenfelder:** (1) **Schützen, Abschirmen, Verteidigen, Verhindern** · (2) **Überwachen und Erkennen**, Vorfälle schnell melden · (3) **Management, Governance, Compliance, Schulung, Risikomanagement**. Unterstützt durch Programmmanagement, Security Operations Center, Notfall-/Vorfallmanagement sowie Sicherheitstechnik.
+
+**CISO-RACI-Diagramm (Folie 168):**
+
+| Bereich | **R**esponsible (führt aus) | **A**ccountable (trägt die Verantwortung) | **C**onsulted (wird gefragt) | **I**nformed (wird informiert) |
+|---|---|---|---|---|
+| Governance | CISO | ITRC | CIO/CTO | Aufsichtsrat/Unternehmensführung |
+| Compliance | CISO | ITRC | CIO/CTO | Aufsichtsrat/Unternehmensführung |
+| Netzwerksicherheit | Netzwerkadministrator | CIO | CISO | ITRC |
+| Anwendungssicherheit | Softwareentwickler | CIO | CISO | ITRC |
+| Informationstechnologie | IT-Analyst | CIO | CISO | ITRC |
+
+**So liest man es:** Bei Governance und Compliance handelt der CISO selbst. Bei operativer Technik **berät** er nur; dort trägt der CIO die Verantwortung. „Accountable“ ist je Zeile genau eine Stelle.
 
 ### 5.3 Standards und Zertifizierungen (Überblick)
 
-| Standard | Inhalt |
-|---|---|
-| **ISO/IEC 27001** | ISMS-Anforderungen, zertifizierbar; 27002 = Maßnahmenkatalog *(Allgemeinwissen)* |
-| **ISO 31000** | Risikomanagement allgemein (Leitlinie, nicht zertifizierbar) |
-| **BSI IT-Grundschutz** | deutscher Weg zum ISMS: Bausteine, Gefährdungen, Anforderungen; Zertifikat „ISO 27001 auf Basis von IT-Grundschutz“ |
-| **BSI C5** | Cloud Computing Compliance Criteria Catalogue: Kriterienkatalog für Cloud-Anbieter, Testat durch Wirtschaftsprüfer |
-| **ISAE 3402** | Prüfstandard für das interne Kontrollsystem eines Dienstleisters (Outsourcing), Typ I (Design) / Typ II (Wirksamkeit über einen Zeitraum) |
-| **CISIS12** | ISMS in 12 Schritten für KMU und Kommunen (früher ISIS12) |
-| **TISAX** | Informationssicherheit in der Automobilindustrie (VDA ISA, ENX) |
-| **PCI-DSS** | Kreditkartendaten (Payment Card Industry) |
-| **DORA** | Digitale operationale Resilienz im Finanzsektor (EU-Verordnung, siehe Abschnitt 24) |
-| **DSGVO** | Datenschutz (siehe Abschnitt 21) |
+| Standard | Zweck und Zielgruppe | Merkmal, das ihn unterscheidet |
+|---|---|---|
+| **ISO/IEC 27001** | ISMS einrichten, betreiben, verbessern | international, **zertifizierbar**, „Quasistandard“ |
+| **ISO 31000** | allgemeines Risikomanagement | **nicht zertifizierbar**; kein direkter Sicherheitsbezug, liefert ISO 27001 aber die Risikoorientierung |
+| **BSI IT-Grundschutz** | ISMS mit konkreten **Bausteinen** (Kompendium) | sehr konkret; Basis-, Standardanforderungen, erhöhter Schutzbedarf |
+| **BSI C5** | Sicherheit von **Cloud-Anbietern** | 114 Anforderungen in 17 Bereichen (Folie, Fassung 2020), baut auf ISO 27001 und Grundschutz auf; Testat |
+| **ISAE 3402** | Prüfung der internen Kontrollen eines **Dienstleisters** (Outsourcing) | kein Managementsystem. **Typ 1:** Kontrollziele und Umsetzung. **Typ 2:** zusätzlich **Wirksamkeit** |
+| **CISIS12** | ISMS in 12 Schritten für kleine Unternehmen und **Kommunen** | niedrigschwellig, klare Arbeitspakete, späterer Umstieg auf ISO 27001 möglich |
+| **TISAX** | Zulieferer der **Automobilindustrie** (VDA) | Ergebnisse werden über eine Plattform **ausgetauscht**, das spart Mehrfachprüfungen; Schwerpunkte Informationssicherheit, Datenschutz, **Prototypenschutz** |
+| **PCI DSS** | alle, die **Kreditkartendaten** verarbeiten | 12 Anforderungen; Prüfung durch QSA (extern), ISA (intern) oder SAQ (Selbstauskunft) |
+| **DORA** | Finanzsektor und kritische IKT-Dienstleister | **Gesetz, keine Best Practice** (Abschnitt 24) |
+| **DSGVO, Art. 42** | Datenschutz-Zertifikat für Verarbeitungsvorgänge | Nachweis durch akkreditierte Stellen |
 
-**Personenzertifikate:** CISSP (ISC², allgemein), CCSP (Cloud), TISP (TeleTrusT, deutsch), CRISC (ISACA, IT-Risiko).
+**Einordnung (Folienbild):** Achsen *technisch ↔ prozessual* und *produkt- ↔ systembezogen*. ISO 27001, ISO 31000 und ISAE 3402 sind prozessual und systembezogen; Common Criteria (ISO 15408) und Technische Richtlinien des BSI sind technisch und produktbezogen.
+
+**Synergien zwischen Standards:** Die Anforderungen überschneiden sich. Statt pro Standard eigene Richtlinien zu schreiben, baut man **ein übergreifendes Framework**: ISO 27001 als Basisset, jede Richtlinie bekommt ein Attribut mit ihrer **Anforderungsquelle**, weitere Standards werden ergänzt und abgeglichen. Kreislauf: *Sicherheitsvorgabe (Soll) → Guideline → Umsetzung (Ist) → Abweichung = Risiko → behandeln oder akzeptieren → Vorgabe anpassen.* Nutzen: weniger Doppelarbeit, einheitliche Regeln, einfachere Audits.
+
+**Kompetenznachweise nach ISO 27001 (Kap. 7.2):** Nötige Kompetenz bestimmen → durch Ausbildung, Schulung oder Erfahrung sicherstellen → bei Lücken handeln und **Wirksamkeit bewerten** → Nachweise aufbewahren. Nachweise: Berufserfahrung, Referenzprojekte, Fortbildungen, Selbststudium, Personenzertifikate.
+
+**Personenzertifikate:** **CISSP** ((ISC)², 8 Themengebiete, meist 5 Jahre Berufserfahrung, „Goldstandard“, US-geprägt) · **CCSP** (Cloud) · **TISP** (TeleTrusT, europäisch, DSGVO/BSI) · **CRISC** (ISACA, IT-Risiko).
+
+### 5.4 Datenschutz und Informationssicherheit
+
+| | **Informationssicherheit** | **IT-Sicherheit** | **Datenschutz** |
+|---|---|---|---|
+| Schützt | alle schützenswerten Informationen, auch Papier und Gespräche | IT-Systeme und Netze (Teil der Informationssicherheit) | **personenbezogene Daten**, also die Rechte der Betroffenen |
+| Perspektive | Risiko für das **Unternehmen** | Technik | Risiko für die **betroffene Person** |
+
+**Folienbeispiel Webserver-Logfile:** Enthält IP-Adresse, Browser, besuchte Seiten. Für die Informationssicherheit ist der Wert gering, der Schutzbedarf also niedrig. Für den Datenschutz ist er hoch, weil Rückschlüsse auf Interessen und Verhalten möglich sind. Die Daten müssen gelöscht werden, sobald sie nicht mehr gebraucht werden.
+
+Verantwortlich ist die **Unternehmensleitung**. Der **Datenschutzbeauftragte** ist unabhängig, berät und kontrolliert, haftet aber nicht für Verstöße des Unternehmens. **Vertraulichkeit** wird gestuft geschützt: **Zutritt** (Raum) → **Zugang** (System) → **Zugriff** (Daten).
+
+**Risikomanagement, vier Kernschritte:** identifizieren → bewerten (Wahrscheinlichkeit, Schadenshöhe) → Maßnahmen planen und umsetzen → überwachen und berichten.
+
+**Entwicklungsprozess:** Fehler werden je Phase rund zehnmal teurer („Rule of Ten“). Deshalb Datenschutz und Sicherheit **früh** einbinden: Beratung bei Idee und Analyse → Checkpunkt „Anforderungen definiert?“ → Begleitung in Entwicklung und Test → Freigabe vor dem Launch → regelmäßige Prüfung im Betrieb.
+
+### 5.5 Incident Management
+
+**Erkennung → Analyse → Abwehr → Behebung → Abschluss**
+
+| Phase | Inhalt |
+|---|---|
+| Erkennung | möglicher Vorfall wird erkannt oder gemeldet |
+| Analyse | nach Dringlichkeit und Schwere priorisieren; **Sind personenbezogene Daten betroffen?** |
+| Abwehr | Schaden begrenzen, Maßnahmen zur Behebung finden |
+| Behebung | Systeme und Daten wiederherstellen, testen |
+| Abschluss | dokumentieren, Lessons Learned, anpassen |
+
+**Datenschutz-Zweig parallel ab der Analyse:** Betroffene ermitteln → Risiko bewerten → *kein Risiko:* nur dokumentieren · *Risiko:* **Meldung an die Aufsicht, höchstens 72 Stunden** · *hohes Risiko:* zusätzlich **Betroffene informieren**.
+
+### 5.6 ISMS und Sicherheitskultur
+
+- **ISMS** (Grundlage ISO/IEC 27001): Vorgaben, Richtlinien, Prozesse in **einem Managementsystem**, gesteuert durch den CISO. Ziel ist ein **wirtschaftlich angemessenes** Niveau, nicht maximale Sicherheit. Risiken für Assets werden identifiziert, bewertet, kontrolliert und das System laufend verbessert (PDCA). Nutzen: gemeinsame Grundregeln, weniger Einzelfalldiskussion.
+- **Sechs Dimensionen der Sicherheitskultur:** **Haltungen** (Einstellung) · **Verhaltensweisen** (tatsächliches Tun) · **Kognition** (Wissen) · **Kommunikation** (Austausch, Vorfälle melden) · **Einhaltung** (Richtlinien befolgen) · **Normen** (gelebte, informelle Regeln).
+
+### 5.7 Entwicklung sicherer Software (SSDLC)
+
+1. **Security by Design/Default:** Sicherheit ab der Architektur, kleine Angriffsfläche.
+2. **Sichere Lieferkette:** Drittkomponenten prüfen, **SBOM** (Software Bill of Materials), vertrauenswürdige Paketquellen, Signaturen.
+3. **Entwicklung und Test:** SAST/DAST, Fuzzing, Pentests, Code-Reviews.
+4. **Gehärtete Pipeline:** Zugriffskontrolle, Secrets-Management, signierte und reproduzierbare Builds.
+5. **Monitoring und Incident Response.**
+6. **Organisation:** Schulung, Threat Modeling, Standards (ISO/IEC 27034, NIST SSDF, BSI C5).
+
+**Secure-Coding-Regeln:** Input validieren · Compiler-Warnungen beachten · Keep it simple · Default deny · geringste Rechte · ausgehende Daten bereinigen · Verteidigung in der Tiefe · Qualitätssicherung · eigener Secure-Coding-Standard.
+
+> **Input Validation vs. Sanitization (steht zweimal auf der Themenliste):** **Validierung** passiert am **Eingang** und ist eine Ja/Nein-Entscheidung (passt Länge, Typ, Format?). **Bereinigung** passiert am **Ausgang**, bevor Daten an ein anderes System gehen (Datenbank, Shell, Browser), weil man erst dort weiß, welche Zeichen gefährlich sind. Bereinigen schon in der Eingangsprüfung gilt laut Folie als nicht sinnvoll. Gegen SQL-Injection bleibt der eigentliche Schutz das Prepared Statement.
+
+**Beispiel „Klartextpasswort im Prozessspeicher“ (Folie 297):** Mehrere VPN-Clients und Passwortmanager ließen Passwörter auch **nach dem Abmelden** im Klartext im Arbeitsspeicher stehen. Wer den Prozessspeicher auslesen kann (Malware mit passenden Rechten, Speicherabbild), bekommt sie, obwohl sie auf Platte und im Netz verschlüsselt sind. Lehre: Geheimnisse nur kurz im RAM halten und danach überschreiben, Rechte begrenzen, Speicherabbilder schützen, MFA als zweite Schicht. Betroffen ist die **Vertraulichkeit**.
 
 ---
 
@@ -273,9 +428,21 @@ Merkhilfe: Regeln der Technik < **Stand der Technik** < Stand der Wissenschaft. 
 | **Stuxnet** (ca. 2010) | gezielte Sabotage der iranischen Urananreicherung über **Siemens WinCC/S7-SPS**. Erster bekannter Cyberangriff mit physischer Wirkung. Verbreitung u. a. per USB. |
 | **Snowden 2013** | Enthüllungen: **Tempora** (GCHQ zapft Unterseekabel an, z. B. **TAT-14**), **XKeyscore** (NSA-Suchsystem), **NSA beeinflusst Standardisierung** (Dual_EC_DRBG als Hintertür im Zufallszahlengenerator *(ergänzt)*) |
 
-**Angreifermodelle** *(Inhalt ergänzt)*: Man beschreibt Fähigkeiten (Rechenleistung, Zugang, Wissen), Ressourcen und Motivation. Beispiel Kryptografie: passiver Lauscher vs. aktiver Angreifer (MITM).
+**Notation:** **Alice** beginnt ein Protokoll, **Bob** antwortet, **Trent** ist der vertrauenswürdige Dritte, **Eve** hört passiv ab, **Mallory** greift aktiv ein.
 
-**Tätertypen** *(Inhalt ergänzt)*: Skriptkiddies, Hacktivisten, organisierte Kriminalität (Ransomware, Erpressung), Innentäter, Wirtschaftsspionage, staatliche Akteure (APT, Sabotage). Motivation: Geld, Ideologie, Neugier, Rache, Spionage.
+**Ein Angreifermodell beschreibt (Folie 326):**
+- **Position:** Innentäter, Besucher, extern über das Internet
+- **Fähigkeiten:** Wissen und Geld, vom experimentierenden Schüler bis zum Geheimdienst
+- **Motivation:** Spieltrieb, Geltung, Geld, Fanatismus
+- **Art des Angriffs:** passives Abhören oder aktiver Eingriff
+
+Ohne Angreifermodell lässt sich nicht sagen, ob eine Maßnahme ausreicht: Ein Türschloss hilft gegen Besucher, nicht gegen den Innentäter mit Schlüssel.
+
+**Tätertypisierung (Folie 327):** **Zutrittsberechtigte** (eigene Mitarbeitende: Anwender, IT; fremde: Reinigung, Hersteller) und **Zutrittsunberechtigte** (Freaks, Hacker, Cracker), dazu als offene Frage die „staatlich Legitimierten“. Pointe: Viele Täter haben bereits legitimen Zutritt, Perimeterschutz allein genügt also nicht.
+
+**Zusammenhänge (Folie 328):** Angriffe **nutzen** Verwundbarkeiten **aus**, diese **bedrohen** Assets, Angriffe **erhöhen** Risiken. Risiken werden **für** Assets analysiert, fließen in **Richtlinien** ein und **priorisieren** Mechanismen. Mechanismen **setzen** Richtlinien technisch **um**, verhindern, erkennen oder beantworten Angriffe und **erzeugen** Sicherheitsereignisse.
+
+**Einordnung von Maßnahmen:** *Prävention / Detektion / Reaktion* × *technisch / organisatorisch*. Beispiele: Firewall (technisch, präventiv), Schulung (organisatorisch, präventiv), IDS (technisch, detektierend), Regelung zur Logfile-Auswertung (organisatorisch, detektierend), Incident-Response-Prozess (organisatorisch, reagierend). Ein Virenscanner deckt mehrere Kategorien ab.
 
 ---
 
@@ -307,8 +474,23 @@ Merkhilfe: Regeln der Technik < **Stand der Technik** < Stand der Wissenschaft. 
 
 Allen klassischen monoalphabetischen Verfahren ist gemein: Die **Buchstabenhäufigkeit** bleibt erhalten (im Deutschen ist „E“ am häufigsten) *(Allgemeinwissen)*.
 
+**Polybios anwenden (Folienübung):**
+
+| | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| **1** | A | B | C | D | E |
+| **2** | F | G | H | I/J | K |
+| **3** | L | M | N | O | P |
+| **4** | Q | R | S | T | U |
+| **5** | V | W | X | Y | Z |
+
+Erst Zeile, dann Spalte. VORLESUNG → **51 34 42 31 15 43 45 33 22**. Rückwärts: 43 24 13 23 15 42 23 15 24 44 → **SICHERHEIT**. (I und J teilen sich ein Feld, der Kontext entscheidet.)
+
+> **Vorsicht bei der Folie zu Cäsar:** Der „Schlüsselraum ca. 2⁸⁸“ gehört zur *allgemeinen* monoalphabetischen Substitution (26! Alphabete). Die Cäsar-Verschiebung selbst hat nur 25 sinnvolle Schlüssel. Trotz 2⁸⁸ Schlüsseln ist auch die allgemeine Substitution unsicher, weil die Häufigkeitsanalyse greift.
+
 ### 7.3 Steganografie
 
+- **LSB-Verfahren (Folie 550):** Man nimmt ein Trägerbild (**Cover**), sucht redundante Bits (niederwertigste Bits der Farbwerte) und schreibt die Nachricht hinein. Die Änderung ist mit bloßem Auge nicht sichtbar. Größere Nachrichten oder verlustbehaftetes Komprimieren machen das Verfahren auffällig bzw. zerstören die Botschaft *(ergänzt)*.
 - **Steganografie** verbirgt die **Existenz** einer Nachricht (z. B. in Bilddateien), Kryptografie verbirgt nur den **Inhalt**.
 - Werkzeuge im Pentest: **steghide** (`steghide embed -cf bild.jpg -ef geheim.txt`) versteckt Daten in Bild- oder Audiodateien. **stegseek** knackt die Passphrase per Wörterliste (`stegseek bild.jpg rh-wordlist.txt`).
 
@@ -336,6 +518,23 @@ Gegeben a = x² + 1 (101₂), b = x + 1 (011₂):
 - **Studentenaufgabe:** f(x) : (x² + 1) = x Rest 1, also x · (x² + 1) ≡ 1 → **(x² + 1)⁻¹ = x**.
 
 ### 8.3 Euklidischer Algorithmus
+
+> ⭐ **Der einzige Algorithmus, den du in der Klausur rechnen können musst.** Verlangt ist der **einfache** Euklid mit vollständigem Rechenweg. Der erweiterte Euklid weiter unten ist Zusatz.
+
+**Rezept:** (1) Größere Zahl durch kleinere teilen: a = q · b + r. (2) Alten Divisor durch den Rest teilen. (3) Wiederholen bis Rest 0. (4) Der **letzte Rest ungleich 0** ist der ggT. (5) Antwortsatz schreiben; bei ggT = 1 „teilerfremd“ dazuschreiben.
+
+**Warum es funktioniert:** Jeder gemeinsame Teiler von a und b teilt auch r = a − q · b. Also gilt ggT(a, b) = ggT(b, r), und die Zahlen werden immer kleiner.
+
+**Musterbeispiel ggT(1071, 462):**
+```
+1071 = 2 · 462 + 147
+ 462 = 3 · 147 +  21
+ 147 = 7 ·  21 +   0      → ggT(1071, 462) = 21
+```
+
+**Zum Üben** (Ergebnisse verdeckt lösen): ggT(84, 36) = 12 · ggT(270, 192) = 6 · ggT(414, 662) = 2 · ggT(1989, 867) = 51 · ggT(35, 64) = 1 (teilerfremd). Ist die erste Zahl kleiner, vertauscht der erste Schritt sie von selbst (414 = 0 · 662 + 414).
+
+**Wozu in der IT-Sicherheit?** RSA braucht ggT(e, φ(n)) = 1, sonst gibt es keinen privaten Schlüssel.
 
 **ggT:** a = q · b + r wiederholen, bis r = 0. Der letzte Rest ≠ 0 ist der ggT.
 
@@ -381,6 +580,8 @@ Exponent in Zweierpotenzen zerlegen, Quadrate schrittweise modulo n reduzieren:
 | **AddRoundKey** | XOR mit dem Rundenschlüssel | Schlüsseleinfluss |
 
 **Rechnen in GF(2⁸):** 0x57 ⊕ 0x83 = **0xD4** (Addition = XOR). 0x57 · 0x83 = **0xC1** (Polynommultiplikation, dann Reduktion modulo 0x11B).
+
+**AES in eigenen Worten (ohne Rechnung):** Der Block liegt als 4×4-Bytetafel vor. Jede Runde *ersetzt* jedes Byte über eine Tabelle, *verschiebt* die Zeilen, *mischt* die Spalten und *verknüpft* alles per XOR mit einem Rundenschlüssel. Ersetzen verwischt den Zusammenhang zum Schlüssel (Konfusion), Verschieben und Mischen verteilen jede Änderung über den ganzen Block (Diffusion). In der letzten Runde entfällt MixColumns. **Galois-Felder** braucht man, damit das Rechnen mit Bytes immer wieder ein Byte ergibt und umkehrbar bleibt.
 
 ### 9.2 Stromchiffren vs. Blockchiffren
 
@@ -558,6 +759,18 @@ Exponent in Zweierpotenzen zerlegen, Quadrate schrittweise modulo n reduzieren:
 
 **MAC:** T = MAC(K, M). Die Bestell-App und der Lieferdienst teilen K. Der Empfänger rechnet den Tag nach und vergleicht. Die Bestellung bleibt lesbar (MAC verschlüsselt nicht). Hinweis: „MAC-Adresse“ (Media Access Control) ist etwas anderes.
 
+**Anforderungen an eine elektronische Signatur (Folien 661–662), verglichen mit der Unterschrift**
+
+| Funktion | Bedeutung | Wodurch elektronisch erfüllt? |
+|---|---|---|
+| **Perpetuierung** | dauerhaft, fälschungssicher | solange der private Schlüssel geheim bleibt |
+| **Echtheit** | Unterschrift ist authentisch | Schlüsselpaar ist zweifelsfrei einer Identität zugeordnet (**Zertifikat der CA**) |
+| **Nicht wiederverwendbar** | gilt nur für dieses Dokument | Signatur hängt über den **Hash** vom Inhalt ab |
+| **Abschluss** | Dokument danach nicht unbemerkt änderbar | jede Änderung ergibt einen anderen Hash |
+| **Beweis** | nicht zu leugnen | jeder kann mit dem **öffentlichen** Schlüssel prüfen |
+
+**Ablauf:** Dokument hashen → Hash mit dem **privaten** Schlüssel signieren → Empfänger hasht selbst und prüft mit dem **öffentlichen** Schlüssel. Man signiert den Hash, weil er kurz ist. Eine Signatur macht den Inhalt **nicht vertraulich**.
+
 ### 12.3 MAC-Verfahren
 
 | Verfahren | Baustein | Wichtige Eigenschaft |
@@ -568,7 +781,7 @@ Exponent in Zweierpotenzen zerlegen, Quadrate schrittweise modulo n reduzieren:
 | **Poly1305** | Polynom-Auswertung | **einmaliger Schlüssel** je Nachricht (mit ChaCha20) |
 | **CBC-MAC** | Blockchiffre im CBC-Modus | beginnt mit Nullblock, nur der letzte Kettenwert ist der Tag; einfach nur bei **fester** Nachrichtenlänge sicher |
 
-### 12.4 HMAC *(Formel wird gestellt)*
+### 12.4 HMAC *(nicht auf der Themenliste)*
 
 **HMAC_K(M) = H((K₀ ⊕ opad) ‖ H((K₀ ⊕ ipad) ‖ M))**
 
@@ -937,6 +1150,63 @@ PKCS ist eine Familie von **Formaten, Verfahren und Schnittstellen**, keine einz
 
 ---
 
+## 16a. Post-Quanten-Kryptografie (Kapitel 8)
+
+*(Karnas, [Folien Kapitel 8](../10_Kapitel_8_Post_Quanten_Algorithmen.pdf). Laut Folie **keine Rechenaufgaben** in der Klausur.)*
+
+### 16a.1 Warum überhaupt?
+
+- **Post-Quanten-Algorithmen (PQA)** laufen auf **heutigen, klassischen Computern**, sollen aber Angriffen klassischer **und** künftiger Quantencomputer standhalten. Man braucht für sie keinen Quantencomputer.
+- **Shor-Algorithmus:** löst Faktorisierung und diskreten Logarithmus effizient → bricht **RSA, Diffie-Hellman, ElGamal, ECC**.
+- **Grover-Algorithmus:** beschleunigt die Schlüsselsuche nur quadratisch → symmetrische Verfahren und Hashes bleiben mit größeren Längen brauchbar (AES-256 behält etwa 128 Bit Sicherheit *(ergänzt)*).
+- **„Harvest now, decrypt later“:** Angreifer speichern heute verschlüsselte Daten und entschlüsseln sie später. Deshalb eilt der **Schlüsselaustausch** bei Daten mit langer Schutzdauer. Signaturen sind davon anders betroffen: Eine Fälschung nützt erst ab dem Tag, an dem der Quantencomputer existiert; kritisch sind dort langlebige Signaturen wie Firmware-Schlüssel.
+
+### 16a.2 Die zwei Standards (NIST, August 2024)
+
+| | **ML-KEM** (FIPS 203, früher Kyber) | **ML-DSA** (FIPS 204, früher Dilithium) |
+|---|---|---|
+| Zweck | **gemeinsamen Schlüssel** herstellen | **digital signieren** |
+| Ersetzt | RSA-/ECDH-Schlüsselaustausch | RSA-/ECDSA-Signaturen |
+| Schutzziel | Vertraulichkeit | Integrität, Authentizität, Verbindlichkeit |
+| Wer nutzt welchen Schlüssel? | Bob kapselt mit Alices **öffentlichem**, Alice entkapselt mit ihrem **privaten** Schlüssel | signiert wird mit dem **privaten**, geprüft mit dem **öffentlichen** Schlüssel |
+| Beispiel | TLS-Verbindung | Software-Update |
+
+### 16a.3 Das harte Problem: Learning with Errors (LWE)
+
+- **Ohne Fehler leicht:** Ein lineares Gleichungssystem A · s = b (mod q) löst man mit dem Gauß-Verfahren.
+- **Mit kleinen Fehlern schwer:** A · s **+ e** = b (mod q). Der kleine Fehler e schaukelt sich beim Eliminieren auf; s ist praktisch nicht mehr zu finden. Öffentlich sind (A, b), geheim sind s und e.
+- LWE stammt von Regev (2005). ML-KEM und ML-DSA nutzen die strukturierte Variante **Module-LWE** mit kleineren Schlüsseln.
+- **Alltagsbild:** Viele Zeugen nennen eine Rechnung, jeder verrechnet sich ein wenig. Wer das Geheimnis kennt, erkennt den kleinen Fehler und rundet ihn weg. Wer es nicht kennt, sieht nur Rauschen.
+
+### 16a.4 Ablauf ML-KEM in eigenen Worten
+
+1. **Schlüsselerzeugung (Alice):** öffentlicher Kapselungsschlüssel *ek*, geheimer Entkapselungsschlüssel *dk*. *ek* geht an Bob.
+2. **Kapselung (Bob):** Bob wählt zufällig *m*, leitet daraus per Hash den gemeinsamen Schlüssel **K** ab und verpackt *m* mit *ek* zum Chiffrat **c**. Nur **c** wird gesendet.
+3. **Entkapselung (Alice):** Alice gewinnt mit *dk* durch **Runden** *m′* zurück (die kleinen Fehler verschwinden) und leitet K′ = K ab.
+4. **Kontrolle:** Alice kapselt *m′* erneut und vergleicht mit *c*. Passt es nicht, liefert das Verfahren einen **Ersatzschlüssel** statt einer Fehlermeldung. Ein Angreifer lernt so nichts aus manipulierten Chiffraten.
+
+**Merke:** Der Schlüssel **K wird nie übertragen**. Danach verschlüsselt AES die Daten (**hybrides Prinzip** wie bei RSA). ML-KEM allein **authentisiert niemanden**; gegen einen Man-in-the-Middle braucht man zusätzlich Signaturen und Zertifikate.
+
+### 16a.5 Quantencomputer: Stand und Einordnung
+
+- **Physische Qubits** sind fehleranfällig. Durch **Fehlerkorrektur** bilden viele physische ein stabiles **logisches Qubit**. Für Shor zählt die Zahl der **logischen** Qubits (und wie viele Operationen fehlerfrei gelingen), nicht die beworbene physische Zahl.
+- Herstellerziele auf der Folie: IonQ 2027 rund 10 000 physische / 800 logische, IBM Starling 2029 rund 10 000 / 200, IonQ 2029 rund 200 000 / 8 000. Das sind **Ankündigungen**; ein Datum für den Bruch von RSA lässt sich daraus nicht ableiten.
+- Expertenumfrage (26 Befragte): **28–49 %** Wahrscheinlichkeit, dass RSA-2048 bis 2035 innerhalb von 24 Stunden gebrochen werden kann.
+
+### 16a.6 Migration
+
+| Termin (EU-Fahrplan laut Folie) | Ziel |
+|---|---|
+| Ende 2026 | Zuständigkeiten, **Krypto-Inventar**, Umstellung beginnen |
+| Ende 2030 | Systeme mit **hohem** Risiko umgestellt, sichere Updates |
+| Ende 2035 | mittleres Risiko fertig, geringes so weit wie möglich |
+
+**Vorgehen:** Inventar (wo steckt RSA/ECC?) → nach Schutzdauer und Risiko priorisieren → **hybrid** umstellen (klassisch + PQ, damit eine Schwäche allein nicht reicht *(ergänzt)*) → **Krypto-Agilität**: Verfahren austauschbar halten.
+
+**Beispiel Bitcoin:** Ist der öffentliche Schlüssel bekannt, könnte ein Quantencomputer Signaturen fälschen und fremde Guthaben ausgeben. Die Umstellung ist schwierig, weil ein dezentrales Netz sich einigen muss (Entwurf BIP 361; Soft Fork oder Hard Fork).
+
+---
+
 # Teil C: Angriffe, Pentest, Forensik
 
 ## 17. Angriffsarten im Überblick
@@ -954,6 +1224,8 @@ PKCS ist eine Familie von **Formaten, Verfahren und Schnittstellen**, keine einz
 | **SYN Flooding** | viele TCP-SYN ohne abschließendes ACK → halboffene Verbindungen füllen die Warteschlange des Servers | **SYN-Cookies**, Timeouts, Firewall/Proxy |
 | **LOIC** (Low Orbit Ion Cannon) | Werkzeug für freiwillige „Mitmach-DDoS“; sendet ohne Verschleierung → Teilnehmer leicht identifizierbar (IP-Adresse) | — |
 
+**DDoS-Erpressung (Folien 386–387):** Drohmail mit Bitcoin-Forderung, oft ein kurzer Test-Angriff als Beweis, dann mehrere Wellen (Beispiele Fidor Bank und sipgate 2014). **Richtig reagieren:** nicht zahlen (Zahlung garantiert nichts und zieht weitere Forderungen an), Anzeige erstatten, Provider bzw. Scrubbing-Dienst einbinden, nach Merkmalen der Bot-Anfragen filtern, transparent kommunizieren, Beweise sichern.
+
 **Strafrecht:** DDoS = Computersabotage nach **§ 303b Abs. 1 Nr. 2** (Daten in Nachteilszufügungsabsicht übermitteln), siehe Abschnitt 20.
 
 ### 17.2 Malware
@@ -969,13 +1241,35 @@ PKCS ist eine Familie von **Formaten, Verfahren und Schnittstellen**, keine einz
 | **Backdoor** | versteckter Zugang unter Umgehung der Authentisierung |
 | **Rootkit** | versteckt sich und andere Malware tief im System (Kernel, Bootloader) |
 
+**Schutzmaßnahmen gegen Schadsoftware:** Updates zeitnah einspielen, Virenscanner/EDR, geringste Rechte, Makros sperren, Netz segmentieren, Awareness, **offline gehaltene und getestete Backups** (entscheidend gegen Ransomware) *(teils ergänzt)*.
+
+**Folienbeispiel GoldenEye:** Bewerbungsmail an die **Personalabteilung**, korrekte Anrede, fehlerfreies Deutsch, harmloses PDF plus **Excel-Datei mit Schadcode**. Lehre: Gute Rechtschreibung ist kein Echtheitsmerkmal; Angreifer wählen eine Rolle, die Anhänge öffnen **muss**.
+
+**DoS-Schutz laut Folie 385:** Pauschaler Schutz ist praktisch fast unmöglich. Gegen Lücken helfen Updates und Konfiguration, gegen reine Überlast Filterregeln, Aussperren **schon beim Uplink**, Zusammenarbeit mit Providern und zeitweises Overprovisioning. Dazu Anomalieerkennung und Warnungen (CERT) verfolgen.
+
 ### 17.3 Täuschung und Informationssuche
 
 - **Google Dorks:** gezielte Suchoperatoren (`intitle:`, `filetype:`, `site:`, `inurl:`) finden offene Webcams, Dokumente, Konfigurationen. Passive Reconnaissance.
 - **Hoax:** Falschwarnung bzw. Kettenbrief; Schaden durch Verunsicherung und Fehlhandlungen.
 - **Spam:** unerwünschte Massenmail; Träger für Phishing und Malware.
 - **Phishing:** gefälschte Mails/Seiten zum Abgreifen von Zugangsdaten; Spear-Phishing = gezielt. Prüfung über den **Mail-Header** (Received-Kette, Return-Path, SPF/DKIM/DMARC-Ergebnis).
-- **Social Engineering (Kapitel 4):** Manipulation von Menschen statt Technik: Vorwand (Pretexting), Autorität, Zeitdruck, Hilfsbereitschaft, Neugier (USB-Stick), Tailgating. Gegenmittel: Awareness, klare Prozesse (Rückruf, Vier-Augen-Prinzip), Meldekultur.
+- **Social Engineering (Kapitel 4):** Manipulation von Menschen, um an Informationen oder Zugang zu kommen. Angegriffen wird der Mensch, nicht die Technik.
+
+| Einteilung (Folie 497) | Beispiele |
+|---|---|
+| **Passiv** (keine Interaktion) | Gespräche belauschen, **Shoulder Surfing**, **Dumpster Diving**, **Baiting** (präparierter USB-Stick) |
+| **Aktiv** | **Pretexting** (Vorwand, z. B. „IT-Abteilung“), **Phishing**, Internet-Bekanntschaft |
+| **Human-based** | ohne technische Hilfsmittel |
+| **Computer-based** | mit technischen Hilfsmitteln |
+| **Reverse Social Engineering** | das Opfer wendet sich **von selbst** an den Angreifer |
+
+Weitere Formen: **Tailgating** (hinter Berechtigten durch die Tür), **Quid pro quo** (Gegenleistung), **Badge Surveillance**, **Diversion Theft**. **Phishing-Varianten:** Clone Phishing (Kopie einer echten Mail), Spear Phishing (personalisiert), **Whaling** (Führungskräfte), **CEO Fraud** (Überweisung), **Vishing** (Telefon), **Evil Twin** (falscher WLAN-Hotspot).
+
+**Eigenschaften guter Social Engineers:** kommunizieren gut und unauffällig, beherrschen den Fachjargon, wirken vertrauenswürdig oder als Autorität; sind **geduldige Schauspieler**; sind sich „nicht zu gut“ (Müll durchsuchen, als Reinigungskraft auftreten).
+
+**Gegenmaßnahmen:** *technisch:* Aktenvernichter, Sichtschutzfolie, Vereinzelungsanlage, USB-Ports sperren. *Organisatorisch:* Schulungen mit Übungen, klare Anweisungen (z. B. Auskünfte am Telefon, Rückruf), **Meldepflicht ohne Schuldzuweisung**. Awareness ist eine Daueraufgabe mit Erfolgskontrolle und kostet Budget, verhindert aber Schaden.
+
+- **Physical Attack:** Angriff über physischen Zugang oder physikalische Effekte des Geräts, z. B. Zutritt zum Serverraum, manipulierte Hardware, Auslesen von Datenträgern, **Seitenkanäle** (Laufzeit, Stromverbrauch, Temperatur, Taktfrequenz). Die Folie verlinkt ein Paper zu einem solchen Hardware-Seitenkanal; Details sind hier *(ergänzt)*. Schutz: Zutrittskontrolle, Festplattenverschlüsselung, Secure Boot, Manipulationsschutz.
 
 ### 17.4 Mobile Code
 
@@ -991,9 +1285,16 @@ Code, der vom Server geladen und beim Client ausgeführt wird: **ActiveX** (voll
 | **Sniffer** | Mitschneiden des Netzverkehrs; Klartextprotokolle (FTP, Telnet, HTTP) verraten Passwörter | Verschlüsselung (TLS, SSH), Switch, Port Security |
 | **Portscan** | offene Ports und Dienste ermitteln | Firewall, nur nötige Dienste, IDS |
 
+**C-Code: Wo ist das Problem?** C prüft Feldgrenzen nicht. `strcpy(puffer, eingabe)` kopiert, bis ein Nullbyte kommt, egal wie groß der Puffer ist. Liegt dahinter die Rücksprungadresse, springt das Programm nach dem Funktionsende dorthin, wo der Angreifer will. Besser: `snprintf` mit Längenangabe, Eingabelänge prüfen, speichersichere Sprachen.
+
+**MITRE ATT&CK Enterprise:** öffentlich gepflegte **Wissensmatrix** realer Angriffe. Spalten = **Taktiken** (das *Warum*: Initial Access, Execution, Persistence, Privilege Escalation, Credential Access, Lateral Movement, Exfiltration, Impact …), Zellen = **Techniken** (das *Wie*, z. B. Phishing). Nutzen: gemeinsame Sprache, Lücken in der Erkennung finden, Red-Team-Übungen planen. Unterschied zu CVSS: ATT&CK beschreibt **Verhalten von Angreifern**, CVSS bewertet **eine Schwachstelle**.
+
+**Proaktiver Portscan (Folien 454–455):** Man scannt das **eigene** Netz regelmäßig, von **innen und außen**, legt Ergebnisse in einer Datenbank ab und meldet **Änderungen** (Delta). So fallen neue offene Ports auf, bevor ein Angreifer sie findet. Der Blick von außen zeigt, was die Firewall wirklich durchlässt.
+
 ### 17.6 CVSS (Common Vulnerability Scoring System)
 
 - **Base-Score** = technische Schwere, unabhängig von Zeit und Umgebung. Metriken: Attack Vector (Network/Adjacent/Local/Physical), Attack Complexity, Privileges Required, User Interaction, Scope, Auswirkung auf C/I/A.
+- **Drei Gruppen (Folie 469):** **Base** (unveränderlich), **Temporal** (zeitabhängig, z. B. Exploit verfügbar), **Environmental** (eigene Umgebung). Hauptziel ist die **Priorisierung**.
 - **Skala:** None 0,0 · Low 0,1–3,9 · Medium 4,0–6,9 · High 7,0–8,9 · **Critical 9,0–10,0**.
 - **Grenze:** kennt die eigene Umgebung nicht (Erreichbarkeit, Kritikalität) und nicht, ob ein Exploit öffentlich/aktiv ausgenutzt wird (Temporal/Threat-Metriken, CISA-KEV, EPSS). Priorisieren nach Risiko im eigenen Kontext.
 
@@ -1005,7 +1306,9 @@ Code, der vom Server geladen und beim Client ausgeführt wird: **ActiveX** (voll
 
 > **Pentest (Folie):** Beauftragte Expert*innen decken in einem **festgelegten Testgegenstand** innerhalb eines **festgelegten Zeitfensters** Schwachstellen und Sicherheitsdefizite auf, um Sicherheitsrisiken proaktiv zu identifizieren, zu bewerten und anschließend beheben zu können.
 
-Umfeld: Jobs (Zertifikate **OSCP** von OffSec, **PNPT** von TCM Security), **Bug Bounty** (HackerOne), Exploit-Handel.
+Umfeld: Jobs (Zertifikate **OSCP** von OffSec, **PNPT** von TCM Security), **Bug Bounty** (HackerOne), **Selling Exploits**.
+
+> **Bug Bounty vs. Exploit-Verkauf:** Beim Bug Bounty geht der Fund an den **Hersteller**, der die Lücke schließt und eine Prämie zahlt. Exploit-Händler (Folienbeispiel Zerodium) zahlen für unbekannte Lücken oft deutlich mehr, geben sie aber an Kunden wie Behörden weiter. Die Lücke bleibt dann für alle offen. Das ist der ethische Konflikt *(Bewertung ergänzt)*.
 
 **Vor dem Pentest:**
 1. **Auftrag:** Leistungen, Vergütung, Gewährleistung. **Wichtig: Haftungsbegrenzung bei Ausfällen.**
@@ -1056,6 +1359,12 @@ Umfeld: Jobs (Zertifikate **OSCP** von OffSec, **PNPT** von TCM Security), **Bug
 | **Brute Force / Password Spraying** | viele Kombinationen bzw. **ein** Passwort gegen viele Konten (hydra, ffuf) | Sperren, Rate Limiting, **MFA** |
 | **IDOR** | Objekt-ID ohne Berechtigungsprüfung (`rechnung?id=123` → 124) | serverseitige Autorisierung bei jedem Zugriff |
 
+**Wie eine Web-Applikation funktioniert:** Browser sendet HTTP-Request → Webserver/Anwendung verarbeitet Parameter → fragt ggf. die Datenbank → Antwort als HTML/JSON → Browser führt JavaScript aus. Jede Stelle, an der Nutzereingaben in eine andere Sprache übergehen (SQL, Shell, Dateipfad, HTML), ist eine mögliche Injection. **Validierung vs. Bereinigung** siehe [5.7](#57-entwicklung-sicherer-software-ssdlc).
+
+**SQL-Injection-Arten in eigenen Worten:** *In-Band:* Das Ergebnis oder die Fehlermeldung erscheint direkt auf der Seite. *Boolean-Based:* Man stellt Ja/Nein-Fragen und beobachtet, ob sich die Seite ändert. *Time-Based:* Es ändert sich nichts Sichtbares, man lässt die Datenbank bei „ja“ einige Sekunden warten und misst die Zeit.
+
+**Brute Force vs. Password Spraying:** *Brute Force:* viele Passwörter gegen **ein** Konto, die Kontosperre greift. *Spraying:* **ein** häufiges Passwort gegen **viele** Konten, pro Konto nur ein Fehlversuch, die Sperre greift nicht. Schutz: MFA, Sperrlisten für schwache Passwörter, Erkennung über Konten hinweg.
+
 ### 18.5 Shells und Dateitransfer
 
 - **Bind Shell:** Das Opfer öffnet einen Port, der Angreifer verbindet sich.
@@ -1083,12 +1392,29 @@ Umfeld: Jobs (Zertifikate **OSCP** von OffSec, **PNPT** von TCM Security), **Bug
 | sudo (`sudo -l`): erlaubtes vi/less/find → Root-Shell (GTFOBins) | Token Impersonation (`whoami /priv`): SeImpersonate, SeBackup (SAM/ntds.dit sichern), SeDebug, SeRestore, SeTakeOwnership, SeLoadDriver |
 | automatisch: **linPEAS**, LinEnum, unix-privesc-check | automatisch: **winPEAS**, PowerUp |
 
+**Fünf Begriffe, die du erklären können musst:**
+- **Daemon/Service (Linux):** Hintergrunddienst ohne Benutzerinteraktion, meist beim Start geladen (verwaltet von systemd). Viele laufen mit hohen Rechten. Ist die Unit-Datei oder das Programm hinter `ExecStart` für normale Benutzer beschreibbar, läuft fremder Code mit den Rechten des Dienstes.
+- **Windows Task Scheduler:** Gegenstück zu cron. Führt Aufgaben zeit- oder **ereignisgesteuert** aus. Prüffragen: Unter welchem Benutzer läuft die Aufgabe, welche Trigger hat sie, ist das gestartete Programm manipulierbar?
+- **Access Token (Windows):** „Ausweis“ eines Prozesses mit Benutzer und Rechten. Windows prüft ihn bei jedem Zugriff, ohne erneut nach dem Passwort zu fragen. Darf ein Dienst Tokens anderer imitieren (*SeImpersonate*), kann ein übernommener Dienst fremde, höhere Rechte annehmen.
+- **DLL Hijacking:** Programme laden DLLs nach fester Suchreihenfolge. Liegt eine präparierte DLL an einem früher durchsuchten, beschreibbaren Ort, wird sie mit den Rechten des Programms geladen.
+- **SUID vs. Capabilities:** SUID gibt dem Programm **alle** Rechte des Eigentümers. Capabilities geben nur **einzelne** root-Fähigkeiten. Beides ist nur so sicher wie das Programm, das sie bekommt.
+
+**Schutz gegen fast alle Wege:** geringste Rechte, Schreibrechte auf Dienste und Skripte prüfen, patchen, keine Passwörter in Dateien.
+
 ### 18.8 Credential Access und Active Directory
+
+**Credential Dumping** = Auslesen gespeicherter Zugangsdaten **nach** Erlangen von root-/Administratorrechten. Es dient dem Weiterkommen im Netz (Lateral Movement), nicht dem ersten Zugriff.
 
 **Wo die Passwörter liegen:**
 - Linux: Benutzer in `/etc/passwd` (für alle lesbar), Hashes in `/etc/shadow` (nur root). `$6$` = SHA-512, `$y$` = yescrypt.
 - Windows: lokale Konten als **NTLM-Hash** in der **SAM**; angemeldete Sitzungen und Kerberos-Tickets im Speicher des **LSASS**-Prozesses. Auslesen mit **mimikatz** (braucht SYSTEM-Rechte).
 - **Hash knacken:** nicht zurückrechenbar; Kandidaten hashen und vergleichen. **hashcat** mit Modus (z. B. NTLM = 1000, AS-REP = 18200), Wortliste (rockyou.txt) und Regeln. Identifizieren mit `hashid`. GPUs beschleunigen enorm. Schutz: Salt + langsames Verfahren (Argon2, bcrypt).
+
+**Hashcat Benchmark** misst, wie viele Kandidaten pro Sekunde die eigene Hardware je Hashverfahren schafft. Schnelle Verfahren wie NTLM erlauben ein Vielfaches der Versuche von bcrypt. Daran sieht man, warum für Passwörter **langsame** Verfahren nötig sind.
+
+**John the Ripper** ist die klassische, meist CPU-basierte Alternative zu hashcat und erkennt viele Hashformate selbst. **Rule-Based Attack:** Regeln wandeln Wörter ab, wie es Menschen tun (`sommer` → `Sommer2026!`). Das trifft echte Passwörter viel schneller als reines Durchprobieren.
+
+**Kerberos in fünf Sätzen:** (1) Der Client beweist dem **KDC** auf dem Domain Controller mit einem verschlüsselten Zeitstempel, dass er das Passwort kennt (**Pre-Authentication**). (2) Er bekommt ein **TGT** (Ticket Granting Ticket), das mit dem Schlüssel des Kontos **krbtgt** geschützt ist. (3) Mit dem TGT fordert er **Service-Tickets** für einzelne Dienste an. (4) Der Dienst prüft das Ticket, das Passwort geht nie durchs Netz. (5) Fehlt die Pre-Authentication → **AS-REP Roasting**; ist der krbtgt-Schlüssel gestohlen → **Golden Ticket**.
 
 **Active Directory:** zentraler Verzeichnisdienst; der **Domain Controller (DC)** verwaltet alle Objekte. Anmeldung per **NTLM** (hash-basiert) oder **Kerberos** (ticket-basiert). Die Datenbank **ntds.dit** auf dem DC enthält die NTLM-Hashes aller Domänenkonten und den Schlüssel des Kontos **krbtgt** — das wertvollste Ziel.
 
@@ -1217,7 +1543,18 @@ Koordinierte, **rein destruktive** Angriffe auf den polnischen Energiesektor: ü
 ### 20.4 Weitere relevante Normen
 
 - **§ 316b** Störung öffentlicher Betriebe (z. B. Energie-, Wasserversorgung).
+- **§ 263a Computerbetrug:** Datenverarbeitungsvorgang mit unlauteren Mitteln beeinflussen, um einen **Vermögensvorteil** zu erlangen, z. B. Phishing zur Bereicherung. Geschützt ist vor allem das **Vermögen**.
+- **§ 404 AktG:** Vorstand, Aufsichtsrat, Prüfer usw. offenbaren unbefugt ein **Betriebsgeheimnis**.
+- **§ 42 BDSG:** unberechtigte **gewerbsmäßige** Übermittlung nicht allgemein zugänglicher personenbezogener Daten.
+- **§§ 23, 4 GeschGehG:** Schutz von **Geschäftsgeheimnissen** (Ausspähen, Offenlegen).
+- **Art. 83 DSGVO:** Bußgeld bis **20 Mio. € oder 4 % des weltweiten Jahresumsatzes**. Abs. 2 nennt die Kriterien für die Höhe; **lit. c** fragt, welche Maßnahmen der Verantwortliche ergriffen hat, **um den Schaden der Betroffenen zu mindern**. Gutes Incident Management senkt also das Bußgeld.
 - **§ 253** Erpressung (z. B. Lösegeldforderung bei Ransomware).
+
+### 20.5 Wer ist strafrechtlich verantwortlich? *(Folien 176–183)*
+
+- **Nur natürliche Personen** können sich strafbar machen; ein Unternehmensstrafrecht gibt es in Deutschland nicht. Das **Unternehmen** kann aber eine Geldbuße nach dem Ordnungswidrigkeitengesetz treffen.
+- **Geschäftsleitung:** Grundsatz der **Allzuständigkeit und Generalverantwortung**. Aufgaben dürfen verteilt werden, eine **Überwachungspflicht** bleibt immer.
+- **Strafbarkeit durch Unterlassen:** Gibt es konkrete Anhaltspunkte für eine Gefahr, kann aus der Überwachungspflicht eine **Garantenstellung** folgen. Wer dann nichts tut, kann sich strafbar machen, z. B. wenn wegen unzureichender IT-Sicherheit Geheimnisse offenbar werden.
 
 ---
 
@@ -1254,6 +1591,15 @@ Koordinierte, **rein destruktive** Angriffe auf den polnischen Energiesektor: ü
 | **Art. 15 i. V. m. Art. 12** | **Auskunftsrecht**: unverzüglich, in jedem Fall innerhalb **eines Monats** |
 | **Art. 42** | Datenschutz-Zertifizierung |
 
+**Verstehen statt Artikel lernen (Folien 530–538):**
+- **Wie kommen Daten ins Netz?** Durch Betroffene selbst, bewusst (Profile) oder unbewusst (Metadaten, Mail-Archive), durch Freunde, Schule, Vereine, Arbeitgeber.
+- **Gefahren:** Verknüpfung verschiedener Quellen, **Profilbildung**, kaum rückholbar, Zweck wird per AGB nachträglich angepasst.
+- **Wer hat personenbezogene Daten?** Öffentliche Stellen (Gemeinden, Polizei, Hochschulen) und Unternehmen (Versicherungen, Banken, Schufa, Telekommunikation, Händler, Internetdienste).
+- **Wer kontrolliert?** Extern die **Aufsichtsbehörden** der Länder, intern der **Datenschutzbeauftragte**: weisungsfrei, der Leitung direkt unterstellt, beratend, ohne Vetorecht.
+- **Inhalt der Meldung an die Aufsicht:** Art der Verletzung, Kontakt des Datenschutzbeauftragten, wahrscheinliche Folgen, ergriffene Maßnahmen.
+- **Auskunft umfasst:** ob Daten verarbeitet werden, welche, wofür, an wen sie gehen, wie lange gespeichert wird, Rechte auf Berichtigung, Löschung und Beschwerde.
+- **Geltung:** unmittelbar in allen Mitgliedstaaten, auch für Firmen außerhalb der EU, die hier Dienste anbieten.
+
 Weitere Betroffenenrechte: Berichtigung, **Löschung** („Recht auf Vergessenwerden“), Datenübertragbarkeit.
 
 ---
@@ -1268,6 +1614,15 @@ Weitere Betroffenenrechte: Berichtigung, **Löschung** („Recht auf Vergessenwe
   - Provider müssen auf Botnet-Infektionen hinweisen; freiwillige Speicherung von **Verkehrsdaten 3 Tage bis 6 Monate** zur Störungsabwehr.
   - Betreiber **kritischer Infrastrukturen (KRITIS)** (AKW, TK, erweitert auf Banken, Krankenhäuser …) müssen **erhebliche IT-Sicherheitsvorfälle an das BSI melden**.
   - Die Rolle des **BSI** wird gestärkt (Anordnungsbefugnis gegenüber Herstellern, z. B. für Patches).
+
+**ITSiG 2.0 (Mai 2021), wichtigste Neuerungen laut Folien 184–190:**
+1. **Mehr Befugnisse für das BSI**, bis zur Untersagung des Einsatzes kritischer Komponenten und zu Mindeststandards für den Bund.
+2. **Größerer Kreis:** neuer KRITIS-Sektor **Siedlungsabfallentsorgung** und **Unternehmen im besonderen öffentlichen Interesse** (Rüstung, Unternehmen mit hoher wirtschaftlicher Bedeutung samt wesentlicher Zulieferer, Betriebe mit gefährlichen Stoffen).
+3. **Absicherung nach Stand der Technik**, verhältnismäßig zu den Folgen eines Ausfalls. Indizien: Grundschutz-Bausteine oder ISO-Zertifizierung.
+4. **KRITIS:** Nachweis **alle zwei Jahre**, erhebliche Störungen **unverzüglich** melden.
+5. **Kritische Komponenten** müssen dem BSI angezeigt werden.
+
+> *(ergänzt)* Seit Dezember 2025 setzt das NIS-2-Umsetzungsgesetz die Richtlinie in Deutschland um und hat das BSI-Gesetz neu gefasst. Die Paragraphennummern auf den Folien (§§ 8a, 8b …) gehören zur alten Fassung. Für die Klausur zählt der Inhalt, nicht die Nummer.
 
 ### 22.2 NIS-2 (EU-Richtlinie 2022/2555)
 
@@ -1315,11 +1670,36 @@ Weitere Betroffenenrechte: Berichtigung, **Löschung** („Recht auf Vergessenwe
 - **Lex specialis zu NIS-2.** Die nationale Aufsicht (BaFin) und Sanktionen regelt das **FinmadiG**.
   - > **Hinweis:** DORA ist eine **Verordnung**, nicht wie oft verwechselt eine Richtlinie. Krämer prüft diesen Unterschied gern.
 
+**DORA-Audit: sieben Schwerpunkte mit Prüffrage (Folien 235–239)**
+
+| Schwerpunkt | Was der Auditor wissen will |
+|---|---|
+| 1. Governance | Sicherheitsleitlinie vom Vorstand verabschiedet? Rollen (CISO, DSB, BCM) klar? |
+| 2. Risikomanagement | Risikoanalyse mindestens jährlich, Bezug zu ISO 31000, Risikoakzeptanz durch das Management nachweisbar? |
+| 3. Schutzmaßnahmen | Segmentierung, Need-to-know/MFA, Verschlüsselung, SIEM, Pentests; Wirksamkeit geprüft? |
+| 4. Vorfallmanagement | Verfahren, 24/7-Meldemöglichkeit, Meldewege (BaFin), Lessons Learned? |
+| 5. Resilienz und Kontinuität | Notfallpläne, Übungen, RTO/RPO getestet, Backups nach 3-2-1? |
+| 6. Drittanbieter | Sicherheitsklauseln, Überwachung, **Exit-Strategie**? |
+| 7. Dokumentation | Policies, Berichte, Änderungen, PDCA nachweisbar? |
+
+**„CL AW/NW/SR“ = Checkliste Anwendungen, Netzwerk, Server (Folien 240–242)**
+
+| Anwendungen | Netzwerk | Server/Systeme |
+|---|---|---|
+| SSDLC, Pentests, OWASP Top 10 | Segmentierung, Firewall nach Whitelist-Prinzip | Härtung (CIS Benchmarks), nur nötige Dienste |
+| Rollenkonzept, Least Privilege | IDS/IPS, DDoS-Schutz | Patches mit Change-Prozess, EDR |
+| APIs mit TLS, Authentifizierung, Rate Limiting | VPN mit MFA | Admin- und Nutzerrechte getrennt |
+| Protokollierung ins SIEM | Trennung Admin-/User-Netz | Logs zentral und manipulationssicher, Restore getestet |
+
+**Prinzip dahinter:** Ein Audit fragt immer dreierlei: *Gibt es eine Regel? Wird sie umgesetzt? Ist das nachweisbar?*
+
 Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DSS).
 
 ---
 
 ## 25. Paragraphen-Spickzettel
+
+*Laut Klausurvorbereitung v02 musst du die Nummern **nicht** auswendig lernen. Lies die Tabelle von rechts nach links: Was ist verboten bzw. verlangt, und warum?*
 
 | Norm | Stichwort | Kernaussage |
 |---|---|---|
@@ -1330,7 +1710,11 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | § 203 StGB | Geheimnisverrat | Verletzung von Privatgeheimnissen (Berufsgeheimnisträger) *(ergänzt)* |
 | § 205 StGB | Strafantrag | Antragsgrundlage für §§ 202a/b (nicht 202c); 2026 neu gefasst |
 | § 253 StGB | Erpressung | Lösegeldforderung bei Ransomware |
-| § 263a StGB | Computerbetrug | *(ergänzt)* |
+| § 263a StGB | Computerbetrug | Datenverarbeitung beeinflussen, um sich einen Vermögensvorteil zu verschaffen (z. B. Phishing) |
+| § 404 AktG | Geheimhaltung | Organe und Prüfer offenbaren Betriebsgeheimnisse; auch durch Unterlassen möglich |
+| § 42 BDSG | Datenweitergabe | unberechtigt und gewerbsmäßig, nicht allgemein zugängliche Personendaten |
+| §§ 23, 4 GeschGehG | Geschäftsgeheimnis | Ausspähen und Offenlegen strafbar |
+| Art. 83 DSGVO | Bußgeld | bis 20 Mio. € / 4 %; Abs. 2 lit. c: Schadensminderung zählt bei der Höhe |
 | § 303a StGB | Datenveränderung | löschen/unterdrücken/unbrauchbar; bis 2 J.; **Versuch strafbar** |
 | § 303b StGB | Computersabotage | Störung wesentlicher DV; Abs. 2 fremder Betrieb (5 J.); Abs. 4 besonders schwer (6 Mon.–10 J.) |
 | § 303c StGB | Strafantrag | Antragsgrundlage für §§ 303a/b |
@@ -1363,6 +1747,7 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | **ALE / SLE** | Annualized / Single Loss Expectancy: erwarteter Jahresverlust / Schaden je Vorfall |
 | **APT** | Advanced Persistent Threat: zielgerichteter, langfristiger Angriff |
 | **ASN.1** | Abstract Syntax Notation One: sprachunabhängige Datenstrukturbeschreibung |
+| **ATT&CK** | Wissensmatrix von MITRE: Taktiken und Techniken realer Angreifer |
 | **BER / DER** | Basic / Distinguished Encoding Rules: Byte-Kodierung von ASN.1; DER ist eindeutig |
 | **BSI** | Bundesamt für Sicherheit in der Informationstechnik |
 | **CA / RA** | Certification / Registration Authority im Trust-Center |
@@ -1381,12 +1766,15 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | **IDS / SIEM** | Intrusion Detection System / Security Information and Event Management |
 | **IKEv2** | Internet Key Exchange: handelt IPsec-SAs aus |
 | **ISMS** | Informationssicherheits-Managementsystem (ISO 27001) |
+| **ITRC** | Information Technology Risk Council: funktionsübergreifender Sicherheitsausschuss |
 | **KDF** | Key Derivation Function (z. B. HKDF, PBKDF2) |
 | **KRITIS** | kritische Infrastrukturen |
 | **LFI / RFI** | Local / Remote File Inclusion |
 | **MAC** | Message Authentication Code (Integrität + Authentizität mit geheimem Schlüssel) |
+| **LWE** | Learning with Errors: Gleichungssystem mit kleinen Fehlern, Grundlage von ML-KEM/ML-DSA |
 | **MFA** | Multi-Faktor-Authentisierung |
 | **MITM** | Man-in-the-Middle |
+| **ML-KEM / ML-DSA** | Post-Quanten-Standards: Schlüsselkapselung (FIPS 203) / Signatur (FIPS 204) |
 | **NTLM / Kerberos** | Windows-Authentisierung: hash- bzw. ticket-basiert |
 | **OAEP / PSS** | sichere Paddings für RSA-Verschlüsselung / -Signatur (PKCS#1) |
 | **OID** | Object Identifier (hierarchische Kennung) |
@@ -1396,8 +1784,10 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | **PKI** | Public Key Infrastructure |
 | **PtH** | Pass-the-Hash |
 | **RTU / HMI / SCADA** | Fernwirkeinheit / Bedienoberfläche / Leitsystem (OT) |
+| **RACI** | Responsible, Accountable, Consulted, Informed |
 | **SA / SPI** | Security Association / Security Parameter Index (IPsec) |
 | **SAN** | Subject Alternative Name (Domainnamen im Zertifikat) |
+| **SBOM / SSDLC** | Software-Stückliste / sicherer Entwicklungslebenszyklus |
 | **TOM** | technische und organisatorische Maßnahmen (Art. 32 DSGVO) |
 | **TSA** | Time Stamping Authority (RFC 3161) |
 | **Wiper** | Malware, die Daten unwiederbringlich zerstört |
@@ -1406,6 +1796,25 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 ## 27. Kontrollfragen zum Selbsttest
 
 *(Abschnittsverweise in Klammern.)*
+
+**Nach der offiziellen Themenliste (zuerst üben)**
+- A. Bestimme ggT(1071, 462) mit vollständigem Rechenweg. Warum bleibt der ggT beim Ersetzen von (a, b) durch (b, r) gleich? (8.3)
+- B. Welches Schutzziel hat bei Katastrophenwarnung, Smart Grid und Onlinebanking Vorrang, und warum? (1.2)
+- C. Warum ist Routine zugleich Risiko und Schutz? Was bedeutet „Assume Breach“? (1.4, 1.5)
+- D. Wie unterscheiden sich Sicherheitsorganisationen von Neugründung, KMU und Unternehmen? Wozu dient der ITRC? (5.2)
+- E. Lies das RACI-Diagramm: Wer ist für Netzwerksicherheit „accountable“, und welche Rolle hat der CISO dort? (5.2)
+- F. ISAE 3402 Typ 1 und Typ 2: Was ist der Unterschied? Welcher Standard passt zu Cloud-Anbieter, Kommune, Autozulieferer, Webshop mit Kartenzahlung? (5.3)
+- G. Warum hat ein Webserver-Log geringen Schutzbedarf für die Informationssicherheit, aber hohen für den Datenschutz? (5.4)
+- H. Nenne die fünf Phasen des Incident Managements und den Datenschutz-Zweig. (5.5)
+- I. Grenze Input Validation und Sanitization ab. (5.7)
+- J. Was verrät der Fall „Klartextpasswort im Prozessspeicher“ über Data in Use? (5.7)
+- K. Nenne passive und aktive Social-Engineering-Formen. Was ist Reverse Social Engineering? (17.3)
+- L. Was leistet MITRE ATT&CK, was CVSS nicht leistet? (17.5, 17.6)
+- M. Verschlüssele SCHUTZ mit Polybios. (7.2) *Lösung: 43 13 23 45 44 55*
+- N. Erkläre ML-KEM und ML-DSA in je drei Sätzen. Warum eilt die Umstellung schon heute? (16a)
+- O. Kann ein Vorstandsmitglied strafbar sein, weil es nichts getan hat? (20.5)
+- P. Nenne vier DORA-Audit-Schwerpunkte mit je einer Prüffrage. (24)
+- Q. Erkläre Kerberos und warum eine fehlende Pre-Authentication gefährlich ist. (18.8)
 
 **Grundlagen**
 1. Nenne die drei klassischen und drei erweiterte Schutzziele. Warum liefert ein MAC keine Nichtabstreitbarkeit? (1.2)
