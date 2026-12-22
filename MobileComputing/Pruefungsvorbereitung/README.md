@@ -18,7 +18,7 @@ Material für die **Klausur** (120 min, ein Blatt erlaubt) und zur App-Präsenta
 |---|---|
 | [`Zusammenfassung_MC.md`](Zusammenfassung_MC.md) | kompletter Stoff: Apps, Funk, MDM/EMM. Neu: Abschnitt 18.1 (Übungen A1–A3) und 18.2 („Roter Faden“, 5G-Campusnetz) |
 | [`Probeklausur_MC.md`](Probeklausur_MC.md) · [Lösung](Probeklausur_MC_Loesung.md) | 120 Punkte; der Funkteil ist wie A1–A3 und der Rote Faden aufgebaut. Zusatzaufgaben im Anhang |
-| [`MC_Spickzettel.pdf`](MC_Spickzettel.pdf) ([HTML-Quelle](MC_Spickzettel.html)) | **das erlaubte Blatt**: A4, beidseitig. Vorn Apps und eigene App, hinten Funk und MDM |
+| [`MC_Spickzettel.pdf`](MC_Spickzettel.pdf) ([HTML-Quelle](MC_Spickzettel.html)) | **das erlaubte Blatt**: A4, beidseitig, nur zur eigenen App „Mobile Games“. Funk, MDM und Apps-Theorie stehen in der Zusammenfassung |
 
 > Vor dem Drucken klären, ob ein **gedrucktes** Blatt erlaubt ist oder nur ein handgeschriebenes.
 > Die Folien sagen nur „ein Blatt“. Drucken: A4, beidseitig, 100 % (nicht „an Seite anpassen“).

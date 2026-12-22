@@ -181,7 +181,8 @@ Restrisiko, und was ändern wir.
    ECDH, HKDF, ChaCha20, HMAC-SHA256) und jedes Event signiert (Schnorr, BIP-340); die Relays
    gelten als nicht vertrauenswürdig und müssen es auch nicht sein.
 3. *Was schlechter ist:* Metadaten bei fremden Relay-Betreibern, IP-Adresse für den Gegner bei P2P,
-   kein zentrales Sperren oder Löschen, Bestenliste nicht fälschungssicher.
+   Löschen auf fremden Relays nicht erzwingbar, Sperrliste der Admins wirkt nur in der App,
+   Bestenliste nicht fälschungssicher.
 4. *Ehrliche Schwachstellen:* Schlüssel im Klartext in SharedPreferences; auf Android aus der
    ANDROID_ID abgeleitet (64 Bit); Auto Backup nicht ausgeschlossen.
 5. *Maßnahmenplan:* Android Keystore bzw. `flutter_secure_storage`; zufälliger Schlüssel mit Export
@@ -327,8 +328,8 @@ App-Bezug: Mobile Games hat bewusst keine Käufe (Ausarbeitung, Abschnitt 11).
 
 ## 5 Spickzettel (eine Seite)
 
-> Das druckfertige Blatt für die Klausur ist [`MC_Spickzettel.pdf`](MC_Spickzettel.pdf). Es enthält diesen
-> App-Teil gekürzt und dazu Apps-Theorie, Funk und MDM.
+> Das druckfertige Blatt für die Klausur ist [`MC_Spickzettel.pdf`](MC_Spickzettel.pdf). Es behandelt
+> nur die eigene App und führt die Stichpunkte unten weiter aus.
 
 **App:** Mobile Games · 27 Spiele · Flutter/Dart · Android 10+, iOS 15+, Web, Windows, macOS,
 Linux · 42 400 Zeilen Dart · 351 Tests / 79 Dateien · nativ: 4 Kotlin-Dateien (551 Zeilen) + Swift

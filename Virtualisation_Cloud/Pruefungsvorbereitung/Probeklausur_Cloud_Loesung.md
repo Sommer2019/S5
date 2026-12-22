@@ -95,8 +95,10 @@ Gast ──HTTPS──> Route 53 / CloudFront ───────────�
   └──HTTPS/JSON──> API Gateway ──> Lambda Menü ──────> DynamoDB        Region Frankfurt (A)
                         │                                              (Dienste über mehrere AZs)
                         └───────> Lambda Bericht ──> SNS ──> Mail/SMS
-                                       │
+                                    ▲  │
+             EventBridge (täglich) ─┘  │
                         ┌── VPC ───────┼────────────────────┐
+                        │        Lambda Extractor           │
                         │ privates Subnetz AZ a │ AZ b      │
                         │   RDS primär  ⇄  RDS Standby      │
                         └───────────────────────────────────┘
@@ -104,7 +106,7 @@ Betrieb: CloudWatch, CloudTrail · Identität: IAM-Rollen, Cognito (A)
 ```
 
 Punkte: Client und Edge 1 · Eingang 1 · Compute 1 · Daten 1 · Protokolle 1 · Region und AZs 1 · VPC, öffentlich/privat 1 · lesbar und beschriftet 1.
-Die Bericht-Funktion ist mit der VPC verbunden, um RDS zu erreichen. SNS erreicht sie dann über einen VPC-Endpunkt oder ein NAT Gateway.
+Nur der Extractor ist mit der VPC verbunden, um RDS zu erreichen. Die Bericht-Funktion ruft ihn auf, bleibt selbst außerhalb und erreicht SNS ohne NAT Gateway. Mit nur einer Funktion in der VPC bräuchte man für SNS einen VPC-Endpunkt oder ein NAT Gateway.
 
 **b) (je 2 P.: Grund und Nachteil)**
 - **Lambda statt EC2**, weil die Last stark schwankt und niemand Server pflegen will. *Nachteil:* Kaltstart, höchstens 15 Minuten Laufzeit, Bindung an AWS.
