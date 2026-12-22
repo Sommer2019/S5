@@ -4,322 +4,241 @@
 <meta charset="utf-8">
 <title>Spickzettel Cloud Native Café</title>
 <style>
-  :root{
-    --brn:#5a3825; --ink:#141414; --mut:#575049; --line:#e0cdbd; --bg:#faf6f2; --box:#efe6df;
-    --violet:#5246c8; --blue:#33497a; --green:#3f8a4f; --coral:#c25a44; --orange:#de8a3f;
-  }
+  @page{size:A4; margin:6.5mm 7.5mm 6mm;}
+  :root{--brn:#5a3825; --ink:#141414; --mut:#575049; --line:#e0cdbd; --box:#efe6df;
+    --violet:#5246c8; --blue:#33497a; --green:#3f8a4f; --coral:#c25a44; --orange:#b8651b;}
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
-  body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);
-       font-size:8.2pt; line-height:1.2; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
-  .page{width:210mm; min-height:297mm; padding:6mm 7.5mm 4.5mm; position:relative;}
-  .page.first{page-break-after:always;}
+  body{font-family:Arial,"Liberation Sans",sans-serif; color:var(--ink); font-size:8.4pt; line-height:1.21;
+       -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  h1{font-size:13pt; color:var(--violet); margin:0 0 1mm;}
+  h1 span{font-size:8.5pt; color:var(--mut); font-weight:400;}
   .cols{column-count:2; column-gap:6mm;}
-  h1{font-size:12.8pt; color:var(--violet); margin:0 0 .5mm; letter-spacing:.2px;}
-  .sub{font-size:7.9pt; color:var(--mut); margin:0 0 1mm;}
-  .srcnote{font-size:6.8pt; color:#9a8a7c; margin:0 0 1.4mm; font-style:italic;}
-  h2{font-size:8.7pt; color:#fff; background:var(--brn); margin:0 0 .9mm;
-     padding:.8mm 1.6mm; border-radius:2px; break-after:avoid;}
-  h2 .n{opacity:.78; font-weight:400;}
-  h2 .w{float:right; font-weight:400; font-size:6.8pt; opacity:.9; background:rgba(255,255,255,.22);
-        padding:0 1.2mm; border-radius:6px; margin-top:.2mm;}
-  h2.v{background:var(--violet);} h2.b{background:var(--blue);}
-  h2.g{background:var(--green);} h2.c{background:var(--coral);} h2.o{background:var(--orange);}
-  h3{break-after:avoid; font-size:7.9pt; color:var(--brn); margin:1.1mm 0 .3mm; font-weight:700;}
-  section{break-inside:auto; margin-bottom:1.5mm;}
-  ul,ol,table,.lead,.mnem,.flow,.sketch{break-inside:avoid;}
+  h2{font-size:9.2pt; color:#fff; margin:1.6mm 0 .9mm; padding:.8mm 1.6mm; border-radius:2px; break-after:avoid;}
+  .cols>h2:first-child{margin-top:0;}
+  h2.v{background:var(--violet);} h2.b{background:var(--blue);} h2.g{background:var(--green);}
+  h2.c{background:var(--coral);} h2.o{background:var(--orange);}
+  h3{font-size:8.50pt; color:var(--brn); margin:1.1mm 0 .3mm; break-after:avoid;}
   p{margin:0 0 .8mm;}
-  ul,ol{margin:0 0 .8mm; padding-left:3.2mm;}
-  li{margin:0 0 .5mm; break-inside:avoid;}
-  b,strong{color:#0c0c0c;}
+  ul,ol{margin:0 0 .8mm; padding-left:3.4mm;}
+  li{margin:0 0 .4mm; break-inside:avoid;}
+  table{width:100%; border-collapse:collapse; margin:.5mm 0 1mm; font-size:8.10pt;}
+  tr{break-inside:avoid;} thead{display:table-header-group; break-after:avoid;}
+  th,td{text-align:left; vertical-align:top; padding:.38mm 1mm; border-bottom:.3pt solid var(--line);}
+  th{background:var(--box); color:var(--brn);}
+  td:first-child{font-weight:700;}
+  table.nw td:first-child{white-space:nowrap;}
+  code{font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:.87em; background:var(--box); padding:0 .4mm; border-radius:2px;}
+  pre{font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:6.7pt; line-height:1.25; background:var(--box);
+      border-radius:2px; padding:.8mm 1.4mm; margin:.4mm 0 1mm; break-inside:avoid;}
+  svg{width:100%; display:block; margin:.6mm 0 .8mm; break-inside:avoid;}
   .why{color:var(--green); font-weight:700;}
-  .ann{color:var(--coral); font-weight:700; font-size:6.6pt; vertical-align:.3mm;}
-  code{font-family:"SFMono-Regular",Consolas,monospace; font-size:7.3pt;
-       background:var(--box); padding:0 .5mm; border-radius:2px;}
-  table{width:100%; border-collapse:collapse; margin:.5mm 0 1mm; font-size:7.8pt;}
-  th,td{text-align:left; vertical-align:top; padding:.4mm 1.2mm; border-bottom:.3pt solid var(--line);}
-  th{background:var(--box); color:var(--brn); font-weight:700;}
-  td:first-child{white-space:nowrap;}
-  .flow{display:flex; flex-wrap:wrap; align-items:center; gap:.6mm 0; margin:.3mm 0 .7mm;}
-  .node{background:var(--box); border:.4pt solid var(--line); border-radius:3px;
-        padding:.55mm 1.2mm; font-size:7.4pt; font-weight:600; color:#2a2a2a;}
-  .arr{color:var(--brn); font-weight:700; padding:0 .8mm;}
-  .lbl{font-size:7.2pt; color:var(--mut); font-weight:700; margin-right:1mm;}
-  .lead{background:var(--bg); border-left:2.2pt solid var(--violet); padding:1mm 1.6mm; margin:0 0 1.4mm; border-radius:0 2px 2px 0;}
-  .key{color:var(--mut); font-size:7.4pt; margin:.2mm 0 1mm;}
-  .mnem{background:var(--box); border-radius:2px; padding:1.2mm 1.6mm; font-size:7.9pt;}
-  .mnem b{color:var(--brn);}
-  .sketch{background:var(--box); border:.4pt solid var(--line); border-radius:2px;
-          padding:1mm 1.5mm; font-family:"SFMono-Regular",Consolas,monospace;
-          font-size:6.8pt; line-height:1.3; white-space:pre; overflow:hidden; margin:.4mm 0 .3mm;}
-  .sketch .c{color:#8a6f5a;}
-  .foot{position:absolute; bottom:2.2mm; left:7.5mm; right:7.5mm; font-size:6.6pt; color:#9a8a7c;
-        display:flex; justify-content:space-between; border-top:.3pt solid var(--line); padding-top:.6mm;}
-  .page:not(.first){font-size:8.05pt; line-height:1.2;}
-  .page:not(.first) li{margin-bottom:.35mm;}
-  .page:not(.first) table{font-size:7.6pt;}
-  .page:not(.first) td,.page:not(.first) th{padding:.4mm 1.2mm;}
-  .page:not(.first) section{margin-bottom:1.1mm;}
-  .tag{display:inline-block; font-size:6.4pt; font-weight:700; color:#fff; border-radius:6px; padding:0 1.2mm; vertical-align:.2mm;}
+  .a{color:var(--coral); font-weight:700; font-size:.82em;}
 </style>
 </head>
 <body>
+<h1>Cloud Native Café <span>AWS, serverlos · <b class="a">A</b> = Annahme (nicht im Lab umgesetzt)</span></h1>
+<div class="cols">
 
-<!-- SEITE 1 -->
-<div class="page first">
-  <h1>Cloud Native Café <span style="font-size:8.5pt;color:var(--mut);font-weight:400;">AWS, serverlos · <span class="ann">A</span> = Annahme</span></h1>
+<h2 class="v">Ziele und Anforderungen</h2>
+<p><b>Frank &amp; Martha</b> führen ein Café mit Bäckerei, beide ohne IT-Kenntnisse. <b>Sofía</b> entwickelt und betreibt, <b>Nikhil</b> gestaltet, AWS-Berater helfen. <b>Ziel:</b> Web-Auftritt mit Speisekarte, Tagesangeboten und Verkaufsbericht, ohne eigene Server und günstig im Leerlauf.</p>
+<h3>Nutzer und Funktionen</h3>
+<ul>
+<li><b>Gäste</b> (anonym, mobil): Speisekarte ansehen, Tagesangebote filtern.</li>
+<li><b>Personal, Sofía:</b> Verkaufsbericht erhalten, Produkte pflegen.</li>
+<li><b>Betreiber:</b> wenig Pflege, niedrige Fixkosten, kein Rechenzentrum.</li>
+<li><b>Geplant:</b> Login, Bestellung, Bezahlung. <span class="a">A</span></li>
+</ul>
+<h3>Nicht-funktionale Anforderungen <span class="a">A</span></h3>
+<table class="nw">
+<thead><tr><th>Qualität</th><th>Zielwert</th></tr></thead>
+<tr><td>Verfügbarkeit</td><td>≥ 99,9 % im Monat (höchstens 43 min Ausfall)</td></tr>
+<tr><td>Antwortzeit</td><td>95 % der Menüabrufe unter 300 ms</td></tr>
+<tr><td>Last</td><td>50 Anfragen/s normal, 500/s mittags, ohne Eingriff</td></tr>
+<tr><td>Kosten</td><td>Menüpfad ≈ 0 € im Leerlauf (Pay-per-Use)</td></tr>
+<tr><td>Wiederanlauf</td><td>RTO ≤ 1 h, RPO ≤ 24 h</td></tr>
+<tr><td>Wartbarkeit</td><td>Deployment unter 10 min, Rollback jederzeit</td></tr>
+<tr><td>Datenschutz</td><td>EU-Region, DSGVO-konform, Datensparsamkeit</td></tr>
+</table>
+<p><span class="why">Priorität 1: Elastizität bei niedrigen Fixkosten</span>, weil mittags viel und nachts fast nichts los ist. <b>In Kauf genommen:</b> Kaltstarts, Bindung an AWS, Speisekarte darf Sekunden alt sein (eventual consistency, eher AP als CP).</p>
+<h3>Vom Ziel zum Dienst</h3>
+<table>
+<thead><tr><th>Ziel</th><th>Prinzip</th><th>Pattern</th><th>Dienst</th></tr></thead>
+<tr><td>Mittagsspitze</td><td>Elastizität</td><td>zustandslos, horizontal</td><td>Lambda</td></tr>
+<tr><td>AZ-Ausfall</td><td>Design for Failure</td><td>Redundanz über AZs</td><td>RDS Multi-AZ <span class="a">A</span></td></tr>
+<tr><td>Bericht bremst nicht</td><td>lose Kopplung</td><td>Pub/Sub</td><td>SNS</td></tr>
+<tr><td>Menü &lt; 300 ms</td><td>Nähe zum Gast</td><td>Caching am Edge</td><td>CloudFront <span class="a">A</span></td></tr>
+<tr><td>Umsatz nur intern</td><td>Least Privilege</td><td>Token am Gateway</td><td>Cognito <span class="a">A</span></td></tr>
+</table>
 
-  <div class="cols">
+<h2 class="b">Architektur und Cloud-native</h2>
+<svg viewBox="0 0 372 214" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="68" y="34" width="302" height="178" rx="3" fill="#faf6f2" stroke="#33497a" stroke-dasharray="3 2"/><text x="73" y="206" fill="#33497a" font-size="7" text-anchor="start">Region Frankfurt (A) · mehrere AZs · überall: IAM, KMS, CloudWatch, CloudTrail</text><rect x="166" y="124" width="198" height="68" rx="3" fill="#fff" stroke="#c25a44" stroke-dasharray="3 2"/><text x="360" y="133" fill="#c25a44" font-size="7" text-anchor="end">VPC · private Subnetze in 2 AZs</text><rect x="2" y="62" width="38" height="20" rx="2" fill="#efe6df" stroke="#5a3825" stroke-width=".7"/><text x="21.0" y="74.9" text-anchor="middle">Gast</text><rect x="78" y="6" width="96" height="18" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="126.0" y="17.9" text-anchor="middle">CloudFront, Route 53 (A)</text><rect x="226" y="6" width="84" height="18" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="268.0" y="17.9" text-anchor="middle">S3: Website</text><text x="316" y="18" fill="#575049" font-size="7" text-anchor="start">EDGE</text><rect x="78" y="56" width="64" height="22" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="110.0" y="69.9" text-anchor="middle">API Gateway</text><text x="78" y="47" fill="#575049" font-size="7" text-anchor="start">TLS, CORS, Drosselung</text><rect x="176" y="42" width="92" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="222.0" y="52.6" text-anchor="middle" font-weight="700">Lambda</text><text x="222.0" y="61.2" text-anchor="middle" font-size="7">get_all_products</text><rect x="296" y="42" width="68" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="330.0" y="52.6" text-anchor="middle" font-weight="700">DynamoDB</text><text x="330.0" y="61.2" text-anchor="middle" font-size="7">FoodProducts</text><rect x="78" y="98" width="64" height="20" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="110.0" y="110.9" text-anchor="middle">EventBridge</text><text x="80" y="126" fill="#575049" font-size="7" text-anchor="start">Zeitplan: täglich</text><rect x="176" y="88" width="92" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="222.0" y="98.6" text-anchor="middle" font-weight="700">Lambda</text><text x="222.0" y="107.2" text-anchor="middle" font-size="7">salesAnalysisReport</text><rect x="290" y="90" width="30" height="20" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="305.0" y="102.9" text-anchor="middle">SNS</text><rect x="336" y="90" width="30" height="20" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="351.0" y="102.9" text-anchor="middle">E-Mail</text><rect x="76" y="136" width="70" height="22" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="111.0" y="145.6" text-anchor="middle" font-weight="700">Parameter Store</text><text x="111.0" y="154.2" text-anchor="middle" font-size="7">DB-Zugang</text><rect x="176" y="146" width="82" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="217.0" y="156.6" text-anchor="middle" font-weight="700">Lambda</text><text x="217.0" y="165.2" text-anchor="middle" font-size="7">DataExtractor</text><rect x="286" y="138" width="74" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="323.0" y="149.4" text-anchor="middle">RDS MySQL, AZ a</text><rect x="286" y="168" width="74" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="323.0" y="179.4" text-anchor="middle">Standby, AZ b</text><line x1="28" y1="62" x2="76" y2="17" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="30" y="36" fill="#575049" font-size="7" text-anchor="start">HTTPS</text><line x1="174" y1="15" x2="224" y2="15" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="40" y1="72" x2="76" y2="70" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="42" y="82" fill="#575049" font-size="7" text-anchor="start">HTTPS</text><line x1="142" y1="62" x2="174" y2="55" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="153" y="68" fill="#575049" font-size="7" text-anchor="start">GET</text><line x1="142" y1="73" x2="174" y2="94" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" stroke-dasharray="2.5 1.8"/><text x="163" y="83" fill="#575049" font-size="7" text-anchor="start">POST (A)</text><line x1="142" y1="106" x2="174" y2="102" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="268" y1="54" x2="294" y2="54" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="268" y1="100" x2="288" y2="100" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="320" y1="100" x2="334" y2="100" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="210" y1="112" x2="210" y2="144" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="146" y1="138" x2="183" y2="114" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="258" y1="154" x2="284" y2="148" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="262" y="163" fill="#575049" font-size="7" text-anchor="start">3306</text><line x1="324" y1="155" x2="324" y2="166" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="328" y="164" fill="#575049" font-size="7" text-anchor="start">synchron</text></svg>
+<h3>Abläufe</h3>
+<ul>
+<li><b>Speisekarte:</b> Browser lädt <code>index.html</code> und <code>config.js</code> (API-Adresse) aus S3 → JavaScript ruft <code>GET /products</code> → Lambda <code>get_all_products</code> liest DynamoDB → JSON zurück → Seite zeigt Karten an.</li>
+<li><b>Tagesangebote:</b> <code>GET /products/on_offer</code> → <b>dieselbe</b> Lambda. Das Mapping-Template im Gateway gibt den Pfad als <code>path</code> mit, die Funktion liest dann den Index <code>special_GSI</code>.</li>
+<li><b>Bericht:</b> EventBridge startet täglich <code>salesAnalysisReport</code> → holt den DB-Zugang aus dem Parameter Store → ruft <code>DataExtractor</code> im VPC auf → SQL auf RDS → Text an das SNS-Topic → E-Mail. <code>POST /create_report</code> ist im Lab nur ein Platzhalter.</li>
+<li><span class="why">Warum zwei Bericht-Lambdas?</span> Nur der Extractor muss ins VPC. Die andere bleibt draußen und erreicht SNS ohne NAT Gateway. Das spart Geld und trennt die Rechte.</li>
+</ul>
+<h3>Datenmodell</h3>
+<ul>
+<li><b>DynamoDB <code>FoodProducts</code>:</b> ein Eintrag je Produkt mit Name, Beschreibung, Preis in <b>Cent</b> (Ganzzahl, keine Rundungsfehler), Tags und <code>special</code>.</li>
+<li><b><code>special_GSI</code>:</b> zweiter Index auf <code>special</code>. Er enthält nur Produkte mit diesem Attribut → liest nur die Angebote statt der ganzen Tabelle. Wird mit kurzer Verzögerung nachgezogen.</li>
+<li><b>RDS:</b> Bestellungen, Positionen, Produkte. Der Bericht braucht <code>JOIN</code>, <code>SUM</code>, <code>GROUP BY</code>.</li>
+</ul>
+<h3>Bausteine</h3>
+<table class="nw">
+<thead><tr><th>Dienst</th><th>Aufgabe im Café</th></tr></thead>
+<tr><td>S3</td><td>liefert HTML, JS, CSS und Bilder; keine Logik auf dem Server</td></tr>
+<tr><td>CloudFront <span class="a">A</span></td><td>CDN und HTTPS, denn der S3-Website-Endpunkt kann nur HTTP</td></tr>
+<tr><td>Route 53 <span class="a">A</span></td><td>DNS für die Domain, Health Check und Failover</td></tr>
+<tr><td>API Gateway</td><td><code>ProductsApi</code>, Stage <code>prod</code>: einziger Eingang, TLS, CORS, Drosselung</td></tr>
+<tr><td>Lambda</td><td>Python mit <code>boto3</code>; FaaS, zahlt nur je Aufruf</td></tr>
+<tr><td>DynamoDB</td><td>NoSQL für Produkte; serverlos, schnell per Schlüssel</td></tr>
+<tr><td>RDS</td><td>MySQL mit Verkaufsdaten, privat im VPC</td></tr>
+<tr><td>SNS</td><td>verteilt den Bericht an alle Abonnenten (Mail, SMS)</td></tr>
+<tr><td>Cognito <span class="a">A</span></td><td>Login für Personal, stellt JWT aus</td></tr>
+</table>
+<h3>Netzwerk und Edge</h3>
+<ul>
+<li><b>Region</b> eu-central-1 (Frankfurt) <span class="a">A</span>, <span class="why">weil</span> nah an den Gästen und in der EU.</li>
+<li><b>Öffentlich:</b> CloudFront und API Gateway, nur HTTPS. <b>Privat:</b> RDS und Extractor in privaten Subnetzen, je AZ eines.</li>
+<li><b>Security Group der Datenbank:</b> nur Port 3306, nur von der Security Group des Extractors.</li>
+<li><b>DynamoDB, S3, SNS</b> liegen nicht im VPC; Zugriff regelt IAM. Aus dem VPC heraus nur per VPC-Endpoint oder NAT Gateway.</li>
+</ul>
+<h3>Warum ist das cloud-native?</h3>
+<table class="nw">
+<thead><tr><th>Merkmal</th><th>im Café</th></tr></thead>
+<tr><td>elastisch</td><td>Lambda und DynamoDB wachsen mit, nachts bis auf null</td></tr>
+<tr><td>zustandslos</td><td>Zustand nur in DynamoDB, RDS, S3; Sitzung im Token</td></tr>
+<tr><td>lose gekoppelt</td><td>Services reden nur über API und SNS</td></tr>
+<tr><td>automatisiert</td><td>Infrastruktur als Code, Pipeline statt Konsole</td></tr>
+<tr><td>beobachtbar</td><td>Logs, Metriken, Traces je Funktion</td></tr>
+<tr><td>ersetzbar</td><td>keine Instanz wird gepflegt, jede ist austauschbar</td></tr>
+</table>
+<h3>Microservices und Patterns</h3>
+<ul>
+<li><b>Schnitt nach Fachlichkeit:</b> Menü-Service · Bericht-Service · später Bestell-Service. Jeder hat eigene Funktion, eigene Daten, eigene Rolle.</li>
+<li><b>Patterns:</b> API Gateway als Fassade · Pub/Sub · Lesen (Menü) und Auswerten (Bericht) getrennt · Retry mit Backoff · Circuit Breaker <span class="a">A</span>.</li>
+<li><b>Absicherung zwischen Services:</b> eine IAM-Rolle je Funktion, TLS auch intern, kein Zugriff auf fremde Datenbanken, internes Netz gilt nicht als sicher (Zero Trust).</li>
+</ul>
+<h3>Ausfallsicherheit: HA ist nicht DR</h3>
+<ul>
+<li><b>HA:</b> Einzelausfall ohne Unterbrechung. Lambda, API Gateway, DynamoDB und S3 laufen von sich aus über mehrere AZs. RDS braucht <b>Multi-AZ</b> <span class="a">A</span>: synchrones Standby. Read Replica (asynchron) dient der Leseleistung.</li>
+<li><b>DR:</b> Wiederanlauf nach Regionsausfall oder Datenverlust. <b>Gewählt: Backup &amp; Restore mit IaC</b> <span class="a">A</span>, <span class="why">weil 24 h Datenverlust erlaubt sind und Kosten zählen.</span> Hält der Test die 1 h nicht: Pilot Light (Datenbank läuft schon in Region 2).</li>
+<li><b>HA ersetzt kein Backup:</b> Eine Löschung wird mitrepliziert.</li>
+<li><b>API-Kette laut SLA:</b> 99,95 % · 99,95 % · 99,99 % = <b>99,89 %</b>, knapp unter dem Ziel → Menü im CloudFront-Cache überbrückt kurze Ausfälle.</li>
+</ul>
+<table class="nw">
+<thead><tr><th>Ausfall</th><th>Was passiert?</th></tr></thead>
+<tr><td>Lambda-Fehler</td><td>Menü: Browser versucht es erneut · Bericht: 2 Retries, dann DLQ <span class="a">A</span></td></tr>
+<tr><td>AZ fällt aus</td><td>Menü läuft weiter, RDS schaltet in 1–2 min um</td></tr>
+<tr><td>Region fällt aus</td><td>IaC und Backups in 2. EU-Region, Route 53 umstellen</td></tr>
+<tr><td>Daten gelöscht</td><td>Point-in-Time-Recovery (bis 35 Tage), S3-Versionierung</td></tr>
+<tr><td>RDS nicht da</td><td>nur der Bericht fehlt, die Speisekarte läuft weiter</td></tr>
+<tr><td>Release defekt</td><td>Alias zurück auf die alte Lambda-Version</td></tr>
+</table>
 
-    <!-- ZIELE & ANFORDERUNGEN -->
-    <section>
-      <h2 class="v">Ziele &amp; Anforderungen</h2>
-      <div class="lead"><b>Café von Frank &amp; Martha</b> (nicht-technisch): von „keine Web-Präsenz" zu einer <b>sicheren, skalierbaren, resilienten</b> App – <b>ohne eigene Server</b>, günstig im Leerlauf. <b>Sofía</b> = Entwicklung/Betrieb, <b>Nikhil</b> = Design, AWS-Berater unterstützen.</div>
-      <h3>Nutzer / Stakeholder</h3>
-      <ul>
-        <li><b>Gäste</b> (anonym): Speisekarte &amp; <b>Tagesangebote</b> ansehen – schnell, mobil.</li>
-        <li><b>Personal / Sofía:</b> Tages<b>bericht</b> anfordern (Verkäufe) + Inhalte pflegen.</li>
-        <li><b>Betreiber:</b> minimale Pflege, niedrige Fixkosten, kein eigenes RZ.</li>
-      </ul>
-      <h3>Funktionale Anforderungen (FR)</h3>
-      <ul>
-        <li><b>FR1</b> Speisekarte/Produkte anzeigen (alle).</li>
-        <li><b>FR2</b> <b>Tagesangebote</b> gefiltert anzeigen („on offer").</li>
-        <li><b>FR3</b> Tages<b>bericht</b> anfordern → Benachrichtigung (Mail/SMS).</li>
-        <li><b>FR4</b> (geplant) Login, Bestellung, Bezahlung. <span class="ann">A</span></li>
-      </ul>
-      <h3>Nicht-funktionale Anforderungen <b>mit Zielwerten</b> <span class="ann">A</span></h3>
-      <table>
-        <tr><th>Qualität</th><th>Zielwert</th></tr>
-        <tr><td>Verfügbarkeit</td><td>≥ 99,9 % / Monat (≈ 43 min Ausfall)</td></tr>
-        <tr><td>Antwortzeit</td><td>p95 &lt; 300 ms (Menü laden)</td></tr>
-        <tr><td>Last / Spitze</td><td>~50 Req/s normal, 500 Req/s mittags – ohne Eingriff</td></tr>
-        <tr><td>Skalierbarkeit</td><td>automatisch, Scale-to-Zero nachts</td></tr>
-        <tr><td>Kosten</td><td>≈ 0 € im Leerlauf (Pay-per-Use)</td></tr>
-        <tr><td>Haltbarkeit</td><td>S3 99,999999999 % (11×9) – ≠ Verfügbarkeit!</td></tr>
-        <tr><td>Wiederanlauf</td><td>RTO ≤ 1 h · RPO ≤ 24 h</td></tr>
-        <tr><td>Wartbarkeit</td><td>Deploy per IaC &lt; 10 min, Rollback möglich</td></tr>
-        <tr><td>Datenschutz</td><td>EU-Region, DSGVO-konform</td></tr>
-      </table>
-      <p class="key"><span class="why">Priorität begründet:</span> Café-Last schwankt stark (Mittagsspitze, nachts fast null) → <b>Elastizität + niedrige Fixkosten</b> zuerst, dann <b>Verfügbarkeit</b>. <b>Konsistenz nachrangig:</b> das Menü darf Sekunden „alt" sein → <b>eventual consistency</b> genügt (CAP: hier eher AP als CP).</p>
-    </section>
+<h2 class="b">Dienst-Entscheidungen</h2>
+<table>
+<thead><tr><th>Wahl statt …</th><th>weil</th><th>Nachteil → Gegenmittel</th></tr></thead>
+<tr><td>Lambda statt EC2</td><td>Last schwankt, niemand pflegt Server</td><td>Kaltstart, max. 15 min → Provisioned Concurrency</td></tr>
+<tr><td>DynamoDB statt RDS (Menü)</td><td>einfache Zugriffe, keine Joins, serverlos</td><td>Zugriffe vorher festlegen → GSI</td></tr>
+<tr><td>RDS statt DynamoDB (Bericht)</td><td>SQL-Auswertung über Verkäufe</td><td>kostet dauernd → Aurora Serverless</td></tr>
+<tr><td>S3 statt Webserver</td><td>statische Dateien, billig, kein Betrieb</td><td>nur HTTP → CloudFront</td></tr>
+<tr><td>API Gateway statt Lambda-URL</td><td>TLS, CORS, Drosselung, Login an einer Stelle</td><td>Preis je Aufruf → Cache</td></tr>
+<tr><td>SNS statt Direktmail</td><td>neue Empfänger ohne Codeänderung</td><td>speichert nicht → SQS dahinter</td></tr>
+<tr><td>Cognito statt Eigenbau</td><td>fertiges Login mit JWT und MFA</td><td>Bindung an AWS → OIDC-Standard</td></tr>
+</table>
 
-    <!-- ARCHITEKTUR & CLOUD-NATIVE -->
-    <section>
-      <h2 class="b">Architektur &amp; Cloud-native</h2>
-      <h3>Architektur</h3>
-<svg viewBox="0 0 372 190" style="width:100%;display:block;" font-family="Arial,sans-serif" font-size="8.2">
-<defs><marker id="a" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z"/></marker></defs>
-<rect x="73" y="42" width="297" height="146" rx="3" fill="#faf6f2" stroke="#33497a" stroke-dasharray="3 2"/><text x="77" y="184" fill="#33497a" font-size="7" text-anchor="start">Region Frankfurt (A) · Dienste über mehrere AZs · IAM, KMS, CloudWatch, CloudTrail</text><rect x="196" y="118" width="116" height="52" rx="3" fill="#fff" stroke="#c25a44" stroke-dasharray="3 2"/><text x="212" y="127" fill="#c25a44" font-size="7" text-anchor="start">VPC · privates Subnetz je AZ</text><rect x="2" y="58" width="42" height="20" rx="2" fill="#efe6df" stroke="#5a3825" stroke-width=".7"/><text x="23.0" y="70.9" text-anchor="middle">Gast</text><rect x="82" y="6" width="92" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="128.0" y="17.4" text-anchor="middle">Route 53/CloudFront</text><rect x="222" y="6" width="82" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="263.0" y="17.4" text-anchor="middle">S3 (Website)</text><text x="310" y="17" fill="#575049" font-size="7" text-anchor="start">EDGE</text><rect x="82" y="58" width="68" height="20" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="116.0" y="70.9" text-anchor="middle">API Gateway</text><text x="84" y="88" fill="#575049" font-size="7" text-anchor="start">TLS, Drosselung</text><rect x="196" y="50" width="62" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="227.0" y="61.4" text-anchor="middle">Lambda Menü</text><rect x="290" y="50" width="72" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="326.0" y="61.4" text-anchor="middle">DynamoDB</text><rect x="196" y="86" width="68" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="230.0" y="97.4" text-anchor="middle">Lambda Bericht</text><rect x="284" y="86" width="30" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="299.0" y="97.4" text-anchor="middle">SNS</text><rect x="330" y="86" width="38" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="349.0" y="97.4" text-anchor="middle">Mail/SMS</text><rect x="202" y="136" width="44" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="224.0" y="147.4" text-anchor="middle">RDS AZ a</text><rect x="262" y="136" width="44" height="17" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="284.0" y="147.4" text-anchor="middle">RDS AZ b</text><text x="254" y="164" fill="#575049" font-size="7" text-anchor="middle">synchrone Standby-Kopie</text><line x1="30" y1="58" x2="80" y2="17" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="28" y="34" fill="#575049" font-size="7" text-anchor="start">HTTPS</text><line x1="174" y1="14.5" x2="220" y2="14.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="44" y1="68" x2="80" y2="68" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="46" y="78" fill="#575049" font-size="7" text-anchor="start">HTTPS</text><line x1="150" y1="64" x2="194" y2="59" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="150" y1="72" x2="194" y2="92" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="258" y1="58.5" x2="288" y2="58.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="264" y1="94.5" x2="282" y2="94.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="314" y1="94.5" x2="328" y2="94.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="206" y1="103" x2="206" y2="134" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="246" y1="144.5" x2="260" y2="144.5" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/>
-</svg>
-      <p class="key">Bericht-Lambda hängt in der VPC → SNS per VPC-Endpunkt/NAT. DR (A): Backups + IaC → 2. EU-Region.</p>
-      <h3>Bausteine – was &amp; <span class="why">warum</span></h3>
-      <table>
-        <tr><th>Dienst</th><th>Rolle / warum gewählt</th></tr>
-        <tr><td><b>S3</b></td><td>statische Website (HTML/JS/CSS); <span class="why">billig, hochverfügbar, kein Server</span>. <i>PaaS</i></td></tr>
-        <tr><td><b>CloudFront</b></td><td>CDN am Edge; <span class="why">Latenz + Caching nah am Nutzer</span>. <span class="ann">A</span></td></tr>
-        <tr><td><b>Route 53</b></td><td>DNS + Health-Check/Failover für die Domain. <span class="ann">A</span></td></tr>
-        <tr><td><b>API GW</b></td><td>„Haustür": REST, TLS, CORS, Drosselung, AuthN. <i>PaaS</i></td></tr>
-        <tr><td><b>Lambda</b></td><td>Logik als Funktionen; <span class="why">Auto-Scale, Pay-per-Use</span>. <b>FaaS</b></td></tr>
-        <tr><td><b>DynamoDB</b></td><td>NoSQL Menü/Produkte; <span class="why">serverlos, schnell per Schlüssel</span>. <i>PaaS</i></td></tr>
-        <tr><td><b>RDS</b></td><td>relationale Verkaufsdaten f. Report (im VPC). <i>PaaS</i></td></tr>
-        <tr><td><b>SNS</b></td><td>Pub/Sub; <span class="why">entkoppelt Report von Web-Request</span>.</td></tr>
-        <tr><td><b>Cognito</b></td><td>Nutzer-Login/Token (spätere Stufe). <span class="ann">A</span></td></tr>
-        <tr><td><b>KMS</b></td><td>verwaltet Verschlüsselungs-Schlüssel (SSE).</td></tr>
-        <tr><td><b>CloudWatch</b></td><td>Logs, Metriken, Alarme; X-Ray für Tracing.</td></tr>
-      </table>
-      <h3>Datenmodell (DynamoDB, zugriffsmuster-getrieben)</h3>
-      <ul style="break-inside:auto">
-        <li><b>Tabelle <code>FoodProducts</code></b>, Partition-Key <code>product_id</code>; Attribute <code>product_name_str</code>, <code>price_in_cents_int</code> (Preis in <b>Cent</b>, Decimal→Int), <code>category</code>, <code>special</code>.</li>
-        <li><b>GSI <code>special_GSI</code></b> (Key <code>special</code>) → Angebote per <b>Query</b> statt teurem Scan.</li>
-        <li><span class="why">Warum NoSQL:</span> feste, einfache Zugriffsmuster (Liste + Angebote), keine Joins → schnell &amp; serverlos.</li>
-      </ul>
-      <h3>Cloud-native-Einordnung (12-Faktor-nah)</h3>
-      <ul>
-        <li><b>Serverless/FaaS + managed PaaS</b>, <b>kein IaaS</b> (keine EC2; Ausnahme RDS im VPC).</li>
-        <li><b>Zustandslos</b>, Config über Umgebung/SSM, Logs als Stream (CloudWatch), <b>wegwerfbar</b> (jederzeit neu startbar), event-getrieben, Pay-per-Use → erfüllt NIST &amp; cloud-native. <b>Public Cloud</b>.</li>
-      </ul>
-      <h3>Netzwerk &amp; Edge</h3>
-      <ul>
-        <li><b>Region</b> eu-central-1 (Frankfurt) <span class="ann">A</span> – <span class="why">Nähe zu DE-Nutzern + DSGVO</span>; managed Dienste über <b>mehrere AZ</b>.</li>
-        <li><b>VPC:</b> öffentliche Subnetze (nur NAT/Edge) + <b>private Subnetze</b> für RDS; <b>VPC-Endpoints</b> für DynamoDB/S3 (ohne Internet); <b>Security Groups/NACLs</b> als Firewall.</li>
-        <li><b>Öffentlich:</b> CloudFront/S3-Website + API-Gateway (HTTPS). <b>Privat:</b> RDS, DynamoDB (nur per IAM). <b>Am Rand:</b> CloudFront-CDN, Route 53 DNS, optional WAF.</li>
-      </ul>
-      <h3>Zustand (State)</h3>
-      <ul>
-        <li>Lambdas <b>stateless</b> → beliebig parallelisierbar, keine Session-Affinität. Zustand in <b>DynamoDB/S3</b>; Nutzer-Session als <b>Token</b> (Cognito/JWT).</li>
-        <li><b>Idempotenz:</b> Schreib-/Report-Aufrufe idempotent → Retries unschädlich.</li>
-      </ul>
-      <h3>Ausfallsicherheit (HA ≠ DR)</h3>
-      <ul>
-        <li><b>HA</b> = Normalbetrieb ohne Unterbrechung bei <b>Einzelausfall</b> (managed Multi-AZ). <b>DR</b> = Wiederanlauf nach <b>Katastrophe</b> (Region-Ausfall).</li>
-        <li><b>HA-Mittel:</b> S3/DynamoDB/Lambda/API-GW regional über AZ redundant; RDS <b>Multi-AZ-Standby</b> (synchron, Verfügbarkeit) ≠ <b>Read Replica</b> (asynchron, Leseleistung); Lambda-<b>Retries</b> + <b>DLQ</b>.</li>
-        <li><b>DR-Strategie nach RTO/RPO wählen:</b></li>
-      </ul>
-      <table>
-        <tr><th>Strategie</th><th>2. Region</th><th>RTO/RPO</th><th>€</th></tr>
-        <tr><td>Backup &amp; Restore</td><td>nur Backups + IaC</td><td>Stunden</td><td>€</td></tr>
-        <tr><td>Pilot Light</td><td>nur Datenkern</td><td>10 min – h</td><td>€€</td></tr>
-        <tr><td>Warm Standby</td><td>alles, klein</td><td>Minuten</td><td>€€€</td></tr>
-        <tr><td>Active-Active</td><td>alles, unter Last</td><td>≈ 0</td><td>€€€€</td></tr>
-      </table>
-      <p class="key"><b>Café:</b> Backup &amp; Restore + IaC (PITR, S3-Versioning), <span class="why">weil RPO 24 h erlaubt und Kosten wichtig</span>; hält der Test 1 h nicht → Pilot Light. <span class="ann">A</span> <b>HA ersetzt kein Backup</b> (Löschung wird mitrepliziert).</p>
-      <h3>Microservices-Zerlegung &amp; Patterns</h3>
-      <ul>
-        <li><b>Services (bounded contexts):</b> Menü-/Produkt-Service · Report-Service · (später) Auth-Service – je eigene Lambda(s) + Daten, <b>lose gekoppelt</b> über API/SNS.</li>
-        <li><b>Patterns:</b> Static-Site+API, API-Gateway/<b>BFF</b>, <b>Event-driven/Fan-out</b> (SNS), <b>CQRS</b>-Trennung Lese- (Menü)/Schreibpfad (Report), <b>Retry+Backoff</b>, <b>Circuit-Breaker</b>, Strangler-Fig (Migration).</li>
-        <li><b>MS-Security:</b> je Service <b>eigene Rolle</b> + eigene Daten; TLS auch intern (mTLS im Mesh <span class="ann">A</span>); Token am Gateway <b>und</b> im Service prüfen; <b>Zero Trust</b>: internes Netz gilt nicht als sicher.</li>
-      </ul>
-      <h3>Nachteile der Wahl und Gegenmittel</h3>
-      <table>
-        <tr><th>Dienst</th><th>Nachteil</th><th>Gegenmittel</th></tr>
-        <tr><td>Lambda</td><td>Kaltstart, max. 15 min, Lock-in</td><td>Prov. Concurrency, Fargate</td></tr>
-        <tr><td>DynamoDB</td><td>keine Joins, Hot Partition</td><td>Schlüssel verteilen, GSI</td></tr>
-        <tr><td>RDS</td><td>kostet dauernd, Verbindungslimit</td><td>Aurora Serverless, RDS Proxy</td></tr>
-        <tr><td>CloudFront</td><td>Cache zeigt alten Stand</td><td>kurze TTL, Invalidierung</td></tr>
-        <tr><td>SNS</td><td>speichert nicht dauerhaft</td><td>SQS dahinter + DLQ</td></tr>
-      </table>
-      <h3>Was passiert bei …?</h3>
-      <table>
-        <tr><th>Ausfall</th><th>Reaktion</th></tr>
-        <tr><td>Lambda-Fehler</td><td>async: Retry → DLQ · sync: Client wiederholt</td></tr>
-        <tr><td>AZ fällt aus</td><td>Rest läuft weiter, RDS-Failover 1–2 min</td></tr>
-        <tr><td>Region fällt aus</td><td>IaC + Backups in 2. EU-Region, DNS um</td></tr>
-        <tr><td>Daten gelöscht</td><td>PITR, S3-Versionierung (HA hilft nicht!)</td></tr>
-        <tr><td>Release defekt</td><td>Alias auf alte Version zurück</td></tr>
-      </table>
-    </section>
+<p><b>Klassische Alternative:</b> Webserver und Datenbank auf einer EC2-Instanz. Ein einziger Ausfallpunkt, auch nachts bezahlt, Patches in eigener Hand, Mittagsspitze nur mit Load Balancer und Auto Scaling.</p>
 
-  </div>
-  <div class="foot"><span>Virtualisierung &amp; Cloud Computing</span><span>1 / 2</span></div>
+<h2 class="g">Kommunikation, Deployment, Betrieb</h2>
+<ul>
+<li><b>Synchron (REST):</b> Speisekarte, <span class="why">weil der Gast auf das Ergebnis wartet.</span></li>
+<li><b>Asynchron (Pub/Sub):</b> Bericht über SNS, <span class="why">weil niemand wartet</span>, das Gateway nach 29 s abbricht und weitere Empfänger ohne Codeänderung dazukommen.</li>
+<li><b>Zeitgesteuert:</b> EventBridge löst den Bericht nach Ladenschluss aus.</li>
+<li><b>Idempotent:</b> Nachrichten können doppelt ankommen; Bericht mit Datum als Schlüssel nur einmal versenden. <span class="a">A</span></li>
+</ul>
+<h3>Skalierung</h3>
+<ul>
+<li><b>Horizontal:</b> Lambda, DynamoDB (On-Demand), S3, CloudFront. <b>Vertikal:</b> RDS-Instanzklasse, Lambda-Speicher (mehr RAM = mehr CPU).</li>
+<li><b>Mittagsspitze:</b> 500 Anfragen/s · 0,1 s = <b>50 gleichzeitige Lambdas</b>, Standardgrenze 1000 je Region.</li>
+<li><b>Engpass:</b> viele Lambdas öffnen viele DB-Verbindungen → nur der Bericht nutzt RDS, sonst RDS Proxy.</li>
+<li><b>Kosten:</b> 1 Mio. Aufrufe (100 ms, 128 MB) ≈ 0,40 $. Größter Fixposten ist RDS, weil es rund um die Uhr läuft.</li>
+</ul>
+<h3>Deployment <span class="a">A</span></h3>
+<ul>
+<li><b>Pipeline:</b> Git-Push → Tests → <code>sam build</code> → Testumgebung → Freigabe → Produktion.</li>
+<li><b>Infrastruktur als Code:</b> eine SAM-Vorlage in Git, Test und Produktion unterscheiden sich nur in Parametern. Keine Änderungen in der Konsole (sonst Drift).</li>
+<li><b>Rollout:</b> Canary, zuerst 10 % der Aufrufe auf die neue Version. <b>Rollback:</b> Alarm → Alias zeigt automatisch wieder auf die alte Version.</li>
+<li><b>Konfiguration:</b> Umgebungsvariablen (z. B. ARN des SNS-Topics), <code>config.js</code> im Frontend. <b>Geheimnisse:</b> Parameter Store oder Secrets Manager, nie im Code.</li>
+</ul>
+<pre>GetProducts:                      # template.yaml
+  Type: AWS::Serverless::Function
+  Properties:
+    Handler: get_all_products.lambda_handler
+    AutoPublishAlias: live
+    DeploymentPreference: {Type: Canary10Percent5Minutes}
+    Policies:
+      - DynamoDBReadPolicy: {TableName: FoodProducts}</pre>
+<h3>Betrieb</h3>
+<ul>
+<li><b>CloudWatch:</b> Fehlerrate, Latenz (p95), Drosselung, Dauer je Lambda. <b>X-Ray:</b> wo im Aufruf geht Zeit verloren?</li>
+<li><b>SLO:</b> 99,9 % der Menüabrufe erfolgreich → Fehlerbudget 0,1 %. Alarm, wenn es zu schnell verbraucht wird. Kein Bericht bis 23 Uhr → Alarm an Sofía. <span class="a">A</span></li>
+<li><b>Kostenalarm:</b> AWS Budgets meldet, wenn ein Fehler oder Angriff die Aufrufe hochtreibt; die Drosselung begrenzt den Schaden. <span class="a">A</span></li>
+<li><b>Notfallübung:</b> Backup regelmäßig zurückspielen und die Zeit messen, sonst ist die RTO nur geraten. <span class="a">A</span></li>
+</ul>
+<h3>Typische Fehler und Ursache</h3>
+<ul>
+<li><b>Browser blockiert den Aufruf:</b> CORS fehlt, weil Seite und API verschiedene Domains haben → im Gateway aktivieren, neu deployen.</li>
+<li><b>„Missing Authentication Token“:</b> falscher Pfad oder falsche Methode, kein Login-Problem.</li>
+<li><b>Neue Preise erscheinen nicht:</b> Frontend las lokales JSON statt der API → Adresse in <code>config.js</code> eintragen.</li>
+<li><b>Extractor läuft in Timeout:</b> Security Group lässt Port 3306 nicht zu.</li>
+<li><b>JSON-Fehler bei Preisen:</b> DynamoDB liefert <code>Decimal</code> → in Integer umwandeln.</li>
+</ul>
+
+<h2 class="c">Sicherheit und Datenschutz</h2>
+<ul>
+<li><b>Nutzer:</b> Gäste anonym, Personal über Cognito; der Authorizer im Gateway prüft das JWT. <span class="a">A</span> <b>Dienste:</b> IAM-Rollen mit kurzlebigen Zugangsdaten, keine festen Schlüssel.</li>
+<li><b>Least Privilege:</b> <code>get_all_products</code> darf nur lesen, nur diese Tabelle und ihren Index. Der Extractor darf ins VPC, aber nicht an DynamoDB. Nur die Bericht-Lambda darf an das SNS-Topic senden.</li>
+</ul>
+<pre>{"Effect": "Allow",
+ "Action": ["dynamodb:Scan", "dynamodb:Query"],
+ "Resource": ["…:table/FoodProducts",
+              "…:table/FoodProducts/index/special_GSI"]}</pre>
+<table>
+<thead><tr><th>Angriffsfläche</th><th>Schutz</th></tr></thead>
+<tr><td>API Gateway</td><td>TLS, Drosselung, Eingabeprüfung, WAF <span class="a">A</span></td></tr>
+<tr><td>POST /create_report</td><td>offen könnte jeder Berichte auslösen → nur mit Token der Gruppe „Personal“ <span class="a">A</span></td></tr>
+<tr><td>S3-Bucket</td><td>nur Website-Dateien lesbar; besser Bucket privat, Zugriff nur über CloudFront (OAC) <span class="a">A</span></td></tr>
+<tr><td>RDS</td><td>privates Subnetz, eine Quelle, ein Port, parametrisiertes SQL</td></tr>
+<tr><td>AWS-Konto</td><td>MFA, Root nicht benutzen, CloudTrail protokolliert jeden API-Aufruf</td></tr>
+<tr><td>Bibliotheken</td><td>Lambda-Layer (<code>pymysql</code>) aktuell halten und scannen</td></tr>
+</table>
+<ul>
+<li><b>Verschlüsselung:</b> Übertragung per TLS, Ruhezustand per KMS (S3, DynamoDB, RDS). KMS schützt die Datenschlüssel; AWS verwaltet die Hardware, das Café die Rechte am Schlüssel.</li>
+<li><b>Geteilte Verantwortung:</b> <b>AWS:</b> Rechenzentrum, Hardware, Betriebssystem, Laufzeit, DB-Patches. <b>Café:</b> Code, IAM, Daten, Security Groups, Backup-Einstellungen.</li>
+<li><b>DSGVO:</b> Speisekarte ohne Personenbezug. Mit Login und Bestellung: AVV mit AWS, Zweckbindung, Löschfristen, Auskunft; keine Personendaten in Logs. <span class="a">A</span></li>
+<li><b>Souveränität:</b> AWS ist US-Anbieter, der CLOUD Act gilt auch in Frankfurt. Mehr Kontrolle: Schlüssel außerhalb von AWS halten, wenig Personendaten speichern, Kundendaten beim EU-Anbieter. <b>Exit:</b> DynamoDB-Export nach S3, MySQL ist Standard, Fachlogik vom Lambda-Handler trennen.</li>
+</ul>
+
+<h2 class="o">Weiterentwicklung</h2>
+<ul>
+<li><b>Optimieren:</b> Menü 60 s im CloudFront-Cache (weniger Aufrufe, schneller), nach Preisänderung invalidieren · Provisioned Concurrency nur mittags · RDS → Aurora Serverless.</li>
+<li><b>Zweite Filiale:</b> Filiale als Teil des Schlüssels in DynamoDB, gleiche Vorlage, kein neuer Server. <span class="a">A</span></li>
+</ul>
+<h3>Erweiterung: Bestellung <span class="a">A</span></h3>
+<svg viewBox="0 0 372 40" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="2" y="8" width="44" height="18" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="24.0" y="19.9" text-anchor="middle">Gast</text><rect x="66" y="8" width="58" height="18" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="95.0" y="19.9" text-anchor="middle">API Gateway</text><rect x="144" y="8" width="48" height="18" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="168.0" y="19.9" text-anchor="middle">Lambda</text><rect x="212" y="8" width="34" height="18" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="229.0" y="19.9" text-anchor="middle">SQS</text><rect x="266" y="8" width="44" height="18" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="288.0" y="19.9" text-anchor="middle">Lambda</text><rect x="330" y="8" width="40" height="18" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="350.0" y="19.9" text-anchor="middle">Orders</text><line x1="46" y1="17" x2="64" y2="17" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="124" y1="17" x2="142" y2="17" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="192" y1="17" x2="210" y2="17" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="246" y1="17" x2="264" y2="17" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="310" y1="17" x2="328" y2="17" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="144" y="35" fill="#575049" font-size="7" text-anchor="start">prüft, 202</text><text x="212" y="35" fill="#575049" font-size="7" text-anchor="start">puffert</text><text x="266" y="35" fill="#575049" font-size="7" text-anchor="start">arbeitet ab</text><text x="330" y="35" fill="#575049" font-size="7" text-anchor="start">DynamoDB</text></svg>
+<ul>
+<li>Die <b>Queue</b> fängt die Mittagsspitze ab, keine Bestellung geht verloren; Fehlerfälle landen in der DLQ. <b>Bestell-ID</b> verhindert doppelte Bestellungen.</li>
+<li><b>Bezahlen → Küche → Bestätigen</b> als Saga mit Step Functions: Scheitert die Küche, wird die Zahlung erstattet. Kartendaten bleiben beim Zahlungsdienst.</li>
+</ul>
+<h3>Redesign bei dauerhaft hoher Last <span class="a">A</span></h3>
+<ul>
+<li><b>Container auf Fargate</b> mit Autoscaling, <span class="why">weil</span> Scale-to-Zero dann nichts mehr bringt, Dauerlast je Aufruf teurer ist, Kaltstarts entfallen und Container portabel sind. <b>Nachteil:</b> Images und Skalierungsregeln selbst pflegen.</li>
+<li><b>Umstieg mit Strangler Fig:</b> Das API Gateway bleibt der Eingang. Erst <code>/products</code> mit 10 % auf den Container leiten, messen, erhöhen; bei Problemen den Pfad zurückschalten. Danach die nächsten Pfade.</li>
+</ul>
 </div>
-
-<!-- SEITE 2 -->
-<div class="page">
-  <div class="cols">
-
-    <!-- DIENST-ENTSCHEIDUNGEN (HERLEITUNG) -->
-    <section>
-      <h2 class="b">Dienst-Entscheidungen</h2>
-      <table>
-        <tr><th>Bedarf</th><th>Wahl (statt …)</th><th>weil</th></tr>
-        <tr><td>Compute</td><td><b>Lambda</b> (statt EC2/Container)</td><td>schwankende Last, Scale-to-Zero, kein Server-Betrieb</td></tr>
-        <tr><td>Menü-Daten</td><td><b>DynamoDB</b> (statt RDS)</td><td>einfache Key-Lookups, serverlos; Joins unnötig</td></tr>
-        <tr><td>Report-Daten</td><td><b>RDS</b> (statt DynamoDB)</td><td>SQL-Aggregation/Joins über Verkäufe nötig</td></tr>
-        <tr><td>Hosting</td><td><b>S3+CloudFront</b> (statt Webserver/EC2)</td><td>statisch, billig, global, kein Betrieb</td></tr>
-        <tr><td>Login</td><td><b>Cognito</b> (statt Eigenbau)</td><td>fertiger IdP, JWT, weniger Sicherheitsrisiko</td></tr>
-      </table>
-      <ul>
-        <li><b>Mittagsspitze</b> → Elastizität → zustandslos + horizontal → <b>Lambda</b></li>
-        <li><b>AZ-Ausfall</b> → Design for Failure → Multi-AZ → <b>RDS-Standby</b></li>
-        <li><b>Bericht darf dauern</b> → lose Kopplung → Pub/Sub → <b>SNS</b></li>
-      </ul>
-    </section>
-
-    <!-- KOMMUNIKATION, DEPLOYMENT, BETRIEB -->
-    <section>
-      <h2 class="g">Kommunikation · Deployment · Betrieb</h2>
-      <h3>Kommunikationsmuster</h3>
-      <ul>
-        <li><b>3 Fragen:</b> Wartet der Sender? Einer oder viele Empfänger? Wer steuert? <b>Synchron nur, wenn jemand sofort wartet.</b></li>
-      </ul>
-      <table>
-        <tr><th>Situation</th><th>Muster → Dienst</th></tr>
-        <tr><td>Gast wartet auf Menü</td><td><b>synchron</b> REST → API GW + Lambda</td></tr>
-        <tr><td>Bericht → Mail/SMS</td><td><b>Pub/Sub</b> (Fan-out) → SNS</td></tr>
-        <tr><td>1 Bearbeiter, später</td><td><b>Queue</b> → SQS + <b>DLQ</b>; at-least-once → <b>idempotent</b></td></tr>
-        <tr><td>Regeln/viele Quellen</td><td><b>Event Bus</b> → EventBridge</td></tr>
-        <tr><td>Bestellung in Schritten</td><td><b>Orchestrierung/Saga</b> → Step Functions, Kompensation</td></tr>
-        <tr><td>geordneter Strom</td><td><b>Streaming</b> → Kinesis (Replay)</td></tr>
-      </table>
-      <h3>Skalierung &amp; Laufzeitumgebung</h3>
-      <ul>
-        <li><b>Horizontal:</b> Lambda (mehr parallele Instanzen), DynamoDB on-demand, S3/CloudFront quasi unbegrenzt – <span class="why">passt zur schwankenden Last</span>.</li>
-        <li><b>Vertikal:</b> Lambda-Memory (= mehr CPU), RDS-Instanzklasse.</li>
-        <li><b>VM</b> volle Kontrolle, selbst patchen · <b>Container</b> portabel, Orchestrierung · <b>Serverless gewählt</b>, <span class="why">weil Scale-to-Zero, kein Betrieb</span>.</li>
-      </ul>
-      <h3>Deployment &amp; Infrastruktur (IaC)</h3>
-      <ul>
-        <li><b>IaC deklarativ:</b> <b>SAM/CloudFormation</b> → <span class="why">reproduzierbar, dev = prod</span>. Terraform: <code>init→plan→apply</code>, <b>State</b>, Drift. <b>GitOps:</b> Git = Wahrheit; Push (Pipeline) / Pull (Argo CD).</li>
-        <li><b>Rollout &amp; Rollback:</b> API-<b>Stages</b> + Lambda-<b>Versionen/Alias</b>; <b>Canary</b>/schrittweise Traffic-Umlenkung; Rollback = Alias zurück. <b>Blue/Green</b> = zwei Umgebungen, Umschalten; <b>Rolling</b> = nach und nach.</li>
-        <li><b>Secrets &amp; Config:</b> SSM Parameter Store / Secrets Manager + Lambda-Umgebungsvariablen; Frontend-URL in <code>config.js</code> – <b>keine Secrets im Code/Repo</b>.</li>
-      </ul>
-      <h3>Betriebsperspektive</h3>
-      <ul>
-        <li><b>CloudWatch</b> Logs/Metriken/<b>Alarme</b> je Lambda (Fehler, Latenz, Throttles), <b>X-Ray</b>-Tracing.</li>
-        <li><b>SLI</b> (Messwert) → <b>SLO</b> (Ziel) → <b>SLA</b> (Vertrag); <b>Fehlerbudget</b> = 100 % − SLO. <b>DORA-Metriken:</b> Deploy-Frequenz, Lead Time, Change-Failure-Rate, Time to Restore. „You build it, you run it."</li>
-      </ul>
-    </section>
-
-    <!-- SICHERHEIT -->
-    <section>
-      <h2 class="c">Sicherheit: Identität · Rechte · Schlüssel</h2>
-      <ul>
-        <li><b>Identität:</b> Nutzer per <b>Cognito</b> (User Pools → JWT), API-Gateway-Authorizer prüft; <b>Dienste</b> per <b>IAM-Rollen</b> (keine statischen Keys).</li>
-        <li><b>Rechte / Least Privilege:</b> jede Lambda-Rolle nur nötige Aktion/Ressource (z. B. nur <code>dynamodb:Query</code> auf <code>FoodProducts</code>).</li>
-        <li><b>Angriffsflächen:</b> nur API GW &amp; CloudFront öffentlich (TLS, Throttling, optional WAF); S3 per Bucket-Policy; RDS privat; <b>keine offenen Ports</b>.</li>
-        <li><b>Audit:</b> <b>CloudTrail</b> protokolliert alle API-Aufrufe (wer/was/wann) → Nachvollziehbarkeit.</li>
-        <li><b>Datenschutz:</b> Datensparsamkeit, EU-Region, Löschkonzept (DSGVO). <span class="ann">A</span></li>
-        <li><b>Verschlüsselung &amp; Schlüssel:</b> <i>at rest</i> (SSE via <b>KMS</b> für S3/DynamoDB/RDS), <i>in transit</i> (TLS); <b>KMS</b> verwaltet Schlüssel. <i>in use</i>: Confidential Computing. <b>BYOK</b> eigener Schlüssel im KMS · <b>KYOK</b> eigenes HSM · <b>HYOK</b> ganz außerhalb.</li>
-        <li><b>Souveränität</b> = Kontrolle + Wahl + Handlungsfähigkeit (≠ Autarkie): Daten · Betrieb/Recht · Technik. <b>Frankfurt ≠ Schutz vor CLOUD Act.</b> Wege: AWS ESC (US-Mutter!) · Partner (Delos, Bleu) · europäisch (STACKIT, IONOS). Gaia-X = Rahmenwerk. <b>Exit-Test!</b></li>
-      </ul>
-    </section>
-
-    <!-- WEITERENTWICKLUNG -->
-    <section>
-      <h2 class="o">Weiterentwicklung</h2>
-      <ul>
-        <li><b>Optimierung:</b> CloudFront-Caching (Latenz/Kosten↓), <b>Cold Start</b> via Provisioned Concurrency, DynamoDB-Zugriffsmuster/GSI feinjustieren.</li>
-        <li><b>Erweiterung:</b> Login (Cognito), Bezahlung/Bestellung, echte Benachrichtigung (SNS/SES), Admin-Dashboard, mehrsprachig.</li>
-        <li><b>Redesign:</b> bei <b>konstant hoher</b> Last → Container (<b>ECS/Fargate/EKS</b>) statt Lambda (günstiger pro Request, keine Kaltstarts); Umstieg per <b>Strangler Fig</b> hinter dem API GW; relationale Teile → <b>Aurora Serverless</b>. <span class="ann">A</span></li>
-      </ul>
-    </section>
-
-    <!-- VIRTUALISIERUNG -->
-    <section>
-      <h2>Virtualisierung &amp; Container</h2>
-      <ul>
-        <li><b>Hypervisor</b> bildet physische auf virtuelle Ressourcen ab, teilt zu, <b>isoliert</b>. <b>Typ 1</b> direkt auf Hardware (ESXi, Hyper-V, Xen) · <b>Typ 2</b> auf Host-OS (VirtualBox, Workstation) · <b>KVM</b> = Kernelmodul + QEMU, nicht eindeutig.</li>
-        <li><b>Paravirtualisierung:</b> Gast <b>weiß</b> es, ruft Hypercalls (virtio) statt abgefangen zu werden → schnelleres I/O; Preis: angepasste Treiber, weniger Kapselung.</li>
-        <li><b>Over-Commitment</b> = Σ virtuell / physisch. Bsp. 64 vCPU / 24 Kerne = 2,67 : 1; 320 / 256 GB = 1,25 : 1. RAM kritischer (<b>Paging</b>). <b>HA, 2 Hosts:</b> nach Ausfall <b>doppelt</b> → 2,5 : 1 ✗. Abhilfe: Reserve (N+1), Prioritäten, Right-Sizing.</li>
-        <li><b>Netz:</b> Internal (nur VMs) · Host-Only (+ Host) · NAT (raus ja, rein nein) · Bridged (eigene IP im LAN).</li>
-        <li><b>Thin</b> wächst mit → Datastore kann volllaufen · <b>Thick</b> sofort reserviert. <b>Snapshot ≠ Backup</b> (gleicher Storage); Backup 3-2-1. <b>P2V</b> = physisch → VM.</li>
-        <li><b>Container</b> = Prozess mit <b>Namespaces</b> (was er <b>sieht</b>) + <b>cgroups</b> (was er <b>verbraucht</b>); teilt Host-Kernel → schnell, aber schwächer isoliert als VM.</li>
-        <li><code>docker run -d --name web -p 8000:8080 img:tag</code> = Hintergrund, Name, <b>Host:Container</b>. <code>stop</code> → exited, <code>rm</code> → weg. <code>compose down</code> <code style="white-space:nowrap">--volumes</code> löscht Daten! <b>OCI</b> = Image-/Runtime-Standard.</li>
-        <li><b>Compose</b> = ein Host · <b>Kubernetes</b> = viele Knoten: Self-Healing, Scaling, Rolling Update. <b>Quorum</b> ⌊n/2⌋+1: 3→1, 4→1, 5→2, 6→2 Ausfälle ⇒ ungerade.</li>
-      </ul>
-    </section>
-
-    <!-- KURZFRAGEN -->
-    <section>
-      <h2 class="v">Cloud-Grundlagen</h2>
-      <ul>
-        <li><b>NIST 5:</b> Self-Service · Netzzugriff · Pooling · Elastizität · Messung. VMs per Ticket = keine Cloud.</li>
-        <li><b>Modelle:</b> IaaS → CaaS → PaaS → FaaS → SaaS (Provider macht immer mehr). <b>Immer Kunde:</b> Daten, IAM. Public/Private/Hybrid (eigen + Provider)/Multi (mehrere Provider)/Community.</li>
-        <li><b>Lambda</b> ≤ 15 min, Scale-to-Zero · <b>Fargate</b> Container ohne Server · <b>Beanstalk</b> PaaS auf EC2, <b>nicht</b> serverless.</li>
-        <li><b>Cloud-native</b> (Kratzke): verteilt, beobachtbar, elastisch, horizontal, Zustand isoliert. Lift &amp; Shift = nur cloud-enabled. <b>Pets</b> pflegen / <b>Cattle</b> ersetzen.</li>
-        <li><b>Verfügbarkeit:</b> seriell A₁·A₂ · parallel 1−(1−A)ⁿ · Ausfall (1−A)·8760 h. 99,9 % = 8,8 h/Jahr = 43 min/Monat. <b>RTO</b> = Zeit, <b>RPO</b> = Datenverlust.</li>
-        <li><b>Netz:</b> /24 = 256, bei AWS 251 nutzbar. Subnetz = genau 1 AZ. Public = Route zum IGW; privat raus über <b>NAT GW im Public Subnet</b>. ALB = Schicht 7, ≥ 2 AZs. Peering n(n−1)/2 → Transit Gateway.</li>
-        <li><b>IAM:</b> Wer? Worauf? Welche Aktion? Bedingung? Ohne Policy = Deny. <b>Rolle</b> = kurzlebige Credentials. AuthN = wer, AuthZ = was.</li>
-        <li><b>Recht:</b> DSGVO, <b>DORA</b>, AI Act = <b>Verordnung</b> · <b>NIS2</b> = <b>Richtlinie</b> · C5 = BSI-Testat · ISO 27001 = Zertifikat. AVV Art. 28, Meldung 72 h. <b>Compliance</b> = Regeln erfüllt? <b>Souveränität</b> = wer hat Kontrolle? <b>Residency</b> = Speicherort, <b>Boundary</b> = auch Verarbeitung/Metadaten.</li>
-        <li><b>Pentest:</b> eigene Ressourcen ja; DoS, fremde Mandanten, Provider-Plattform nein.</li>
-        <li><b>Shared Responsibility:</b> Provider = Sicherheit <b>of</b> the cloud (RZ, Hardware, DB-Engine bei PaaS), Kunde = <b>in</b> the cloud (Daten, IAM, Konfiguration; Gast-OS bei IaaS).</li>
-        <li><b>US-Recht:</b> CLOUD Act gilt weltweit für US-Anbieter. Schrems II: Privacy Shield ungültig, SVK nur mit TIA. Hilft: KYOK/HYOK.</li>
-        <li><b>RPO/RTO-Beispiel:</b> Backup 02:00, Ausfall 14:30, Restore 3 h → RPO 12,5 h, RTO 3 h.</li>
-        <li><b>Speicher:</b> Block (EBS, 1 VM) · File (EFS, geteilt) · Object (S3, HTTP).</li>
-      </ul>
-      <table>
-        <tr><th>Workload</th><th>Wohin?</th><th>weil</th></tr>
-        <tr><td>Portal, Lastspitzen</td><td>Public, Multi-AZ</td><td>Elastizität, Pay-per-Use</td></tr>
-        <tr><td>Gesundheitsdaten</td><td>souverän/privat</td><td>Art. 9 DSGVO, CLOUD Act</td></tr>
-        <tr><td>Legacy-ERP</td><td>On-Prem/hybrid</td><td>Lizenz, monolithisch</td></tr>
-        <tr><td>Backup/Archiv</td><td>Object Storage, EU</td><td>günstig, Object Lock (WORM)</td></tr>
-      </table>
-    </section>
-
-  </div>
-  <div class="foot"><span>Virtualisierung &amp; Cloud Computing</span><span>2 / 2</span></div>
-</div>
-
 </body>
 </html>

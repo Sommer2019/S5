@@ -2,284 +2,239 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Spickzettel Mobile Computing</title>
+<title>Spickzettel Mobile Games</title>
 <style>
-  :root{
-    --brn:#5a3825; --ink:#141414; --mut:#575049; --line:#e0cdbd; --bg:#faf6f2; --box:#efe6df;
-    --violet:#5246c8; --blue:#33497a; --green:#3f8a4f; --coral:#c25a44; --orange:#de8a3f;
-  }
+  @page{size:A4; margin:6.5mm 7.5mm 6mm;}
+  :root{--brn:#5a3825; --ink:#141414; --mut:#575049; --line:#e0cdbd; --box:#efe6df;
+    --violet:#5246c8; --blue:#33497a; --green:#3f8a4f; --coral:#c25a44; --orange:#b8651b;}
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
-  body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);
-       font-size:8.0pt; line-height:1.22; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
-  .page{width:210mm; min-height:297mm; padding:6mm 7.5mm 4.5mm; position:relative;}
-  .page.first{page-break-after:always;}
+  body{font-family:Arial,"Liberation Sans",sans-serif; color:var(--ink); font-size:8.5pt; line-height:1.21;
+       -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  h1{font-size:13pt; color:var(--violet); margin:0 0 1mm;}
+  h1 span{font-size:8.5pt; color:var(--mut); font-weight:400;}
   .cols{column-count:2; column-gap:6mm;}
-  h1{font-size:12.8pt; color:var(--violet); margin:0 0 .5mm; letter-spacing:.2px;}
-  .sub{font-size:7.9pt; color:var(--mut); margin:0 0 1mm;}
-  .srcnote{font-size:6.8pt; color:#9a8a7c; margin:0 0 1.4mm; font-style:italic;}
-  h2{font-size:8.7pt; color:#fff; background:var(--brn); margin:0 0 .9mm;
-     padding:.8mm 1.6mm; border-radius:2px; break-after:avoid;}
-  h2 .n{opacity:.78; font-weight:400;}
-  h2 .w{float:right; font-weight:400; font-size:6.8pt; opacity:.9; background:rgba(255,255,255,.22);
-        padding:0 1.2mm; border-radius:6px; margin-top:.2mm;}
-  h2.v{background:var(--violet);} h2.b{background:var(--blue);}
-  h2.g{background:var(--green);} h2.c{background:var(--coral);} h2.o{background:var(--orange);}
-  h3{font-size:7.9pt; color:var(--brn); margin:1.1mm 0 .3mm; font-weight:700;}
-  section{break-inside:auto; margin-bottom:1.5mm;}
-  ul,ol,table,.lead,.mnem,.flow,.sketch{break-inside:avoid;}
+  h2{font-size:9.2pt; color:#fff; margin:1.6mm 0 .9mm; padding:.8mm 1.6mm; border-radius:2px; break-after:avoid;}
+  .cols>h2:first-child{margin-top:0;}
+  h2.v{background:var(--violet);} h2.b{background:var(--blue);} h2.g{background:var(--green);}
+  h2.c{background:var(--coral);} h2.o{background:var(--orange);}
+  h3{font-size:8.60pt; color:var(--brn); margin:1.1mm 0 .3mm; break-after:avoid;}
   p{margin:0 0 .8mm;}
-  ul,ol{margin:0 0 .8mm; padding-left:3.2mm;}
-  li{margin:0 0 .5mm;}
-  b,strong{color:#0c0c0c;}
+  ul,ol{margin:0 0 .8mm; padding-left:3.4mm;}
+  li{margin:0 0 .4mm; break-inside:avoid;}
+  table{width:100%; border-collapse:collapse; margin:.5mm 0 1mm; font-size:8.20pt;}
+  tr{break-inside:avoid;} thead{display:table-header-group; break-after:avoid;}
+  th,td{text-align:left; vertical-align:top; padding:.38mm 1mm; border-bottom:.3pt solid var(--line);}
+  th{background:var(--box); color:var(--brn);}
+  td:first-child{font-weight:700;}
+  table.nw td:first-child{white-space:nowrap;}
+  code{font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:.87em; background:var(--box); padding:0 .4mm; border-radius:2px;}
+  pre{font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:6.7pt; line-height:1.25; background:var(--box);
+      border-radius:2px; padding:.8mm 1.4mm; margin:.4mm 0 1mm; break-inside:avoid;}
+  svg{width:100%; display:block; margin:.6mm 0 .8mm; break-inside:avoid;}
   .why{color:var(--green); font-weight:700;}
-  .ann{color:var(--coral); font-weight:700; font-size:6.6pt; vertical-align:.3mm;}
-  code{font-family:"SFMono-Regular",Consolas,monospace; font-size:7.3pt;
-       background:var(--box); padding:0 .5mm; border-radius:2px;}
-  table{width:100%; border-collapse:collapse; margin:.5mm 0 1mm; font-size:7.7pt;}
-  th,td{text-align:left; vertical-align:top; padding:.55mm 1.2mm; border-bottom:.3pt solid var(--line);}
-  th{background:var(--box); color:var(--brn); font-weight:700;}
-  td:first-child{white-space:nowrap;}
-  .flow{display:flex; flex-wrap:wrap; align-items:center; gap:.6mm 0; margin:.3mm 0 .7mm;}
-  .node{background:var(--box); border:.4pt solid var(--line); border-radius:3px;
-        padding:.55mm 1.2mm; font-size:7.4pt; font-weight:600; color:#2a2a2a;}
-  .arr{color:var(--brn); font-weight:700; padding:0 .8mm;}
-  .lbl{font-size:7.2pt; color:var(--mut); font-weight:700; margin-right:1mm;}
-  .lead{background:var(--bg); border-left:2.2pt solid var(--violet); padding:1mm 1.6mm; margin:0 0 1.4mm; border-radius:0 2px 2px 0;}
-  .key{color:var(--mut); font-size:7.4pt; margin:.2mm 0 1mm;}
-  .mnem{background:var(--box); border-radius:2px; padding:1.2mm 1.6mm; font-size:7.9pt;}
-  .mnem b{color:var(--brn);}
-  .sketch{background:var(--box); border:.4pt solid var(--line); border-radius:2px;
-          padding:1mm 1.5mm; font-family:"SFMono-Regular",Consolas,monospace;
-          font-size:6.8pt; line-height:1.3; white-space:pre; overflow:hidden; margin:.4mm 0 .3mm;}
-  .sketch .c{color:#8a6f5a;}
-  .foot{position:absolute; bottom:2.2mm; left:7.5mm; right:7.5mm; font-size:6.6pt; color:#9a8a7c;
-        display:flex; justify-content:space-between; border-top:.3pt solid var(--line); padding-top:.6mm;}
-  .page:not(.first){font-size:7.8pt; line-height:1.2;}
-  .page:not(.first) li{margin-bottom:.35mm;}
-  .page:not(.first) table{font-size:7.45pt;}
-  .page:not(.first) td,.page:not(.first) th{padding:.4mm 1.2mm;}
-  .page:not(.first) section{margin-bottom:1.1mm;}
-  .tag{display:inline-block; font-size:6.4pt; font-weight:700; color:#fff; border-radius:6px; padding:0 1.2mm; vertical-align:.2mm;}
-  /* Anpassungen Mobile Computing */
-  .page.first{font-size:8.4pt; line-height:1.2;} .page:not(.first){font-size:8.4pt; line-height:1.21;} .page:not(.first) table{font-size:8pt;} .page:not(.first) section{margin-bottom:1.5mm;}
-  .page.first li{margin-bottom:.25mm;}
-  .page.first table{font-size:8pt;}
-  .page.first td,.page.first th{padding:.32mm 1mm;}
-  .page.first section{margin-bottom:1.4mm;}
-  .page.first .lead{margin-bottom:.8mm;padding:.7mm 1.4mm;}
-  .page.first h3,.page:not(.first) h3{margin-top:.7mm;}
-  h2 b{color:#fff;}
+  .a{color:var(--coral); font-weight:700; font-size:.82em;}
 </style>
 </head>
 <body>
+<h1>Mobile Games <span>27 Spiele, eine Flutter-App, kein eigener Server</span></h1>
+<div class="cols">
 
-<!-- ================= SEITE 1: APPS ================= -->
-<div class="page first">
-  <h1>Apps und eigene App: Mobile Games</h1>
-  <div class="cols">
+<h2 class="v">Idee und Nutzen</h2>
+<p><b>Problem:</b> Mit Freunden spielen, die verstreut wohnen. Übliche Apps verlangen ein Konto, zeigen Werbung und sammeln Daten. Ein eigener Server kostet Geld, Betrieb und bringt DSGVO-Pflichten.</p>
+<p><b>Lösung:</b> Eine App für alle Geräte, <b>ohne Konto, ohne Werbung, ohne eigenen Server</b>. Freund per QR-Code hinzufügen, einladen, spielen. Alles Ende-zu-Ende-verschlüsselt, Einzelspiele gehen offline.</p>
+<ul>
+<li><b>Spiele:</b> Schach, Schiffe versenken, Kniffel, Ludo, Billard, Darts, Geo-Quiz, Solitär, Sudoku, Kugellabyrinth … Online, zu mehreren an einem Gerät oder gegen den Computer.</li>
+<li><b>Dazu:</b> Chat, Turniere, Bestenliste, Zuschauen, Homescreen-Widgets, Gamepad, zweites Display.</li>
+<li><b>Umfang:</b> 42 400 Zeilen Dart, 551 Zeilen Kotlin, Swift für Widgets, 351 Tests in 79 Dateien. Android 10+, iOS 15+, Web, Windows, macOS, Linux.</li>
+</ul>
+<table class="nw">
+<thead><tr><th>Stakeholder</th><th>Was überzeugt sie?</th></tr></thead>
+<tr><td>Spieler</td><td>kein Konto, sofort spielen, auf jedem Gerät</td></tr>
+<tr><td>Auftraggeber</td><td>eine Codebasis, keine Serverkosten, getestet</td></tr>
+<tr><td>Sicherheit, Datenschutz</td><td>keine zentrale Datenbank, E2E, Datenminimierung</td></tr>
+<tr><td>App-Stores</td><td>eigene Play-Variante ohne Dauerdienst</td></tr>
+<tr><td>Relay-Betreiber</td><td>flüchtige Nachrichten, Spam-Schutz, seltene Pings</td></tr>
+</table>
+<table class="nw">
+<thead><tr><th>Bewusst weggelassen</th><th>Grund</th></tr></thead>
+<tr><td>Login</td><td>Schlüsselpaar reicht als Identität</td></tr>
+<tr><td>Werbung, Tracking</td><td>keine Datenweitergabe, kein Einwilligungsdialog</td></tr>
+<tr><td>In-App-Käufe</td><td>sichere Kaufprüfung braucht einen Server</td></tr>
+<tr><td>Push (FCM, APNs)</td><td>braucht einen Server; Android: Foreground Service</td></tr>
+<tr><td>TURN-Server</td><td>kostet Betrieb und Traffic; Relay als Rückfall</td></tr>
+</table>
 
-    <section>
-      <h2 class="v">Eigene App · <b>Steckbrief</b></h2>
-      <div class="lead"><b>27 Spiele in einer App</b>, kostenlos, ohne Werbung. Online gegen Freunde <b>ohne Konto und ohne eigenen Server</b>, Ende-zu-Ende-verschlüsselt. Ziel: Gelegenheitsspieler:innen, Freunde, Familie.</div>
-      <p><b>Technik:</b> Flutter/Dart · Android 10+, iOS 15+, Web, Windows, macOS, Linux · 42 400 Zeilen Dart, 551 Zeilen Kotlin, dazu Swift (Widgets) · 351 Tests.</p>
-      <p><span class="why">Warum Flutter?</span> eine Codebasis für 6 Plattformen, AOT-kompiliert, eigene Render-Engine (überall gleich), Hot Reload. <b>Preis:</b> native Funktionen nur über <b>Platform Channels</b> (Gamepad, 2. Display, Widgets), größere App. <b>Verworfen:</b> nativ (doppelter Code), React Native, MAUI, KMP, PWA (zu wenig Hardware), Unity (Overkill), Firebase (Server + Konto).</p>
-<svg viewBox="0 0 372 112" style="width:100%;display:block;margin:.5mm 0" font-family="Arial,sans-serif" font-size="8"><defs><marker id="a" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="1" y="1" width="214" height="110" rx="3" fill="#faf6f2" stroke="#33497a" stroke-dasharray="3 2"/><text x="5" y="10" fill="#575049" font-size="7" text-anchor="start">App (Dart/Flutter)</text><rect x="8" y="15" width="92" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="54.0" y="25.8" text-anchor="middle">UI: Widgets, Screens</text><rect x="8" y="45" width="92" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="54.0" y="55.8" text-anchor="middle">Spiel-Logik (rein Dart)</text><rect x="8" y="75" width="92" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="54.0" y="85.8" text-anchor="middle">Core-Services</text><rect x="122" y="75" width="86" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="165.0" y="85.8" text-anchor="middle">Netz + Krypto</text><rect x="122" y="15" width="86" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="165.0" y="25.8" text-anchor="middle">Kotlin / Swift</text><rect x="122" y="45" width="86" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="165.0" y="55.8" text-anchor="middle">SharedPreferences</text><line x1="40" y1="31" x2="40" y2="43" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="36" y="40" fill="#575049" font-size="7" text-anchor="end">Eingabe</text><line x1="66" y1="45" x2="66" y2="33" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="70" y="40" fill="#575049" font-size="7" text-anchor="start">notify</text><line x1="54" y1="61" x2="54" y2="73" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="100" y1="83" x2="120" y2="83" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="100" y1="23" x2="120" y2="23" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><line x1="100" y1="78" x2="120" y2="60" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="110" y="107" fill="#575049" font-size="7" text-anchor="middle">P2P zuerst, sonst Relay-Fallback</text><rect x="262" y="75" width="104" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="314.0" y="85.8" text-anchor="middle">5 Nostr-Relays (wss)</text><rect x="262" y="15" width="104" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="314.0" y="25.8" text-anchor="middle">Freund:in (gleiche App)</text><line x1="208" y1="83" x2="260" y2="83" stroke="#141414" stroke-width=".9" marker-end="url(#a)"/><text x="235" y="93" fill="#575049" font-size="7" text-anchor="middle">NIP-44</text><line x1="208" y1="76" x2="260" y2="30" stroke="#141414" stroke-width=".9" marker-end="url(#a)" marker-start="url(#a)"/><text x="246" y="56" fill="#575049" font-size="7" text-anchor="start">WebRTC (DTLS)</text><line x1="330" y1="75" x2="330" y2="33" stroke="#141414" stroke-width=".9" marker-end="url(#a)" marker-start="url(#a)"/></svg>
-      <p><b>Muster:</b> <b>MVC im Flutter-Stil + Observer</b>, kein strenges MVVM. Model = <code>*_logic.dart</code>, View = <code>build()</code>, Controller = <code>State</code>. Dienste: Singleton (<code>Services.I</code>) mit <code>ChangeNotifier</code>. Austauschbar per Strategy (<code>P2pTransport</code>). <b>Nächster Schritt:</b> ein ViewModel je Screen.</p>
-    </section>
+<h2 class="b">Sprache und Plattform: warum Flutter?</h2>
+<table>
+<thead><tr><th></th><th>Flutter</th><th>Nativ ×2</th><th>React Nat.</th><th>MAUI</th><th>PWA</th></tr></thead>
+<tr><td>Codebasen</td><td><b>1</b></td><td>2</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>Eigene Spielgrafik</td><td><b>ja</b></td><td>ja</td><td>Zusatz-Lib</td><td>teils</td><td>teils</td></tr>
+<tr><td>Web und Linux</td><td><b>ja</b></td><td>nein</td><td>nur Web</td><td>nein</td><td>ja</td></tr>
+<tr><td>Widgets, Hintergrund</td><td><b>per Channel</b></td><td>ja</td><td>Module</td><td>teils</td><td>nein</td></tr>
+<tr><td>Ausführung</td><td><b>AOT</b></td><td>nativ</td><td>JS-Engine</td><td>.NET</td><td>Browser</td></tr>
+</table>
+<ul>
+<li><span class="why">Dafür:</span> 27 Spiele nur einmal schreiben · eigene Render-Engine, Bretter sehen überall gleich aus · AOT-Maschinencode, keine JavaScript-Brücke · Hot Reload · Bibliotheken für WebRTC und secp256k1.</li>
+<li><b>Preis:</b> größere App, neue OS-Funktionen kommen später, nativer Code für Widgets, Gamepad-Sticks, zweites Display (<b>Platform Channels</b>, Kotlin/Swift).</li>
+<li><b>App-Typ:</b> plattformübergreifend, nativ kompiliert. Kein Hybrid (keine WebView als Oberfläche; nur Street View läuft darin). Web-Build als PWA.</li>
+<li><b>Nicht Unity:</b> stark bei 3D, die App besteht aber aus Listen, Chat und 2D-Brettern; dafür reicht <code>CustomPainter</code>. <b>Nicht Firebase/Amplify:</b> Anbieterkonto, Kosten, Daten in fremder Cloud.</li>
+</ul>
 
-    <section>
-      <h2 class="b">Eigene App · <b>Netz, Daten, Lebenszyklus</b></h2>
-      <ul>
-        <li><b>Netz:</b> Publish-Subscribe über 5 Relays (WebSocket/TLS), dann direkt per <b>WebRTC</b>. STUN ja, <b>kein TURN</b> → Relay als Rückfall (CGNAT im Mobilfunk!). Ping 10 s, Timeout 90 s, Sequenznummern.</li>
-        <li><b>Krypto:</b> NIP-44: ECDH (secp256k1) → HKDF → ChaCha20 + HMAC-SHA256. Jedes Event Schnorr-signiert. Relay sieht nur Metadaten.</li>
-        <li><b>Daten:</b> <b>Szenario 3</b> (dauerhaft lokal, offline spielbar): SharedPreferences als JSON, iOS-Schlüssel in der Keychain, Backup verschlüsselt auf Relays. Kein SQLite.</li>
-        <li><b>Lebenszyklus:</b> resumed → inactive → hidden → paused → detached. <code>onHide</code>: Spielstand sichern (OS darf Prozess beenden). <code>onResume</code>: Relays neu verbinden (iOS kappt Sockets).</li>
-        <li><b>Sensoren:</b> Beschleunigung (Labyrinth, Schütteln), Gyroskop (Darts), Kamera (QR), GPS nur auf Tap, Gamepad. Immer <b>Touch als Rückfall</b>.</li>
-        <li><b>Berechtigungen:</b> zur Laufzeit: Standort, Kamera, Benachrichtigungen (ab Android 13). Bei Installation: Internet, Vibration, Wake Lock.</li>
-        <li><b>Build:</b> GitHub Actions: <code>analyze</code> + Tests → APK/AAB, IPA unsigniert, Desktop, Web (Pages).</li>
-      </ul>
-      <table>
-        <tr><th>Schwachstelle</th><th>Verbesserung</th></tr>
-        <tr><td>Schlüssel im Klartext (Android)</td><td>Android Keystore</td></tr>
-        <tr><td>Konto aus ANDROID_ID abgeleitet</td><td>Zufallsschlüssel + Export mit Passwort (Argon2)</td></tr>
-        <tr><td><code>allowBackup</code> aktiv</td><td>Backup-Regeln, Schlüssel ausnehmen</td></tr>
-        <tr><td>keine Löschfunktion</td><td>Art. 17 DSGVO: Löschen anbieten</td></tr>
-      </table>
-      <p><b>Im Unternehmen (MDM):</b> Arbeitsprofil = andere ANDROID_ID = eigenes Konto · Firewall sperrt UDP → Relay über 443 · Remote-Wipe löscht das Konto · Verteilung über Managed Google Play.</p>
-      <h3>Nutzen und Herausforderung</h3>
-      <ul>
-        <li><b>Für Geldgeber:</b> spielen ohne Anmeldung, niemand liest mit, kein Serverbetrieb und damit kaum laufende Kosten. Erlösidee: Freemium mit Extras.</li>
-        <li><b>Für Entwickler:</b> Logik ohne Flutter testbar, Dienste austauschbar, CI prüft jeden Stand.</li>
-        <li><b>Problem → Lösung:</b> Flutter kennt keine Gamepad-Achsen und kein 2. Display → Kotlin über Platform Channel.</li>
-      </ul>
-    </section>
+<table class="nw">
+<thead><tr><th>Plattform</th><th>Was die App dort nutzt oder beachtet</th></tr></thead>
+<tr><td>Android</td><td>Foreground Service, Widgets (<code>AppWidgetProvider</code>), zweites Display (<code>Presentation</code>), Gamepad</td></tr>
+<tr><td>iOS</td><td>Keychain übersteht eine Neuinstallation, WidgetKit über App Group; kein Dauerdienst im Hintergrund</td></tr>
+<tr><td>Web</td><td>ohne Installation ausprobieren; keine Widgets, kein Hintergrund</td></tr>
+<tr><td>Linux</td><td>WebRTC bricht ohne PulseAudio ab → vorher prüfen, sonst Relay</td></tr>
+</table>
 
-    <section>
-      <h2 class="g">Betriebssysteme, <b>Sprachen, App-Typen</b></h2>
-      <ul>
-        <li><b>Android:</b> Kotlin, Java (C/C++ per NDK). <b>iOS:</b> Swift, Objective-C. <b>Cross:</b> Flutter–Dart, React Native–JS/TS, .NET MAUI–C#, KMP–Kotlin, Unity–C#.</li>
-        <li><b>Android besonders:</b> eigene Linux-User-ID je App (<b>Sandbox</b>), Laufzeit <b>ART</b> (früher Dalvik, JIT → AOT/Profile), Komponenten <b>Activity, Service, Broadcast Receiver, Content Provider</b>, im Manifest, verbunden über Intents.</li>
-        <li><b>Nachteile Cross:</b> neue OS-Funktionen später, Plugins nötig, größere App, Look-and-Feel, Abhängigkeit vom Anbieter, Debugging über Schichten.</li>
-        <li><b>ADB:</b> Client (PC) · Server (PC, Port 5037) · Daemon <code>adbd</code> (Gerät).</li>
-      </ul>
-      <table>
-        <tr><th>Typ</th><th>+</th><th>−</th></tr>
-        <tr><td>Nativ</td><td>volle Hardware, schnellste</td><td>je Plattform eigener Code</td></tr>
-        <tr><td>Web / PWA</td><td>URL, kein Store, PWA offline</td><td>wenig Hardware, iOS-Grenzen</td></tr>
-        <tr><td>Hybrid</td><td>ein Code, Store, Plugins</td><td>WebView langsamer</td></tr>
-      </table>
-    </section>
+<h2 class="b">Architektur</h2>
+<svg viewBox="0 0 372 196" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="1" y="1" width="238" height="194" rx="3" fill="#faf6f2" stroke="#33497a" stroke-dasharray="3 2"/><text x="6" y="11" fill="#33497a" font-size="7" text-anchor="start">Gerät · Flutter-App, eine Dart-Codebasis</text><rect x="8" y="17" width="140" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="78.0" y="27.6" text-anchor="middle" font-weight="700">UI-Schicht</text><text x="78.0" y="36.2" text-anchor="middle" font-size="7">Screens als StatefulWidget</text><rect x="8" y="57" width="140" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="78.0" y="67.6" text-anchor="middle" font-weight="700">Spiele</text><text x="78.0" y="76.2" text-anchor="middle" font-size="7">Logik: reines Dart · Screen: Widget</text><rect x="8" y="97" width="140" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="78.0" y="107.6" text-anchor="middle" font-weight="700">Core-Services (Services.I)</text><text x="78.0" y="116.2" text-anchor="middle" font-size="7">Konto · Chat · Matchmaker · Bestenliste</text><rect x="8" y="137" width="226" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="121.0" y="147.6" text-anchor="middle" font-weight="700">Netz und Krypto</text><text x="121.0" y="156.2" text-anchor="middle" font-size="7">RelayPool · Messenger (NIP-44) · GameSession · WebRtcTransport</text><rect x="170" y="17" width="64" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="202.0" y="27.6" text-anchor="middle" font-weight="700">Nativ</text><text x="202.0" y="36.2" text-anchor="middle" font-size="7">Kotlin / Swift</text><rect x="170" y="97" width="64" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="202.0" y="107.6" text-anchor="middle" font-weight="700">Speicher</text><text x="202.0" y="116.2" text-anchor="middle" font-size="7">Prefs · Keychain</text><line x1="50" y1="41" x2="50" y2="55" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="46" y="51" fill="#575049" font-size="7" text-anchor="end">Eingabe</text><line x1="110" y1="55" x2="110" y2="43" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="114" y="51" fill="#575049" font-size="7" text-anchor="start">neuer Zustand</text><line x1="78" y1="81" x2="78" y2="95" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="78" y1="121" x2="78" y2="135" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="148" y1="29" x2="168" y2="29" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="202" y="50" fill="#575049" font-size="7" text-anchor="middle">Platform Channel</text><line x1="148" y1="109" x2="168" y2="109" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="8" y="175" fill="#575049" font-size="7" text-anchor="start">Direkt per P2P, sonst verschlüsselt über die Relays.</text><text x="8" y="186" fill="#575049" font-size="7" text-anchor="start">Ab 3 Spielern: Stern, der Host legt die Reihenfolge fest.</text><rect x="290" y="57" width="80" height="24" rx="2" fill="#efe6df" stroke="#5a3825" stroke-width=".7"/><text x="330.0" y="67.6" text-anchor="middle" font-weight="700">Mitspieler</text><text x="330.0" y="76.2" text-anchor="middle" font-size="7">gleiche App</text><rect x="290" y="137" width="80" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="330.0" y="147.6" text-anchor="middle" font-weight="700">5 Nostr-Relays</text><text x="330.0" y="156.2" text-anchor="middle" font-size="7">Publish-Subscribe</text><rect x="290" y="8" width="80" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="330.0" y="18.6" text-anchor="middle" font-weight="700">STUN</text><text x="330.0" y="27.2" text-anchor="middle" font-size="7">Google, Cloudflare</text><line x1="234" y1="140" x2="290" y2="83" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="270" y="117" fill="#575049" font-size="7" text-anchor="start">WebRTC (DTLS)</text><line x1="234" y1="151" x2="288" y2="151" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="262" y="161" fill="#575049" font-size="7" text-anchor="middle">wss, NIP-44</text><line x1="330" y1="135" x2="330" y2="83" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="330" y1="55" x2="330" y2="34" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="334" y="46" fill="#575049" font-size="7" text-anchor="start">eigene IP?</text></svg>
+<table>
+<thead><tr><th>Muster</th><th>Umsetzung</th></tr></thead>
+<tr><td>MVC (Flutter-Stil)</td><td>Model = <code>*_logic.dart</code> ohne Flutter · View = <code>build()</code> · Controller = <code>State</code>-Klasse</td></tr>
+<tr><td>Observer</td><td>Dienste sind <code>ChangeNotifier</code>, die UI hört per <code>ListenableBuilder</code> zu</td></tr>
+<tr><td>Unidirektional</td><td>Tap → Modell ändern → <code>setState</code> → neu zeichnen</td></tr>
+<tr><td>Singleton</td><td><code>Services.I</code> bündelt Konto, Chat, Matchmaker, Bestenliste</td></tr>
+<tr><td>Strategy, DI</td><td><code>NostrClient</code> und <code>P2pTransport</code> sind Interfaces; Tests setzen Fakes ein</td></tr>
+<tr><td>Mixin</td><td><code>SavedGameState</code>: Speichern und Fortsetzen für 21 Spiel-Screens</td></tr>
+</table>
+<ul>
+<li><b>Ein Zug in „Vier in einer Reihe“:</b> Tap auf Spalte → <code>State</code> ruft <code>game.drop(col)</code> → <code>setState</code> zeichnet neu → gleichzeitig geht <code>{t:'drop', col}</code> über die <code>GameSession</code> zum Gegner → dort derselbe Weg.</li>
+<li><span class="why">Warum so?</span> Spielregeln ohne Gerät testbar, Oberfläche austauschbar, Netz im Test ersetzbar.</li>
+<li><b>Neues Spiel ergänzen:</b> Logik-Datei mit Tests → Screen mit <code>GameLayout</code> und <code>SavedGameState</code> → Eintrag in <code>registry.dart</code>. Netz, Chat, Turnier und Speichern sind schon da.</li>
+<li><b>Kein echtes MVVM:</b> Präsentationslogik steckt noch im <code>State</code>. <b>Nächster Schritt:</b> ein ViewModel je Screen, damit sie ohne Widget testbar wird und die Zerstörung der View überlebt.</li>
+</ul>
 
-    <section>
-      <h2 class="g">Anforderungen, <b>Datenhaltung, Login</b></h2>
-      <p><b>Mobile Bedingungen → Folge:</b> Netz schwankt → offline-first, Sync · Akku → bündeln, GPS sparsam · OS beendet Apps → Zustand sichern · Unterbrechung (Anruf) · Displaygrößen → responsiv · Verlust → verschlüsseln, Wipe.</p>
-      <table>
-        <tr><th>Szenario</th><th>Lokal</th><th>Offline</th><th>Risiko</th></tr>
-        <tr><td><b>1</b></td><td>höchstens Zugangsdaten</td><td>nein</td><td>gering</td></tr>
-        <tr><td><b>2</b></td><td>+ temporäre Daten (Cache)</td><td>teilweise</td><td>mittel</td></tr>
-        <tr><td><b>3</b></td><td>+ permanente Daten</td><td>ja</td><td>hoch → verschlüsseln, minimieren</td></tr>
-      </table>
-      <ul>
-        <li><b>Master Key</b> verschlüsselt die Daten, Passwort (per <b>Key Stretching</b>, PBKDF2/bcrypt) nur den Master Key → Passwortwechsel ohne Neuverschlüsselung.</li>
-        <li><b>2FA</b> = zwei verschiedene Faktoren (Wissen, Besitz, Biometrie). Biometrie ist bequem, nicht automatisch sicherer (PIN als Rückfall, nicht änderbar).</li>
-        <li><b>Certificate Pinning:</b> App akzeptiert nur das bekannte Zertifikat → gegen Man-in-the-Middle. Token im Keystore/Keychain, begrenzte Laufzeit.</li>
-      </ul>
-    </section>
+<h2 class="g">Netz: Multiplayer ohne Server</h2>
+<ol>
+<li><b>Einladung</b> verschlüsselt über 5 öffentliche Nostr-Relays (WebSocket, Publish-Subscribe).</li>
+<li><b>Hello</b> alle 2 s, bis der Gegner antwortet. Erst dann startet WebRTC, damit nichts verloren geht.</li>
+<li><b>STUN</b> nennt jedem Gerät seine öffentliche Adresse.</li>
+<li><b>SDP und ICE</b> (Verbindungsdaten) laufen über die Relays.</li>
+<li><b>NAT lässt es zu:</b> Züge direkt per WebRTC DataChannel, Anzeige „P2P“. <b>Sonst:</b> Züge verschlüsselt über Relays, Anzeige „Relay“.</li>
+</ol>
+<ul>
+<li><b>Verbindung halten:</b> Ping alle 10 s; 90 s Stille = „Gegner hat das Spiel verlassen“. Relay-Heartbeat 30 s.</li>
+<li><b>Reihenfolge:</b> Sequenznummern gelten über beide Wege, auch beim Wechsel. Über 64 KB immer Relay, in Stücken zu 24 000 Byte.</li>
+<li><b>Flüchtig</b> (Relay speichert nicht): Einladung, Züge, Präsenz. <b>Gespeichert:</b> Chat, Bestenliste, Profil-Backup.</li>
+<li><b>Bestenliste ohne Server:</b> Einträge signiert, Plausibilitätsgrenzen, Zufall aus einem Seed → Partie nachspielbar. Manipulation wird erschwert, nicht verhindert.</li>
+</ul>
 
-    <section>
-      <h2 class="o">Architekturmuster</h2>
-      <table>
-        <tr><th></th><th>Wer kennt wen?</th><th>Wer aktualisiert die View?</th></tr>
-        <tr><td><b>MVC</b></td><td>Controller → Model + View</td><td>Controller bzw. Model (Observer)</td></tr>
-        <tr><td><b>MVP</b></td><td>Presenter ↔ View-Interface; View kennt Model nicht</td><td>Presenter ruft View auf</td></tr>
-        <tr><td><b>MVVM</b></td><td>View → ViewModel, nicht umgekehrt</td><td>View selbst per Data Binding</td></tr>
-        <tr><td><b>UDF</b></td><td>UI schickt Event/Action</td><td>neuer State fließt zur UI</td></tr>
-      </table>
-      <p><span class="why">Warum mobil?</span> OS zerstört Views (Rotation, Speicher) → Zustand überlebt im ViewModel. Logik testbar ohne Gerät. UI austauschbar.</p>
-    </section>
+<h2 class="g">Lebenszyklus</h2>
+<svg viewBox="0 0 372 44" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="2" y="14" width="54" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="29.0" y="24.9" text-anchor="middle" font-weight="700">resumed</text><rect x="80" y="14" width="52" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="106.0" y="24.9" text-anchor="middle" font-weight="700">inactive</text><rect x="156" y="14" width="48" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="180.0" y="24.9" text-anchor="middle" font-weight="700">hidden</text><rect x="228" y="14" width="48" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="252.0" y="24.9" text-anchor="middle" font-weight="700">paused</text><rect x="306" y="14" width="56" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="334.0" y="24.9" text-anchor="middle" font-weight="700">detached</text><line x1="56" y1="22" x2="78" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="132" y1="22" x2="154" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="204" y1="22" x2="226" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="276" y1="22" x2="304" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="144" y="9" fill="#3f8a4f" font-size="7" text-anchor="middle" font-weight="700">onHide: Spielstand speichern</text><text x="4" y="40" fill="#3f8a4f" font-size="7" text-anchor="start" font-weight="700">onResume: Relays neu verbinden</text><text x="228" y="40" fill="#c25a44" font-size="7" text-anchor="start" font-weight="700">ab hier darf das OS beenden</text></svg>
+<ul>
+<li><b>Anruf oder App weg:</b> <code>onHide</code> schreibt den Stand in die Prefs, <code>initState</code> lädt ihn beim Start. Überlebt Prozessende, Wegwischen und Neustart.</li>
+<li><b>Warum nicht <code>savedInstanceState</code>?</b> Hilft nur, wenn das <b>System</b> den Prozess beendet, nicht beim Wegwischen.</li>
+<li><b><code>onResume</code>:</b> Relays neu verbinden, weil iOS Sockets im Hintergrund ohne Meldung kappt.</li>
+<li><b>Rotation:</b> <code>configChanges</code> im Manifest, die Activity startet nicht neu. Ab 560 dp Breite Seitenleiste statt Spalte.</li>
+<li><b>Hintergrund (Android):</b> Foreground Service (<code>remoteMessaging</code>) hält die Verbindung für Einladungen, sichtbar und abschaltbar. Google Play erlaubt ihn Spielen nicht → Play-Variante ohne. iOS und Web: Chat kommt beim nächsten Öffnen.</li>
+</ul>
 
-    <section>
-      <h2 class="c">Stores und <b>Monetarisierung</b></h2>
-      <ul>
-        <li><b>Gebühren:</b> Apple 99 USD/Jahr (Enterprise 299, nur intern), Google 25 USD einmalig. Firmen: D-U-N-S-Nummer.</li>
-        <li><b>Modelle:</b> Paid · Freemium (In-App, Abo) · Werbung (Banner wenig, Interstitial hoch, Rewarded sehr hoch; eCPM = je 1000 Einblendungen).</li>
-        <li><b>Play Billing:</b> Query → Launch → Token <b>serverseitig prüfen</b> → <b>acknowledge in 3 Tagen</b>, sonst Rückbuchung (Käuferschutz: Ware evtl. nie geliefert). Consumable: <code>consumeAsync</code>.</li>
-        <li><b>StoreKit 2:</b> <code>products</code> → <code>purchase</code> → JWS prüfen → <code>finish()</code>.</li>
-        <li><b>T-Shirt:</b> physisch → <b>nicht</b> über Store-Billing, eigener Zahlungsdienst.</li>
-        <li><b>Abo iPhone → Android:</b> ja, mit eigenem Konto; Server speichert Berechtigung (z. B. RevenueCat).</li>
-        <li><b>Asynchron</b>, weil Netz + Nutzerdialog → sonst ANR. Beim Start offene Käufe abfragen.</li>
-        <li><b>Tracking:</b> DSGVO-Einwilligung (CMP/UMP); iOS <b>ATT</b> → ohne Zustimmung IDFA nur Nullen, Ersatz SKAdNetwork.</li>
-      </ul>
-    </section>
-  </div>
-  <div class="foot"><span>Mobile Computing</span><span>1 / 2</span></div>
-</div>
+<pre>mixin SavedGameState on State {          // gekürzt
+  initState() {
+    _lifecycle = AppLifecycleListener(onHide: persistGame);
+    final data = SavedGames.read(key);
+    if (data != null) restoreGame(data);
+  }
+  dispose() { persistGame(); _lifecycle.dispose(); }
+}</pre>
 
-<!-- ================= SEITE 2: FUNK + MDM ================= -->
-<div class="page">
-  <h1>Funk und MDM/EMM</h1>
-  <div class="cols">
+<h2 class="g">Datenhaltung</h2>
+<table>
+<thead><tr><th>Daten</th><th>Wo</th><th>Schutz</th></tr></thead>
+<tr><td>Privater Schlüssel</td><td>Prefs, iOS zusätzlich Keychain</td><td>Sandbox, <b>Klartext</b></td></tr>
+<tr><td>Name, Freunde</td><td>Prefs + Backup auf Relays</td><td>Backup NIP-44</td></tr>
+<tr><td>Spielstände</td><td>Prefs (JSON)</td><td>Sandbox</td></tr>
+<tr><td>Chat</td><td>lokal + Relays</td><td>Ende-zu-Ende</td></tr>
+<tr><td>Bestwerte</td><td>lokal + öffentlich</td><td>signiert</td></tr>
+</table>
+<ul>
+<li><b>Szenario 3:</b> Zugangs-, temporäre und permanente Daten auf dem Gerät. <b>Vorteil:</b> voll offline. <b>Risiko:</b> Verlust, Diebstahl → verschlüsseltes Backup, Umzug per QR-Code.</li>
+<li><b>Kein SQLite:</b> keine Beziehungen, keine Abfragen über viele Datensätze. Lohnt erst bei durchsuchbarem Chatverlauf.</li>
+</ul>
 
-    <section>
-      <h2 class="b">Pegel und <b>Linkbudget</b></h2>
-      <table>
-        <tr><th>dB</th><th>Leistung ×</th><th>dB</th><th>Leistung ×</th><th>dBm</th><th>W</th></tr>
-        <tr><td>3</td><td>2</td><td>10</td><td>10</td><td>30</td><td>1 W</td></tr>
-        <tr><td>6</td><td>4 (Distanz × 2)</td><td>20</td><td>100 (Distanz × 10)</td><td>0</td><td>1 mW</td></tr>
-        <tr><td>7</td><td>5</td><td>−3</td><td>½</td><td>−70</td><td>10⁻¹⁰ W</td></tr>
-      </table>
-      <ul>
-        <li><b>Nie dBm + dBm addieren!</b> Erst linear (W), addieren, zurück. Gleich stark: +3 dB. 10 dB schwächer: nur +0,4 dB.</li>
-        <li><b>Weg:</b> λ → FSPL (km, MHz!) → P_RX → N (20 MHz: −101 dBm + NF) → SNR → MCS → Reserve.</li>
-        <li><b>dB übrig/fehlen → Distanz:</b> d · 10^(±ΔdB/20). Doppelte Frequenz = +6 dB = halbe Distanz.</li>
-        <li><b>Zwei Pfade (kohärent):</b> Umweg λ/2 → <b>0</b> · λ/4 oder ¾ λ → ×2 · λ → <b>×4 (+6 dB)</b>. Folge: Fading → Reserve, Diversität.</li>
-        <li><b>Beispiel (2 km, 3 GHz; Modell 80 dB bei 1 GHz/1 km):</b> L = 80 + 9,5 + 6 = 95,6 dB, P_RX = −69,6 dBm, SNR = 20,4 dB → 64-QAM; max. 2,65 km.</li>
-      </ul>
-    </section>
+<h2 class="o">Sensoren, Hardware, Berechtigungen</h2>
+<table>
+<thead><tr><th>Hardware</th><th>Einsatz</th><th>ohne Sensor</th></tr></thead>
+<tr><td>Beschleunigung</td><td>Labyrinth kippen, ca. 50 Werte/s</td><td>Touch, Stick</td></tr>
+<tr><td>Schütteln</td><td>Würfeln: 3 Ausschläge &gt; 12 m/s² in 700 ms</td><td>Knopf</td></tr>
+<tr><td>Gyroskop</td><td>Darts werfen</td><td>Wischgeste</td></tr>
+<tr><td>Kamera</td><td>QR-Code eines Freundes</td><td>Code tippen</td></tr>
+<tr><td>GPS</td><td>„Wo bin ich?“, nur auf Tap</td><td>Ort auf Karte</td></tr>
+<tr><td>Gamepad, 2. Display</td><td>Handheld AYN Thor, über Kotlin</td><td>Touch, ein Display</td></tr>
+</table>
+<ul>
+<li><b>Zur Laufzeit gefragt, erst bei Bedarf:</b> Kamera, Standort, Benachrichtigungen (ab Android 13). <b>Bei Installation:</b> Internet, Netzstatus, Vibration, Foreground Service, Wake Lock.</li>
+<li><b>iOS:</b> Mikrofon-Text nötig, weil die WebRTC-Bibliothek ihn verlangt; die App nutzt es nicht. Safari gibt Sensoren nur nach einer Berührung frei.</li>
+</ul>
 
-    <section>
-      <h2 class="b">Digitalisieren und <b>Bandbreite</b></h2>
-      <div class="flow"><span class="node">f_s = 2·f_max·Reserve</span><span class="arr">→</span><span class="node">· Bit q · Kanäle</span><span class="arr">→</span><span class="node">· Rahmen</span><span class="arr">→</span><span class="node">: (log₂M · R) = R_s</span><span class="arr">→</span><span class="node">· (1+α) = B</span></div>
-      <ul>
-        <li><b>Shannon</b> mit der <b>Informationsrate</b> (vor dem Kanalcode) vergleichen. SNR <b>linear</b> einsetzen. C ist Obergrenze, kein Bauplan.</li>
-        <li><b>Passt nicht?</b> mehr B · höhere QAM (braucht SNR) · höhere Code-Rate (weniger Schutz) · weniger Bit (−6 dB Quantisierungs-SNR je Bit) · kleineres α (Timing).</li>
-        <li><b>Beispiel:</b> 36 kSa/s · 12 bit · 2 = 864 kbit/s → 1,037 Mbit/s mit Rahmen. 400 kHz: Shannon 1,2, real 1,024 → passt nicht. Lösung 405 kHz oder 11 bit (371 kHz).</li>
-        <li><b>Doppelte Bandbreite:</b> SNR gleich → C × 2; Leistung gleich → SNR halbiert, nur ×1,49 (bei 10 dB).</li>
-        <li><b>Aliasing:</b> f_A ≤ 2·f_max → falsche tiefe Frequenzen → Tiefpass <b>vor</b> dem ADC. <b>Rechteck</b> = Grundwelle + ungerade Harmonische (1/n).</li>
-        <li><b>QAM:</b> QPSK 2, 16→4, 64→6, 256→8 Bit. 16-QAM ¾ = 64-QAM ½ = 3 Bit → BLER entscheidet. <b>Gray:</b> Nachbarn unterscheiden sich in 1 Bit.</li>
-      </ul>
-    </section>
+<h2 class="c">Sicherheit und Datenschutz</h2>
+<ul>
+<li><b>Identität:</b> Schlüsselpaar (secp256k1) statt Passwort. Jede Nachricht ist signiert (Schnorr), Fälschen fällt auf.</li>
+<li><b>NIP-44:</b> ECDH ergibt ein gemeinsames Geheimnis → HKDF leitet Schlüssel ab, 32 Byte Zufalls-Nonce je Nachricht → ChaCha20 verschlüsselt → HMAC-SHA256 erkennt Änderungen. Padding verbirgt die Länge.</li>
+<li><b>Relay sieht</b> nur Metadaten: wer mit wem, wann, IP. <b>Gegner</b> sieht bei P2P die IP.</li>
+<li><b>Spam:</b> höchstens 5 Nachrichten in 10 s, Blockieren, Melden, Zuschauen nur für Freunde.</li>
+</ul>
+<table>
+<thead><tr><th>Schwachstelle</th><th>Folge</th><th>Verbesserung</th></tr></thead>
+<tr><td>Schlüssel im Klartext</td><td>mit Root auslesbar</td><td>Android Keystore</td></tr>
+<tr><td>Schlüssel = SHA-256(ANDROID_ID)</td><td>wer die ID kennt, hat den Schlüssel (64 Bit)</td><td>Zufallsschlüssel, Export mit Passwort (Argon2)</td></tr>
+<tr><td><code>allowBackup</code> aktiv</td><td>Schlüssel im Google-Backup</td><td>vom Backup ausnehmen</td></tr>
+<tr><td>keine Löschfunktion</td><td>Art. 17 DSGVO</td><td>Konto löschen, Lösch-Event an Relays</td></tr>
+<tr><td>Metadaten sichtbar</td><td>Profilbildung möglich</td><td>offenlegen, eigenes Relay</td></tr>
+</table>
+<ul>
+<li><b>Besser als ein klassischer Server:</b> keine zentrale Datenbank, die jemand stehlen kann, keine Passwörter. <b>Schlechter:</b> kein zentrales Sperren oder Löschen.</li>
+<li><b>DSGVO:</b> Public Key ist ein Pseudonym, also personenbezogen. Minimiert: keine E-Mail, keine Telefonnummer, kein Tracking.</li>
+<li><b>Kein Certificate Pinning:</b> Der Inhalt ist E2E-verschlüsselt, das Relay gilt ohnehin als nicht vertrauenswürdig; Pinning bräche bei jedem Zertifikatswechsel.</li>
+<li><b>Keine 2FA:</b> Der Schlüssel ist ein Besitzfaktor. Sinnvoll wäre Biometrie zur Freigabe aus dem Keystore.</li>
+</ul>
+<h3>App auf Firmenhandys</h3>
+<ul>
+<li><b>Arbeitsprofil</b> hat eine eigene ANDROID_ID → privates und dienstliches Konto automatisch getrennt.</li>
+<li><b>Firewall</b> sperrt UDP → App läuft über Relays, Port 443. <b>Fernlöschen</b> löscht das Konto → vorher per QR umziehen.</li>
+<li><b>Freigabe mit Auflagen:</b> Verteilung über Managed Google Play statt APK, eigenes Relay, Keystore, Online-Funktionen per Richtlinie abschaltbar.</li>
+</ul>
 
-    <section>
-      <h2 class="b">OFDM, LTE und <b>5G NR</b></h2>
-      <table>
-        <tr><th>μ</th><th>Δf</th><th>Slot</th><th>T_Nutz</th><th>CP (mittel)</th></tr>
-        <tr><td>0</td><td>15 kHz</td><td>1 ms</td><td>66,7 µs</td><td>4,76 µs</td></tr>
-        <tr><td>1</td><td>30 kHz</td><td>0,5 ms</td><td>33,3 µs</td><td>2,38 µs</td></tr>
-        <tr><td>2</td><td>60 kHz</td><td>0,25 ms</td><td>16,7 µs</td><td>1,19 µs</td></tr>
-        <tr><td>3</td><td>120 kHz</td><td>0,125 ms</td><td>8,3 µs</td><td>0,60 µs</td></tr>
-      </table>
-      <ul>
-        <li><b>μ wählen:</b> Doppler ≤ x % von Δf → μ <b>mindestens</b>; CP &gt; Laufzeitspreizung → μ <b>höchstens</b>.</li>
-        <li><b>Zählen:</b> RB = B_nutz/(12·Δf) · RE je RB = 12·14 − Overhead · Bit = RE·log₂M·R·Layer · Paket → RB <b>auf</b>runden · Pakete/Slot <b>ab</b>runden.</li>
-        <li><b>Höheres μ ≠ schneller:</b> 25 RB/0,5 ms = 50 RB/1 ms = 21,6 Mbit/s.</li>
-        <li><b>OFDM:</b> viele langsame Unterträger → Echo relativ kurz, flacher Teilkanal, einfache Entzerrung. <b>CP</b> = Kopie des Endes vorn. Overhead = CP/(N+CP).</li>
-        <li><b>CP hilft nicht gegen</b> Rauschen, Interferenz, Frequenzoffset, schnelle Bewegung.</li>
-        <li><b>OFDMA:</b> Scheduler verteilt RBs an Nutzer. Max-Rate (Summe), Round Robin (Zeit gleich), Proportional Fair (Kompromiss).</li>
-        <li><b>MIMO:</b> Diversität (sicher), Beamforming (SNR), Multiplexing (Layer, Rate). Layer ≤ min(TX, RX) und Kanalrang.</li>
-        <li><b>HARQ</b> = Wiederholung + Soft Combining. Versuche 1/(1−p). LTE Turbo; NR LDPC (Daten), Polar (Steuerung).</li>
-      </ul>
-    </section>
+<h2 class="v">Build, Test, Verteilung</h2>
+<ul>
+<li><b>GitHub Actions bei jedem Push:</b> <code>flutter analyze</code> + 351 Tests. Nur wenn alles grün ist, entstehen die Builds.</li>
+<li><b>Tests:</b> Spielregeln, Krypto, Matchmaking, Netz, Widgets. Netztests laufen ohne Netz, weil ein In-Memory-Bus die Relays ersetzt. Es fehlen Tests auf echten Geräten.</li>
+<li><b>Android:</b> APK und AAB (Play Internal Testing, einmalig 25 $). <b>iOS:</b> IPA unsigniert, Installation per AltStore, da das Developer Program (99 €/Jahr) fehlt. <b>Desktop:</b> Installer, <code>.deb</code>, Homebrew. <b>Web:</b> GitHub Pages.</li>
+<li><b>Signierung:</b> Keystore liegt als Secret in GitHub. Mit anderem Schlüssel scheitern Updates.</li>
+</ul>
 
-    <section>
-      <h2 class="b">Grundlagen und <b>Kernnetz</b></h2>
-      <ul>
-        <li><b>Antenne:</b> Leitung ↔ Freiraum. Größe ≈ λ/2 oder λ/4 → höhere Frequenz, kleinere Antenne (3,5 GHz: λ = 8,6 cm).</li>
-        <li><b>Zeitbereich</b> = Verlauf (Oszilloskop), <b>Frequenzbereich</b> = enthaltene Frequenzen (Spektrum).</li>
-        <li><b>Modulierbar:</b> Amplitude, Frequenz, Phase; QAM = Amplitude + Phase. AM: störanfällig, ineffizient.</li>
-        <li><b>ISI</b> = Symbole überlappen (Echo) · <b>ICI</b> = Unterträger stören sich (Frequenzoffset, Doppler).</li>
-        <li><b>LTE:</b> eNB · MME (Steuerung) · S-GW/P-GW (Nutzdaten) · HSS (Teilnehmer).</li>
-        <li><b>5G:</b> gNB · <b>AMF</b> (Zugang, Mobilität) · <b>SMF</b> (Sitzung) · <b>UPF</b> (Nutzdaten) · UDM (Teilnehmer) · PCF (Regeln).</li>
-        <li><b>NSA:</b> NR + LTE-Anker + EPC, schnell eingeführt. <b>SA:</b> 5G Core → Slicing, lokale UPF.</li>
-        <li><b>Slice</b> = logisches Netz mit eigenen Eigenschaften; reserviert <b>nicht von selbst</b> Funkkapazität. eMBB (Rate), URLLC (Latenz), mMTC (viele Geräte).</li>
-      </ul>
-    </section>
+<h2 class="v">Entscheidung im Team begründen</h2>
+<table class="nw">
+<thead><tr><th>Punkt</th><th>Serverloser Multiplayer über Relays und WebRTC</th></tr></thead>
+<tr><td>Kontext</td><td>online spielen ohne Konto, ohne Betriebskosten, auf allen Geräten</td></tr>
+<tr><td>Entscheidung</td><td>Relays für Einladung und Rückfall, Züge per WebRTC, kein TURN</td></tr>
+<tr><td>Alternativen</td><td>eigener Server (Kosten, DSGVO) · Firebase (Bindung) · nur Relays (langsamer, fremde Last)</td></tr>
+<tr><td>Vorteile</td><td>kein Backend, E2E, offline spielbar</td></tr>
+<tr><td>Nachteile</td><td>Metadaten bei Dritten, kein Push auf iOS, Schummeln nicht beweisbar</td></tr>
+<tr><td>Offen</td><td>Keystore? TURN? eigenes Relay für Firmen?</td></tr>
+</table>
+<p>Festgehalten als Architecture Decision Record im Pull Request: Jede Person nennt Pro, Contra, Risiko; Offenes bekommt Zuständige und Datum.</p>
 
-    <section>
-      <h2 class="v">5G-Campusnetz: <b>4 Entwurfsfälle</b></h2>
-      <p><b>Vorgehen:</b> Anforderung (messbar) → Hypothese (Engpass) → Rechnung/Messung → Alternativen mit Preis → Entscheidung (dominante Ursache) → Prüfung (was würde sie widerlegen?)</p>
-      <h3>1 · Roboter: RSRP gut, BLER hoch → SINR</h3>
-      <p>S −83, I −88, N −98 → I+N = −87,6 → <b>SINR 4,6 dB</b> (nötig 12) → <b>interferenzbegrenzt</b>. S +3 dB → 7,6 ✗ · I −10 dB → 12 (ohne Reserve) · robustere MCS (5 dB) knapp ✗, weniger Rate · neue Zelle: neue Interferenz. <b>Nicht zuerst Leistung erhöhen.</b> Prüfung: Messfahrt, Störer ein/aus.</p>
-      <h3>2 · Kameras: Uplink-Kapazität R = B · η · a</h3>
-      <p>24·6·1,25 = <b>180</b> nötig, 100·2,4·0,65 = <b>156 Mbit/s</b> da. Hebel: B 115,4 MHz | UL 75 % (weniger DL) | 5,2 Mbit/s je Kamera (Bild) | η 2,77 (SINR) | Edge | 2. Zelle. <b>Erst reversibel, dann ausbauen.</b> η = 2,0 → nur 130. Prüfung: Goodput <b>je Kamera</b>.</p>
-      <h3>3 · Halle: CP-Länge</h3>
-      <p>14 Echo + 2 Timing = <b>16 Samples</b> (0,52 µs; T_s = 32,6 ns). 8 zu kurz · 16 = 1,54 % · 32 = 3,03 % Overhead. So lang wie nötig. Prüfung: nur CP ändern, EVM/BLER messen.</p>
-      <h3>4 · Roboter: Latenzbudget 13 ms</h3>
-      <p>1,5 Scheduling + 0,5 Funk + 1 RAN + 6 Transport + 7 App = <b>16 ms</b>. Funk halbieren 15,75 ✗. <b>Lokale UPF + lokale App: 12 ms</b> ✓, 1 ms Reserve. HARQ +3 ms → 15, zu spät. App unter Last 10 ms → 15 ✗. Duplikation p² = 0,0004 nur bei <b>unabhängigen</b> Wegen. Fordern: <b>99,9-%-Quantil bei Volllast</b>, nicht Mittelwert.</p>
-      <p class="key"><b>RSRP</b> = Stärke · <b>SINR</b> = Qualität · <b>BLER</b> = Decodiererfolg · <b>Goodput</b> = kommt an · <b>EVM</b> = Abweichung vom Idealpunkt · <b>RTT</b> ≠ Einweg-Latenz (gemeinsame Uhr nötig).</p>
-    </section>
-
-    <section>
-      <h2 class="c">MDM und <b>EMM</b></h2>
-      <ul>
-        <li><b>MDM</b> = Geräte: Inventar, PIN, Verschlüsselung, VPN, Wipe. <b>EMM</b> = MDM + <b>MAM</b> (Apps verteilen, absichern) + <b>MCM</b> (Inhalte im Container).</li>
-        <li><b>Diebstahl:</b> <b>erst Remote-Wipe, SIM-Sperre erst nach ca. 24 h</b> (Wipe braucht Netz). Dazu Meldung/Datenschutz. Ohne Wipe schützen PIN, Fehlversuchslöschung, Verschlüsselung (Secure Enclave/TEE), Aktivierungssperre.</li>
-        <li><b>Technisch:</b> Container · Agent/MDM-App · OS-Schnittstelle (Android Enterprise, Apple MDM) · VPN · nur Website · virtueller Desktop · App-Streaming.</li>
-        <li><b>Container:</b> per SDK (Quellcode nötig) oder App-Wrapping (fertige App einpacken).</li>
-        <li><b>Smartphone statt PC:</b> kürzer genutzt, Zero-Touch statt Image, Updates vom Hersteller, ständig außer Haus, öfter verloren.</li>
-      </ul>
-      <table>
-        <tr><th>Strategie</th><th>+</th><th>−</th></tr>
-        <tr><td><b>COBO</b> nur dienstlich</td><td>volle Kontrolle</td><td>zwei Geräte, Kosten</td></tr>
-        <tr><td><b>COPE</b> Firma, privat erlaubt</td><td>Kontrolle + Akzeptanz</td><td>private Daten, Lizenzen</td></tr>
-        <tr><td><b>CYOD</b> aus Liste</td><td>weniger Vielfalt</td><td>Kosten, Listenpflege</td></tr>
-        <tr><td><b>BYOD</b> privat</td><td>günstig, beliebt</td><td>wenig Kontrolle, kein Vollwipe</td></tr>
-      </table>
-      <p>Sensible Daten (Art. 9 DSGVO) → <b>COBO</b> oder <b>COPE mit Arbeitsprofil</b>, weil Patchstand und Wipe durchsetzbar sind.</p>
-    </section>
-  </div>
-  <div class="foot"><span>Mobile Computing</span><span>2 / 2</span></div>
+<h2 class="v">Herausforderungen und Ausblick</h2>
+<table class="nw">
+<thead><tr><th>Problem</th><th>Lösung in der App</th></tr></thead>
+<tr><td>Akku</td><td>Sensoren nur im offenen Spiel, seltene Relay-Pings</td></tr>
+<tr><td>Netz schwankt</td><td>5 Relays gleichzeitig, Reconnect, Wechsel P2P → Relay</td></tr>
+<tr><td>Displaygrößen</td><td><code>GameLayout</code>, kompaktes Design unter 520 dp Höhe</td></tr>
+<tr><td>Alte Geräte</td><td>ab Android 10 und iOS 15, Fallback ohne Sensor</td></tr>
+<tr><td>Flüssige Grafik</td><td>AOT, <code>Ticker</code> im Takt des Displays, 19 <code>CustomPainter</code></td></tr>
+<tr><td>Gamepad-Sticks</td><td>Flutter kennt sie nicht → Kotlin über EventChannel</td></tr>
+<tr><td>Web rechnet anders</td><td>JS-Bitshifts nur 32 Bit → Arithmetik statt Shifts</td></tr>
+</table>
+<ul>
+<li><b>Gut gelaufen:</b> eine Codebasis, Logik ohne Flutter, Netz mit Fakes testbar.</li>
+<li><b>Nächstes Mal:</b> Schlüssel von Anfang an im Keystore, ViewModels, Löschfunktion, Tests auf echten Geräten.</li>
+<li><b>Ausblick:</b> UnifiedPush statt Dauerdienst, optionaler TURN-Server, Release in beiden Stores.</li>
+<li><b>Geld verdienen (nicht umgesetzt):</b> Freemium, Basis frei, einmaliger „Supporter“-Kauf. Android: Play Billing, Kauf in 3 Tagen bestätigen, sonst Erstattung. iOS: StoreKit 2. Prüfung über Server oder RevenueCat.</li>
+</ul>
 </div>
 </body>
 </html>
