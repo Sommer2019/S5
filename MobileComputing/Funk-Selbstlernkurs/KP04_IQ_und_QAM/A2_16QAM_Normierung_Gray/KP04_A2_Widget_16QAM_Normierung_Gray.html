@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas ohne feste Pixelgröße (scharf bei jedem DPR, Neuzeichnen per ResizeObserver), Raster unter 600 px einspaltig,
+     Regler-Zeilen umbrechbar, Slider 24 px mit 18-px-Griff, Knöpfe mind. 32 px hoch, Fußzeile; Modell, Zahlen und Texte unverändert.
+     Unter 600 px stehen die Bit-Knöpfe für I und Q in zwei bündigen Zeilen.
+     Runde 2: Die gestrichelte Nachbarlinie wird unter Punkt- und Achsenbeschriftungen ausgespart (Freiraum per measureText).
+     Fachhinweise 2026-11-28: Satz unter der Legende: Lehr-Zuordnung, die 3GPP-Norm verteilt die Bits anders auf I und Q.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Zahlen mit Dezimalkomma und „−“ (vorher z. B. „-0.316“, „1.000 · -108.4°“); Q-Werte am linken Rand statt dicht neben den Punkten;
+     aria-pressed an den Bit-Knöpfen und am Normierungsknopf.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>16-QAM: Bits, Normierung, Gray-Mapping</title><style>
+:root{--text-primary:#1f1f1e;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-1:#f3f2ee;--surface-2:#fff;
+--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#378add;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);
+--text-success:#3b6d11;--text-danger:#a32d2d;--text-warning:#854f0b;--radius:8px;--font-mono:ui-monospace,Consolas,monospace;--font-sans:system-ui,"Segoe UI",sans-serif}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-1:#2a2a28;--surface-2:#1f1f1e;
+--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#85b7eb;--border:rgba(255,255,255,.15);--border-strong:rgba(255,255,255,.3);
+--text-success:#97c459;--text-danger:#f09595;--text-warning:#fac775}[data-theme=dark] body{background:#1a1a19}
+body{font-family:var(--font-sans);color:var(--text-primary);max-width:700px;margin:24px auto;padding:0 12px;line-height:1.5}
+h1{font-size:20px;font-weight:500;margin:0 0 4px}.hint{font-size:14px;color:var(--text-secondary);margin:0 0 12px}
+button{font:inherit;font-size:14px;background:transparent;color:var(--text-primary);border:.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer}
+button:hover{background:var(--surface-1)}input[type=range]{accent-color:#534AB7}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg .t:not([fill]){fill:var(--text-primary)}svg .ts:not([fill]){fill:var(--text-secondary)}svg .th:not([fill]){fill:var(--text-primary)}
+svg .t{font-size:14px}svg .ts{font-size:12px}svg .th{font-size:14px;font-weight:500}
+
+*{box-sizing:border-box}
+button{min-height:32px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;min-width:0;cursor:pointer}
+input[type=range]:focus{outline:none}
+input[type=range]:focus-visible{outline:2px solid #534AB7;outline-offset:2px;border-radius:4px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#534AB7;margin-top:-6px;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#534AB7;border:0}
+.kurs-scroll{overflow-x:auto}
+.kurs-scroll>canvas{display:block}
+@media (max-width:600px){.kurs-grid{grid-template-columns:1fr!important}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:inherit}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<h1>16-QAM: Bits, Normierung, Gray-Mapping</h1><p class="hint">Punkte anklicken, auf die Farben (Energie) achten, Normierung umschalten und die Bitfolgen entlang der gestrichelten Nachbarlinien vergleichen.</p>
+<h2 class="sr-only">16-QAM-Baukasten: Vier Bits wählen einen Punkt, Gray-Mapping pro Achse, Umschalter für Normierung durch Wurzel zehn mit Energieanzeige.</h2>
+<style>
+.r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;font-size:14px;color:var(--text-secondary)}
+.b{font-family:var(--font-mono);font-size:15px;min-width:34px;padding:4px 8px}
+@media (max-width:600px){.rq{display:grid;grid-template-columns:120px auto auto 1fr;justify-items:start}.rq .qlb{grid-column:1;min-width:0!important;margin-left:0!important}}
+.b.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:8px 12px;font-size:13px;color:var(--text-secondary);min-width:0;overflow-wrap:anywhere}
+.m b{display:block;font-weight:500;color:var(--text-primary);font-size:16px}
+.lg{font-size:12px;color:var(--text-secondary);display:flex;gap:14px;flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+</style>
+<div style="padding:.5rem 0">
+<div class="r rq"><span style="min-width:120px">Bits für I</span><button class="b" id="b0" aria-pressed="true">1</button><button class="b" id="b1" aria-pressed="false">0</button>
+<span class="qlb" style="min-width:90px;margin-left:16px">Bits für Q</span><button class="b" id="b2" aria-pressed="true">1</button><button class="b" id="b3" aria-pressed="true">1</button></div>
+<div class="r"><span style="min-width:120px">Darstellung</span><button id="nb" class="b" aria-pressed="false" style="font-family:var(--font-sans)">Normierung: aus</button>
+<span style="font-size:12px;color:var(--text-muted)">Du kannst auch direkt auf einen Punkt klicken.</span></div>
+<div class="kurs-grid" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-top:8px">
+<div><canvas id="c" style="width:100%;max-width:340px;aspect-ratio:1;height:auto;cursor:pointer"></canvas>
+<div class="lg"><span><span class="dot" style="background:#1D9E75"></span>innen (4)</span><span><span class="dot" style="background:#7F77DD"></span>Rand (8)</span><span><span class="dot" style="background:#D85A30"></span>Ecken (4)</span></div><p style="font-size:12px;color:var(--text-muted);margin:6px 0 0">Lehr-Zuordnung. Die 3GPP-Norm verteilt die Bits anders auf I und Q, ebenfalls nach Gray.</p></div>
+<div style="display:grid;gap:8px;align-content:start">
+<div class="m">Symbol s<b id="s"></b></div>
+<div class="m">Energie dieses Punktes |s|²<b id="e"></b></div>
+<div class="m">Mittlere Energie aller 16 Punkte<b id="me"></b></div>
+<div class="m">Betrag |s| und Phase<b id="ap"></b></div>
+<div class="m">Nachbarn (gestrichelt) unterscheiden sich in<b>genau 1 Bit</b></div>
+</div></div></div>
+<script>
+function kursFit(cv,LW,LH){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,cw=r.width,ch=r.height;if(cw<2){cw=LW;ch=LH}if(ch<2){ch=cw*LH/LW;cv.style.height=ch+'px'}var w=Math.max(1,Math.round(cw*d)),h=Math.max(1,Math.round(ch*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var g=cv.getContext('2d');g.setTransform(w/LW,0,0,h/LH,0,0);g.clearRect(0,0,LW,LH);return g}
+function kursWatch(els,fn){var raf=0,k=function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;fn()})};if(window.ResizeObserver){var ro=new ResizeObserver(k);els.forEach(function(e){ro.observe(e)})}window.addEventListener('resize',k);if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',k)}}
+const cvs=document.getElementById("c"),W=340,C=W/2,sc=W/8.2;let g=null;
+const lv={"00":-3,"01":-1,"11":1,"10":3},inv={"-3":"00","-1":"01","1":"11","3":"10"};
+let bits=[1,0,1,1],norm=false;
+const txt=()=>getComputedStyle(document.body).color;
+[0,1,2,3].forEach(i=>document.getElementById("b"+i).onclick=()=>{bits[i]^=1;draw()});
+document.getElementById("nb").onclick=()=>{norm=!norm;draw()};
+document.getElementById("c").onclick=e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*W/r.height;
+let I=Math.round(((x-C)/sc+3)/2)*2-3,Q=Math.round(((C-y)/sc+3)/2)*2-3;I=Math.max(-3,Math.min(3,I));Q=Math.max(-3,Math.min(3,Q));
+const a=inv[I],b=inv[Q];bits=[+a[0],+a[1],+b[0],+b[1]];draw()};
+const col=(I,Q)=>{const n=(Math.abs(I)==3)+(Math.abs(Q)==3);return n==0?"#1D9E75":n==1?"#7F77DD":"#D85A30"};
+const dz=(x,n)=>x.toFixed(n).replace(".",",").replace("-","−");
+const f=x=>(x<0?"−":"+")+dz(Math.abs(x),norm?3:0);
+function draw(){
+[0,1,2,3].forEach(i=>{const el=document.getElementById("b"+i);el.textContent=bits[i];el.classList.toggle("on",!!bits[i]);el.setAttribute("aria-pressed",!!bits[i])});
+document.getElementById("nb").textContent="Normierung: "+(norm?"an (÷√10)":"aus");
+document.getElementById("nb").classList.toggle("on",norm);document.getElementById("nb").setAttribute("aria-pressed",norm);
+const I=lv[""+bits[0]+bits[1]],Q=lv[""+bits[2]+bits[3]],k=norm?1/Math.sqrt(10):1;
+g=kursFit(cvs,W,W);g.strokeStyle="#888780";g.lineWidth=.7;g.beginPath();g.moveTo(0,C);g.lineTo(W,C);g.moveTo(C,0);g.lineTo(C,W);g.stroke();
+g.fillStyle=txt();g.font="11px sans-serif";g.textAlign="center";
+g.fillText("I",W-8,C-6);g.fillText("Q",C+10,10);
+g.setLineDash([4,3]);g.strokeStyle="#888780";
+[[2,0],[-2,0],[0,2],[0,-2]].forEach(([dx,dy])=>{const a=I+dx,b=Q+dy;if(Math.abs(a)<=3&&Math.abs(b)<=3){g.beginPath();g.moveTo(C+I*sc,C-Q*sc);g.lineTo(C+a*sc,C-b*sc);g.stroke()}});
+g.setLineDash([]);
+const tl=(t,x,y)=>{const w=g.measureText(t).width;g.clearRect(x-w/2-2,y-10,w+4,13);g.fillText(t,x,y)};
+// Q-Werte am linken Rand (zwischen Achse und Punkten war kein Platz, normiert klebten sie an den Punkten)
+[-3,-1,1,3].forEach(v=>{const lab=norm?dz(v/Math.sqrt(10),2):dz(v,0);tl(lab,C+v*sc,C+14);g.textAlign="left";g.fillText(lab,3,C-v*sc+4);g.textAlign="center"});
+for(const a of [-3,-1,1,3])for(const b of [-3,-1,1,3]){const x=C+a*sc,y=C-b*sc,sel=a==I&&b==Q;
+g.fillStyle=col(a,b);g.beginPath();g.arc(x,y,sel?9:6,0,7);g.fill();if(sel){g.strokeStyle=txt();g.lineWidth=2;g.stroke()}
+g.font=(sel?"bold ":"")+"11px monospace";const lt=inv[a]+inv[b],lw=g.measureText(lt).width,ly=y-(sel?15:12);g.clearRect(x-lw/2-2,ly-10,lw+4,13);g.fillStyle=txt();g.fillText(lt,x,ly)}
+const s=document.getElementById("s");s.textContent=norm?"("+f(I*1)+" "+(Q<0?"−":"+")+" j·"+Math.abs(Q)+")/√10 = "+dz(I*k,3)+(Q<0?" − ":" + ")+"j·"+dz(Math.abs(Q*k),3):(I<0?"−":"")+Math.abs(I)+(Q<0?" − ":" + ")+"j·"+Math.abs(Q);
+const E=(I*I+Q*Q)*k*k;document.getElementById("e").textContent=(norm?dz(E,1):E)+(norm?"":"   ("+I*I+" + "+Q*Q+")");
+document.getElementById("me").textContent=norm?"1":"10   (je Achse 5)";
+let ph=Math.atan2(Q,I)*180/Math.PI;document.getElementById("ap").textContent=dz(Math.sqrt(E),norm?3:2)+"   ·   "+dz(ph,1)+"°";
+}
+draw();kursWatch([cvs],draw);
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP04 A2 – 16-QAM, Normierung, Gray-Mapping<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

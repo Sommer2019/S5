@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Slider 24 px hoch mit 18-px-Griff, Knöpfe min. 32 px, box-sizing; Regler-Zeilen umbrechbar (Label/Wert ohne feste Mindestbreite unter 600 px);
+     zweispaltige Canvas-Raster und Kennzahl-Kacheln brechen auf dem Handy um; Canvas per ResizeObserver + rAF neu gezeichnet; Fußzeile. Modell, Zahlen und Texte unverändert.
+     Fachhinweise 2026-11-28: Kachel „PAPR, in 1 % überschritten“ nimmt sp[197] (2 von 200) statt sp[198] (0,5 %).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Beide Wellenformen werden mit denselben Daten gerechnet; die andere läuft blass im Zeitverlauf und im Spektrum mit, die y-Achse des Zeitverlaufs gilt für beide (wechselt beim Umschalten nicht); der Teil über der Verstärker-Grenze ist rot gefüllt. Kennzahlen unverändert; neu gezeichnet wird auch beim Hell/Dunkel-Wechsel (window resize, vorher blieben die Canvas-Farben stehen).
+     Fachprüfung Konzept 2026-11-28: Etikett „Grenze (+… dB)“ mit Hintergrund und an der Stelle der Linie (rechts, links oder Mitte), wo die Kurven darunter bleiben; nicht mehr von einer Spitze durchkreuzt.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Regler mit Label verbunden, Umschaltknöpfe mit aria-pressed; Minuszeichen „−“ (Abstrahlung neben dem Band, Spektrum-Achsen).
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spitzen zähmen: PAPR, Verstärker-Reserve und DFT-spread OFDM</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--text-accent:#185FA5;--surface-0:#f5f4ef;--surface-1:#faf9f5;--surface-2:#ffffff;--border:rgba(31,30,29,0.15);--border-strong:rgba(31,30,29,0.3);--border-accent:#378ADD;--bg-accent:#E6F1FB;--radius:8px;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#85B7EB;--surface-0:#1f1e1d;--surface-1:#2a2927;--surface-2:#2f2e2b;--border:rgba(241,239,232,0.15);--border-strong:rgba(241,239,232,0.3);--border-accent:#378ADD;--bg-accent:#0C447C}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+main{max-width:720px;margin:0 auto;padding:1.5rem 1rem 2rem}
+h1{font-size:22px;font-weight:500;margin:0 0 .4rem}
+.hint{font-size:15px;line-height:1.6;color:var(--text-secondary);margin:0 0 1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:13px;padding:6px 12px;min-height:32px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:transparent;color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+*{box-sizing:border-box}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;cursor:pointer;accent-color:#378ADD}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#378ADD;margin-top:-7px;border:2px solid var(--surface-0)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#378ADD;border:2px solid var(--surface-0)}
+.row{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:13px;color:var(--text-secondary);flex-wrap:wrap}
+.row input[type=range]{flex:1 1 160px;min-width:0}
+.lab{min-width:170px}
+.val{min-width:170px;font-size:13px;color:var(--text-primary)}
+.cap{font-size:12px;color:var(--text-secondary);margin:2px 0 10px}
+.tg button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.met{background:var(--surface-1);border-radius:var(--radius);padding:8px 10px;min-width:0;overflow-wrap:anywhere}
+.met p{margin:0;font-size:12px;color:var(--text-secondary)}
+.met b{display:block;font-size:19px;font-weight:500;color:var(--text-primary)}
+@media (max-width:600px){.row .lab{min-width:0;flex:1 1 100%}.row .val{min-width:0;flex:1 1 120px}.two{grid-template-columns:1fr !important}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style>
+<style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<main>
+<h1>Spitzen zähmen: PAPR, Verstärker-Reserve und DFT-spread OFDM</h1>
+<p class="hint">Stell die Verstärker-Reserve auf etwa 3 dB und vergleiche OFDM mit DFT-spread OFDM: Wie oft wird abgeschnitten, wie viel strahlt neben den Kanal? Erhöhe dann die Reserve, bis bei OFDM kaum noch abgeschnitten wird, und schau auf den Wirkungsgrad.</p>
+<h2 class="sr-only">Sender im Roboter: Vergleich OFDM und DFT-spread OFDM; Hüllkurve mit Mittelwert und Begrenzung, Spektrum mit Außerbandabstrahlung, PAPR, EVM und Wirkungsgrad des Verstärkers.</h2>
+
+<div style="padding:0.5rem 0">
+<div class="row tg"><span class="lab">Wellenform im Uplink</span><button id="wO" class="on">OFDM</button><button id="wD">DFT-spread OFDM</button></div>
+<div class="row tg"><span class="lab">Modulation</span><button id="mQ" class="on">QPSK</button><button id="m16">16-QAM</button></div>
+<div class="row"><label class="lab" for="rb">Zugewiesene Blöcke</label><input type="range" id="rb" min="1" max="8" step="1" value="4"><span class="val" id="rbO"></span></div>
+<div class="row"><label class="lab" for="bo">Verstärker-Reserve (Backoff)</label><input type="range" id="bo" min="0" max="12" step="0.5" value="6"><span class="val" id="boO"></span></div>
+<div class="row"><span class="lab"></span><button id="rnd">Neues Symbol würfeln</button></div>
+<div class="mets">
+<div class="met"><p>PAPR dieses Symbols</p><b id="k1"></b></div>
+<div class="met"><p>PAPR, in 1 % überschritten</p><b id="k2"></b></div>
+<div class="met"><p>Fehler im Band (EVM)</p><b id="k3"></b></div>
+<div class="met"><p>Abstrahlung neben dem Band</p><b id="k4"></b></div>
+<div class="met"><p>Wirkungsgrad Verstärker</p><b id="k5"></b></div>
+</div>
+<p class="cap" id="verdict" style="font-size:13px;color:var(--text-primary)"></p>
+<canvas id="env" style="width:100%;height:190px"></canvas>
+<p class="cap">Momentanleistung eines Symbols vor dem Verstärker geteilt durch den Mittelwert (linear). Gestrichelt: Mittelwert 1. Rote Linie: Grenze des Verstärkers, rot gefüllt: was abgeschnitten wird. Blass: die andere Wellenform mit denselben Daten.</p>
+<canvas id="spec" style="width:100%;height:190px"></canvas>
+<p class="cap">Spektrum des gesendeten Signals nach dem Verstärker (Pegel in dB, Mittel über 200 Symbole). Grau hinterlegt: zugewiesene Blöcke. Was daneben liegt, stört Nachbarkanäle. Blass: die andere Wellenform.</p>
+</div>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP07 A4 – PAPR und DFT-spread OFDM<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main>
+<script>
+// aria-pressed folgt der Klasse „on“ der Umschaltknöpfe
+document.querySelectorAll('.tg button').forEach(b=>{const s=()=>b.setAttribute('aria-pressed',b.classList.contains('on'));s();new MutationObserver(s).observe(b,{attributes:true,attributeFilter:['class']})});
+const N=256,NSYM=200;
+let mode='ofdm',mod=4,seed=11;
+const $=id=>document.getElementById(id);
+const fmt=(x,d)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim()||'#888'}
+function prep(c){const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);return [g,r.width,r.height]}
+function rng(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+function fft(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let len=2;len<=n;len<<=1){const a=2*Math.PI/len*(inv?1:-1),wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const ur=re[i+k],ui=im[i+k],vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci,vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr;re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}
+ if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
+function dft(re,im,inv){const M=re.length,or=new Array(M).fill(0),oi=new Array(M).fill(0),s=inv?1:-1;for(let k=0;k<M;k++)for(let n=0;n<M;n++){const a=s*2*Math.PI*k*n/M,c=Math.cos(a),si=Math.sin(a);or[k]+=re[n]*c-im[n]*si;oi[k]+=re[n]*si+im[n]*c}const f=1/Math.sqrt(M);return [or.map(v=>v*f),oi.map(v=>v*f)]}
+function sym(){const lv=mod==4?[-1,1]:[-3,-1,1,3],nm=mod==4?Math.SQRT2:Math.sqrt(10);return [lv[Math.floor(rng()*lv.length)]/nm,lv[Math.floor(rng()*lv.length)]/nm]}
+let cache=null,cache2=null;
+const other=()=>mode==='ofdm'?'dft':'ofdm',WC={ofdm:'#7F77DD',dft:'#1D9E75'},WN={ofdm:'OFDM',dft:'DFT-s-OFDM'};
+function build(){cache=buildOne(mode);cache2=buildOne(other())}
+function buildOne(md){const M=12*+$('rb').value,k0=-Math.floor(M/2);const out=[];seed=seed||11;const s0=seed;
+ for(let s=0;s<NSYM;s++){let dr=[],di=[];for(let m=0;m<M;m++){const z=sym();dr.push(z[0]);di.push(z[1])}
+  let fr=dr,fi=di;if(md==='dft'){[fr,fi]=dft(dr,di,false)}
+  const re=new Array(N).fill(0),im=new Array(N).fill(0);for(let m=0;m<M;m++){const b=(k0+m+N)%N;re[b]=fr[m];im[b]=fi[m]}
+  fft(re,im,true);out.push({re,im,dr,di})}
+ let p=0;for(const o of out)for(let n=0;n<N;n++)p+=o.re[n]**2+o.im[n]**2;p/=NSYM*N;
+ seed=s0;return {out,M,k0,p}}
+function analyse(c,md){const {out,M,k0,p}=c,bo=+$('bo').value,A=Math.sqrt(p*Math.pow(10,bo/10));
+ const paprs=[],spec=new Array(N).fill(0);let e=0,ps=0;
+ out.forEach(o=>{let mx=0,mean=0;for(let n=0;n<N;n++){const q=o.re[n]**2+o.im[n]**2;mx=Math.max(mx,q);mean+=q}mean/=N;paprs.push(10*Math.log10(mx/mean));
+  const re=o.re.slice(),im=o.im.slice();for(let n=0;n<N;n++){const a=Math.hypot(re[n],im[n]);if(a>A){re[n]*=A/a;im[n]*=A/a}}
+  fft(re,im,false);for(let k=0;k<N;k++)spec[k]+=re[k]**2+im[k]**2;
+  let yr=[],yi=[];for(let m=0;m<M;m++){const b=(k0+m+N)%N;yr.push(re[b]);yi.push(im[b])}
+  if(md==='dft'){[yr,yi]=dft(yr,yi,true)}
+  let gr=0,gi=0,gp=0;for(let m=0;m<M;m++){gr+=yr[m]*o.dr[m]+yi[m]*o.di[m];gi+=yi[m]*o.dr[m]-yr[m]*o.di[m];gp+=o.dr[m]**2+o.di[m]**2}gr/=gp;gi/=gp;const gq=gr*gr+gi*gi;
+  for(let m=0;m<M;m++){const ur=(yr[m]*gr+yi[m]*gi)/gq,ui=(yi[m]*gr-yr[m]*gi)/gq;e+=(ur-o.dr[m])**2+(ui-o.di[m])**2;ps+=o.dr[m]**2+o.di[m]**2}});
+ let inb=0,oob=0;for(let k=0;k<N;k++){const f=((k+N/2)%N)-N/2;if(f>=k0&&f<k0+M)inb+=spec[k];else oob+=spec[k]}
+ const sp=paprs.slice().sort((a,b)=>a-b);return {papr0:paprs[0],p99:sp[Math.round(0.99*sp.length)-1],evm:Math.sqrt(e/ps),oob:10*Math.log10(oob/inb+1e-12),spec,A,bo}}
+function drawEnv(r){const [g,w,h]=prep($('env'));const ts=css('--text-secondary'),bd=css('--border-strong');
+ g.clearRect(0,0,w,h);g.font='11px sans-serif';const L=46,B=30,T=8,R=10,pw=w-L-R,ph=h-T-B;
+ let mx=0;const pw0=c=>{const o=c.out[0],a=[];for(let n=0;n<N;n++){const v=(o.re[n]**2+o.im[n]**2)/c.p;a.push(v);mx=Math.max(mx,v)}return a};const q=pw0(cache),q2=pw0(cache2);const ym=Math.max(4,Math.ceil(Math.max(mx,Math.pow(10,r.bo/10))+0.5));
+ const X=n=>L+n/(N-1)*pw,Y=v=>T+ph-v/ym*ph;
+ g.strokeStyle=bd;g.beginPath();g.moveTo(L,T);g.lineTo(L,T+ph);g.lineTo(L+pw,T+ph);g.stroke();g.fillStyle=ts;g.textAlign='right';
+ const st=ym>12?4:(ym>6?2:1);for(let v=0;v<=ym;v+=st)g.fillText(v+'',L-5,Y(v)+4);g.textAlign='center';
+ for(let t=0;t<=4;t++)g.fillText(fmt(t/4,2),L+pw*t/4,T+ph+14);g.fillText('Zeit innerhalb eines Symbols (Anteil der Nutzdauer)',L+pw/2,h-3);
+ g.save();g.translate(12,T+ph/2);g.rotate(-Math.PI/2);g.fillText('Leistung / Mittel',0,0);g.restore();g.textAlign='left';
+ const cl=Math.pow(10,r.bo/10),ln=a=>{g.beginPath();a.forEach((v,n)=>{n?g.lineTo(X(n),Y(v)):g.moveTo(X(n),Y(v))})};
+ g.globalAlpha=0.4;g.strokeStyle=WC[other()];g.lineWidth=1.2;ln(q2);g.stroke();g.globalAlpha=1;
+ g.save();g.beginPath();g.rect(L,Y(cl),pw,T+ph-Y(cl)+1);g.clip();g.strokeStyle=WC[mode];g.lineWidth=1.6;ln(q);g.stroke();g.restore();
+ g.save();g.beginPath();g.rect(L,0,pw,Y(cl));g.clip();g.fillStyle='rgba(226,75,74,0.35)';g.beginPath();g.moveTo(X(0),Y(cl));q.forEach((v,n)=>g.lineTo(X(n),Y(v)));g.lineTo(X(N-1),Y(cl));g.closePath();g.fill();g.strokeStyle='#E24B4A';g.lineWidth=1.6;ln(q);g.stroke();g.restore();
+ g.strokeStyle=ts;g.setLineDash([5,4]);g.beginPath();g.moveTo(L,Y(1));g.lineTo(L+pw,Y(1));g.stroke();g.strokeStyle='#E24B4A';g.setLineDash([]);g.lineWidth=1.5;g.beginPath();g.moveTo(L,Y(cl));g.lineTo(L+pw,Y(cl));g.stroke();
+ // Etikett der Grenze: dort an der Linie, wo beide Kurven am niedrigsten bleiben (nicht über der Legende), mit Hintergrund
+ const gt='Grenze (+'+fmt(r.bo,1)+' dB)',gw=g.measureText(gt).width,lw=g.measureText(WN[mode]).width+g.measureText(WN[other()]+' (blass)').width+26;
+ let gx=L+pw-gw-6,gb=1e9;[L+pw-gw-6,L+8,L+pw/2-gw/2].forEach(x0=>{if(x0<L+4+lw&&Y(cl)-16<T+17)return;let pk=0;for(let n=0;n<N;n++){const xn=X(n);if(xn>=x0-4&&xn<=x0+gw+4)pk=Math.max(pk,q[n],q2[n]);}if(pk<gb-1e-9){gb=pk;gx=x0;}});
+ g.fillStyle=css('--surface-0');g.globalAlpha=0.85;g.fillRect(gx-3,Y(cl)-16,gw+6,14);g.globalAlpha=1;
+ g.fillStyle='#E24B4A';g.textAlign='left';g.fillText(gt,gx,Y(cl)-5);legend(g,L,T);}
+function legend(g,L,T){g.font='11px sans-serif';const a=WN[mode],b=WN[other()]+' (blass)',wa=g.measureText(a).width,wb=g.measureText(b).width;
+ g.fillStyle=css('--surface-0');g.globalAlpha=0.85;g.fillRect(L+4,T+1,wa+wb+26,16);g.globalAlpha=1;
+ g.fillStyle=WC[mode];g.fillText(a,L+8,T+13);g.globalAlpha=0.6;g.fillStyle=WC[other()];g.fillText(b,L+20+wa,T+13);g.globalAlpha=1}
+function drawSpec(r,r2){const [g,w,h]=prep($('spec'));const {M,k0}=cache;const ts=css('--text-secondary'),bd=css('--border-strong');
+ g.clearRect(0,0,w,h);g.font='11px sans-serif';const L=46,B=30,T=8,R=10,pw=w-L-R,ph=h-T-B,F0=-128,F1=127;
+ const sv=x=>{let ref=0;const s=[];for(let f=F0;f<=F1;f++){const v=x.spec[(f+N)%N];s.push(v);ref=Math.max(ref,v)}return s.map(v=>Math.max(-70,10*Math.log10(v/ref+1e-12)))};const s=sv(r),s2=sv(r2);
+ const X=f=>L+(f-F0)/(F1-F0)*pw,Y=db=>T+(-db)/70*ph;
+ g.fillStyle=css('--surface-1');g.fillRect(X(k0),T,X(k0+M)-X(k0),ph);
+ g.strokeStyle=bd;g.beginPath();g.moveTo(L,T);g.lineTo(L,T+ph);g.lineTo(L+pw,T+ph);g.stroke();g.fillStyle=ts;g.textAlign='right';
+ for(let db=0;db>=-70;db-=10)g.fillText(String(db).replace('-','−'),L-5,Y(db)+4);g.textAlign='center';
+ for(let f=-120;f<=120;f+=40)g.fillText(String(f).replace('-','−'),X(f),T+ph+14);g.fillText('Unterträger relativ zur Mitte (Vielfache von Δf)',L+pw/2,h-3);
+ g.save();g.translate(12,T+ph/2);g.rotate(-Math.PI/2);g.fillText('Pegel in dB',0,0);g.restore();g.textAlign='left';
+ const ln=a=>{g.beginPath();a.forEach((db,i)=>{i?g.lineTo(X(F0+i),Y(db)):g.moveTo(X(F0+i),Y(db))})};
+ g.globalAlpha=0.4;g.strokeStyle=WC[other()];g.lineWidth=1.2;ln(s2);g.stroke();g.globalAlpha=1;
+ g.strokeStyle=WC[mode];g.lineWidth=1.5;ln(s);g.stroke();legend(g,L,T+ph-20);}
+function update(full){if(full||!cache)build();const r=analyse(cache,mode),r2=analyse(cache2,other());
+ $('rbO').textContent=$('rb').value+' RB = '+(12*$('rb').value)+' Unterträger';
+ $('boO').textContent=fmt(r.bo,1)+' dB über der mittleren Leistung';
+ const eta=50*Math.pow(10,-r.bo/20);
+ $('k1').textContent=fmt(r.papr0,1)+' dB';$('k2').textContent=fmt(r.p99,1)+' dB';$('k3').textContent=fmt(r.evm*100,1)+' %';
+ $('k4').textContent=r.oob<-69?'< −70 dB':fmt(r.oob,0)+' dB';$('k5').textContent=fmt(eta,0)+' %';
+ let vd;if(r.bo>=r.p99+0.5)vd='Reserve reicht: Kaum Abschneiden – aber der Verstärker läuft mit nur '+fmt(eta,0)+' % Wirkungsgrad, der Akku leert sich schneller.';
+ else if(r.evm<0.08&&r.oob<-30)vd='Kompromiss: Ab und zu wird abgeschnitten, Fehler und Abstrahlung bleiben klein.';
+ else vd='Zu wenig Reserve: Die Spitzen werden abgeschnitten – Fehler im eigenen Band und Abstrahlung in Nachbarkanäle steigen.';
+ $('verdict').textContent=vd+' (Wirkungsgrad schematisch: 50 % × 10^(−Backoff/20).)';
+ drawEnv(r);drawSpec(r,r2)}
+function tog(a,b,f){$(a).addEventListener('click',()=>{f();$(a).className='on';$(b).className='';update(true)})}
+tog('wO','wD',()=>mode='ofdm');tog('wD','wO',()=>mode='dft');tog('mQ','m16',()=>mod=4);tog('m16','mQ',()=>mod=16);
+$('rb').addEventListener('input',()=>update(true));$('bo').addEventListener('input',()=>update(false));
+$('rnd').addEventListener('click',()=>{seed=(seed*7+13)%2147483647||5;update(true)});
+(function(){let raf=0;const kick=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;update(false)})};if(window.ResizeObserver){const o=new ResizeObserver(kick);document.querySelectorAll('canvas').forEach(c=>o.observe(c))}window.addEventListener('resize',kick)})();
+update(true);
+</script>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body>
+</html>

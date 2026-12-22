@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Szenen-Canvas (Logikbreite 680, viele 11-px-Beschriftungen) liegt in einem horizontal scrollbaren Container mit min-width 600 px statt auf Handybreite geschrumpft zu werden.
+     Slider 24 px hoch, Knöpfe min-height 32 px, box-sizing border-box; Kennwerte-Raster bricht unter 480 px auf eine Spalte um.
+     Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. Schrittfolge, Texte und Modell unverändert.
+     Fachhinweise 2026-11-28: „hier schützt nur TLS das Kamerabild“ ergänzt um „(außer gNB–UPF ist per IPsec gesichert)“ – N3 kann laut TS 33.501 per IPsec (NDS/IP) geschützt sein.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Bei Ausfall hält die Nachrichtenfolge der Schritte 1–4 an der ausgefallenen Funktion an (Pfeil rot, „Anmeldung scheitert hier“ bzw. „registriert, aber keine Sitzung“), spätere Schritte „geht nicht“; Zustandszeile passt zum Ausfall (auch Schritt 5: UPF aus → Daten gestoppt); AUSF wählbar; Bedienhinweis im Canvas entfernt; Aufgabensatz angepasst.
+     Fachprüfung Konzept 2026-11-28: Zeile heißt „Bei Ausfall im laufenden Betrieb“ (sie beschreibt Geräte mit laufender Sitzung, nicht das neu anmeldende Gerät); UPF-Text „Laufende Nutzdaten … Ein schon angemeldeter Roboter …“.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnung ohne Mindestbreite, unter 600 px Breite (alte Mindestbreite) eigenes Layout, Canvas dort höchstens 360 px breit und mittig (Logikbreite 320: AUSF/UDM/NRF/PCF über, AMF/SMF unter dem Dienste-Bus, Statuszeile und TLS-Satz umbrochen, Schutz-Legende untereinander, Schrift 12–14); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Schrittknöpfe 0–5 mit aria-pressed.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5G-Kern: von der Anmeldung bis zum Datenpaket</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;
+--border:rgba(0,0,0,.15);--border-strong:rgba(0,0,0,.3);--radius:8px;
+--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#378add;--bg-success:#eaf3de;--text-success:#3b6d11;
+--bg-warning:#faeeda;--text-warning:#854f0b;--bg-danger:#fcebeb;--text-danger:#a32d2d;--accent:#534ab7;--track:#d3d1c7}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1a;--surface-1:#2c2c2a;--surface-2:#262624;
+--border:rgba(255,255,255,.15);--border-strong:rgba(255,255,255,.3);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#85b7eb;
+--bg-success:#27500a;--text-success:#c0dd97;--bg-warning:#633806;--text-warning:#fac775;--bg-danger:#791f1f;--text-danger:#f7c1c1;--accent:#afa9ec;--track:#5f5e5a}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}.hint{color:var(--text-secondary);font-size:14px;margin:0 0 16px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+select{font:inherit;font-size:13px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:4px 8px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);margin-top:-7px;border:none}
+input[type=range]::-moz-range-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:none}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%}
+@media (max-width:480px){.kurs-kv{grid-template-columns:minmax(0,1fr)!important}.kurs-kv>span:nth-child(odd){margin-top:6px}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="wrap">
+<h1>5G-Kern: von der Anmeldung bis zum Datenpaket</h1><p class="hint">Klick die Schritte 1 bis 5 der Reihe nach und verfolge, welche Funktion mit welcher spricht. Lass dann einzelne Funktionen ausfallen: Wo bleibt eine neue Anmeldung hängen, und was passiert bei Schritt 5 mit den laufenden Daten? Blende zuletzt die Schutzabschnitte ein: Wo ist das Kamerabild nur noch durch TLS geschützt?</p>
+<h2 class="sr-only">5G-Kern mit seinen Funktionen an einem gemeinsamen Dienste-Bus: Schritt für Schritt von der Registrierung über die PDU-Sitzung bis zu den Nutzdaten, mit Ausfall einzelner Funktionen und eingeblendeten Schutzabschnitten.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;">
+  <button id="a2-b0" type="button">0 Start</button>
+  <button id="a2-b1" type="button">1 Anfordern</button>
+  <button id="a2-b2" type="button">2 Authentisieren</button>
+  <button id="a2-b3" type="button">3 Abschließen</button>
+  <button id="a2-b4" type="button">4 PDU-Sitzung</button>
+  <button id="a2-b5" type="button">5 Nutzdaten</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 8px;font-size:14px;color:var(--text-secondary);">
+  <label style="display:flex;align-items:center;gap:6px;">Funktion fällt aus:
+    <select id="a2-fail"><option value="">keine</option><option value="AMF">AMF</option><option value="SMF">SMF</option><option value="UPF">UPF</option><option value="UDM">UDM</option><option value="AUSF">AUSF</option></select>
+  </label>
+  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="a2-sec"> Schutzabschnitte zeigen</label>
+</div>
+<div class="kurs-scroll"><canvas id="a2-cv" data-h="400" style="width:100%;display:block;"></canvas></div>
+<p id="a2-err" style="color:var(--text-danger);font-size:13px;margin:4px 0 0;"></p>
+<div class="kurs-kv" style="display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:4px 12px;font-size:14px;margin:8px 0 0;">
+  <span style="color:var(--text-secondary);">Was passiert</span><span id="a2-r1"></span>
+  <span style="color:var(--text-secondary);">Zustand des Roboters</span><span id="a2-r2" style="font-weight:500;"></span>
+  <span style="color:var(--text-secondary);">Bei Ausfall im laufenden Betrieb</span><span id="a2-r3"></span>
+</div>
+<span id="a2-ct" style="color:var(--text-primary);display:none"></span><span id="a2-cs" style="color:var(--text-secondary);display:none"></span>
+<script>
+(function(){
+var cv=document.getElementById('a2-cv'),err=document.getElementById('a2-err');
+var step=0,fail='',sec=false,t0=performance.now(),pending=false;
+var LH=parseFloat(cv.getAttribute('data-h')),FZ=0;
+function col(id){return getComputedStyle(document.getElementById(id)).color;}
+var P='#7F77DD',A='#EF9F27',R='#E24B4A',G='#9a9890',TEAL='#1D9E75';
+var BX={AUSF:[20,'AUSF','Prüfung'],UDM:[108,'UDM','Teilnehmer'],AMF:[196,'AMF','Zugang'],NRF:[284,'NRF','Verzeichnis'],SMF:[396,'SMF','Sitzungen'],PCF:[484,'PCF','Richtlinien']};
+/* Geometrie: GW = breites Layout (Logikbreite 680, wie bisher), GN = schmales Layout unter 600 px (Canvas dann höchstens 360 px breit)
+   (Logikbreite 320, Kontrollfunktionen in zwei Reihen, Statuszeile und TLS-Satz umbrochen, Schrift +1). */
+var GW={LW:680,LH:LH,FZ:0,BUS:130,
+ B:{AUSF:[20,60,76,40],UDM:[108,60,76,40],AMF:[196,60,76,40],NRF:[284,60,76,40],SMF:[396,60,76,40],PCF:[484,60,76,40]},
+ STUB:{AUSF:58,UDM:146,AMF:215,NRF:322,SMF:415,PCF:522},EDGE:{AUSF:100,UDM:100,AMF:100,NRF:100,SMF:100,PCF:100},
+ busL:[['gemeinsamer Dienste-Bus (SBA)',20,146]],kl:[20,48],
+ gNB:[196,272,76,36],UPF:[396,272,76,36],DN:[560,272,100,36],rob:[58,288],
+ UEgNB:[[96,290],[196,290]],gNBAMF:[[234,272],[234,100]],gNBUPF:[[272,290],[396,290]],UPFDN:[[472,290],[560,290]],SMFUPF:[[434,100],[434,272]],
+ full:[[96,290],[560,290]],stop:[[96,290],[396,290]],stopT:[334,272],st:[340,22,0],
+ as:[[96,281],[196,281]],asT:[146,272],nas:[[96,299],[190,299],[190,80],[196,80]],nasT:[178,210],
+ tls:[[58,316],[58,336],[610,336],[610,308]],tlsT:[334,320,0],
+ secL:[['AS: Roboter ↔ gNB (Funk)',20,364],['NAS: Roboter ↔ AMF (Steuernachrichten)',210,364],['TLS: Anwendung ↔ Server (Ende zu Ende)',20,386]],
+ leg:[20,372,170]};
+var GN={LW:320,LH:434,FZ:1,BUS:142,
+ B:{AUSF:[10,78,70,42],UDM:[87,78,70,42],AMF:[58,164,80,42],NRF:[163,78,70,42],SMF:[150,164,80,42],PCF:[240,78,70,42]},
+ STUB:{AUSF:45,UDM:122,AMF:98,NRF:198,SMF:190,PCF:275},EDGE:{AUSF:120,UDM:120,AMF:164,NRF:120,SMF:164,PCF:120},
+ busL:[['gemeinsamer',240,170],['Dienste-Bus',240,185],['(SBA)',240,200]],kl:[10,66],
+ gNB:[96,262,48,36],UPF:[158,262,62,36],DN:[236,262,80,36],rob:[28,280],
+ UEgNB:[[50,280],[96,280]],gNBAMF:[[120,262],[120,206]],gNBUPF:[[144,280],[158,280]],UPFDN:[[220,280],[236,280]],SMFUPF:[[190,206],[190,262]],
+ full:[[50,280],[236,280]],stop:[[50,280],[158,280]],stopT:[104,314],st:[160,30,308],
+ as:[[50,271],[96,271]],asT:[73,259],nas:[[50,289],[88,289],[88,206]],nasT:[84,226],
+ tls:[[28,308],[28,328],[276,328],[276,298]],tlsT:[160,352,300],
+ secL:[['AS: Roboter ↔ gNB (Funk)',10,384],['NAS: Roboter ↔ AMF (Steuernachrichten)',10,402],['TLS: Anwendung ↔ Server (Ende zu Ende)',10,420]],
+ leg:[10,384,160]};
+var GG=GW;
+function rev(p){return p.slice().reverse();}
+function mkSteps(g){
+var STUB=g.STUB,BUS=g.BUS,EDGE=g.EDGE;
+function ch(a,b){return [[STUB[a],EDGE[a]],[STUB[a],BUS],[STUB[b],BUS],[STUB[b],EDGE[b]]];}
+var UEgNB=g.UEgNB,gNBAMF=g.gNBAMF,gNBUPF=g.gNBUPF,UPFDN=g.UPFDN,SMFUPF=g.SMFUPF;
+return [
+ {t:'Ausgangszustand',w:'Der Roboter ist eingeschaltet. Er ist noch nicht angemeldet und hat keine Datenverbindung.',s:'nicht registriert · keine Sitzung · keine Daten',h:[]},
+ {t:'Registrierung anfordern',w:'Der Roboter schickt über die gNB eine Anmeldung an die AMF. Statt seiner dauerhaften Kennung schickt er die verdeckte Kennung SUCI.',s:'Anmeldung läuft · noch unbekannt, wer er ist',
+  h:[[UEgNB,'c','Roboter → gNB: Anmeldung mit SUCI'],[gNBAMF,'c','gNB → AMF: Anmeldung weiterreichen']]},
+ {t:'Authentisierung / Sicherheit',w:'Die AMF fragt die AUSF. Die AUSF holt beim UDM die Teilnehmerdaten, und das UDM entschlüsselt die SUCI. Roboter und Netz prüfen sich gegenseitig und leiten Schlüssel ab. Danach sind die Steuernachrichten (NAS) und die Funkstrecke (AS) geschützt.',s:'Identität geprüft · Schlüssel vorhanden',
+  h:[[ch('AMF','AUSF'),'c','AMF → AUSF: bitte prüfen'],[ch('AUSF','UDM'),'c','AUSF → UDM: Teilnehmerdaten, SUCI entschlüsseln'],[ch('UDM','AUSF'),'c','UDM → AUSF: Prüfdaten'],[ch('AUSF','AMF'),'c','AUSF → AMF: Ergebnis + Schlüssel'],[rev(gNBAMF),'c','AMF → gNB: Prüfanfrage an den Roboter'],[rev(UEgNB),'c','gNB → Roboter: Antwort, Schlüssel ableiten']]},
+ {t:'Registrierung abschließen',w:'Die AMF meldet sich beim UDM als zuständig an und holt das Teilnehmerprofil. Danach bestätigt sie dem Roboter die Anmeldung.',s:'registriert, erreichbar, Mobilitätskontext · aber noch KEINE Datenverbindung',
+  h:[[ch('AMF','UDM'),'c','AMF → UDM: ich bin zuständig, Profil bitte'],[ch('UDM','AMF'),'c','UDM → AMF: Teilnehmerprofil'],[rev(gNBAMF),'c','AMF → gNB: Anmeldung angenommen'],[rev(UEgNB),'c','gNB → Roboter: registriert']]},
+ {t:'PDU-Sitzung aufbauen',w:'Der Roboter bittet um Datenzugang. Die AMF findet über die NRF eine passende SMF. Die SMF holt sich Richtlinien bei der PCF und richtet den Weg in der UPF ein.',s:'registriert · PDU-Sitzung zum Datennetz steht (IP-Adresse)',
+  h:[[UEgNB,'c','Roboter → gNB: Datensitzung bitte'],[gNBAMF,'c','gNB → AMF: Sitzungswunsch'],[ch('AMF','NRF'),'c','AMF → NRF: Welche SMF ist zuständig?'],[ch('NRF','AMF'),'c','NRF → AMF: diese SMF'],[ch('AMF','SMF'),'c','AMF → SMF: Sitzung einrichten'],[ch('SMF','PCF'),'c','SMF → PCF: Welche Regeln gelten?'],[ch('PCF','SMF'),'c','PCF → SMF: Richtlinien (z. B. Dienstgüte)'],[SMFUPF,'c','SMF → UPF: Weiterleitung einrichten'],[ch('SMF','AMF'),'c','SMF → AMF: Sitzung steht'],[rev(gNBAMF),'c','AMF → gNB: Funkressourcen für die Sitzung'],[rev(UEgNB),'c','gNB → Roboter: Sitzung bereit']]},
+ {t:'Nutzdaten',w:'Das Kamerabild läuft vom Roboter über die gNB und die UPF ins Datennetz. Die Kontrollfunktionen sind dabei nicht im Weg.',s:'registriert · Sitzung aktiv · Daten fließen',
+  h:[[UEgNB,'d',''],[gNBUPF,'d',''],[UPFDN,'d','']]}
+];}
+var STW=mkSteps(GW),STN=mkSteps(GN),STEPS=STW;
+var FX={'':'– (kein Ausfall)',
+ AMF:'Laufende Daten fließen weiter (der Weg über die UPF steht). Keine neue Anmeldung, keine neue Sitzung, kein gesteuerter Zellwechsel.',
+ SMF:'Laufende Daten fließen weiter. Keine neue und keine geänderte PDU-Sitzung.',
+ UPF:'Laufende Nutzdaten stoppen sofort. Ein schon angemeldeter Roboter bleibt trotzdem registriert: registriert ≠ Datenverbindung.',
+ UDM:'Laufender Betrieb geht weiter. Neue Geräte können sich nicht anmelden (keine Teilnehmerdaten, keine Authentisierung).',
+ AUSF:'Laufender Betrieb geht weiter. Neue Geräte können sich nicht anmelden (keine Authentisierung, keine Schlüssel).'};
+/* Ausfall während der Schritte 1–4: Die Folge hält an der ersten Nachricht an, an der die ausgefallene Funktion beteiligt ist. */
+var HALT_T={AMF:'Anmeldung scheitert hier: AMF fällt aus',AUSF:'Anmeldung scheitert hier: AUSF fällt aus',UDM:'Anmeldung scheitert hier: UDM fällt aus',
+ SMF:'registriert, aber keine Sitzung: SMF fällt aus',UPF:'registriert, aber keine Sitzung: UPF fällt aus'};
+var HALT_W={AMF:'Die Anmeldung kommt über die gNB bei der AMF an, aber die AMF fällt aus. Jede Anmeldung muss über die AMF: Hier ist Schluss.',
+ AUSF:'Die AMF will die Prüfung bei der AUSF anstoßen, aber die AUSF fällt aus. Ohne Authentisierung gibt es keine Schlüssel und keine Anmeldung.',
+ UDM:'Die AUSF fragt beim UDM nach den Teilnehmer- und Prüfdaten, aber das UDM fällt aus. Die SUCI wird nicht entschlüsselt, es gibt keine Prüfdaten: Die Anmeldung scheitert hier.',
+ SMF:'Die AMF sucht eine SMF für die Sitzung, aber die SMF fällt aus. Der Roboter bleibt registriert, bekommt aber keine PDU-Sitzung.',
+ UPF:'Die SMF will den Weg in der UPF einrichten, aber die UPF fällt aus. Der Roboter bleibt registriert, bekommt aber keine PDU-Sitzung.'};
+var HALT_S={AMF:'Anmeldung scheitert an der AMF · nicht registriert · keine Sitzung',
+ AUSF:'Authentisierung scheitert (AUSF fällt aus) · nicht registriert · keine Schlüssel',
+ UDM:'Authentisierung scheitert (UDM fällt aus) · nicht registriert · keine Schlüssel',
+ SMF:'registriert, aber keine Sitzung (SMF fällt aus) · keine Datenverbindung',
+ UPF:'registriert, aber keine Sitzung (UPF fällt aus) · keine Datenverbindung'};
+function failIdx(k){if(!fail||k<1||k>4)return -1;var hs=STEPS[k].h;for(var i=0;i<hs.length;i++){var ends=hs[i][2].split(':')[0].split(' → ');if(ends.indexOf(fail)>=0)return i;}return -1;}
+function firstFail(){for(var k=1;k<=4;k++){var i=failIdx(k);if(i>=0)return {k:k,i:i};}return null;}
+function plen(p){var L=0;for(var i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L;}
+function pat(p,s){var L=plen(p)*s;for(var i=1;i<p.length;i++){var d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(L<=d){var f=d?L/d:0;return [p[i-1][0]+f*(p[i][0]-p[i-1][0]),p[i-1][1]+f*(p[i][1]-p[i-1][1])];}L-=d;}return p[p.length-1];}
+function line(c,p,color,w,dash,alpha){c.save();c.globalAlpha=alpha||1;c.strokeStyle=color;c.lineWidth=w;c.lineJoin='round';c.setLineDash(dash||[]);c.beginPath();c.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)c.lineTo(p[i][0],p[i][1]);c.stroke();c.restore();}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function txt(c,s,x,y,color,size,bold,al){c.fillStyle=color;c.font=(bold?'500 ':'400 ')+size+'px sans-serif';c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s,x,y);}
+function box(c,x,y,w,h,t1,t2,stroke,fill,T,S,dead){c.save();c.fillStyle=fill;c.strokeStyle=stroke;c.lineWidth=1.2;rr(c,x,y,w,h,7);c.fill();c.stroke();c.restore();
+ txt(c,t1,x+w/2,y+(t2?14:h/2),T,13+FZ,true);if(t2)txt(c,t2,x+w/2,y+30,S,11+FZ,false);
+ if(dead){c.save();c.strokeStyle=R;c.lineWidth=3;c.beginPath();c.moveTo(x+6,y+4);c.lineTo(x+w-6,y+h-4);c.moveTo(x+w-6,y+4);c.lineTo(x+6,y+h-4);c.stroke();c.restore();}}
+/* Umbruch nach Wörtern (nur im schmalen Layout, mw>0); mehrere Zeilen werden um y zentriert */
+function wrap(c,s,mw){var ws=s.split(' '),L=[],cur='';for(var i=0;i<ws.length;i++){var t=cur?cur+' '+ws[i]:ws[i];if(cur&&c.measureText(t).width>mw){L.push(cur);cur=ws[i];}else cur=t;}if(cur)L.push(cur);return L;}
+function para(c,s,x,y,mw,color,size,bold,lh){if(!mw){txt(c,s,x,y,color,size,bold);return;}
+ c.font=(bold?'500 ':'400 ')+size+'px sans-serif';var L=wrap(c,s,mw),y0=y-(L.length-1)*lh/2;for(var i=0;i<L.length;i++)txt(c,L[i],x,y0+i*lh,color,size,bold);}
+function stx(c,s,color,bold){para(c,s,GG.st[0],GG.st[1],GG.st[2],color,13+FZ,bold,17);}
+function used(n){var u={};var all=STEPS[step].h;var bf=firstFail();if(bf&&bf.k<step&&step<=4)return 0;var map={AUSF:1,UDM:1,AMF:1,NRF:1,SMF:1,PCF:1};
+ for(var i=0;i<all.length;i++){var s=all[i][2];for(var k in map){if(s.indexOf(k)>=0)u[k]=1;}}return u[n];}
+function draw(now){
+ pending=false;
+ try{
+ var T=col('a2-ct'),S=col('a2-cs');
+ /* schmal unter der alten Mindestbreite 600 px; dann Canvas höchstens 360 px breit (mittig), damit die Schrift 11–14 px bleibt */
+ var pw=cv.parentNode.clientWidth||680,nar=pw<600,w=nar?Math.min(pw,360):pw,sw=nar?w+'px':'100%';
+ if(cv.style.width!==sw){cv.style.width=sw;cv.style.marginLeft=cv.style.marginRight=nar?'auto':'';}
+ var g=GG=nar?GN:GW,sc=w/g.LW,h=g.LH*sc,dpr=window.devicePixelRatio||1;FZ=g.FZ;
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px';}
+ var c=cv.getContext('2d');c.setTransform(dpr*sc,0,0,dpr*sc,0,0);c.clearRect(0,0,g.LW,g.LH);
+ var STUB=g.STUB,BUS=g.BUS;
+ line(c,[[STUB.AUSF-10,BUS],[STUB.PCF+10,BUS]],G,3);
+ for(var k in STUB)line(c,[[STUB[k],g.EDGE[k]],[STUB[k],BUS]],G,1.5);
+ g.busL.forEach(function(q){txt(c,q[0],q[1],q[2],S,11+FZ,false,'left');});
+ txt(c,'Kontrollebene',g.kl[0],g.kl[1],S,11+FZ,false,'left');
+ for(var n in BX){var b=g.B[n];var act=used(n);box(c,b[0],b[1],b[2],b[3],BX[n][1],BX[n][2],act?A:G,act?'rgba(239,159,39,0.12)':'rgba(150,150,150,0.06)',T,S,fail===n);}
+ var dataOk=!(fail==='UPF'),bg=g.gNB,bu=g.UPF,bd=g.DN;
+ box(c,bg[0],bg[1],bg[2],bg[3],'gNB','',T,'rgba(150,150,150,0.06)',T,S,false);
+ box(c,bu[0],bu[1],bu[2],bu[3],'UPF','Nutzdaten',P,'rgba(127,119,221,0.12)',T,S,fail==='UPF');
+ box(c,bd[0],bd[1],bd[2],bd[3],'Datennetz','Anwendung',S,'rgba(150,150,150,0.04)',T,S,false);
+ line(c,g.gNBAMF,G,1,[3,3]);line(c,g.SMFUPF,G,1,[3,3]);line(c,g.UEgNB,G,1,[3,3]);line(c,g.gNBUPF,G,1,[3,3]);line(c,g.UPFDN,G,1,[3,3]);
+ var rx=g.rob[0],ry=g.rob[1];
+ c.save();c.fillStyle='rgba(29,158,117,0.15)';c.strokeStyle=TEAL;c.lineWidth=1.5;rr(c,rx-22,ry-14,44,28,6);c.fill();c.stroke();
+ c.beginPath();c.arc(rx-12,ry+19,5,0,7);c.arc(rx+12,ry+19,5,0,7);c.stroke();c.beginPath();c.moveTo(rx,ry-14);c.lineTo(rx,ry-26);c.stroke();c.restore();
+ txt(c,'Roboter',rx,ry-36,T,12+FZ,false);
+ var hs=(g===GN?STN:STW)[step].h,tt=(now-t0)/1000,ff=firstFail();
+ if(step===5){
+  if(dataOk){for(var i=0;i<hs.length;i++)line(c,hs[i][0],P,2.5);
+   var full=g.full;for(var q=0;q<4;q++){var pq=pat(full,(tt*0.4+q/4)%1);c.fillStyle=P;c.beginPath();c.arc(pq[0],pq[1],4.5,0,7);c.fill();}}
+  else{line(c,g.stop,R,2,[4,4]);txt(c,'Daten gestoppt',g.stopT[0],g.stopT[1],R,12+FZ,true);}
+  if(fail&&dataOk)stx(c,'Daten fließen weiter (Sitzung von vorher). '+(fail==='SMF'?'Neue Sitzung':'Neu anmelden')+' geht nicht.',S,false);
+ } else if(ff&&ff.k<step){
+  stx(c,'Geht nicht: Schon Schritt '+ff.k+' ist gescheitert ('+fail+' fällt aus)',R,true);
+ } else if(ff&&ff.k===step){
+  var hi=ff.i,dh=0.9,nh=hi+4,ih=Math.floor(tt/dh)%nh,fh=(tt/dh)%1;
+  for(var j2=0;j2<Math.min(ih,hi);j2++)line(c,hs[j2][0],A,2.5);
+  if(ih<hi){line(c,hs[ih][0],A,2.5,[6,4]);var ph=pat(hs[ih][0],fh);c.fillStyle=A;c.beginPath();c.arc(ph[0],ph[1],5,0,7);c.fill();stx(c,hs[ih][2],T,true);}
+  else{line(c,hs[hi][0],R,2.5,[6,4]);var pe=pat(hs[hi][0],ih===hi?fh:1);c.fillStyle=R;c.beginPath();c.arc(pe[0],pe[1],5,0,7);c.fill();
+   if(ih===hi)stx(c,hs[hi][2],R,true);else stx(c,'✕ '+HALT_T[fail],R,true);}
+ } else if(hs.length){
+  var dur=0.9,n2=hs.length+2,idx=Math.floor(tt/dur)%n2,fr=(tt/dur)%1;
+  for(var j=0;j<hs.length;j++){if(j<idx)line(c,hs[j][0],A,2.5);}
+  if(idx<hs.length){line(c,hs[idx][0],A,2.5,[6,4]);var pp=pat(hs[idx][0],fr);c.fillStyle=A;c.beginPath();c.arc(pp[0],pp[1],5,0,7);c.fill();stx(c,hs[idx][2],T,true);}
+  else stx(c,'Schritt fertig – startet gleich neu',S,false);
+ } else stx(c,'Wähle oben einen Schritt',S,false);
+ if(sec){
+  line(c,g.as,'#378ADD',6,[],0.55);txt(c,'AS',g.asT[0],g.asT[1],'#378ADD',11+FZ,true);
+  line(c,g.nas,TEAL,6,[],0.45);txt(c,'NAS',g.nasT[0],g.nasT[1],TEAL,11+FZ,true,'right');
+  line(c,g.tls,'#D4537E',6,[],0.45);
+  para(c,'hier schützt nur TLS das Kamerabild (außer gNB–UPF ist per IPsec gesichert)',g.tlsT[0],g.tlsT[1],g.tlsT[2],'#D4537E',11+FZ,false,15);
+  var SC=['#378ADD',TEAL,'#D4537E'];g.secL.forEach(function(q,i){txt(c,q[0],q[1],q[2],SC[i],12+FZ,true,'left');});
+ } else {
+  var L=g.leg;
+  line(c,[[L[0],L[1]],[L[0]+24,L[1]]],A,2.5);txt(c,'Steuernachricht',L[0]+30,L[1],S,12+FZ,false,'left');
+  line(c,[[L[2],L[1]],[L[2]+24,L[1]]],P,2.5);txt(c,'Nutzdaten',L[2]+30,L[1],S,12+FZ,false,'left');
+ }
+ err.textContent='';
+ }catch(e){err.textContent='Fehler im Widget: '+e.message;}
+}
+function info(){
+ for(var i=0;i<6;i++){var bi=document.getElementById('a2-b'+i);bi.style.background=(i===step)?'var(--bg-accent)':'';bi.setAttribute('aria-pressed',i===step);}
+ var ff=firstFail(),w=STEPS[step].w,s=STEPS[step].s;
+ if(ff&&step>=1&&step<=4){if(ff.k===step)w=HALT_W[fail];else if(ff.k<step)w='Geht nicht. Schon Schritt '+ff.k+' ist gescheitert, weil '+(fail==='UDM'?'das':'die')+' '+fail+' ausfällt.';
+  if(ff.k<=step)s=HALT_S[fail];}
+ if(step===5&&fail==='UPF')w='Das Kamerabild kommt nur noch bis zur gNB. Die UPF fällt aus, es gibt keinen Weg ins Datennetz.';
+ if(step===5&&fail)s=(fail==='UPF')?'registriert · aber Daten gestoppt (UPF fällt aus)':'registriert · Sitzung von vorher aktiv · Daten fließen weiter';
+ document.getElementById('a2-r1').textContent=STEPS[step].t+': '+w;
+ document.getElementById('a2-r2').textContent=s;
+ document.getElementById('a2-r2').style.color=(ff&&step>=1&&step<=4&&ff.k<=step)||(step===5&&fail==='UPF')?'var(--text-danger)':'';
+ var r3=document.getElementById('a2-r3');r3.textContent=FX[fail];r3.style.color=fail?(fail==='UPF'?'var(--text-danger)':'var(--text-warning)'):'var(--text-secondary)';
+}
+function req(){if(!pending){pending=true;requestAnimationFrame(loop);}}
+function loop(now){draw(now);req();}
+for(var b=0;b<6;b++)(function(k){document.getElementById('a2-b'+k).addEventListener('click',function(){step=k;t0=performance.now();info();});})(b);
+document.getElementById('a2-fail').addEventListener('change',function(e){fail=e.target.value;t0=performance.now();info();});
+document.getElementById('a2-sec').addEventListener('change',function(e){sec=e.target.checked;});
+info();req();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP11 A2 – 5G-Core-Funktionen<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

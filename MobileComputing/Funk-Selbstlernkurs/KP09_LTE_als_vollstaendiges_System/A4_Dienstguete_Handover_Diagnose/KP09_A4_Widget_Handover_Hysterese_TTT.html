@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas in scrollbarem Container mit Mindestbreite 600 px (Schrift auf dem Handy lesbar), Farben aus den CSS-Variablen,
+     ResizeObserver und Reaktion auf Wechsel hell/dunkel; Reglerzeilen umbrechbar (vorher Überbreite auf dem Handy), Kennzahl-Kacheln
+     auto-fit statt 5 fester Spalten; Slider 24 px hoch; Fußzeile mit Übersichtslink.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnung ohne Mindestbreite, unter 600 px Canvasbreite eigenes Layout (Achsentitel RSRP waagrecht über dem Diagramm, schmalerer Rand links, Erklärzeile unten umbrochen, logische Breite 300 bis CSS-Breite·6/7, Schrift höchstens 7/6-fach); kein Seitwärts-Scrollen mehr.
+     Korrektur 2026-11-29: Kachel „SINR hier (≈)“ zeigt über 30 dB nur „über 30 dB“ (reiner Pegelabstand ohne Rauschen ergab nahe
+     einer Basisstation bis 58 dB; echte Empfänger schaffen höchstens etwa 30 dB). Rechnung und schlechtestes SINR unverändert.
+     Review 2026-11-29: Regler mit Label verbunden (label for).
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handover: Hysterese und Time-to-Trigger</title>
+<style>
+:root{--text-primary:#2c2c2a;--text-secondary:#5f5e5a;--text-muted:#888780;--text-success:#3B6D11;--text-danger:#A32D2D;--text-accent:#185FA5;
+--surface-0:#f6f5f1;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB}
+:root[data-theme=dark]{--text-primary:#e8e6dc;--text-secondary:#b4b2a9;--text-muted:#888780;--text-success:#97C459;--text-danger:#F09595;--text-accent:#85B7EB;
+--surface-0:#1e1e1c;--surface-1:#2a2a28;--surface-2:#323230;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}
+.page{max-width:720px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.tip{font-size:15px;color:var(--text-secondary);margin:0 0 14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{background:transparent;color:var(--text-primary);border:0.5px solid var(--border-strong);border-radius:var(--radius);font-family:inherit}
+button:hover{background:var(--surface-1)}button:active{transform:scale(.98)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;min-width:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-accent);margin-top:-7px;border:2px solid var(--surface-2)}
+input[type=range]::-moz-range-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-accent);border:2px solid var(--surface-2)}
+*{box-sizing:border-box}
+.page{max-width:760px}
+button{min-height:32px}
+.kurs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kurs-row{flex-wrap:wrap}
+.kurs-row input[type=range]{flex:1 1 140px}
+@media (max-width:600px){.kurs-row>.kurs-lab{flex-basis:100%;white-space:normal}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="page">
+<h1>Handover: Hysterese und Time-to-Trigger</h1><p class="tip">Stell Hysterese und Time-to-Trigger auf 0 und zähl die unnötigen Wechsel. Dreh dann beide hoch, bis das schlechteste SINR rot wird. Wo liegt der Kompromiss, und verschiebt er sich bei höherer Geschwindigkeit?</p>
+<h2 class="sr-only">Handover am Campus: Ein Roboter fährt von Halle A nach Halle B. Darunter der Empfangspegel beider Basisstationen über dem Ort. Mit Hysterese und Time-to-Trigger lässt sich einstellen, wann gewechselt wird; gezählt werden Wechsel, unnötige Wechsel und das schlechteste SINR.</h2>
+<style>
+#a4h-root .a4h-row{display:flex;align-items:center;gap:10px;margin:5px 0;flex-wrap:wrap}
+#a4h-root .a4h-row input[type=range]{flex:1 1 140px}
+@media (max-width:600px){#a4h-root .a4h-l{flex-basis:100%;min-width:0}}
+#a4h-root .a4h-l{font-size:13px;color:var(--text-secondary);min-width:150px}
+#a4h-root .a4h-v{font-size:13px;font-weight:500;color:var(--text-primary);min-width:74px}
+#a4h-root .a4h-m{background:var(--surface-1);border-radius:var(--radius);padding:6px 10px;min-width:0;overflow-wrap:anywhere}
+#a4h-root .a4h-ml{font-size:12px;color:var(--text-secondary)}
+#a4h-root .a4h-mv{font-size:15px;font-weight:500;color:var(--text-primary)}
+#a4h-root .a4h-bad{color:var(--text-danger)}#a4h-root .a4h-ok{color:var(--text-success)}
+</style>
+<div id="a4h-root" style="padding:0.5rem 0">
+ <div class="a4h-row"><label class="a4h-l" for="a4h-x">Roboter-Position</label><input type="range" id="a4h-x" min="100" max="900" step="1" value="300" style="flex:1"><span class="a4h-v" id="a4h-xv"></span></div>
+ <div class="a4h-row"><label class="a4h-l" for="a4h-h">Hysterese (Hyst)</label><input type="range" id="a4h-h" min="0" max="8" step="0.5" value="0" style="flex:1"><span class="a4h-v" id="a4h-hv"></span></div>
+ <div class="a4h-row"><label class="a4h-l" for="a4h-t">Time-to-Trigger (TTT)</label><input type="range" id="a4h-t" min="0" max="6" step="1" value="0" style="flex:1"><span class="a4h-v" id="a4h-tv"></span></div>
+ <div class="a4h-row"><label class="a4h-l" for="a4h-v">Geschwindigkeit</label><input type="range" id="a4h-v" min="0.5" max="5" step="0.5" value="2" style="flex:1"><span class="a4h-v" id="a4h-vv"></span></div>
+ <div class="kurs-scroll"><canvas id="a4h-cv" data-h="350" style="width:100%;display:block;border-radius:12px;background:var(--surface-1);margin-top:6px"></canvas></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px">
+  <div class="a4h-m"><div class="a4h-ml">Versorgt von</div><div class="a4h-mv" id="a4h-m1"></div></div>
+  <div class="a4h-m"><div class="a4h-ml">SINR hier (≈)</div><div class="a4h-mv" id="a4h-m2"></div></div>
+  <div class="a4h-m"><div class="a4h-ml">Wechsel gesamt</div><div class="a4h-mv" id="a4h-m3"></div></div>
+  <div class="a4h-m"><div class="a4h-ml">davon unnötig</div><div class="a4h-mv" id="a4h-m4"></div></div>
+  <div class="a4h-m"><div class="a4h-ml">schlechtestes SINR</div><div class="a4h-mv" id="a4h-m5"></div></div>
+ </div>
+ <div id="a4h-msg" style="margin-top:8px;font-size:14px;line-height:1.5;color:var(--text-primary)"></div>
+ <div id="a4h-err" style="font-size:13px;color:var(--text-danger)"></div>
+</div>
+<script>
+(function(){
+var W=680,$=function(i){return document.getElementById('a4h-'+i);},cv=$('cv'),ctx=cv.getContext('2d'),H=+cv.getAttribute('data-h'),pend=false;
+var TT=[0,40,80,160,320,640,1280],E1=100,E2=900,sim=null;
+function de(x,d){return x.toFixed(d).replace('.',',').replace('-','−');}
+function sh(x,k){return k?1.4*Math.sin(x/0.9+2.1)+0.9*Math.sin(x/0.37+0.4)+0.9*Math.sin(x/6+1.9):1.4*Math.sin(x/0.8+0.3)+0.9*Math.sin(x/0.41+2.6)+0.9*Math.sin(x/5.3+0.9);}
+function rsrp(x,k){var d=Math.max(10,Math.abs(x-(k?E2:E1)));return -50-30*Math.log10(d/10)+sh(x,k);}
+function simulate(){
+ var hy=+$('h').value,ttt=TT[+$('t').value]/1000,v=+$('v').value,dt=0.005,x=E1,s=0,cnt=0,hist=new Array(E2-E1+1),timer=0,minS=99,minX=0,ev=[];
+ while(x<=E2){var a=rsrp(x,s),b=rsrp(x,1-s);if(b>a+hy){timer+=dt;if(timer>=ttt-1e-9){s=1-s;cnt++;ev.push([x,s]);timer=0;}}else timer=0;
+  var si=rsrp(x,s)-rsrp(x,1-s);if(si<minS){minS=si;minX=x;}hist[Math.round(x-E1)]=s;x+=v*dt;}for(var j=0;j<hist.length;j++)if(hist[j]===undefined)hist[j]=j?hist[j-1]:0;
+ return {hist:hist,cnt:cnt,minS:minS,minX:minX,ev:ev};
+}
+function servAt(x){var h=sim.hist;return h[Math.min(h.length-1,Math.max(0,Math.round(x-E1)))];}
+function V(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}function lum(c){var m=c.match(/^#([0-9a-f]{6})$/i);if(m){var h=m[1];return (parseInt(h.slice(0,2),16)+parseInt(h.slice(2,4),16)+parseInt(h.slice(4,6),16))/3;}m=c.match(/\d+/g);return m?(+m[0]+ +m[1]+ +m[2])/3:0;}function dark(){return lum(V('--text-primary')||'#2c2c2a')>140;}
+/* Handy: unter 600 px CSS-Breite eigenes Layout mit Höhe 372; logische Breite NW = 300, ab 350 px CSS-Breite·6/7 (Maßstab höchstens 7/6) */
+var NW=300;function prep(){var cw=cv.clientWidth||W,nr=cw<600,LW=nr?Math.max(300,cw*6/7):W,HH=nr?372:H,dpr=window.devicePixelRatio||1,ch=cw*HH/LW;if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.height=ch+'px';}NW=LW;ctx.setTransform(dpr*cw/LW,0,0,dpr*cw/LW,0,0);ctx.clearRect(0,0,LW,HH);return nr;}
+function wrap(t,x,y,mw,lh){var w=t.split(' '),l='',n=0;for(var i=0;i<w.length;i++){var q=l?l+' '+w[i]:w[i];if(l&&ctx.measureText(q).width>mw){ctx.fillText(l,x,y+n*lh);n++;l=w[i];}else l=q;}if(l){ctx.fillText(l,x,y+n*lh);n++;}return n;}
+function draw(){
+ var dk=dark(),tx=V('--text-primary')||'#2c2c2a',sb=V('--text-secondary')||'#5f5e5a',C=['#378ADD','#D85A30'],nr=prep(),HH=nr?372:H;
+ var X0=nr?44:70,X1=nr?NW-16:660,px=function(x){return X0+(x-E1)/(E2-E1)*(X1-X0);};
+ var rx=+$('x').value,s=servAt(rx),hy=+$('h').value;
+ ctx.strokeStyle=dk?'#5f5e5a':'#c4c2b8';ctx.lineWidth=1;ctx.strokeRect(X0-12,8,px(500)-X0+10,60);ctx.strokeRect(px(500)+2,8,X1+12-px(500)-2,60);
+ ctx.fillStyle=sb;ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText('Halle A',X0-6,22);ctx.fillText('Halle B',px(500)+8,22);
+ [[E1,0],[E2,1]].forEach(function(m){var x=px(m[0]);ctx.strokeStyle=C[m[1]];ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,32);ctx.lineTo(x-8,62);ctx.moveTo(x,32);ctx.lineTo(x+8,62);ctx.stroke();ctx.fillStyle=C[m[1]];ctx.beginPath();ctx.arc(x,30,5,0,7);ctx.fill();});
+ var r=px(rx);ctx.strokeStyle=C[s];ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(r,46);ctx.lineTo(px(s?E2:E1),30);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#378ADD';ctx.fillRect(r-12,42,24,14);ctx.fillStyle=tx;ctx.beginPath();ctx.arc(r-6,58,4,0,7);ctx.arc(r+6,58,4,0,7);ctx.fill();
+ var Y0=nr?96:86,Y1=nr?296:290,lo=-120,hi=-50,py=function(v){return Y0+(hi-v)/(hi-lo)*(Y1-Y0);};
+ ctx.strokeStyle=sb;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X0,Y0);ctx.lineTo(X0,Y1);ctx.lineTo(X1,Y1);ctx.stroke();
+ ctx.fillStyle=sb;ctx.textAlign='right';for(var v=-120;v<=-50;v+=10){ctx.fillText(String(v).replace('-','−'),X0-6,py(v)+4);ctx.strokeStyle=dk?'#3a3a38':'#e6e4dc';ctx.beginPath();ctx.moveTo(X0+1,py(v));ctx.lineTo(X1,py(v));ctx.stroke();}
+ if(nr){ctx.textAlign='left';ctx.fillText('Empfangspegel RSRP (dBm)',6,Y0-12);}else{ctx.save();ctx.translate(16,(Y0+Y1)/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('Empfangspegel RSRP (dBm)',0,0);ctx.restore();}
+ ctx.textAlign='center';for(var m=100;m<=900;m+=200){ctx.fillText(String(m),px(m),Y1+16);}ctx.fillText('Ort im Gang (m)',(X0+X1)/2,Y1+32);
+ var h=sim.hist;
+ var st0=0;for(var i=1;i<=h.length;i++){if(i===h.length||h[i]!==h[st0]){ctx.fillStyle=h[st0]?'rgba(216,90,48,0.10)':'rgba(55,138,221,0.10)';ctx.fillRect(px(E1+st0),Y0,px(E1+i)-px(E1+st0),Y1-Y0);st0=i;}}
+ [0,1].forEach(function(k){ctx.strokeStyle=C[k];ctx.lineWidth=1.3;ctx.beginPath();for(var x=E1;x<=E2;x+=0.25){var yy=py(Math.max(lo,Math.min(hi,rsrp(x,k))));if(x===E1)ctx.moveTo(px(x),yy);else ctx.lineTo(px(x),yy);}ctx.stroke();});
+ if(hy>0){ctx.strokeStyle=C[s];ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();for(var x2=E1;x2<=E2;x2+=2){var y2=py(Math.max(lo,Math.min(hi,rsrp(x2,servAt(x2))+hy)));if(x2===E1)ctx.moveTo(px(x2),y2);else ctx.lineTo(px(x2),y2);}ctx.stroke();ctx.setLineDash([]);}
+ sim.ev.forEach(function(e){ctx.strokeStyle=C[e[1]];ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px(e[0]),Y0);ctx.lineTo(px(e[0]),Y1);ctx.stroke();});
+ ctx.strokeStyle=tx;ctx.lineWidth=1;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(r,Y0);ctx.lineTo(r,Y1);ctx.stroke();ctx.setLineDash([]);
+ ctx.textAlign='left';ctx.font='12px sans-serif';ctx.fillStyle=C[0];ctx.fillText('Basisstation 1',X0+8,Y0+14);ctx.fillStyle=C[1];ctx.fillText('Basisstation 2',X1-90,Y0+14);
+ ctx.fillStyle=sb;var lt='senkrechte Linie = Wechsel · Hintergrund = wer versorgt'+(hy>0?' · gestrichelt = Versorger + Hyst':'');if(nr)wrap(lt,10,HH-21,NW-20,15);else ctx.fillText(lt,X0+8,H-6);
+}
+function ui(){
+ var rx=+$('x').value,s=servAt(rx),si=rsrp(rx,s)-rsrp(rx,1-s),hy=+$('h').value,tt=TT[+$('t').value];
+ $('xv').textContent=rx+' m';$('hv').textContent=de(hy,1)+' dB';$('tv').textContent=tt+' ms';$('vv').textContent=de(+$('v').value,1)+' m/s';
+ var set=function(id,t,ok){var e=$(id);e.textContent=t;e.className='a4h-mv '+(ok===undefined?'':(ok?'a4h-ok':'a4h-bad'));};
+ set('m1','Basisstation '+(s+1));set('m2',si>30?'über 30 dB':de(si,1)+' dB',si>0);set('m3',String(sim.cnt));set('m4',String(Math.max(0,sim.cnt-1)),sim.cnt<=1);set('m5',de(sim.minS,1)+' dB',sim.minS>-6);
+ var m;if(sim.cnt>1)m='Ping-Pong: Ohne genug Hysterese und Time-to-Trigger springt der Roboter bei jedem Pegelzappeln hin und her. Jeder Wechsel kostet Signalisierung, Pfadumschaltung und kurze Unterbrechungen.';
+ else if(sim.minS<-6)m='Zu spät gewechselt: Der Roboter hängt noch an der alten Basisstation, obwohl die neue viel stärker ist. Die neue wird zur Störung, das SINR fällt unter −6 dB – die Verbindung kann abreißen.';
+ else m='Guter Kompromiss: wenige unnötige Wechsel und kein tiefer SINR-Einbruch. Schieb die Geschwindigkeit hoch – passt die Einstellung noch?';
+ $('msg').textContent=m;
+}
+function recompute(){sim=simulate();redraw();}
+function redraw(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;try{ui();draw();$('err').textContent='';}catch(e){$('err').textContent='Fehler im Widget: '+e.message;}});}
+$('x').oninput=redraw;$('h').oninput=recompute;$('t').oninput=recompute;$('v').oninput=recompute;window.addEventListener('resize',redraw);
+if(window.ResizeObserver){var kursRo=new ResizeObserver(function(){redraw();});[cv].forEach(function(c){kursRo.observe(c);});}
+if(window.matchMedia)try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);}catch(e){}
+recompute();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP09 A4 – Dienstgüte, Handover, Diagnose<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

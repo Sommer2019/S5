@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Steuerzeile umbrechbar (Überbreite auf 320–390 px behoben), Slider 24 px hoch mit 18-px-Griff.
+     Canvas: ResizeObserver + rAF-Entprellung; rechter Rand des Echo-Diagramms 20 px, damit „2000“ nicht abgeschnitten wird.
+     Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. Modell, Zahlen und Texte unverändert.
+     Runde 2: Beschriftung „Roboter“ in der Karte wählt per Kollisionsprüfung eine Stelle ohne Pfadlinien/Wände; Pfadlabels im Echo-Plot stehen rechts oder links vom eigenen Strich und weichen bei nahen Verzögerungen nach oben aus (dünne Hilfslinie zum Punkt).
+     Fachkorrektur 2026-11-28: Hinweis „Echos wandern nach rechts (sie kommen später an)“ → manche früher, manche später, Spreizung wird kleiner (Fassade/Laterne kommen bis s ≈ 49 früher an).
+     Fachhinweise 2026-11-28: Positionsanzeige folgt der Geometrie (hinter der Ecke erst, wenn der direkte Weg blockiert ist, ab s = 60); Kachel heißt dann „Freiraumdämpfung Luftlinie … nur untere Grenze“.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Start an der Bezugsposition (Roboterposition 20 → 0, Pegel zeigt dort 0,0 dB); Kachel „Empfangspegel ggü. Start“ → „Empfangspegel ggü. Start ganz links“.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Regler-Beschriftung als „label for“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mehrweg am Campus: Roboter hinter der Gebäudeecke</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#8a897f;--surface-0:#f7f6f2;--surface-1:#efede6;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.24);--border-stronger:rgba(0,0,0,.4);--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#85b7eb;--text-success:#3b6d11;--text-warning:#854f0b;--text-danger:#a32d2d;--radius:8px;--p:var(--text-primary);--s:var(--text-secondary);--t:var(--text-secondary);--b:var(--border)}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#2c2c2a;--surface-2:#242423;--border:rgba(255,255,255,.13);--border-strong:rgba(255,255,255,.26);--border-stronger:rgba(255,255,255,.4);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#378add;--text-success:#97c459;--text-warning:#ef9f27;--text-danger:#f09595}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5}
+main{max-width:760px;margin:24px auto;padding:20px 24px;background:var(--surface-2);border:.5px solid var(--border);border-radius:12px}
+h1{font-size:20px;font-weight:500;margin:0 0 8px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 18px;padding:10px 12px;background:var(--surface-1);border-radius:var(--radius)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:4px 10px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{accent-color:#534AB7;cursor:pointer}
+b,strong{font-weight:500}
+svg .t{font:14px system-ui,sans-serif;fill:var(--text-primary)}
+svg .ts{font:12px system-ui,sans-serif;fill:var(--text-secondary)}
+svg .th{font:500 14px system-ui,sans-serif;fill:var(--text-primary)}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .c-purple{fill:#EEEDFE;stroke:#534AB7}
+svg .c-teal{fill:#9FE1CB;stroke:#0F6E56}
+[data-theme=dark] svg .c-purple{fill:#3C3489;stroke:#AFA9EC}[data-theme=dark] svg .c-teal{fill:#085041;stroke:#5DCAA5}
+
+/* v2: robuste Bedienung und Layout (Erscheinungsbild wie Original) */
+main{min-width:0}
+main .row{flex-wrap:wrap}
+main .row label{flex:0 0 auto}
+main .row input[type=range]{flex:1 1 140px;min-width:0;width:auto}
+main .row span{flex:0 0 auto}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;min-height:24px;margin:0;padding:0;background:transparent;accent-color:#534AB7}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#534AB7;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#534AB7;border:0}
+input[type=range]:focus-visible{outline:2px solid var(--border-accent);outline-offset:2px}
+main button{min-height:32px;padding:6px 12px;white-space:nowrap}
+main .m{min-width:0;overflow-wrap:anywhere}
+.scrollx{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.scrollx>canvas,.scrollx>svg{display:block}
+.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 24px 24px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+@media (max-width:600px){main{margin:12px auto;padding:16px 14px}main .row label{flex:1 1 100%;min-width:0}main .two{grid-template-columns:1fr}.kurs-foot{padding:8px 14px 16px}}
+</style>
+<style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<main>
+<h1>Mehrweg am Campus: Roboter hinter der Gebäudeecke</h1>
+<p class="hint">Schieb den Roboter langsam von links nach rechts. Achte darauf, wann der direkte Weg zur gestrichelten Beugung wird, wie sich die Echos unten verschieben (manche kommen früher an, manche später, die Spreizung wird kleiner) und wie der Empfangspegel fällt.</p>
+<style>
+.row{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.row label{font-size:14px;color:var(--text-secondary);min-width:150px}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 14px}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:8px 12px}
+.m .l{font-size:12px;color:var(--text-secondary)}
+.m .v{font-size:20px;font-weight:500}
+.sub{font-size:15px;font-weight:500;margin:18px 0 8px}
+.leg{font-size:12px;color:var(--text-secondary);display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 6px}
+.leg span i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+</style>
+<h2 class="sr-only">Interaktiv: Roboter fährt hinter eine Gebäudeecke, Mehrwegpfade mit Verzögerung und Gewicht.</h2>
+<div class="sub" style="margin-top:0">Campus von oben: welche Wege erreichen den Roboter?</div>
+<div class="row"><label for="pos">Roboterposition</label><input type="range" id="pos" min="0" max="100" step="1" value="0" style="flex:1"><span id="posOut" style="font-size:14px;min-width:90px"></span></div>
+<div class="leg"><span><i style="background:#BA7517"></i>direkter Weg</span><span><i style="background:#BA7517;opacity:.5"></i>gebeugt an der Ecke</span><span><i style="background:#378ADD"></i>Reflexion an Wand</span><span><i style="background:#1D9E75"></i>Streuung an Laterne</span></div>
+<canvas id="map" style="width:100%;height:260px;display:block"></canvas>
+<div class="sub">Was der Empfänger sieht: Kopien mit Verzögerung und Gewicht</div>
+<canvas id="ir" style="width:100%;height:170px;display:block"></canvas>
+<div class="met">
+<div class="m"><div class="l">Anzahl Pfade</div><div class="v" id="mN"></div></div>
+<div class="m"><div class="l">Längster Umweg (Δτ)</div><div class="v" id="mD"></div></div>
+<div class="m"><div class="l">Empfangspegel ggü. Start ganz links</div><div class="v" id="mP"></div></div>
+<div class="m"><div class="l" id="mFl">Freiraumdämpfung Direktweg (3,5 GHz)</div><div class="v" id="mF"></div></div>
+</div>
+<script>
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+const F=3500;
+const BS=[0,50],B={x0:100,x1:200,y0:-170,y1:30},CORNER=[200,30],LAMP=[290,95];
+const WALL_Y=110,FAC_X=320;
+const C={dir:'#BA7517',ref:'#378ADD',sca:'#1D9E75'};
+function robot(s){const L1=210,L2=220,t=s/100*(L1+L2);return t<=L1?[40+t,70]:[250,70-(t-L1)];}
+function segHit(p,q){const n=40;for(let i=1;i<n;i++){const x=p[0]+(q[0]-p[0])*i/n,y=p[1]+(q[1]-p[1])*i/n;if(x>B.x0&&x<B.x1&&y>B.y0&&y<B.y1)return true;}return false;}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+// Runde 2: Beschriftungen kollisionsfrei setzen (Rechteck gegen Linien/Rechtecke prüfen)
+function segRect(a,b,r){if(Math.max(a[0],b[0])<r.x||Math.min(a[0],b[0])>r.x+r.w||Math.max(a[1],b[1])<r.y||Math.min(a[1],b[1])>r.y+r.h)return false;
+ for(let i=0;i<=24;i++){const x=a[0]+(b[0]-a[0])*i/24,y=a[1]+(b[1]-a[1])*i/24;if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)return true;}return false;}
+const rectHit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+function hits(r,segs,rects,W,H){let n=0;segs.forEach(s=>{if(segRect(s[0],s[1],r))n++;});rects.forEach(q=>{if(rectHit(r,q))n++;});if(r.x<0||r.y<0||r.x+r.w>W||r.y+r.h>H)n+=5;return n;}
+function paths(R){const P=[];
+ if(!segHit(BS,R))P.push({pts:[BS,R],c:C.dir,coef:1,name:'direkt'});
+ else{const v1=[CORNER[0]-BS[0],CORNER[1]-BS[1]],v2=[R[0]-CORNER[0],R[1]-CORNER[1]];
+  const ang=Math.acos((v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)))*180/Math.PI;
+  P.push({pts:[BS,CORNER,R],c:C.dir,coef:Math.pow(10,-(6+0.3*ang)/20),name:'gebeugt',dash:true});}
+ const m1=[BS[0],2*WALL_Y-BS[1]],t1=(WALL_Y-m1[1])/(R[1]-m1[1]),w=[m1[0]+(R[0]-m1[0])*t1,WALL_Y];
+ if(t1>0&&t1<1&&w[0]>0&&w[0]<360&&!segHit(BS,w)&&!segHit(w,R))P.push({pts:[BS,w,R],c:C.ref,coef:0.6,name:'Wand'});
+ const m2=[2*FAC_X-BS[0],BS[1]],t2=(FAC_X-m2[0])/(R[0]-m2[0]),f=[FAC_X,m2[1]+(R[1]-m2[1])*t2];
+ if(t2>0&&t2<1&&f[1]>-170&&f[1]<110&&!segHit(BS,f)&&!segHit(f,R))P.push({pts:[BS,f,R],c:C.ref,coef:0.6,name:'Fassade'});
+ if(!segHit(BS,LAMP)&&!segHit(LAMP,R))P.push({pts:[BS,LAMP,R],c:C.sca,coef:0.3,name:'Laterne'});
+ P.forEach(p=>{let d=0;for(let i=1;i<p.pts.length;i++)d+=dist(p.pts[i-1],p.pts[i]);p.d=d;p.tau=d/0.3;p.a=p.coef*50/d;});
+ return P;}
+function setup(cv){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*dpr));cv.height=Math.max(1,Math.round(r.height*dpr));const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px sans-serif';return [g,r.width,r.height];}
+const P0=paths(robot(0)),pow0=P0.reduce((s,p)=>s+p.a*p.a,0);
+function fspl(fM,dk){return 32.45+20*Math.log10(fM)+20*Math.log10(dk);}
+function drawMap(){const [g,W,H]=setup(document.getElementById('map'));const tx=x=>(x+20)/400*W,ty=y=>H-(y+180)/(320)*H;
+ const s=+document.getElementById('pos').value,R=robot(s),P=paths(R);const txt=css('--text-secondary');
+ g.fillStyle='rgba(136,135,128,0.35)';g.fillRect(tx(B.x0),ty(B.y1),tx(B.x1)-tx(B.x0),ty(B.y0)-ty(B.y1));
+ g.fillStyle=txt;g.fillText('Gebäude',tx(118),ty(-60));
+ g.fillStyle='rgba(136,135,128,0.6)';g.fillRect(tx(0),ty(WALL_Y)-3,tx(360)-tx(0),5);g.fillRect(tx(FAC_X)-2,ty(110),5,ty(-170)-ty(110));
+ g.fillStyle=txt;g.fillText('Hallenwand',tx(5),ty(WALL_Y)-7);g.save();g.translate(tx(FAC_X)+14,ty(-110));g.rotate(Math.PI/2);g.fillText('Fassade',0,0);g.restore();
+ g.setLineDash([3,4]);g.strokeStyle=txt;g.globalAlpha=.35;g.beginPath();g.moveTo(tx(40),ty(70));g.lineTo(tx(250),ty(70));g.lineTo(tx(250),ty(-150));g.stroke();g.globalAlpha=1;g.setLineDash([]);
+ P.forEach(p=>{g.strokeStyle=p.c;g.lineWidth=p.name==='direkt'?3:2;g.globalAlpha=p.dash?.55:1;g.setLineDash(p.dash?[6,4]:[]);g.beginPath();g.moveTo(tx(p.pts[0][0]),ty(p.pts[0][1]));p.pts.slice(1).forEach(q=>g.lineTo(tx(q[0]),ty(q[1])));g.stroke();});
+ g.globalAlpha=1;g.setLineDash([]);
+ g.fillStyle='#1D9E75';g.beginPath();g.arc(tx(LAMP[0]),ty(LAMP[1]),4,0,7);g.fill();
+ g.fillStyle='#534AB7';g.beginPath();g.moveTo(tx(0),ty(50)-9);g.lineTo(tx(0)-7,ty(50)+6);g.lineTo(tx(0)+7,ty(50)+6);g.fill();g.fillStyle=txt;g.fillText('Basisstation',tx(-15),ty(50)+20);
+ g.fillStyle='#EF9F27';g.fillRect(tx(R[0])-8,ty(R[1])-6,16,12);g.fillStyle=txt;
+ {const rx=tx(R[0]),ry=ty(R[1]),lw=g.measureText('Roboter').width,segs=[],rects=[];
+  P.forEach(p=>{for(let i=1;i<p.pts.length;i++)segs.push([[tx(p.pts[i-1][0]),ty(p.pts[i-1][1])],[tx(p.pts[i][0]),ty(p.pts[i][1])]]);});
+  rects.push({x:tx(0),y:ty(WALL_Y)-3,w:tx(360)-tx(0),h:5},{x:tx(FAC_X)-2,y:ty(110),w:5,h:ty(-170)-ty(110)},{x:tx(FAC_X)+2,y:ty(-110),w:14,h:46},
+   {x:tx(-15),y:ty(50)+9,w:g.measureText('Basisstation').width,h:14},{x:tx(0)-8,y:ty(50)-10,w:16,h:17},{x:tx(LAMP[0])-5,y:ty(LAMP[1])-5,w:10,h:10},{x:tx(5),y:ty(WALL_Y)-18,w:g.measureText('Hallenwand').width,h:13});
+  const cand=[[rx+12,ry+4],[rx+12,ry+19],[rx+12,ry-9],[rx-lw/2,ry+21],[rx-lw/2,ry-12],[rx-12-lw,ry+4],[rx-12-lw,ry+19],[rx-12-lw,ry-9]];
+  let best=null,bs=1e9;for(const c of cand){const n=hits({x:c[0]-1,y:c[1]-10,w:lw+2,h:13},segs,rects,W,H);if(n<bs){bs=n;best=c;}if(n===0)break;}
+  g.fillText('Roboter',best[0],best[1]);}
+ return {R,P};}
+function drawIR(P){const [g,W,H]=setup(document.getElementById('ir'));const L=40,Rm=20,T=10,Bt=28,tmax=2000;const X=t=>L+t/tmax*(W-L-Rm),amax=1.2,Y=a=>H-Bt-a/amax*(H-T-Bt);
+ const txt=css('--text-secondary');g.strokeStyle=css('--border-strong');g.beginPath();g.moveTo(L,T);g.lineTo(L,H-Bt);g.lineTo(W-Rm,H-Bt);g.stroke();
+ g.fillStyle=txt;for(let t=0;t<=tmax;t+=500){g.fillText(t,X(t)-8,H-Bt+15);}g.fillText('Verzögerung τ in ns',W-130,H-2);
+ g.save();g.translate(12,H-Bt);g.rotate(-Math.PI/2);g.fillText('Gewicht a',0,0);g.restore();
+ P.forEach(p=>{const x=X(Math.min(p.tau,tmax));g.strokeStyle=p.c;g.lineWidth=3;g.globalAlpha=p.dash?.6:1;g.beginPath();g.moveTo(x,H-Bt);g.lineTo(x,Y(Math.min(p.a,amax)));g.stroke();g.fillStyle=p.c;g.beginPath();g.arc(x,Y(Math.min(p.a,amax)),4,0,7);g.fill();g.globalAlpha=1;});
+ // Runde 2: Pfadlabels nebeneinanderliegender Echos weichen nach oben aus, am rechten Rand links vom Strich
+ // Runde 2: Pfadlabels nebeneinanderliegender Echos weichen seitlich/nach oben aus (Hilfslinie zum Punkt); beide Reihenfolgen probieren, die mit weniger Kollisionen gewinnt
+ const stems=P.map(p=>{const x=X(Math.min(p.tau,tmax)),y=Y(Math.min(p.a,amax));return [[x,H-Bt],[x,y-5]];});g.fillStyle=txt;
+ const items=P.map((p,i)=>({p,i,x:X(Math.min(p.tau,tmax)),y:Y(Math.min(p.a,amax)),w:g.measureText(p.name).width}));
+ function layout(order){const placed=[],leads=[],out=[];let tot=0;
+  order.forEach(o=>{const w=o.w,segs=stems.filter((s,k)=>k!==o.i).concat(leads);let best=null,bs=1e9;
+   for(let k=0;k<8&&bs>0;k++){const by=o.y-4-12*k;if(by-10<0)break;
+    for(const lx of [o.x+5,o.x-5-w]){const r={x:lx-1,y:by-10,w:w+2,h:12};let n=hits(r,segs,[],W,H)+(lx<o.x?0.1:0)+k*0.2;
+     placed.forEach(q=>{if(rectHit(r,q))n+=3;if(k>0&&segRect([o.x,o.y-5],[o.x,by-4],q))n++;});
+     if(n<bs){bs=n;best=[lx,by];}if(n===0)break;}}
+   if(!best)best=[o.x+5+w>W-2?o.x-5-w:o.x+5,o.y-4];
+   if(best[1]<o.y-4)leads.push([[o.x,o.y-5],[o.x,best[1]-4]]);
+   placed.push({x:best[0]-1,y:best[1]-10,w:w+2,h:12});out.push({o,b:best});});
+  // Gesamtkosten: Text gegen Text, Text gegen fremde Striche/Hilfslinien
+  out.forEach((a,ia)=>{const r=placed[ia];stems.forEach((s,k)=>{if(k!==a.o.i&&segRect(s[0],s[1],r))tot++;});
+   out.forEach((b,ib)=>{if(ib===ia)return;if(ib>ia&&rectHit(r,placed[ib]))tot+=3;if(b.b[1]<b.o.y-4&&segRect([b.o.x,b.o.y-5],[b.o.x,b.b[1]-4],r))tot++;});
+   if(a.b[1]<a.o.y-4)tot+=0.2;});
+  return {out,tot};}
+ const asc=items.slice().sort((a,b)=>a.x-b.x),L1=layout(asc.slice().reverse()),L2=layout(asc),best=L2.tot<L1.tot?L2:L1;
+ best.out.forEach(({o,b})=>{if(b[1]<o.y-4){g.strokeStyle=o.p.c;g.lineWidth=1;g.globalAlpha=.5;g.beginPath();g.moveTo(o.x,o.y-5);g.lineTo(o.x,b[1]-4);g.stroke();g.globalAlpha=1;}
+  g.fillStyle=txt;g.fillText(o.p.name,b[0],b[1]);});}
+const fmt=(v,n)=>v.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:false});
+function update(){const {R,P}=drawMap();drawIR(P);
+ const blk=segHit(BS,R);document.getElementById('posOut').textContent=blk?'hinter der Ecke':'freie Sicht';
+ document.getElementById('mN').textContent=P.length;
+ const ts=P.map(p=>p.tau);document.getElementById('mD').textContent=P.length>1?fmt(Math.max(...ts)-Math.min(...ts),0)+' ns':'–';
+ const pw=P.reduce((s,p)=>s+p.a*p.a,0);document.getElementById('mP').textContent=fmt(10*Math.log10(pw/pow0),1)+' dB';
+ const dd=dist(BS,R)/1000;document.getElementById('mF').textContent=fmt(fspl(F,dd),1)+' dB';
+ document.getElementById('mFl').textContent=blk?'Freiraumdämpfung Luftlinie (3,5 GHz), nur untere Grenze':'Freiraumdämpfung Direktweg (3,5 GHz)';}
+document.getElementById('pos').oninput=update;
+const kursRedraw=(()=>{let raf=0;return()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;update();});};})();
+if(window.ResizeObserver){const ro=new ResizeObserver(kursRedraw);document.querySelectorAll('canvas').forEach(c=>ro.observe(c));}
+window.addEventListener('resize',kursRedraw);update();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP03 A1 – Mehrweg und Freiraumdämpfung<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body>
+</html>

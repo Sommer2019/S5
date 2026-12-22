@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas in scrollbarem Container mit Mindestbreite 600 px (Schrift auf dem Handy lesbar), Canvas-Farben aus den CSS-Variablen;
+     Slider 24 px hoch, Knöpfe mind. 32 px, Positions-Zeile und Kennzahl-Kacheln umbrechen auf dem Handy (auto-fit statt 4 feste Spalten);
+     Wertanzeige am Positions-Regler, Fußzeile mit Übersichtslink.
+     Fachhinweise 2026-11-28: Grundtext „Steuerung arbeitet nur bei Anmeldung und Zellwechsel“ → „nur, wenn sich etwas ändert: etwa bei Anmeldung, Zellwechsel oder Senden nach einer Ruhepause“ (Service Request; Paging, TAU, Bearer laufen ebenfalls über die MME).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Review 2026-11-28: dauerhafte Zeile „Tipp: Knoten im Bild anklicken …“ entfernt; der Aufgabensatz sagt jetzt „indem du sie im Bild anklickst“.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnung ohne Mindestbreite, unter 600 px Canvasbreite eigenes Layout (Kernnetz oben, Hallen mit Basisstationen und Roboter darunter, Legende unten, logische Breite 300 bis CSS-Breite·6/7, also Schrift höchstens 7/6-fach); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Fällt während der Anmeldeanimation ein nötiger Knoten aus, endet sie mit „Anmeldung scheitert …“ statt „Angemeldet“;
+     Knopfzeile „Ausfall:“ unter dem Bild (ein Knopf je Knoten, aria-pressed = ausgefallen) als Tastatur-Alternative zum Anklicken.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campusnetz: Steuerung und Datenweg</title>
+<style>
+:root{--text-primary:#2c2c2a;--text-secondary:#5f5e5a;--text-muted:#888780;--text-success:#3B6D11;--text-danger:#A32D2D;--text-accent:#185FA5;
+--surface-0:#f6f5f1;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB}
+:root[data-theme=dark]{--text-primary:#e8e6dc;--text-secondary:#b4b2a9;--text-muted:#888780;--text-success:#97C459;--text-danger:#F09595;--text-accent:#85B7EB;
+--surface-0:#1e1e1c;--surface-1:#2a2a28;--surface-2:#323230;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}
+.page{max-width:720px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.tip{font-size:15px;color:var(--text-secondary);margin:0 0 14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{background:transparent;color:var(--text-primary);border:0.5px solid var(--border-strong);border-radius:var(--radius);font-family:inherit}
+button:hover{background:var(--surface-1)}button:active{transform:scale(.98)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;min-width:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-accent);margin-top:-7px;border:2px solid var(--surface-2)}
+input[type=range]::-moz-range-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-accent);border:2px solid var(--surface-2)}
+*{box-sizing:border-box}
+.page{max-width:760px}
+button{min-height:32px}
+.kurs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kurs-row{flex-wrap:wrap}
+.kurs-row input[type=range]{flex:1 1 140px}
+@media (max-width:600px){.kurs-row>.kurs-lab{flex-basis:100%;white-space:normal}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="page">
+<h1>Campusnetz: Steuerung und Datenweg</h1><p class="tip">Schieb den Roboter in Halle B und beobachte, welches Stück des Datenwegs umgeschaltet wird. Lass dann die Steuerzentrale (MME) ausfallen, indem du sie im Bild anklickst: Was läuft weiter, was geht nicht mehr?</p>
+<h2 class="sr-only">Campusnetz von oben: Roboter, zwei Basisstationen und das Paketkernnetz. Man kann den Roboter verschieben, ihn anmelden und einzelne Knoten ausfallen lassen und sieht, welche Funktionen dann noch gehen.</h2>
+<style>
+#a1-root .a1-m{background:var(--surface-1);border-radius:var(--radius);padding:8px 10px;min-width:0;overflow-wrap:anywhere}
+#a1-root .a1-ml{font-size:12px;color:var(--text-secondary)}
+#a1-root .a1-mv{font-size:16px;font-weight:500;color:var(--text-primary)}
+#a1-root .a1-ok{color:var(--text-success)}
+#a1-root .a1-bad{color:var(--text-danger)}
+#a1-root button{font-size:13px;padding:6px 10px;cursor:pointer}
+</style>
+<div id="a1-root" style="padding:0.5rem 0">
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+  <button id="a1-login">Roboter anmelden</button>
+  <button id="a1-reset">Alles reparieren</button>
+ </div>
+ <div class="kurs-row" style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+  <label for="a1-pos" class="kurs-lab" style="font-size:13px;color:var(--text-secondary);white-space:nowrap">Roboter-Position</label>
+  <span style="font-size:12px;color:var(--text-secondary)">Halle A</span>
+  <input type="range" id="a1-pos" min="0" max="100" step="1" value="15" style="flex:1">
+  <span style="font-size:12px;color:var(--text-secondary)">Halle B</span>
+  <span id="a1-posv" style="font-size:13px;font-weight:500;min-width:40px;text-align:right;color:var(--text-primary)">15 %</span>
+ </div>
+ <div class="kurs-scroll"><canvas id="a1-cv" data-h="330" style="width:100%;display:block;border-radius:12px;background:var(--surface-1);touch-action:manipulation"></canvas></div>
+ <div id="a1-fail" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><span style="font-size:13px;color:var(--text-secondary)">Ausfall:</span></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px">
+  <div class="a1-m"><div class="a1-ml">Kamerabild zum Leitstand</div><div class="a1-mv" id="a1-s1">fließt</div></div>
+  <div class="a1-m"><div class="a1-ml">Neue Anmeldung möglich</div><div class="a1-mv" id="a1-s2">ja</div></div>
+  <div class="a1-m"><div class="a1-ml">Zellwechsel möglich</div><div class="a1-mv" id="a1-s3">ja</div></div>
+  <div class="a1-m"><div class="a1-ml">Verbunden mit</div><div class="a1-mv" id="a1-s4">Basisstation 1</div></div>
+ </div>
+ <div id="a1-msg" style="margin-top:10px;font-size:14px;line-height:1.5;color:var(--text-primary);min-height:44px"></div>
+ <div id="a1-err" style="font-size:13px;color:var(--text-danger)"></div>
+</div>
+<script>
+(function(){
+var W0=680,cv=document.getElementById('a1-cv'),ctx=cv.getContext('2d'),H0=+cv.getAttribute('data-h'),W=W0,H=H0,nar=false;
+var posEl=document.getElementById('a1-pos'),msgEl=document.getElementById('a1-msg'),errEl=document.getElementById('a1-err');
+var N={
+ e0:{x:105,y:70,t:'Basisstation 1',s:'(eNodeB)',k:'radio'},
+ e1:{x:305,y:70,t:'Basisstation 2',s:'(eNodeB)',k:'radio'},
+ mme:{x:490,y:52,t:'Steuerzentrale',s:'(MME)',k:'ctrl'},
+ hss:{x:612,y:52,t:'Teilnehmerdaten',s:'(HSS)',k:'ctrl'},
+ sgw:{x:490,y:170,t:'Nutzdaten-Tor 1',s:'(S-GW)',k:'user'},
+ pgw:{x:612,y:170,t:'Nutzdaten-Tor 2',s:'(P-GW)',k:'user'},
+ srv:{x:612,y:285,t:'Leitstand',s:'(Datennetz)',k:'srv'}
+};
+var BW=112,BH=44;
+/* Handy: unter 600 px CSS-Breite eigenes Layout (Kernnetz oben, Hallen darunter); logische Breite wächst ab 350 px mit (Maßstab höchstens 7/6), x-Lagen mit K */
+var PW={},PN={e0:[77,280],e1:[223,280],mme:[80,56],hss:[220,56],sgw:[80,130],pgw:[220,130],srv:[232,198]};
+for(var k0 in N)PW[k0]=[N[k0].x,N[k0].y];
+var K=1;function lay(cw){nar=cw<600;W=nar?Math.max(300,cw*6/7):W0;H=nar?458:H0;K=nar?W/300:1;var P=nar?PN:PW;for(var k in N){N[k].x=P[k][0]*K;N[k].y=P[k][1];}}
+var fail={e0:false,e1:false,mme:false,hss:false,sgw:false,pgw:false};
+/* Tastatur-Alternative zum Anklicken im Bild: ein Knopf je Knoten, aria-pressed = ausgefallen */
+var fbtn={};for(var kf in fail)(function(k){var b=document.createElement('button');b.type='button';b.textContent=N[k].t;b.setAttribute('aria-pressed','false');b.onclick=function(){toggleFail(k);};document.getElementById('a1-fail').appendChild(b);fbtn[k]=b;})(kf);
+var st={attached:0,seq:null,seqT:0,flash:''};
+var isDk=false,pending=false,t0=performance.now();
+function V(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}function lum(c){var m=c.match(/^#([0-9a-f]{6})$/i);if(m){var h=m[1];return (parseInt(h.slice(0,2),16)+parseInt(h.slice(2,4),16)+parseInt(h.slice(4,6),16))/3;}m=c.match(/\d+/g);return m?(+m[0]+ +m[1]+ +m[2])/3:0;}function dark(){return lum(V('--text-primary')||'#2c2c2a')>140;}function isDark(){return dark();}
+function col(k){var R={ctrl:['#EEEDFE','#534AB7','#3C3489','#3C3489','#AFA9EC','#EEEDFE'],user:['#EAF3DE','#3B6D11','#27500A','#27500A','#97C459','#EAF3DE'],radio:['#E6F1FB','#185FA5','#0C447C','#0C447C','#85B7EB','#E6F1FB'],srv:['#F1EFE8','#5F5E5A','#444441','#444441','#B4B2A9','#F1EFE8']}[k];return isDk?{f:R[3],s:R[4],t:R[5]}:{f:R[0],s:R[1],t:R[2]};}
+function txt(){return V('--text-primary')||'#2c2c2a';}
+function sub(){return V('--text-secondary')||'#5f5e5a';}
+function robotPos(){var p=+posEl.value;return nar?{x:(28+p*2.44)*K,y:370}:{x:40+p*3.2,y:235};}
+function serving(){return +posEl.value<50?0:1;}
+function videoOk(){return st.attached!==null&&!fail['e'+st.attached]&&!fail.sgw&&!fail.pgw&&!st.seq;}
+function loginOk(){return !fail['e'+serving()]&&!fail.mme&&!fail.hss&&!fail.sgw&&!fail.pgw;}
+function hoOk(){return !fail.mme&&!fail.sgw;}
+function setS(id,ok,txtv){var e=document.getElementById(id);e.textContent=txtv;e.className='a1-mv '+(ok?'a1-ok':'a1-bad');}
+function status(){
+ setS('a1-s1',videoOk(),videoOk()?'fließt':(st.seq?'wartet':'gestoppt'));
+ setS('a1-s2',loginOk(),loginOk()?'ja':'nein');
+ setS('a1-s3',hoOk(),hoOk()?'ja':'nein');
+ var a=st.attached;setS('a1-s4',a!==null,a===null?'nichts':'Basisstation '+(a+1));
+ for(var k in fbtn)fbtn[k].setAttribute('aria-pressed',fail[k]);
+}
+function explain(){
+ if(st.flash){msgEl.textContent=st.flash;return;}
+ var f=[];for(var k in fail)if(fail[k])f.push(k);
+ if(!f.length){msgEl.textContent=st.attached===null?'Der Roboter ist nicht verbunden. Drück auf „Roboter anmelden“.':'Alles läuft: Das Kamerabild nimmt den grünen Weg. Die Steuerung (lila) arbeitet nur, wenn sich etwas ändert: etwa bei Anmeldung, Zellwechsel oder wenn der Roboter nach einer Ruhepause wieder senden will.';return;}
+ var d={e0:'Basisstation 1 aus: In Halle A gibt es keinen Funk mehr.',e1:'Basisstation 2 aus: In Halle B gibt es keinen Funk mehr.',mme:'Steuerzentrale aus: Der laufende Datenstrom fließt weiter, denn er geht nicht durch die Steuerung. Aber niemand kann sich neu anmelden, und ein Zellwechsel klappt nicht.',hss:'Teilnehmerdaten aus: Laufende Verbindungen bleiben. Neue Anmeldungen scheitern, weil niemand prüfen kann, wer rein darf.',sgw:'Tor 1 aus: Der Datenweg ist unterbrochen. Das Kamerabild stoppt sofort.',pgw:'Tor 2 aus: Kein Ausgang ins Datennetz. Das Kamerabild kommt nicht beim Leitstand an.'};
+ msgEl.textContent=f.map(function(k){return d[k];}).join(' ');
+}
+var SEQ=[['rob','eS','Roboter → Basisstation: „Ich möchte ins Netz.“'],['eS','mme','Basisstation → Steuerzentrale: Anmeldewunsch weiterreichen.'],['mme','hss','Steuerzentrale → Teilnehmerdaten: „Darf dieser Roboter rein?“'],['hss','mme','Teilnehmerdaten → Steuerzentrale: „Ja, das ist sein Profil.“'],['mme','sgw','Steuerzentrale → Tor 1: „Richte den Datenweg für ihn ein.“'],['mme','eS','Steuerzentrale → Basisstation: „Fertig, er darf senden.“']];
+function pt(n){if(n==='rob')return robotPos();if(n==='eS')return N['e'+serving()];return N[n];}
+function box(id,n){var c=col(n.k),f=fail[id];ctx.fillStyle=c.f;ctx.strokeStyle=f?'#E24B4A':c.s;ctx.lineWidth=f?2.5:1.5;var x=n.x-BW/2,y=n.y-BH/2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,BW,BH,6);else ctx.rect(x,y,BW,BH);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.fillStyle=c.t;ctx.font='500 13px sans-serif';ctx.fillText(n.t,n.x,n.y-2);ctx.font='12px sans-serif';ctx.fillStyle=f?'#E24B4A':c.t;ctx.fillText(f?'ausgefallen':n.s,n.x,n.y+14);if(f){ctx.strokeStyle='#E24B4A';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+4,y+4);ctx.lineTo(x+BW-4,y+BH-4);ctx.moveTo(x+BW-4,y+4);ctx.lineTo(x+4,y+BH-4);ctx.stroke();}}
+function line(a,b,c,dash,w){ctx.strokeStyle=c;ctx.lineWidth=w||2;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);}
+function dot(a,b,f,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,5,0,7);ctx.fill();}
+function draw(now){
+ isDk=isDark();
+ var cw=cv.clientWidth||W0;lay(cw);var dpr=window.devicePixelRatio||1,ch=cw*H/W;
+ if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.height=ch+'px';}
+ ctx.setTransform(dpr*cw/W,0,0,dpr*cw/W,0,0);ctx.clearRect(0,0,W,H);
+ ctx.strokeStyle=isDk?'#5f5e5a':'#d3d1c7';ctx.lineWidth=1;ctx.fillStyle=sub();ctx.font='12px sans-serif';ctx.textAlign='left';
+ if(nar){ctx.strokeRect(8,236,W/2-12,176);ctx.strokeRect(W/2+4,236,W/2-12,176);ctx.fillText('Halle A',16,251);ctx.textAlign='right';ctx.fillText('Halle B',W-16,251);ctx.textAlign='left';
+  ctx.setLineDash([4,4]);ctx.strokeRect(8,8,W-16,222);ctx.setLineDash([]);ctx.fillText('Paketkernnetz',16,24);}
+ else{[[8,'Halle A'],[208,'Halle B']].forEach(function(h){ctx.strokeRect(h[0],8,192,H-16);ctx.fillText(h[1],h[0]+8,24);});
+  ctx.setLineDash([4,4]);ctx.strokeRect(422,8,W-430,H-16);ctx.setLineDash([]);ctx.fillText('Paketkernnetz',430,24);}
+ var ctrlC='#7F77DD',userC='#639922';
+ line(N.mme,N.hss,ctrlC,[6,4]);line(N.mme,N.sgw,ctrlC,[6,4]);ctx.strokeStyle=ctrlC;ctx.lineWidth=1.5;ctx.setLineDash([6,4]);ctx.beginPath();if(nar){ctx.moveTo(N.mme.x-BW/2,62);ctx.lineTo(16,62);ctx.lineTo(16,233);ctx.lineTo(N.e1.x,233);ctx.lineTo(N.e1.x,258);ctx.moveTo(N.e0.x,233);ctx.lineTo(N.e0.x,258);}else{ctx.moveTo(445,74);ctx.lineTo(445,122);ctx.lineTo(105,122);ctx.lineTo(105,92);ctx.moveTo(305,122);ctx.lineTo(305,92);}ctx.stroke();ctx.setLineDash([]);
+ line(N.sgw,N.pgw,userC,[],3);line(N.pgw,N.srv,userC,[],3);line(N.e0,N.sgw,userC,[],st.attached===0?3:1);line(N.e1,N.sgw,userC,[],st.attached===1?3:1);
+ var r=robotPos();
+ if(st.attached!==null)line(r,N['e'+st.attached],'#378ADD',[3,4],2);
+ var ph=((now-t0)/1400)%1;
+ if(videoOk()){var path=[r,N['e'+st.attached],N.sgw,N.pgw,N.srv];for(var i=0;i<4;i++){dot(path[i],path[i+1],ph,userC);dot(path[i],path[i+1],(ph+0.5)%1,userC);}}
+ if(st.seq){var el=(now-st.seqT)/1300,i2=Math.floor(el);if(i2>=SEQ.length){st.seq=null;if(!loginOk()){st.attached=null;st.flash='Anmeldung scheitert: Dafür braucht es Funk am Standort, Steuerzentrale, Teilnehmerdaten und beide Tore. Schau, was rot ist.';status();explain();}else{st.attached=serving();st.flash='Angemeldet. Jetzt ist der Datenweg eingerichtet, und das Kamerabild fließt – ohne weiter durch die Steuerzentrale zu laufen.';status();explain();}}else{var s=SEQ[i2];dot(pt(s[0]),pt(s[1]),el-i2,'#7F77DD');if(msgEl.textContent!==s[2])msgEl.textContent=s[2];}}
+ for(var k in N)box(k,N[k]);
+ ctx.fillStyle='#378ADD';ctx.fillRect(r.x-20,r.y-16,40,26);ctx.fillStyle=txt();ctx.beginPath();ctx.arc(r.x-11,r.y+12,6,0,7);ctx.arc(r.x+11,r.y+12,6,0,7);ctx.fill();ctx.fillStyle='#EF9F27';ctx.beginPath();ctx.arc(r.x,r.y-24,5,0,7);ctx.fill();
+ ctx.fillStyle=txt();ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('Roboter',r.x,r.y+34);
+ ctx.textAlign='left';ctx.font='12px sans-serif';ctx.fillStyle='#534AB7';if(isDk)ctx.fillStyle='#AFA9EC';var lx=nar?12:18;ctx.fillText('lila gestrichelt = Steuerung',lx,H-(nar?26:36));ctx.fillStyle=isDk?'#97C459':'#3B6D11';ctx.fillText('grün = Nutzdatenweg',lx,H-(nar?10:20));
+
+}
+function loop(now){try{draw(now);errEl.textContent='';}catch(e){errEl.textContent='Fehler im Widget: '+e.message;}requestAnimationFrame(loop);}
+document.getElementById('a1-login').onclick=function(){if(!loginOk()){st.flash='Anmeldung scheitert: Dafür braucht es Funk am Standort, Steuerzentrale, Teilnehmerdaten und beide Tore. Schau, was rot ist.';explain();return;}st.attached=null;st.flash='';st.seq=true;st.seqT=performance.now();status();};
+document.getElementById('a1-reset').onclick=function(){for(var k in fail)fail[k]=false;st.flash='';status();explain();};
+function showPos(){document.getElementById('a1-posv').textContent=posEl.value+' %';}
+posEl.oninput=function(){showPos();var s=serving();if(st.attached!==null&&s!==st.attached&&!st.seq){if(hoOk()&&!fail['e'+s]){st.attached=s;st.flash='Zellwechsel geklappt: Die Steuerzentrale hat Tor 1 gesagt, dass die Daten jetzt über Basisstation '+(s+1)+' laufen. Tor 1 und Tor 2 bleiben gleich – nur das letzte Stück wird umgeschaltet.';}else{st.attached=null;st.flash='Verbindung abgerissen: Für den Zellwechsel braucht es die Steuerzentrale, Tor 1 und eine funktionierende Ziel-Basisstation.';}}status();explain();};
+function toggleFail(k){fail[k]=!fail[k];st.flash='';if(k==='e'+st.attached&&fail[k])st.flash='Die Basisstation, über die der Roboter lief, ist ausgefallen. Das Kamerabild stoppt.';status();explain();}
+cv.addEventListener('click',function(ev){var b=cv.getBoundingClientRect(),sc=W/b.width,x=(ev.clientX-b.left)*sc,y=(ev.clientY-b.top)*sc;for(var k in fail){var n=N[k];if(Math.abs(x-n.x)<BW/2&&Math.abs(y-n.y)<BH/2)toggleFail(k);}});
+status();explain();showPos();requestAnimationFrame(loop);
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP09 A1 – Architektur, Steuerung und Datenweg<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

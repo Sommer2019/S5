@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- Erzeugt von _Werkzeug/build.js. Nicht von Hand ändern, sondern neu bauen. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprechtext: dB, dBm, Leistungen addieren</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#76756f;--surface-0:#f4f3ef;--surface-1:#ffffff;--surface-2:#ecebe6;--border:rgba(0,0,0,.12);--accent:#534AB7;--accent-bg:#EEEDFE;--radius:10px;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#94938b;--surface-0:#1c1c1b;--surface-1:#262624;--surface-2:#2f2f2d;--border:rgba(255,255,255,.14);--accent:#AFA9EC;--accent-bg:#2c2850}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;overflow-wrap:break-word}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 48px}
+header h1{font-size:26px;font-weight:600;margin:0 0 6px}
+header .kicker{font-size:13px;color:var(--text-muted);margin:0 0 2px}
+header p{color:var(--text-secondary);margin:0 0 8px;max-width:72ch}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 26px}
+nav.toc a{font-size:13px;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:4px 10px;text-decoration:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+nav.toc a:hover{text-decoration:underline}
+section{margin:0 0 30px}
+section h2{font-size:19px;font-weight:600;margin:0 0 10px;padding-top:8px}
+section h2 span{color:var(--text-muted);font-weight:500;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-decoration:none;color:inherit;min-width:0}
+.card:hover,.card:focus-within{border-color:var(--accent)}
+.card b{font-weight:600;font-size:15px;color:var(--text-primary)}
+.card b small{color:var(--text-muted);font-weight:500;margin-right:6px}
+.card p{margin:0;font-size:13.5px;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{font-size:12.5px;color:var(--text-muted);margin-top:auto}
+.card a.main{color:inherit;text-decoration:none}
+.card a.main::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.card a.main:focus-visible{outline:none}
+.card:has(a.main:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.kind{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--text-muted);text-transform:uppercase}
+.card.widget{border:1.5px solid var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.card.widget .kind{color:var(--accent)}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px;text-transform:none;letter-spacing:0}
+.card.pic{padding:0;overflow:hidden}
+.card.pic img{display:block;width:100%;height:160px;object-fit:cover;object-position:top;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.card.pic .txt{display:flex;flex-direction:column;gap:4px;padding:10px 16px 12px}
+footer{margin-top:36px;font-size:13px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:12px}
+a{color:var(--accent)}
+.kurs-foot{margin:36px 0 0;padding:12px 0 8px;border-top:1px solid var(--border);font-size:13px;color:var(--text-muted)}
+main.read{max-width:780px}
+.doc{font-size:16px;line-height:1.6}
+.doc h2{font-size:21px;font-weight:600;margin:28px 0 8px}
+.doc h3{font-size:18px;font-weight:600;margin:24px 0 6px}
+.doc h4,.doc h5{font-size:16px;font-weight:600;margin:20px 0 6px}
+.doc p{margin:0 0 12px}
+.doc ul,.doc ol{margin:0 0 12px;padding-left:24px}
+.doc li{margin:2px 0}
+.doc li>ul,.doc li>ol{margin:2px 0 4px}
+.doc hr{border:0;border-top:1px solid var(--border);margin:22px 0}
+.doc code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--surface-2);border-radius:4px;padding:1px 4px}
+.doc pre{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.45;margin:0 0 14px}
+.doc pre code{background:none;padding:0;font-size:inherit}
+.doc blockquote{margin:0 0 12px;padding:4px 14px;border-left:3px solid var(--accent);color:var(--text-secondary)}
+.doc .tbl{overflow-x:auto;margin:0 0 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1)}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--border);min-width:7em}
+.doc th{background:var(--surface-2);font-weight:600}
+.doc tr:last-child td{border-bottom:0}
+.doc strong{font-weight:650}
+.speech p{margin:0 0 14px}
+.kurs-foot .rel{margin:8px 0 0;line-height:1.9}
+.kurs-foot .rel a{margin-right:14px;display:inline-block}
+.kurs-foot .src{margin:6px 0 0;font-size:12px}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main class="read">
+<header><p class="kicker">KP01 · A3 dB, dBm, Leistungen addieren</p><h1>Sprechtext: dB, dBm, Leistungen addieren</h1></header>
+<div class="doc speech">
+<p>Dritter Abschnitt: d B und d B m, und wie man Leistungen richtig addiert. Das ist das Werkzeug, mit dem Funktechniker ständig rechnen. Darum lohnt es sich, es einmal sauber zu verstehen.</p>
+<p>Fangen wir mit dem roten Faden an. Ausgangspunkt ist die Leistung in Watt. Leistung sagt, wie viel Energie pro Sekunde fließt. Ein Wasserkocher hat etwa zweitausend Watt. Ein Handy sendet höchstens etwa null Komma zwei Watt. Und an der Antenne kommt davon nur ein winziger Bruchteil an, oft ein Pikowatt, also ein Billionstel Watt. Das Problem: Auf dem Weg vom Roboter zur Antenne wird die Leistung ständig mit Faktoren malgenommen. Die Antenne bündelt, mal sechs. Das Kabel verliert, mal ein halb. Die Betonwand schluckt, mal ein Zehntel. Und der Weg durch die Luft verdünnt das Signal extrem, mal zehn hoch minus zehn. Mit solchen Zahlen rechnet man leicht falsch. Das Lösungsprinzip heißt logarithmische Pegelbilanz. Aus Malnehmen wird Addieren. Und die Grenze: Kommen mehrere Signale gleichzeitig an, muss man zurück in Watt und dort addieren. Genau das übt die Aufgabe dieses Abschnitts.</p>
+<p>Zuerst der Logarithmus, ganz ohne Angst. Logarithmus zur Basis zehn beantwortet die Frage: Wie oft muss ich zehn mit sich selbst malnehmen, um diese Zahl zu bekommen? Bei glatten Zahlen heißt das einfach Nullen zählen. Tausend hat drei Nullen, der Logarithmus ist drei. Ein Tausendstel ergibt minus drei. Und der Trick: Tausend mal zehntausend ergibt zehn Millionen. In Nullen gezählt sind das drei plus vier gleich sieben. Aus Malnehmen ist Zusammenzählen geworden.</p>
+<p>Die erste Formel: d B gleich zehn mal Logarithmus vom Verhältnis zweier Leistungen. d B ist also immer ein Verhältnis. Diese Werte solltest du kennen. Doppelte Leistung sind plus drei d B. Zehnfache Leistung sind plus zehn d B. Hundertfache Leistung plus zwanzig d B. Halbe Leistung minus drei d B, ein Zehntel minus zehn d B. Gewinne haben ein Plus, Verluste ein Minus, und alle zehn d B kommt eine Null dazu.</p>
+<p>Die zweite Formel: P in d B m gleich zehn mal Logarithmus von P geteilt durch ein Milliwatt. d B m ist eine absolute Leistung. Null d B m sind genau ein Milliwatt, der Bezugspunkt. Zehn d B m sind zehn Milliwatt, zwanzig d B m hundert Milliwatt, dreißig d B m ein Watt. Und in die andere Richtung: P gleich ein Milliwatt mal zehn hoch, d B m Wert geteilt durch zehn. Minus dreißig d B m sind also ein Tausendstel Milliwatt.</p>
+<p>Der Unterschied zwischen d B und d B m ist wie zwanzig Prozent Rabatt und fünfzig Euro. Der Rabatt sagt, um wie viel sich etwas ändert. Die fünfzig Euro sagen, wie viel es ist. Daraus folgen drei Rechenregeln. Erstens: d B m plus d B gibt d B m. Ein Sender mit zwanzig d B m, ein Kabel mit minus drei d B und eine Antenne mit plus sechs d B ergeben dreiundzwanzig d B m. Linear geprüft: hundert Milliwatt, halbiert fünfzig, mal vier zweihundert Milliwatt. Passt. Zweitens: d B m minus d B m gibt d B. Kamera minus dreißig d B m, Roboter minus neunzig d B m, der Abstand sind sechzig d B. Und drittens: d B m plus d B m darf man nicht direkt rechnen.</p>
+<p>Ein Beispiel für die ganze Kette, so wie im Linkbudget. Die Kamera sendet mit dreiundzwanzig d B m. Die Antenne bringt plus acht d B. Der Weg durch die Luft kostet minus hundert d B, die Betonwand minus zehn d B. Am Empfänger kommen dreiundzwanzig plus acht minus hundert minus zehn, also minus neunundsiebzig d B m an. Das rechnest du im Kopf. In Watt bräuchtest du den Taschenrechner und viel Geduld.</p>
+<p>Jetzt die Aufgabe des Abschnitts. Zwei Störer liefern jeweils minus neunzig d B m. Ein Störer ist jedes Signal, das ankommt, aber nicht gemeint ist, zum Beispiel eine Kamera aus der Nachbarzelle. Die Störer sind unkorreliert. Das ist das Schlüsselwort. Unter jeder Aufgabe steht außerdem: Begründen Sie Modellwahl, Rechenweg und Gültigkeitsgrenzen. Das ist das Prüfungsschema.</p>
+<p>Was heißt unkorreliert? Zwei unabhängige Quellen haben zueinander eine zufällig wechselnde Phase. Mal treffen sich Berg und Berg, mal Berg und Tal. Im Mittel heben sich Verstärkung und Auslöschung auf, und übrig bleibt die Summe der mittleren Leistungen. Wie zwei Staubsauger: Zwei mal siebzig Dezibel Lärm ergeben nicht hundertvierzig Dezibel, sondern nur ein bisschen mehr als siebzig. Ganz anders bei kohärenten Signalen, also mit fester Phasenbeziehung, wie dasselbe Signal direkt und als Echo. Dort addiert man die Zeiger, und die Phase entscheidet. Dazu brauchst du noch: Die Leistung wächst mit dem Quadrat der Amplitude. Doppelter Ausschlag heißt vierfache Leistung.</p>
+<p>Der Rechenweg nach den Folien, ohne Zahlen. Erstens das Modell festlegen: unkorreliert, also mittlere Leistungen addieren. Zweitens die d B m Formel nach der Leistung auflösen. Drittens minus neunzig d B m einsetzen und zur Kontrolle auch in Watt umrechnen. Viertens die zwei Beiträge in Milliwatt addieren. Fünftens die Summe wieder auf ein Milliwatt beziehen und logarithmieren. Sechstens bei drei Störern nur den Faktor ändern. Und siebtens die Plausibilität prüfen: Ist das Ergebnis größer als ein Störer, und um wie viel?</p>
+<p>Typische Fallen. Minus neunzig plus minus neunzig gleich minus hundertachtzig d B m wäre eine Milliarde Mal weniger Leistung als ein einzelner Störer. Ein zweiter Störer kann das Gesamtsignal aber nicht leiser machen. Zweite Falle: zu viele Nachkommastellen. Wenn die Eingabe keine Nachkommastelle hat, reicht im Ergebnis eine. Und die Gültigkeitsgrenze: Die einfache Leistungsaddition gilt nur für unkorrelierte Quellen. Kohärente Felder brauchen eine Phasenbetrachtung.</p>
+<p>Kurz zusammengefasst. d B ist ein Verhältnis, d B m eine absolute Leistung bezogen auf ein Milliwatt. Plus drei d B ist ungefähr doppelt, plus zehn d B ist zehnfach. Entlang einer Kette werden d B addiert. Mehrere Quellen gleichzeitig addiert man in Milliwatt, und vorher begründet man, ob sie unkorreliert oder kohärent sind.</p>
+<p>Deine Aufgaben. Erstens: Rechne um. Wie viel Milliwatt sind zwanzig d B m, wie viel d B m ist ein Watt, und wie viel Milliwatt sind minus dreißig d B m? Zweitens: Ein Sender liefert zwanzig d B m, das Kabel verliert drei d B, die Antenne bringt plus sechs d B. Wie viel wird abgestrahlt? Drittens die Aufgabe von den Folien: Zwei unkorrelierte Störer liefern je minus neunzig d B m. Begründe die Modellwahl, rechne die Gesamtleistung für zwei und für drei Störer, und prüfe, um wie viel der Pegel steigt. Und viertens: Was käme heraus, wenn die zwei Signale kohärent und genau gleichphasig wären, und was bei genau gegenphasig?</p></div>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP01 A3 – dB, dBm, Leistungen addieren<div class="rel">Zum selben Abschnitt: <a href="../A3_dB_dBm_Leistungen_addieren/KP01_A3_Widget_Pegelkette_Stoerer.html">Widget: Pegelkette und Störer</a><a href="KP01_A3_Notizen.html">Notizen</a></div><div class="src">Aufbereitet aus KP01_A3_Sprechtext.txt</div><a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+</body></html>

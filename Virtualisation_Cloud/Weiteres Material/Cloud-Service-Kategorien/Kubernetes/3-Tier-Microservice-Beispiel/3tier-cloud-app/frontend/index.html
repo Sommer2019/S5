@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>EKS 3-Tier Notes</title>
+</head>
+<body style="font-family:sans-serif;max-width:540px;margin:40px auto;">
+    <h2>Cloud-Notizen (EKS + FastAPI + RDS)</h2>
+    <input id="txt" placeholder="Neue Notiz..." style="width:72%;padding:6px;">
+    <button onclick="save()" style="padding:6px 12px;">Speichern</button>
+    <ul id="list"></ul>
+    <script>
+        async function load() {
+            const res = await fetch('/api/notes');
+            const data = await res.json();
+            document.getElementById('list').innerHTML = data.map(n => `<li>#${n.id}: ${n.text}</li>`).join('');
+        }
+        async function save() {
+            const el = document.getElementById('txt');
+            if (!el.value) return;
+            await fetch('/api/notes', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({text: el.value})
+            });
+            el.value = '';
+            load();
+        }
+        load();
+    </script>
+</body>
+</html>

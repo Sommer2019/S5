@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Hallen-Canvas in scrollbarem Container mit 340 px Mindestbreite (greift nur unter 390 px), Höhe folgt der Breite (max. 300 px); die Legendenzeile unter der Halle bricht je nach Breite in mehrere Zeilen um (Hallenmaßstab wird daraus abgeleitet).
+     Slider 24 px hoch, Knöpfe mind. 32 px, Kacheln umbrechbar; box-sizing global.
+     ResizeObserver auf dem Canvas; Fußzeile mit Kapitel und Link zur Übersicht.
+     Runde 2: Beschriftung „neues Regal“ steht über dem Regal (innerhalb des Rundkurses) statt darunter auf der unteren Rundkurs-Linie.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Pegelverlust in zwei Karten getrennt: „gegenüber bestem Strahl im Raster (Strahlschwenk)“ (0 dB bei 100 % Treffern) und „gegenüber ideal ausgerichtetem Strahl (mit Rasterverlust)“ (bisherige Rechnung).
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Hallen-Zeichnung ohne Mindestbreite (340 px entfernt); sie skaliert schon mit der Breite und bricht die Legende um, Schrift bleibt 11 px; kein Seitwärts-Scrollen mehr.
+     Korrektur 2026-11-29: Auf schmalen Zeichnungen steht „Regal“ rechts neben dem Regal und „neues Regal“ zweizeilig darüber, damit beide den Rundkurs nicht kreuzen.
+     Review 2026-11-29: Regler „Roboterposition“ zeigt seinen Wert (Anteil der Runde in %).
+     Korrektur 2026-11-29 (2): „Regal“/„neues Regal“ werden nach Strahlen, bestem Weg und Rundkurs-Punkten gezeichnet, mit Halo in Hintergrundfarbe; Lage wie bisher.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lernende Strahlwahl in der Halle</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f1efe8;--surface-1:#f7f6f2;--surface-2:#ffffff;
+--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;--bg-neutral:#f1efe8;
+--bg-danger:#FCEBEB;--text-danger:#A32D2D;--bg-warning:#FAEEDA;--text-warning:#854F0B;--bg-success:#EAF3DE;--text-success:#3B6D11;
+--bg-accent:#E6F1FB;--text-accent:#185FA5;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#242423;--surface-2:#2c2c2a;
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.28);--bg-neutral:#2c2c2a;
+--bg-danger:#501313;--text-danger:#F09595;--bg-warning:#412402;--text-warning:#FAC775;--bg-success:#173404;--text-success:#97C459;
+--bg-accent:#042C53;--text-accent:#85B7EB}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 18px 0;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+body{margin:0;padding:24px;background:var(--surface-1);min-width:0;color:var(--text-primary);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.6}
+main{max-width:760px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.hint{color:var(--text-secondary);font-size:14px;margin:0 0 20px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-0)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 8px;height:36px;min-width:0;max-width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;min-width:0;max-width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-primary);margin-top:-7px;border:2px solid var(--surface-1)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-primary);border:2px solid var(--surface-1)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>Lernende Strahlwahl in der Halle</h1>
+<p class="hint">Vergleiche die drei Verfahren. Schalte dann „Halle umgebaut“ ein: Wo werden die Punkte rot? Probiere danach das Rückfallverfahren und das Nachtrainieren.</p>
+<h2 class="sr-only">Halle von oben mit Basisstation, neun Strahlen und einem Roboter auf einem Rundkurs. Verglichen werden Strahlschwenk, KI-Vorhersage und KI-Vorhersage mit Rückfallverfahren, jeweils vor und nach einem Umbau der Halle und mit oder ohne Nachtrainieren.</h2>
+<style>
+.a4k-row{display:flex;align-items:center;gap:10px;margin:0 0 .55rem;flex-wrap:wrap}
+.a4k-lab{font-size:14px;color:var(--text-secondary);min-width:120px}
+.a4k-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:.6rem 0 .5rem}
+.a4k-m{background:var(--bg-neutral);border-radius:var(--radius);padding:.55rem .75rem;min-width:0;overflow-wrap:anywhere}
+.a4k-m span{display:block;font-size:12px;color:var(--text-secondary);line-height:1.35}
+.a4k-m b{display:block;font-size:19px;font-weight:500;margin-top:2px}
+.a4k-chk{font-size:14px;color:var(--text-secondary);display:flex;align-items:center;gap:6px}
+</style>
+<div class="a4k-row"><span class="a4k-lab">Verfahren</span><select id="a4k-m" style="flex:1;min-width:240px">
+ <option value="0">Klassisch: alle 9 Strahlen messen (Strahlschwenk)</option>
+ <option value="1" selected>KI sagt Strahl aus Position voraus, 1 Messung</option>
+ <option value="2">KI + Rückfallverfahren (bei schwachem Strahl neu schwenken)</option></select></div>
+<div class="a4k-row"><label class="a4k-chk"><input type="checkbox" id="a4k-u"> Halle umgebaut (neues Regal, nach dem Training)</label>
+<label class="a4k-chk"><input type="checkbox" id="a4k-t"> Modell mit neuen Messdaten nachtrainiert</label></div>
+<div class="a4k-row"><span class="a4k-lab">Roboterposition</span><input type="range" id="a4k-s" min="0" max="239" step="1" value="70" style="flex:1;min-width:200px" aria-label="Roboterposition auf dem Rundkurs"><span id="a4k-sv" style="font-size:14px;font-weight:500;min-width:80px">29 % der Runde</span></div>
+<div class="kurs-scroll" style="position:relative;width:100%"><canvas id="a4k-cv" data-h="300" style="width:100%;height:300px;display:block"></canvas></div>
+<p id="a4k-err" style="font-size:13px;color:var(--text-danger);margin:2px 0"></p>
+<div class="a4k-grid">
+ <div class="a4k-m"><span>Treffer: bester Strahl gewählt (ganzer Rundkurs)</span><b id="a4k-hit">–</b></div>
+ <div class="a4k-m"><span>Messungen pro Entscheidung (Overhead)</span><b id="a4k-ov">–</b></div>
+ <div class="a4k-m"><span>Mittlerer Pegelverlust gegenüber bestem Strahl im Raster (Strahlschwenk)</span><b id="a4k-lossb">–</b></div>
+ <div class="a4k-m"><span>Mittlerer Pegelverlust gegenüber ideal ausgerichtetem Strahl (mit Rasterverlust)</span><b id="a4k-loss">–</b></div>
+ <div class="a4k-m"><span>Fehlentscheidungen (Verlust über 6 dB)</span><b id="a4k-bad">–</b></div>
+</div>
+<p id="a4k-msg" style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin:.3rem 0 1rem"></p>
+<script>
+(function(){
+var N=240, NB=9, BW=16, gnb={x:1,y:10};
+var shA={x0:18,x1:22,y0:7,y1:13}, shB={x0:11,x1:15,y0:12.2,y1:14.6};
+var cv=document.getElementById('a4k-cv'), ctx=cv.getContext('2d'), HD=+cv.getAttribute('data-h');
+var mI=document.getElementById('a4k-m'), uI=document.getElementById('a4k-u'), tI=document.getElementById('a4k-t'), sI=document.getElementById('a4k-s'), err=document.getElementById('a4k-err'), pend=false;
+function css(v,f){var x=getComputedStyle(document.body).getPropertyValue(v).trim();return x||f;}
+function de(n,k){return n.toFixed(k).replace('.',',');}
+function beamAng(b){return -64+b*16;}
+function pathPos(i){var t=i/N*2*(28+12), P=[[8,4],[36,4],[36,16],[8,16]], L=[28,12,28,12], k=0;
+ while(t>L[k]){t-=L[k];k++;} var a=P[k], b=P[(k+1)%4]; return {x:a[0]+(b[0]-a[0])*t/L[k], y:a[1]+(b[1]-a[1])*t/L[k]};}
+function segHits(p,q,r){ var t0=0,t1=1,dx=q.x-p.x,dy=q.y-p.y; var cs=[[-dx,p.x-r.x0],[dx,r.x1-p.x],[-dy,p.y-r.y0],[dy,r.y1-p.y]];
+ for(var i=0;i<4;i++){var P=cs[i][0],Q=cs[i][1]; if(P===0){if(Q<0)return false;} else {var t=Q/P; if(P<0){if(t>t1)return false; if(t>t0)t0=t;} else {if(t<t0)return false; if(t<t1)t1=t;}}} return true;}
+function blocked(p,q,sh){for(var i=0;i<sh.length;i++) if(segHits(p,q,sh[i])) return true; return false;}
+function trueAng(pos,sh){
+ if(!blocked(gnb,pos,sh)) return {a:Math.atan2(pos.y-gnb.y,pos.x-gnb.x)*180/Math.PI, refl:null};
+ var best=null;
+ [0,20].forEach(function(w){ var img={x:pos.x,y:2*w-pos.y}; var tt=(w-gnb.y)/(img.y-gnb.y); var rp={x:gnb.x+tt*(img.x-gnb.x),y:w};
+  if(!blocked(gnb,rp,sh)&&!blocked(rp,pos,sh)){ var L=Math.hypot(img.x-gnb.x,img.y-gnb.y); if(!best||L<best.L) best={L:L,a:Math.atan2(img.y-gnb.y,img.x-gnb.x)*180/Math.PI,refl:rp}; } });
+ return best? {a:best.a,refl:best.refl} : {a:Math.atan2(pos.y-gnb.y,pos.x-gnb.x)*180/Math.PI, refl:null};}
+function bestBeam(a){var b=Math.round((a+64)/16); return Math.max(0,Math.min(NB-1,b));}
+function loss(b,a){var d=(beamAng(b)-a)/BW; return Math.min(12*d*d,25);}
+function noisy(i){var h=Math.sin(i*12.9898+78.233)*43758.5453; return h-Math.floor(h);}
+function sim(){
+ var envNew=uI.checked, train=(envNew&&tI.checked)?[shA,shB]:[shA], real=envNew?[shA,shB]:[shA], m=+mI.value;
+ var hits=0, ov=0, ls=0, lb=0, bad=0, rows=[];
+ for(var i=0;i<N;i++){ var p=pathPos(i), tr=trueAng(p,real), bb=bestBeam(tr.a);
+  var pr=bestBeam(trueAng(p,train).a); if(noisy(i)<0.06) pr=Math.max(0,Math.min(NB-1,pr+(noisy(i+7)<0.5?-1:1)));
+  var ch, o;
+  if(m===0){ch=bb;o=NB;} else if(m===1){ch=pr;o=1;} else {o=1; ch=pr; if(loss(pr,tr.a)>4){ch=bb;o=1+NB;}}
+  var l=loss(ch,tr.a); if(ch===bb)hits++; ov+=o; ls+=l; lb+=l-loss(bb,tr.a); if(l>6)bad++; rows.push({p:p,tr:tr,bb:bb,pr:pr,ch:ch,l:l,o:o}); }
+ return {rows:rows,hit:hits/N,ov:ov/N,loss:ls/N,lossb:lb/N,bad:bad/N,m:m,envNew:envNew,retr:envNew&&tI.checked};
+}
+function draw(){
+ pend=false;
+ try{
+ var W=cv.clientWidth||680, dpr=window.devicePixelRatio||1;
+ var LEG='Punkte auf dem Rundkurs: grün = bester Strahl, gelb = knapp daneben, rot = über 6 dB Verlust · lila Ring = Rückfall · grün gestrichelt = bester Weg';
+ ctx.font='11px sans-serif'; var legLines=[], legWords=LEG.split(' '), legCur='';
+ legWords.forEach(function(wd){var tst=legCur?legCur+' '+wd:wd; if(ctx.measureText(tst).width>W-12&&legCur){legLines.push(legCur);legCur=wd;}else legCur=tst;}); if(legCur)legLines.push(legCur);
+ var H=Math.min(HD,Math.round(8+20*(W-20)/40+26+14*legLines.length)); if(cv.style.height!==H+'px')cv.style.height=H+'px';
+ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+ var txt=css('--text-primary','#222'), sub=css('--text-secondary','#666'), bd=css('--border-strong','rgba(0,0,0,.25)');
+ var s=Math.min((W-20)/40,(H-26-14*legLines.length)/20), ox=Math.max(10,(W-40*s)/2), oy=8, X=function(x){return ox+x*s;}, Y=function(y){return oy+y*s;};
+ document.getElementById('a4k-sv').textContent=Math.round(+sI.value/240*100)+' % der Runde';
+ var R=sim(), cur=R.rows[+sI.value];
+ ctx.strokeStyle=bd; ctx.lineWidth=1.5; ctx.strokeRect(X(0),Y(0),40*s,20*s);
+ /* Beschriftungen frei vom Rundkurs (x 8..36, y 4..16): „Regal“ unter dem Regal, wenn bis zur unteren Rundkurslinie Platz ist, sonst rechts daneben;
+    „neues Regal“ über dem Regal, zweizeilig, wenn eine Zeile nicht zwischen linke Rundkurslinie und Regal passt.
+    Die Beschriftungen kommen erst nach Strahlen, Weg und Punkten, mit Halo in Hintergrundfarbe (Linien kreuzen sie sonst unleserlich) */
+ var halo=css('--surface-1','#f7f6f2'), labs=[];
+ function put(t,x,y){ctx.lineJoin='round'; ctx.strokeStyle=halo; ctx.lineWidth=4; ctx.strokeText(t,x,y); ctx.fillText(t,x,y);}
+ function shelf(r,col,lab,above){ctx.fillStyle=col; ctx.fillRect(X(r.x0),Y(r.y0),(r.x1-r.x0)*s,(r.y1-r.y0)*s); labs.push(function(){ctx.fillStyle=txt; ctx.font='11px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  var cx=X((r.x0+r.x1)/2);
+  if(above){var half=Math.min(cx-X(8),X(shA.x0)-cx)-6, ln=ctx.measureText(lab).width/2<=half?[lab]:lab.split(' ');
+   ln.forEach(function(t,i){put(t,cx,Y(r.y0)-8-(ln.length-1-i)*13);});}
+  else if(Y(16)-Y(r.y1)>=22) put(lab,cx,Y(r.y1)+10);
+  else {ctx.textAlign='left'; put(lab,X(r.x1)+5,Y((r.y0+r.y1)/2));}});}
+ shelf(shA,'rgba(136,135,128,0.55)','Regal');
+ if(R.envNew) shelf(shB,'rgba(216,90,48,0.7)','neues Regal',true);
+ ctx.strokeStyle=bd; ctx.setLineDash([3,4]); ctx.lineWidth=1; ctx.strokeRect(X(8),Y(4),28*s,12*s); ctx.setLineDash([]);
+ for(var b=0;b<NB;b++){ var a=beamAng(b)*Math.PI/180, L=9; ctx.strokeStyle= b===cur.ch?'#7F77DD':'rgba(136,135,128,0.35)'; ctx.lineWidth= b===cur.ch?4:1;
+  ctx.beginPath(); ctx.moveTo(X(gnb.x),Y(gnb.y)); ctx.lineTo(X(gnb.x+L*Math.cos(a)),Y(gnb.y+L*Math.sin(a))); ctx.stroke(); }
+ ctx.strokeStyle='#1D9E75'; ctx.lineWidth=1.8; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(X(gnb.x),Y(gnb.y));
+ if(cur.tr.refl){ctx.lineTo(X(cur.tr.refl.x),Y(cur.tr.refl.y));} ctx.lineTo(X(cur.p.x),Y(cur.p.y)); ctx.stroke(); ctx.setLineDash([]);
+ R.rows.forEach(function(r){ ctx.fillStyle= r.ch===r.bb?'rgba(29,158,117,0.85)':(r.l>6?'#E24B4A':'#EF9F27'); ctx.beginPath(); ctx.arc(X(r.p.x),Y(r.p.y),2.2,0,2*Math.PI); ctx.fill(); if(R.m===2&&r.o>1){ctx.strokeStyle='#7F77DD';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(X(r.p.x),Y(r.p.y),5,0,2*Math.PI);ctx.stroke();} });
+ ctx.fillStyle=txt; ctx.fillRect(X(cur.p.x)-6,Y(cur.p.y)-6,12,12);
+ ctx.fillStyle='#7F77DD'; ctx.beginPath(); ctx.moveTo(X(gnb.x)-2,Y(gnb.y)-9); ctx.lineTo(X(gnb.x)+9,Y(gnb.y)); ctx.lineTo(X(gnb.x)-2,Y(gnb.y)+9); ctx.fill();
+ labs.forEach(function(f){f();});
+ ctx.font='11px sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle=sub;
+ var ly=Y(20)+16; legLines.forEach(function(ln,li){ctx.fillText(ln,6,ly+li*14);});
+ document.getElementById('a4k-hit').textContent=Math.round(R.hit*100)+' %';
+ document.getElementById('a4k-ov').textContent=de(R.ov,1);
+ document.getElementById('a4k-lossb').textContent=de(R.lossb,1)+' dB';
+ document.getElementById('a4k-loss').textContent=de(R.loss,1)+' dB';
+ document.getElementById('a4k-bad').textContent=Math.round(R.bad*100)+' %';
+ var msg;
+ if(R.m===0) msg='Strahlschwenk findet immer den besten Strahl, misst dafür aber jedes Mal alle 9 Strahlen: Diese Zeit und diese Ressourcen fehlen den Daten.';
+ else if(!R.envNew) msg='Unter Trainingsbedingungen trifft die KI fast immer und braucht nur eine Messung. Das ist der Gewinn, aber nur für die Halle, aus der die Trainingsdaten stammen.';
+ else if(R.retr) msg='Nachtrainiert passt das Modell wieder. Preis: neue Messdaten aus der umgebauten Halle, Rechenaufwand und Energie für das Training, erneute Validierung.';
+ else if(R.m===1) msg='Verteilungswechsel: Hinter dem neuen Regal gilt das Gelernte nicht mehr. Die KI wählt dort sicher den falschen Strahl, und niemand merkt es ohne Prüfung.';
+ else msg='Das Rückfallverfahren erkennt den schwachen Strahl und schwenkt dort neu. Fehlentscheidungen verschwinden, der Overhead steigt nur an den betroffenen Stellen.';
+ document.getElementById('a4k-msg').textContent=msg;
+ err.textContent='';
+ }catch(e){err.textContent='Fehler im Widget: '+e.message;}
+}
+function req(){if(!pend){pend=true;requestAnimationFrame(draw);}}
+sI.addEventListener('input',req); [mI,uI,tI].forEach(function(i){i.addEventListener('change',req);}); window.addEventListener('resize',req);
+if(window.ResizeObserver){new ResizeObserver(req).observe(cv);}
+draw();
+})();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP13 A4 KI und Forschungskandidaten<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

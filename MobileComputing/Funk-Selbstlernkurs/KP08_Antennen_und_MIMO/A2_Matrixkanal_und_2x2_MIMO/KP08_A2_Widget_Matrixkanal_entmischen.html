@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Knöpfe min. 32 px hoch (Polsterung 6/12 px), Slider 24 px hoch mit 18-px-Griff; Canvas-Höhe als data-h statt festem height-Attribut
+     (Breite × devicePixelRatio, ResizeObserver wie bisher); Fußzeile. Modell, Zahlen und Texte unverändert.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Kanal-Knöpfe mit aria-pressed; negative Werte mit „−“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrixkanal: zwei Ströme mischen und entmischen</title>
+<style>
+:root{--text-primary:#1f2328;--text-secondary:#59636e;--text-danger:#c62828;--text-accent:#0c447c;--surface-0:#ffffff;--surface-1:#f3f4f6;--border:#d0d7de;--border-strong:#afb8c1;--bg-accent:#e6f1fb;--border-accent:#378ADD;--radius:8px;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#e6edf3;--text-secondary:#9da7b3;--text-danger:#ff8a80;--text-accent:#b5d4f4;--surface-0:#0d1117;--surface-1:#161b22;--border:#30363d;--border-strong:#484f58;--bg-accent:#0c447c;--border-accent:#85B7EB}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--surface-0);color:var(--text-primary)}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:20px;font-weight:500;margin:0 0 4px}
+.try{color:var(--text-secondary);font-size:14px;margin:0 0 12px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;min-height:32px;border-radius:var(--radius);border:1px solid var(--border-strong);background:transparent;color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#378ADD;margin-top:-7px;border:2px solid var(--surface-0)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#378ADD;border:2px solid var(--surface-0)}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="wrap">
+<h1>Matrixkanal: zwei Datenströme mischen und wieder entmischen</h1>
+<p class="try">Der Mast sendet zwei Datenströme gleichzeitig auf derselben Frequenz, der Roboter empfängt mit zwei Antennen. Klick dich durch die Situationen oben und beobachte, wie die beiden Pfeile (Fingerabdrücke) zueinander stehen und was rechts unten beim Entmischen mit dem Rauschen passiert. Schieb dann h₁₂ und h₂₂ so, dass die Pfeile genau übereinander liegen.</p>
+<h2 class="sr-only">MIMO-Matrixkanal: Kanalmatrix einstellen, Spalten als Fingerabdrücke vergleichen und sehen, wie das Entmischen das Rauschen verstärkt.</h2>
+<style>
+#a2w .a2b{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#a2w .a2b button{font-size:13px;padding:6px 12px}
+#a2w .a2b button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+#a2w .a2c{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin-bottom:12px}
+#a2w .a2c label{font-size:13px;color:var(--text-secondary);display:block;margin-bottom:2px}
+#a2w .a2c b{color:var(--text-primary);font-weight:500}
+#a2w .a2p{background:var(--surface-1);border-radius:12px;padding:8px;min-width:0}
+#a2w .a2p p{font-size:12px;color:var(--text-secondary);margin:2px 4px 6px}
+#a2w .a2g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+#a2w .a2v{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+#a2w .a2v div{background:var(--surface-1);border-radius:var(--radius);padding:8px 10px;min-width:0;overflow-wrap:anywhere}
+#a2w .a2v span{display:block;font-size:12px;color:var(--text-secondary)}
+#a2w .a2v strong{font-size:17px;font-weight:500}
+#a2w canvas{display:block;width:100%}
+#a2w input[type=range]{width:100%}
+</style>
+<div id="a2w">
+<div class="a2b" id="a2-pre"></div>
+<div class="a2c">
+ <div><label for="a2-h11">h₁₁ (Sender 1 → Empfänger 1): <b id="a2-l11"></b></label><input id="a2-h11" type="range" min="-1.5" max="1.5" step="0.05" value="1"></div>
+ <div><label for="a2-h12">h₁₂ (Sender 2 → Empfänger 1): <b id="a2-l12"></b></label><input id="a2-h12" type="range" min="-1.5" max="1.5" step="0.05" value="0.3"></div>
+ <div><label for="a2-h21">h₂₁ (Sender 1 → Empfänger 2): <b id="a2-l21"></b></label><input id="a2-h21" type="range" min="-1.5" max="1.5" step="0.05" value="-0.4"></div>
+ <div><label for="a2-h22">h₂₂ (Sender 2 → Empfänger 2): <b id="a2-l22"></b></label><input id="a2-h22" type="range" min="-1.5" max="1.5" step="0.05" value="0.9"></div>
+ <div><label for="a2-sg">Rauschen am Empfänger: <b id="a2-lsg"></b></label><input id="a2-sg" type="range" min="0" max="0.5" step="0.01" value="0.15"></div>
+</div>
+<div class="a2g">
+ <div class="a2p"><p>Kanal: jeder Sender erreicht jeden Empfänger</p><canvas id="a2-k" data-h="230" style="height:230px"></canvas></div>
+ <div class="a2p"><p>Spalten der Kanalmatrix = Fingerabdrücke der zwei Ströme</p><canvas id="a2-c" data-h="230" style="height:230px"></canvas></div>
+</div>
+<div class="a2g">
+ <div class="a2p"><p>Empfangen: gemischt (y = H·x + n)</p><canvas id="a2-y" data-h="250" style="height:250px"></canvas></div>
+ <div class="a2p"><p>Entmischt mit der Inversen (H⁻¹·y)</p><canvas id="a2-x" data-h="250" style="height:250px"></canvas></div>
+</div>
+<div class="a2v">
+ <div><span>Determinante (det H)</span><strong id="a2-o1">–</strong></div>
+ <div><span>Rang</span><strong id="a2-o2">–</strong></div>
+ <div><span>Rauschverstärkung Strom 1</span><strong id="a2-o3">–</strong></div>
+ <div><span>Rauschverstärkung Strom 2</span><strong id="a2-o4">–</strong></div>
+ <div><span>Falsch entschiedene Bits</span><strong id="a2-o5">–</strong></div>
+</div>
+<p id="a2-msg" style="font-size:14px;margin:10px 0 0;color:var(--text-secondary)"></p>
+</div>
+<script>
+(function(){
+var root=document.getElementById('a2w');function $(i){return document.getElementById('a2-'+i);}
+var BL='#378ADD',CO='#D85A30',TE='#1D9E75',AM='#BA7517',SYC=[BL,CO,TE,AM];
+var H11=$('h11'),H12=$('h12'),H21=$('h21'),H22=$('h22'),SG=$('sg'),pend=false,act='refl';
+var PRE=[['refl','Halle mit Regalen (viele Umwege)',[1,0.3,-0.4,0.9]],['sep','Getrennte Wege (keine Mischung)',[1,0,0,1]],['dicht','Freie Sicht, Antennen dicht',[1,0.95,0.9,1]],['r1','Rang eins (Spalten parallel)',[1,0.8,0.5,0.4]]];
+function fm(x,n){var v=Number(x.toFixed(n));if(Object.is(v,-0)||v===0)v=0;return v.toFixed(n).replace('.',',').replace('-','−');}
+function css(v,fb){var x=getComputedStyle(root).getPropertyValue(v).trim();return x||fb;}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+var seed=12345;function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+var NS=[],XS=[];for(var i=0;i<240;i++){var u=Math.max(rnd(),1e-9),v=rnd(),r=Math.sqrt(-2*Math.log(u));NS.push([r*Math.cos(2*Math.PI*v),r*Math.sin(2*Math.PI*v)]);XS.push(i%4);}
+var SYM=[[1,1],[1,-1],[-1,1],[-1,-1]];
+PRE.forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p[1];b.setAttribute('data-k',p[0]);b.addEventListener('click',function(){act=p[0];H11.value=p[2][0];H12.value=p[2][1];H21.value=p[2][2];H22.value=p[2][3];req();});$('pre').appendChild(b);});
+function cv(c){if(!c.getAttribute('data-h'))c.setAttribute('data-h',c.getAttribute('height'));var r=window.devicePixelRatio||1,w=Math.max(200,c.clientWidth||0),h=+c.getAttribute('data-h');
+ if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);}c.style.height=h+'px';var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return[x,w,h];}
+function arr(c,x1,y1,x2,y2,col,lw){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();var a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<3)return;var z=Math.min(10,L*0.4);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-z*Math.cos(a-0.4),y2-z*Math.sin(a-0.4));c.lineTo(x2-z*Math.cos(a+0.4),y2-z*Math.sin(a+0.4));c.closePath();c.fill();}
+function box(c,x,y,w,h,txt,col,tp){c.strokeStyle=col;c.lineWidth=1.5;c.strokeRect(x,y,w,h);c.fillStyle=tp;c.font='12px sans-serif';c.textAlign='center';c.fillText(txt,x+w/2,y+h/2+4);c.textAlign='left';}
+function kanal(H){var a=cv($('k')),c=a[0],w=a[1],h=a[2],tp=css('--text-primary','#222'),ts=css('--text-secondary','#666');
+ var xl=60,xr=w-60,yt=h*0.32,yb=h*0.78;
+ c.fillStyle=ts;c.font='12px sans-serif';c.fillText('Funkmast',xl-30,22);c.fillText('Roboter',xr-24,22);
+ var L=[[0,0,yt,yt,BL],[0,1,yt,yb,BL],[1,0,yb,yt,CO],[1,1,yb,yb,CO]];
+ L.forEach(function(q){var j=q[0],i=q[1],hv=H[i][j];c.setLineDash(hv<0?[6,4]:[]);c.strokeStyle=q[4];c.lineWidth=0.5+4*Math.abs(hv);c.globalAlpha=Math.abs(hv)<0.02?0.15:0.85;c.beginPath();c.moveTo(xl+28,q[2]);c.lineTo(xr-42,q[3]);c.stroke();c.globalAlpha=1;c.setLineDash([]);});
+ c.font='12px sans-serif';c.fillStyle=tp;
+ c.fillText('h₁₁ = '+fm(H[0][0],2),w/2-30,yt-8);c.fillText('h₂₂ = '+fm(H[1][1],2),w/2-30,yb+18);
+ var fx=0.72;c.fillStyle=BL;c.fillText('h₂₁ = '+fm(H[1][0],2),xl+28+fx*(xr-xl-70)-70,yt+fx*(yb-yt)+4);
+ c.fillStyle=CO;c.fillText('h₁₂ = '+fm(H[0][1],2),xl+28+fx*(xr-xl-70)-70,yb-fx*(yb-yt)+4);
+ box(c,xl-28,yt-14,56,28,'Sender 1',BL,tp);box(c,xl-28,yb-14,56,28,'Sender 2',CO,tp);
+ box(c,xr-42,yt-14,84,28,'Empfänger 1',ts,tp);box(c,xr-42,yb-14,84,28,'Empfänger 2',ts,tp);
+ c.fillStyle=ts;c.font='11px sans-serif';c.fillText('gestrichelt = negatives Vorzeichen',8,h-6);}
+function spalten(H,det){var a=cv($('c')),c=a[0],w=a[1],h=a[2],tp=css('--text-primary','#222'),ts=css('--text-secondary','#666');
+ var cx=w/2,cy=h/2+6,s=Math.min(w,h-30)/2/2.1;c.strokeStyle=css('--border','#ccc');c.lineWidth=1;
+ c.beginPath();c.moveTo(cx-1.6*s,cy);c.lineTo(cx+1.6*s,cy);c.moveTo(cx,cy-1.6*s);c.lineTo(cx,cy+1.6*s);c.stroke();
+ c.fillStyle=ts;c.font='11px sans-serif';c.fillText('an Empfänger 1 →',cx+1.6*s-92,cy+14);c.fillText('↑ an Empfänger 2',cx+6,cy-1.6*s+10);
+ var p1=[H[0][0],H[1][0]],p2=[H[0][1],H[1][1]];
+ c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+p1[0]*s,cy-p1[1]*s);c.lineTo(cx+(p1[0]+p2[0])*s,cy-(p1[1]+p2[1])*s);c.lineTo(cx+p2[0]*s,cy-p2[1]*s);c.closePath();c.fillStyle='rgba(29,158,117,0.18)';c.fill();
+ arr(c,cx,cy,cx+p1[0]*s,cy-p1[1]*s,BL,2.5);arr(c,cx,cy,cx+p2[0]*s,cy-p2[1]*s,CO,2.5);
+ c.font='12px sans-serif';c.fillStyle=BL;c.fillText('Spalte 1 (Strom 1)',8,16);c.fillStyle=CO;c.fillText('Spalte 2 (Strom 2)',8,32);
+ c.fillStyle=TE;c.fillText('Fläche = |det H| = '+fm(Math.abs(det),2),8,h-8);}
+function scat(id,pts,ideal,lim,grid){var a=cv($(id)),c=a[0],w=a[1],h=a[2],ts=css('--text-secondary','#666');
+ var cx=w/2,cy=h/2,s=Math.min(w,h)/2/lim*0.92;c.strokeStyle=css('--border','#ccc');c.lineWidth=1;
+ c.beginPath();c.moveTo(cx-lim*s,cy);c.lineTo(cx+lim*s,cy);c.moveTo(cx,cy-lim*s);c.lineTo(cx,cy+lim*s);c.stroke();
+ c.fillStyle=ts;c.font='11px sans-serif';c.fillText(grid?'Strom 1 →':'an Empfänger 1 →',cx+lim*s-(grid?62:96),cy+14);c.fillText(grid?'↑ Strom 2':'↑ an Empfänger 2',cx+6,cy-lim*s+10);
+ if(grid){c.fillText('Entscheidungsgrenzen = Achsen',6,h-6);}
+ c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
+ pts.forEach(function(p){c.fillStyle=SYC[p[2]];c.globalAlpha=0.55;c.beginPath();c.arc(cx+p[0]*s,cy-p[1]*s,2.2,0,2*Math.PI);c.fill();});c.globalAlpha=1;
+ ideal.forEach(function(p,k){c.strokeStyle=SYC[k];c.lineWidth=2;c.beginPath();c.arc(cx+p[0]*s,cy-p[1]*s,7,0,2*Math.PI);c.stroke();});c.restore();}
+function draw(){pend=false;var M=$('msg');try{
+ var H=[[+H11.value,+H12.value],[+H21.value,+H22.value]],sg=+SG.value,det=H[0][0]*H[1][1]-H[0][1]*H[1][0];
+ Array.prototype.forEach.call($('pre').children,function(b){b.classList.toggle('on',b.getAttribute('data-k')===act);b.setAttribute('aria-pressed',b.getAttribute('data-k')===act);});
+ $('l11').textContent=fm(H[0][0],2);$('l12').textContent=fm(H[0][1],2);$('l21').textContent=fm(H[1][0],2);$('l22').textContent=fm(H[1][1],2);$('lsg').textContent=fm(sg,2);
+ kanal(H);spalten(H,det);
+ var Y=[],ideal=SYM.map(function(x){return[H[0][0]*x[0]+H[0][1]*x[1],H[1][0]*x[0]+H[1][1]*x[1]];});
+ for(var i=0;i<XS.length;i++){var k=XS[i];Y.push([ideal[k][0]+sg*NS[i][0],ideal[k][1]+sg*NS[i][1],k]);}
+ scat('y',Y,ideal,3,false);
+ $('o1').textContent=fm(det,2);
+ var inv=Math.abs(det)>1e-3;
+ if(inv){var I=[[H[1][1]/det,-H[0][1]/det],[-H[1][0]/det,H[0][0]/det]],X=[],err=0;
+  Y.forEach(function(p){var a=I[0][0]*p[0]+I[0][1]*p[1],b=I[1][0]*p[0]+I[1][1]*p[1],t=SYM[p[2]];if(Math.sign(a)!==t[0])err++;if(Math.sign(b)!==t[1])err++;X.push([a,b,p[2]]);});
+  scat('x',X,SYM,3,true);
+  var g1=I[0][0]*I[0][0]+I[0][1]*I[0][1],g2=I[1][0]*I[1][0]+I[1][1]*I[1][1];
+  $('o3').textContent='×'+fm(g1,1)+' ('+(g1>=1?'+':'')+fm(10*Math.log10(g1),1)+' dB)';$('o4').textContent='×'+fm(g2,1)+' ('+(g2>=1?'+':'')+fm(10*Math.log10(g2),1)+' dB)';
+  $('o5').textContent=fm(100*err/(2*Y.length),1)+' %';
+  var gm=Math.max(g1,g2),weak=gm>4;$('o2').textContent=weak?'2 (aber schwach)':'2';
+  M.style.color='var(--text-secondary)';
+  M.textContent=weak?'Die Spalten zeigen fast in dieselbe Richtung: Die Inverse existiert, aber 1/det ist riesig. Das Entmischen bläst das Rauschen auf, die Wolken rechts laufen ineinander.':(Math.abs(det)>0.95&&Math.abs(H[0][1])<0.01&&Math.abs(H[1][0])<0.01?'Keine Mischung: Jeder Empfänger hört nur seinen Sender. Entmischen ändert nichts, das Rauschen bleibt gleich.':'Die Spalten zeigen in verschiedene Richtungen: Die Ströme lassen sich trennen. Rechts liegen die Wolken wieder um die vier Sendepunkte (±1, ±1).');
+ }else{scat('x',[],SYM,3,true);$('o2').textContent='1';$('o3').textContent='∞';$('o4').textContent='∞';$('o5').textContent='–';
+  M.style.color='var(--text-danger, #E24B4A)';M.textContent='Spalten parallel, det = 0: Beide Ströme kommen mit demselben Fingerabdruck an. Die Matrix ist nicht invertierbar, nur ein Strom (ein Layer) ist möglich, egal wie stark der Pegel ist.';}
+ }catch(e){M.style.color='var(--text-danger, #E24B4A)';M.textContent='Fehler im Widget: '+(e&&e.message?e.message:e);}}
+function req(){if(!pend){pend=true;requestAnimationFrame(draw);}}
+[H11,H12,H21,H22].forEach(function(e){e.addEventListener('input',function(){act='';req();});});SG.addEventListener('input',req);
+if(window.ResizeObserver){new ResizeObserver(req).observe(root);}else{window.addEventListener('resize',req);}
+draw();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP08 A2 – Matrixkanal und 2×2 MIMO<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

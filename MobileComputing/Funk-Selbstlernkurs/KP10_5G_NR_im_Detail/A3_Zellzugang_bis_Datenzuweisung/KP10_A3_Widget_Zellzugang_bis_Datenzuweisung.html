@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Hallen- und Messbalken-Canvas in scrollbaren Containern mit Mindestbreite (SSB-Beschriftungen überlappten bei 320–390 px),
+     ResizeObserver; Reglerzeilen: Label auf dem Handy in eigener Zeile, Slider darf schrumpfen; Slider 24 px hoch, Knöpfe mind. 32 px;
+     Fußzeile mit Übersichtslink.
+     Fachkorrektur 2026-11-28: PSS/SSS liefern Symbol- und Slottakt plus Zellkennung (vorher „Symbol- und Rahmentakt“); den Rahmentakt nennt jetzt der PBCH-Schritt
+     (Rahmennummer und SSB-Index).
+     Fachhinweise 2026-11-28: Mit 2 DM-RS-Symbolen liegen diese auf l0 und 11 (vorher l0 und 7), wie bei PDSCH Typ A mit dmrs-AdditionalPosition pos1; 3 Symbole weiter l0, 7, 11.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Halle und Messbalken ohne Mindestbreite; eigenes schmales Layout unter der alten Mindestbreite (Halle unter 600 px, Messbalken unter 560 px): Halle über die volle Breite, Strahlen und Balken mit SSB-Index als Zahl,
+     Statuszeilen umbrochen unter der Halle, Beschriftungen „Roboter“/„Roboter B“ nehmen die erste freie Stelle neben dem Punkt, ohne Strahlziffern zu überdecken; kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Regler mit Label verbunden (label for), Umschaltknöpfe mit aria-pressed; Pfeil von Roboter B kreuzt die Nachrichtenbeschriftung nicht mehr
+     (zuerst gezeichnet, unter 600 px als belegt gemerkt, am Desktop Beschriftung unter dem Pfeil); Zeile „Danach bekannt: …“ statt „Roboter weiß danach: …“ (Schritt 5/7 betreffen die Basisstation); negative Werte mit „−“.
+     Korrektur 2026-11-29 (2): schmal: Hallenrahmen und Pfeilwege gelten beim Platzieren als belegt („Roboter B“ berührt den Rahmen nicht mehr), „Roboter“/„Roboter B“ stehen zuerst auf der vom anderen Roboter abgewandten Seite,
+     Nachrichtenbeschriftung hat weitere Ausweichplätze, Beschriftungen werden nach den Pfeilen mit Rand in Seitenfarbe gezeichnet.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vom Einschalten bis zur Datenzuweisung</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;
+--border:rgba(0,0,0,.15);--border-strong:rgba(0,0,0,.3);--radius:8px;
+--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#378add;--bg-success:#eaf3de;--text-success:#3b6d11;
+--bg-warning:#faeeda;--text-warning:#854f0b;--bg-danger:#fcebeb;--text-danger:#a32d2d;--accent:#534ab7;--track:#d3d1c7}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1a;--surface-1:#2c2c2a;--surface-2:#262624;
+--border:rgba(255,255,255,.15);--border-strong:rgba(255,255,255,.3);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#85b7eb;
+--bg-success:#27500a;--text-success:#c0dd97;--bg-warning:#633806;--text-warning:#fac775;--bg-danger:#791f1f;--text-danger:#f7c1c1;--accent:#afa9ec;--track:#5f5e5a}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}.hint{color:var(--text-secondary);font-size:14px;margin:0 0 16px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;min-width:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);margin-top:-7px;border:none}
+input[type=range]::-moz-range-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:none}
+*{box-sizing:border-box}
+.wrap{max-width:800px}
+button{min-height:32px}
+.kurs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="wrap">
+<h1>Vom Einschalten bis zur Datenzuweisung</h1><p class="hint">Schieb den Roboter durch die Halle und spiel den Strahlschwenk ab. Geh dann mit „Nächster Schritt“ durch Msg1 bis Msg4, einmal auch mit einem zweiten Roboter. Unten im Slot-Raster: Wie viel Datenanteil kosten mehr DM-RS-Symbole?</p>
+<h2 class="sr-only">Vom Einschalten bis zur Datenzuweisung: Halle von oben mit acht SSB-Strahlen, Messbalken je Strahl, Schrittfolge Random Access Msg1 bis Msg4 und Slot-Raster mit CORESET, DM-RS, PT-RS, CSI-RS und Datenanteil.</h2>
+<style>
+.a3-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.a3-row label{font-size:13px;color:var(--text-secondary);min-width:150px}
+.a3-row input[type=range]{flex:1 1 150px;min-width:0}
+@media (max-width:600px){.a3-row>label{flex-basis:100%;min-width:0}}
+.a3-val{font-size:13px;font-weight:500;min-width:60px;text-align:right}
+.a3-b.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.a3-cap{font-size:12px;color:var(--text-secondary);margin:8px 0 4px}
+.a3-box{background:var(--surface-1);border-radius:var(--radius);padding:8px 12px;margin:6px 0;font-size:13px;line-height:1.5}
+.a3-know{font-size:12px;color:var(--text-secondary);margin-top:4px}
+.a3-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--text-secondary);margin:4px 0}
+.a3-sw{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+</style>
+<div class="a3-row"><label for="a3-x">Roboter: Abstand längs</label><input type="range" id="a3-x" min="5" max="100" step="1" value="70"><span class="a3-val" id="a3-xv"></span></div>
+<div class="a3-row"><label for="a3-y">Roboter: Versatz quer</label><input type="range" id="a3-y" min="-18" max="18" step="1" value="12"><span class="a3-val" id="a3-yv"></span></div>
+<div class="a3-row"><button id="a3-sweep">Strahlschwenk abspielen</button><button class="a3-b" id="a3-cont">Zweiter Roboter, gleiche Präambel</button></div>
+<div class="a3-cap">Halle von oben: acht SSB-Strahlen der Basisstation, Nachrichten als Pfeile</div>
+<div class="kurs-scroll"><canvas id="a3-sc" data-h="230" style="width:100%;display:block"></canvas></div>
+<div class="a3-cap">Was der Roboter je SSB misst (Referenzsignalleistung, dBm)</div>
+<div class="kurs-scroll"><canvas id="a3-bar" data-h="120" style="width:100%;display:block"></canvas></div>
+<div class="a3-row"><button id="a3-prev">Zurück</button><button id="a3-next">Nächster Schritt</button><span class="a3-val" id="a3-stn" style="text-align:left"></span></div>
+<div class="a3-box"><div id="a3-txt"></div><div class="a3-know" id="a3-kn"></div></div>
+<div class="a3-cap">Ein Slot (14 Symbole) über 2 Ressourcenblöcke (24 Unterträger), schematisch</div>
+<div class="a3-row"><label>CORESET-Symbole</label><button class="a3-b" data-k="cs" data-v="1">1</button><button class="a3-b" data-k="cs" data-v="2">2</button><button class="a3-b" data-k="cs" data-v="3">3</button></div>
+<div class="a3-row"><label>DM-RS-Symbole</label><button class="a3-b" data-k="dm" data-v="1">1</button><button class="a3-b" data-k="dm" data-v="2">2</button><button class="a3-b" data-k="dm" data-v="3">3</button></div>
+<div class="a3-row"><label>Weitere Referenzen</label><button class="a3-b" data-k="pt" data-v="1">PT-RS (Phasenfehler)</button><button class="a3-b" data-k="csi" data-v="1">CSI-RS (Kanalmessung)</button></div>
+<canvas id="a3-gr" data-h="215" style="width:100%;display:block"></canvas>
+<div class="a3-leg"><span><span class="a3-sw" style="background:#FAC775"></span>CORESET (Steuerbereich)</span><span><span class="a3-sw" style="background:#D85A30"></span>PDCCH mit DCI für diesen Roboter</span><span><span class="a3-sw" style="background:#7F77DD"></span>DM-RS</span><span><span class="a3-sw" style="background:#D4537E"></span>PT-RS</span><span><span class="a3-sw" style="background:#1D9E75"></span>CSI-RS</span><span><span class="a3-sw" style="background:#C0DD97"></span>Daten (PDSCH)</span></div>
+<div class="a3-box" id="a3-ov"></div>
+<div id="a3-err" style="font-size:13px;color:var(--text-danger)"></div>
+<script>
+(function(){
+var S={step:0,cont:0,beam:-1,cs:2,dm:1,pt:0,csi:0};
+var q=function(id){return document.getElementById(id)};
+var cv=function(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888'};
+var PUR='#7F77DD',TEA='#1D9E75',GRY='#888780',AMB='#EF9F27',COR='#D85A30',PNK='#D4537E';
+var NB=8,ANG=[];for(var i=0;i<NB;i++)ANG.push(-70+i*20);
+var ST=[
+['Strahlschwenk','Die Basisstation sendet SSB 0 bis 7 nacheinander in acht Richtungen. Jeder SSB belegt 4 OFDM-Symbole über 240 Unterträger.',0],
+['PSS und SSS empfangen','Der Roboter findet im stärksten SSB die Zeitlage (Symbol- und Slottakt) und die Zellkennung. Den Rahmentakt kennt er noch nicht.',1],
+['PBCH lesen','Der Broadcastkanal liefert grundlegende Systeminformation: die Rahmennummer, mit dem SSB-Index also den Rahmentakt, und wo die weitere Information und der Zugang konfiguriert sind.',2],
+['Strahl messen und wählen','Der Roboter vergleicht die Leistung aller SSB und wählt den stärksten. Damit kennt er seinen Strahl.',3],
+['Msg1: Präambel (Uplink)','Der Roboter sendet eine Präambel in der Zugangsgelegenheit, die zu seinem SSB gehört. Die Basisstation erfährt so den Strahl und misst die Laufzeit.',4],
+['Msg2: Random Access Response (Downlink)','Antwort mit Timing Advance (Vorlauf = 2d/c), erster Uplink-Zuteilung und vorläufiger Kennung.',5],
+['Msg3: Identität (Uplink)','Der Roboter sendet auf der zugeteilten Ressource, jetzt schon zeitlich vorgezogen, seine Identität und den Verbindungswunsch.',6],
+['Msg4: Konkurrenzauflösung (Downlink)','Die Basisstation wiederholt die Identität des Geräts, das sie verstanden hat. Wer sich darin erkennt, hat gewonnen.',7],
+['Suchraum: PDCCH mit DCI','Im Betrieb überwacht der Roboter seine Suchräume im CORESET. Eine DCI sagt ihm, welche Ressourcen er wie empfangen oder senden soll.',8],
+['PDSCH / PUSCH: Nutzdaten','Die Nutzdaten laufen auf den zugewiesenen Ressourcen. Das DM-RS darin dient der Kanalschätzung für genau diese Übertragung.',9]];
+var KN=['nichts','Zeitlage, Zellkennung','+ Systeminformation','+ eigener Strahl','Basisstation kennt seinen Strahl und die Laufzeit','+ Timing Advance, Uplink-Zuteilung','Identität gesendet','Verbindung geklärt','weiß, wo seine Daten liegen','überträgt Nutzdaten'];
+function prep(c,hh){var dpr=window.devicePixelRatio||1;var w=c.clientWidth||640;var h=hh||+c.getAttribute('data-h');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.height=h+'px';var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);x.font='12px sans-serif';return {x:x,w:w,h:h}}
+function de(v,d){return v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−')}
+function geo(){var px=+q('a3-x').value,py=+q('a3-y').value;var d=Math.sqrt(px*px+py*py),th=Math.atan2(py,px)*180/Math.PI;return {px:px,py:py,d:d,th:th}}
+function rsrp(g,b){var dt=g.th-ANG[b];var G=15-Math.min(12*Math.pow(dt/12,2),28);var pl=32.45+20*Math.log10(3750)+20*Math.log10(Math.max(g.d,1)/1000);return -10+G-pl}
+function best(g){var bi=0,bv=-999;for(var b=0;b<NB;b++){var v=rsrp(g,b);if(v>bv){bv=v;bi=b}}return bi}
+function wrapT(x,t,mw){var ws=t.split(' '),L=[],l='';ws.forEach(function(wd){var tt=l?l+' '+wd:wd;if(l&&x.measureText(tt).width>mw){L.push(l);l=wd}else l=tt});if(l)L.push(l);return L}
+function scene(g,bb){var c0=q('a3-sc'),nar=(c0.clientWidth||640)<600,m,sc,o;
+if(nar){m=14;sc=((c0.clientWidth||300)-2*m)/108;o=prep(c0,Math.round(15+40*sc+52));}else o=prep(c0);
+var x=o.x,w=o.w,h=o.h,tx=cv('--text-primary'),ts=cv('--text-secondary');
+if(!nar){m=30;sc=Math.min((w-2*m)/105,(h-30)/40);}var sx=sc,sy=sc,cx=m,cy=15+20*sy,dimY=nar?15+40*sy+15:h-2;
+x.strokeStyle=GRY;x.lineWidth=2;x.strokeRect(m,15,100*sx,40*sy);x.fillStyle=ts;x.fillText('100 m × 40 m',m+100*sx-80,dimY);if(nar)x.fillText('Zahl = SSB-Index',m,dimY);
+var occ=[[m-1,14,100*sx+2,2],[m-1,14+40*sy,100*sx+2,2],[m-1,14,2,40*sy+2],[m+100*sx-1,14,2,40*sy+2]];var showB=S.beam>=0?S.beam:(S.step>=3?bb:-1);
+x.save();x.beginPath();x.rect(m,15,100*sx,40*sy);x.clip();for(var b=0;b<NB;b++){var a=ANG[b]*Math.PI/180,R=130;x.beginPath();x.moveTo(cx,cy);for(var k=-4;k<=4;k++){var aa=a+k*0.04;x.lineTo(cx+Math.cos(aa)*R*sx,cy+Math.sin(aa)*R*sy);}x.closePath();
+x.fillStyle=PUR;x.globalAlpha=(b===showB)?0.45:0.08;x.fill();x.globalAlpha=1;
+var rr=Math.min(92,Math.abs(Math.sin(a))>0.01?16/Math.abs(Math.sin(a)):92),lx=cx+Math.cos(a)*rr*sx,ly=cy+Math.sin(a)*rr*sy;x.fillStyle=tx;if(nar){x.fillText(String(b),lx-3,ly+4);occ.push([lx-5,ly-6,12,12]);}else x.fillText('SSB '+b,lx-18,ly+4);}x.restore();
+x.fillStyle=PUR;x.fillRect(cx-8,cy-9,10,18);x.fillStyle=tx;x.fillText('Basisstation',cx+6,cy-12);
+var rx=cx+g.px*sx,ry=cy+g.py*sy;
+var r2x=rx+6*sx,r2y=ry+(g.py>0?-7:7)*sy;
+if(nar){occ.push([rx-8,ry-8,16,16],[cx+4,cy-24,x.measureText('Basisstation').width+4,15]);if(S.cont)occ.push([r2x-7,r2y-7,14,14]);occ.push([0,dimY-11,w,15]);}
+function fit(t,cs){var tw=x.measureText(t).width,fb=null,fa=1e9;for(var i=0;i<cs.length;i++){var r=[cs[i][2]?cs[i][0]-tw:cs[i][0],cs[i][1]-10,tw,13];
+ if(r[0]<1||r[0]+tw>w-1||r[1]<0||r[1]+r[3]>h)continue;var ar=0;occ.forEach(function(o){var ox=Math.min(r[0]+r[2],o[0]+o[2])-Math.max(r[0],o[0]),oy=Math.min(r[1]+r[3],o[1]+o[3])-Math.max(r[1],o[1]);if(ox>0&&oy>0)ar+=ox*oy});
+ if(ar<fa){fa=ar;fb=r;if(ar===0)break}}
+ if(!fb)fb=[cs[0][2]?cs[0][0]-tw:cs[0][0],cs[0][1]-10,tw,13];occ.push([fb[0]-3,fb[1]-1,fb[2]+6,fb[3]+2]);if(lateL)lateL.push([t,fb[0],fb[1]+10,x.fillStyle,x.font]);else x.fillText(t,fb[0],fb[1]+10)}
+/* schmal: Beschriftungen erst nach den Pfeilen zeichnen, mit Rand in Seitenfarbe, damit ein Pfeil, der nicht ausweichen kann, unter der Schrift liegt */
+var lateL=nar?[]:null;
+if(S.cont){x.fillStyle=GRY;x.beginPath();x.arc(r2x,r2y,6,0,6.3);x.fill();if(!nar){x.fillStyle=ts;var lbw=x.measureText('Roboter B').width;x.fillText('Roboter B',r2x+9+lbw>w-2?r2x-9-lbw:r2x+9,r2y-4);}}
+/* schmal: Pfeilwege (Schritte 4–9, Roboter B in 4–6) vor den Roboter-Beschriftungen als belegt merken, damit kein Pfeil durch „Roboter“/„Roboter B“ läuft */
+function occL(x1,y1,x2,y2){var n=Math.ceil(Math.hypot(x2-x1,y2-y1)/5);for(var k=1;k<n;k++)occ.push([x1+(x2-x1)*k/n-3,y1+(y2-y1)*k/n-3,6,6])}
+if(nar){if(S.step>=4&&S.step<=9)occL(rx,ry,cx+4,cy);if(S.cont&&S.step>=4&&S.step<=6)occL(r2x,r2y,cx+4,cy-2);}
+/* mit zweitem Roboter: Beschriftung zuerst auf der vom anderen Roboter abgewandten Seite versuchen, damit sie eindeutig zugeordnet bleibt */
+function aw(cs,y0,oy){if(!S.cont)return cs;return cs.map(function(c,i){var d=c[1]-3.5-y0;return[(oy>y0?d>2:d<-2)?1:0,i,c]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(a){return a[2]})}
+x.fillStyle=TEA;x.beginPath();x.arc(rx,ry,7,0,6.3);x.fill();x.fillStyle=tx;if(nar){fit('Roboter',aw([[rx+10,ry+16,0],[rx-10,ry+16,1],[rx-10,ry-10,1],[rx+10,ry-10,0],[rx-12,ry+4,1],[rx+12,ry+4,0],[rx-10,ry-22,1],[rx-10,ry+28,1]],ry,r2y));
+ if(S.cont){x.fillStyle=ts;fit('Roboter B',aw([[r2x+9,r2y-4,0],[r2x-9,r2y-4,1],[r2x-9,r2y+14,1],[r2x+9,r2y+14,0],[r2x+9,r2y-14,0],[r2x-9,r2y-14,1],[r2x-9,r2y-26,1],[r2x-9,r2y+26,1]],r2y,ry));}}
+else{var lrw=x.measureText('Roboter').width;x.fillText('Roboter',rx+10+lrw>w-2?rx-10-lrw:rx+10,ry+16);}
+var up={4:'Msg1 Präambel',6:'Msg3 Identität'},dn={5:'Msg2 RAR',7:'Msg4 Auflösung',8:'PDCCH: DCI',9:'PDSCH Daten'};function arr(x1,y1,x2,y2,c,lab){x.strokeStyle=c;x.fillStyle=c;x.lineWidth=2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();var an=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-10*Math.cos(an-0.4),y2-10*Math.sin(an-0.4));x.lineTo(x2-10*Math.cos(an+0.4),y2-10*Math.sin(an+0.4));x.closePath();x.fill();
+if(lab){x.font='12px sans-serif';if(nar){for(var ka=1;ka<10;ka++)occ.push([x1+(x2-x1)*ka/10-3,y1+(y2-y1)*ka/10-3,6,6]);var cs=[];[0.3,0.5,0.7,0.2,0.85].forEach(function(f){var px=x1+(x2-x1)*f,py=y1+(y2-y1)*f;cs.push([px+6,py-8,0],[px+6,py+16,0])});[0.5,0.3,0.7].forEach(function(f){var px=x1+(x2-x1)*f,py=y1+(y2-y1)*f;cs.push([px+6,py+28,0],[px+6,py-20,0])});fit(lab,cs);}else if(S.cont&&S.step>=4&&S.step<=6&&g.py>0){/* Pfeil von Roboter B liegt darüber: Beschriftung unter den Pfeil, links vom Punkt bei 65 % */var lpx=cx+(rx-cx)*0.65,lpy=cy+(ry-cy)*0.65;x.textAlign='right';x.fillText(lab,lpx-4,lpy+16);x.textAlign='left';}else x.fillText(lab,(x1+x2)/2+6,(y1+y2)/2-8);}}
+/* Pfeil von Roboter B zuerst und als belegt merken, damit die Beschriftung des Hauptpfeils ihn nicht kreuzt */
+if(nar&&S.cont&&(up[S.step]&&(S.step===4||S.step===6)||S.step===5))for(var kb=1;kb<10;kb++)occ.push([r2x+(cx+4-r2x)*kb/10-3,r2y+(cy-2-r2y)*kb/10-3,6,6]);
+if(up[S.step]){if(S.cont&&(S.step===4||S.step===6))arr(r2x,r2y,cx+4,cy-2,GRY,'');arr(rx,ry,cx+4,cy,COR,up[S.step]);}
+if(dn[S.step]){if(S.cont&&S.step===5)arr(cx+4,cy-2,r2x,r2y,GRY,'');arr(cx+4,cy,rx,ry,TEA,dn[S.step]);}
+if(lateL){var hc=cv('--surface-0');x.lineJoin='round';lateL.forEach(function(l){x.font=l[4];x.strokeStyle=hc;x.lineWidth=3;x.strokeText(l[0],l[1],l[2]);x.fillStyle=l[3];x.fillText(l[0],l[1],l[2])});lateL=null;}
+function stat(t){if(!nar){x.fillText(t,m+6,h-2);return}wrapT(x,t,w-2*m-6).forEach(function(l,i){x.fillText(l,m+6,dimY+17+15*i)})}
+if(S.cont&&S.step===6){x.fillStyle=COR;stat('Kollision: beide senden auf derselben Ressource');}
+if(S.cont&&S.step===7){x.fillStyle=ts;stat('Roboter B erkennt fremde Identität und startet nach Wartezeit neu');}}
+function bars(g,bb){var c0=q('a3-bar'),nar=(c0.clientWidth||640)<560,o=prep(c0,nar?136:0),x=o.x,w=o.w,h=o.h,tx=cv('--text-primary'),ts=cv('--text-secondary');
+var m=40,lo=-120,hi=-50,bw=(w-m-10)/NB,sy=function(v){return 10+(hi-v)/(hi-lo)*(h-(nar?51:35))};
+x.strokeStyle=ts;x.lineWidth=0.5;[-120,-100,-80,-60].forEach(function(v){x.beginPath();x.moveTo(m,sy(v));x.lineTo(w-10,sy(v));x.stroke();x.fillStyle=ts;x.fillText(String(v).replace('-','−'),4,sy(v)+4);});
+for(var b=0;b<NB;b++){var v=Math.max(rsrp(g,b),lo);var known=S.step>=3||(S.beam>=0&&b<=S.beam);x.fillStyle=(b===bb&&S.step>=3)?TEA:PUR;x.globalAlpha=known?0.85:0.15;x.fillRect(m+b*bw+6,sy(v),bw-12,sy(lo)-sy(v));x.globalAlpha=1;
+x.fillStyle=ts;if(nar){x.textAlign='center';x.fillText(String(b),m+b*bw+bw/2,h-22);x.textAlign='left';}else x.fillText('SSB '+b,m+b*bw+bw/2-18,h-6);if(known&&b===bb&&S.step>=3){x.fillStyle=tx;x.fillText(de(v,0),m+b*bw+bw/2-12,sy(v)-4);}}
+if(nar){x.fillStyle=ts;x.textAlign='center';x.fillText('SSB-Index',m+(w-m-10)/2,h-4);x.textAlign='left';}}
+function grid(){var o=prep(q('a3-gr')),x=o.x,w=o.w,h=o.h,tx=cv('--text-primary'),ts=cv('--text-secondary');
+var m=30,NS=14,NF=24,cw=(w-m-10)/NS,ch=(h-30)/NF;
+var l0=S.cs<=2?2:3,dmPos=S.dm===2?[l0,11]:[l0,7,11].slice(0,S.dm);var cnt={c:0,p:0,d:0,t:0,s:0,u:0};
+for(var t=0;t<NS;t++)for(var f=0;f<NF;f++){var c='#C0DD97',k='u';
+if(t<S.cs){c='#FAC775';k='c';if(f>=8&&f<16&&t<Math.min(S.cs,2)){c=COR;k='c'}}
+else if(dmPos.indexOf(t)>=0){c=PUR;k='d'}
+else if(S.csi&&t===12&&f%6===0){c=TEA;k='s'}
+else if(S.pt&&f===5&&t%2===0){c=PNK;k='t'}
+cnt[k]++;x.fillStyle=c;x.fillRect(m+t*cw+0.5,8+f*ch+0.5,cw-1,ch-1);}
+x.fillStyle=ts;x.fillText('Zeit: 14 OFDM-Symbole',m+(w-m)/2-60,h-4);x.save();x.translate(14,8+NF*ch/2+40);x.rotate(-Math.PI/2);x.fillText('24 Unterträger',0,0);x.restore();
+var ax=m+(S.cs-0.5)*cw,ay=8+12*ch,bx=m+(S.cs+3.5)*cw,by=8+18*ch;x.strokeStyle=tx;x.fillStyle=tx;x.lineWidth=1.5;x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();
+var an=Math.atan2(by-ay,bx-ax);x.beginPath();x.moveTo(bx,by);x.lineTo(bx-9*Math.cos(an-0.4),by-9*Math.sin(an-0.4));x.lineTo(bx-9*Math.cos(an+0.4),by-9*Math.sin(an+0.4));x.closePath();x.fill();
+var lt='DCI zeigt auf die Daten',lw=x.measureText(lt).width;var lx0=Math.min(bx+2,w-lw-12);x.fillStyle='rgba(255,255,255,0.9)';x.fillRect(lx0,by+3,lw+8,17);x.fillStyle='#2C2C2A';x.fillText(lt,lx0+4,by+16);
+var tot=NS*NF,data=cnt.u;var eq=data/NF;
+q('a3-ov').textContent='Datenanteil: '+data+' von '+tot+' Ressourcenelementen = '+de(data/tot*100,1)+' %, das entspricht '+de(eq,1)+' von 14 Symbolen. Steuerung '+cnt.c+', DM-RS '+cnt.d+', PT-RS '+cnt.t+', CSI-RS '+cnt.s+' Elemente. Jedes Referenz- oder Steuerelement fehlt den Daten.';}
+function draw(){try{var g=geo(),bb=best(g);
+q('a3-xv').textContent=g.px+' m';q('a3-yv').textContent=String(g.py).replace('-','−')+' m';
+var s=ST[S.step];q('a3-stn').textContent='Schritt '+(S.step+1)+' von '+ST.length+': '+s[0];
+var t=s[1];if(S.step===3)t+=' Hier: SSB '+bb+'.';if(S.step===5)t+=' Hier: d ≈ '+de(g.d,0)+' m, also Vorlauf ≈ '+de(2*g.d/300,2)+' µs.';
+if(S.cont&&S.step===4)t+=' Roboter B wählt zufällig dieselbe Präambel in derselben Gelegenheit.';
+if(S.cont&&S.step===5)t+=' Beide hören dieselbe Antwort und halten sie für ihre.';
+q('a3-txt').textContent=t;q('a3-kn').textContent='Danach bekannt: '+KN[S.step];
+q('a3-cont').classList.toggle('on',!!S.cont);
+document.querySelectorAll('.a3-b[data-k]').forEach(function(b){b.classList.toggle('on',+b.dataset.v===S[b.dataset.k]||(b.dataset.k==='pt'&&S.pt)||(b.dataset.k==='csi'&&S.csi));});
+scene(g,bb);bars(g,bb);grid();q('a3-err').textContent='';}catch(e){q('a3-err').textContent='Fehler im Widget: '+e.message;}}
+var pend=false;function req(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;draw();});}
+var tm=null;q('a3-sweep').addEventListener('click',function(){if(tm)clearInterval(tm);S.step=0;S.beam=0;req();tm=setInterval(function(){S.beam++;if(S.beam>=NB){clearInterval(tm);tm=null;S.beam=-1;S.step=3;}req();},400);});
+q('a3-next').addEventListener('click',function(){S.beam=-1;if(S.step<ST.length-1)S.step++;req();});
+q('a3-prev').addEventListener('click',function(){S.beam=-1;if(S.step>0)S.step--;req();});
+q('a3-cont').addEventListener('click',function(){S.cont=S.cont?0:1;req();});
+document.querySelectorAll('.a3-b[data-k]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.k;if(k==='pt'||k==='csi')S[k]=S[k]?0:1;else S[k]=+b.dataset.v;req();});});
+['a3-x','a3-y'].forEach(function(id){q(id).addEventListener('input',req);});
+window.addEventListener('resize',req);
+if(window.ResizeObserver){var kursRo=new ResizeObserver(req);document.querySelectorAll('canvas').forEach(function(c){kursRo.observe(c);});}
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',req);
+draw();
+})();
+// aria-pressed folgt der Klasse on der Umschaltknöpfe
+document.querySelectorAll('.a3-b[data-k],#a3-cont').forEach(function(b){var s=function(){b.setAttribute('aria-pressed',b.classList.contains('on'));};s();new MutationObserver(s).observe(b,{attributes:true,attributeFilter:['class']});});
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP10 A3 – Zellzugang bis Datenzuweisung<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

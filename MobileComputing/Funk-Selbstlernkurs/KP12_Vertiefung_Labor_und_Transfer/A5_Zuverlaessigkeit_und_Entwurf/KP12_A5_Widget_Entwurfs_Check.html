@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Slider 24 px hoch (Griff 18 px), Knöpfe mind. 32 px; box-sizing global; Kacheln umbrechbar.
+     Ratenketten-Canvas in scrollbarem Container mit 360 px Mindestbreite (greift nur unter 390 px).
+     ResizeObserver auf dem Canvas; Fußzeile mit Kapitel und Link zur Übersicht.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Ratenketten-Canvas ohne Mindestbreite; unter 560 px eigenes Layout (Zeilennamen über den Balken statt in der linken Spalte,
+     Balken über die volle Breite, Canvas 200 px hoch, Beschriftung der Forderung bleibt im Bild); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Regler mit label for; Minuszeichen U+2212.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entwurfs-Check einer Funkstrecke</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--text-accent:#185FA5;--text-danger:#A32D2D;--text-success:#3B6D11;--text-warning:#854F0B;
+--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.22);--border-accent:#85B7EB;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB;--bg-warning:#FAEEDA;--radius:8px;--font-sans:system-ui,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=dark]{--text-primary:#eceae4;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#85B7EB;--text-danger:#F09595;--text-success:#97C459;--text-warning:#EF9F27;
+--surface-0:#1f1e1d;--surface-1:#2a2927;--surface-2:#262624;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.26);--border-accent:#378ADD;
+--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F;--bg-warning:#633806}
+*{box-sizing:border-box}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);margin:0;min-width:0}
+.kurs-scroll{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 18px 0;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+main{max-width:760px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:20px;font-weight:500;margin:0 0 6px} p.hint{color:var(--text-secondary);font-size:14px;margin:0 0 18px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:5px 8px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:4px 0;width:100%;max-width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary);margin-top:-7px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>Entwurfs-Check einer Funkstrecke</h1>
+<p class="hint">Schieb den Roboter von 5 m auf 40 m und erhöh die Zahl gleichzeitiger Geräte: Wann fällt die Rate unter 200 Mbit/s? Hake unten ab, was im Entwurf festgelegt ist – erst bei 100 % ist die Zusage prüfbar.</p>
+<h2 class="sr-only">Entwurfs-Check einer Funkstrecke: Ratenbudget eines Roboters je nach Position, Last und Zeitanteil gegen die Forderung von 200 Mbit/s, dazu Checkliste der vier Bewertungsbereiche</h2>
+<style>
+.a5e-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin:0 0 10px}
+.a5e-c label{font-size:13px;color:var(--text-secondary);display:flex;justify-content:space-between;gap:8px}
+.a5e-c label b{font-weight:500;color:var(--text-primary)}
+.a5e-c input[type=range]{width:100%}
+.a5e-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.a5e-k{background:var(--surface-1);border-radius:var(--radius);padding:7px 9px;min-width:0;overflow-wrap:anywhere}
+.a5e-k .t{font-size:12px;color:var(--text-secondary);line-height:1.3}
+.a5e-k .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.a5e-k .s{font-size:11.5px;color:var(--text-muted);line-height:1.3}
+.a5e-k.bad{background:var(--bg-danger)} .a5e-k.bad .v,.a5e-k.bad .t,.a5e-k.bad .s{color:var(--text-danger)}
+.a5e-k.good{background:var(--bg-success)} .a5e-k.good .v,.a5e-k.good .t,.a5e-k.good .s{color:var(--text-success)}
+.a5e-cap{font-size:12px;color:var(--text-secondary);margin:2px 0 8px}
+.a5e-cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.a5e-cl fieldset{border:0.5px solid var(--border);border-radius:var(--radius);padding:6px 9px;margin:0}
+.a5e-cl legend{font-size:12px;color:var(--text-secondary);padding:0 4px}
+.a5e-cl label{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--text-primary);line-height:1.35;margin:3px 0}
+</style>
+<div class="a5e-g">
+  <div class="a5e-c"><label for="a5e-d">Abstand Roboter – Funkeinheit <b id="a5e-dv"></b></label><input id="a5e-d" type="range" min="5" max="80" step="1" value="15"></div>
+  <div class="a5e-c"><label for="a5e-u">Gleichzeitig aktive Geräte in der Zelle <b id="a5e-uv"></b></label><input id="a5e-u" type="range" min="1" max="10" step="1" value="1"></div>
+  <div class="a5e-c"><label for="a5e-a">Zeitanteil für diese Richtung (TDD) <b id="a5e-av"></b></label><input id="a5e-a" type="range" min="20" max="100" step="10" value="70"></div>
+  <div class="a5e-c"><label for="a5e-b">Blockfehlerrate (BLER) <b id="a5e-bv"></b></label><input id="a5e-b" type="range" min="0" max="30" step="1" value="10"></div>
+</div>
+<div class="kurs-scroll"><canvas id="a5e-cv" data-h="150" style="width:100%;height:150px;display:block"></canvas></div>
+<p class="a5e-cap">Ratenkette für diesen Roboter: 100 MHz, 30 kHz (273 RB, Slot 0,5 ms), 12 Datensymbole, 10 % weiterer Overhead. Modulation, Code-Rate und Layer folgen aus der Signalqualität am Ort (vereinfachte Lehrtabelle).</p>
+<div class="a5e-m">
+  <div class="a5e-k"><div class="t">Signalqualität am Ort</div><div class="v" id="a5e-m1"></div><div class="s" id="a5e-m1s"></div></div>
+  <div class="a5e-k"><div class="t">Spitzenrate (ganze Zelle)</div><div class="v" id="a5e-m2"></div><div class="s">ohne Zeitanteil, Last, BLER</div></div>
+  <div class="a5e-k" id="a5e-m3b"><div class="t">Rate für diesen Roboter</div><div class="v" id="a5e-m3"></div><div class="s" id="a5e-m3s"></div></div>
+  <div class="a5e-k" id="a5e-m4b"><div class="t">Belastbarkeit der Zusage</div><div class="v" id="a5e-m4"></div><div class="s" id="a5e-m4s"></div></div>
+</div>
+<div class="a5e-cl" id="a5e-cl">
+  <fieldset><legend>Dienst (25 %)</legend>
+   <label><input type="checkbox">konkrete Frist (z. B. 10 ms)</label><label><input type="checkbox">zulässige Ausfallrate</label><label><input type="checkbox">Messintervall der Rate</label><label><input type="checkbox">Lastfall (wie viele Geräte gleichzeitig)</label></fieldset>
+  <fieldset><legend>Physik (25 %)</legend>
+   <label><input type="checkbox">Kanal und Versorgung (Halle, Rand)</label><label><input type="checkbox">Gerätedaten (Leistung, Antennen)</label><label><input type="checkbox">mögliche Layerzahl</label><label><input type="checkbox">belastbare Empfangsqualität am Rand</label></fieldset>
+  <fieldset><legend>Ressourcen (25 %)</legend>
+   <label><input type="checkbox">Datenpositionen (DM-RS, Steuerung)</label><label><input type="checkbox">Modulation und Code-Rate</label><label><input type="checkbox">Zeitanteile (TDD-Muster)</label><label><input type="checkbox">normative Blockgröße statt Überschlag</label></fieldset>
+  <fieldset><legend>Dienstbudget und Prüfung (25 %)</legend>
+   <label><input type="checkbox">Wiederholungen (HARQ) und Protokolle</label><label><input type="checkbox">Transport, Kern, Anwendung</label><label><input type="checkbox">begründete Reserven</label><label><input type="checkbox">Test unter Last am Rand, Rate und Frist gleichzeitig</label></fieldset>
+</div>
+<div class="a5e-cap" id="a5e-err" style="color:var(--text-danger)"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById('a5e-'+i)};
+var MCS=[[-99,0,0,1,'kein Empfang'],[-5,2,0.12,1,'QPSK, r = 0,12'],[0,2,0.44,1,'QPSK, r = 0,44'],[5,4,0.48,1,'16-QAM, r = 0,48'],[10,4,0.64,2,'16-QAM, r = 0,64'],[15,6,0.65,2,'64-QAM, r = 0,65'],[20,8,0.69,2,'256-QAM, r = 0,69'],[25,8,0.93,2,'256-QAM, r = 0,93']];
+function fmt(x,d){return Number(x).toLocaleString('de-DE',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).replace('-','−')}
+function setup(cv){var dpr=window.devicePixelRatio||1,w=cv.clientWidth||600,h=w<560?200:+cv.getAttribute('data-h');cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c:c,w:w,h:h}}
+function col(v){return getComputedStyle(document.body).getPropertyValue(v).trim()||'#888'}
+var pend=false;function sched(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;draw()})}
+['d','u','a','b'].forEach(function(k){$(k).addEventListener('input',sched)});
+document.querySelectorAll('#a5e-cl input').forEach(function(x){x.addEventListener('change',sched)});
+function draw(){try{
+ var d=+$('d').value,u=+$('u').value,a=+$('a').value/100,bl=+$('b').value/100;
+ var sinr=Math.min(30,28-30*Math.log10(d/5)),m=MCS[0];MCS.forEach(function(x){if(sinr>=x[0])m=x});
+ var RE=273*12*12,peak=RE*m[1]*m[2]*m[3]*0.9/0.5e-3/1e6,r1=peak*a,r2=r1/u,r3=r2*(1-bl);
+ $('dv').textContent=d+' m';$('uv').textContent=u;$('av').textContent=fmt(a*100)+' %';$('bv').textContent=fmt(bl*100)+' %';
+ $('m1').textContent='SINR ≈ '+fmt(sinr,0)+' dB';$('m1s').textContent=m[4]+(m[1]?', '+m[3]+' Layer':'');
+ $('m2').textContent=fmt(peak,0)+' Mbit/s';
+ var ok=r3>=200;$('m3').textContent=fmt(r3,0)+' Mbit/s';$('m3s').textContent=(ok?'≥':'<')+' 200 Mbit/s gefordert';$('m3b').className='a5e-k '+(ok?'good':'bad');
+ var fs=document.querySelectorAll('#a5e-cl fieldset'),sc=0,miss=[];fs.forEach(function(f){var cb=f.querySelectorAll('input'),n=0;cb.forEach(function(x){if(x.checked)n++});sc+=25*n/cb.length;if(n<cb.length)miss.push(f.querySelector('legend').textContent.replace(/ \(25 %\)/,''))});
+ var full=sc>=99.9;$('m4').textContent=fmt(sc,0)+' %';$('m4s').textContent=full?(ok?'vollständig festgelegt – jetzt im Lasttest prüfen':'vollständig – aber Rate reicht hier nicht'):'offen: '+miss.join(', ');$('m4b').className='a5e-k '+(full&&ok?'good':(sc<50?'bad':''));
+ var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches,tx=col('--text-primary'),t2=col('--text-secondary'),mu=col('--text-muted');
+ var pur=dark?'#AFA9EC':'#534AB7',cor=dark?'#F0997B':'#D85A30',tea=dark?'#5DCAA5':'#1D9E75',gr=dark?'#444441':'#D3D1C7';
+ var A=setup($('cv')),c=A.c,w=A.w,h=A.h;c.clearRect(0,0,w,h);c.font='12px sans-serif';c.textBaseline='middle';
+ var nar=w<560,L=nar?6:150,Rr=w-12,mx=Math.max(1100,peak*1.05),X=function(v){return L+v/mx*(Rr-L)};
+ var rows=[['Spitze (Zelle)',peak],['× Zeitanteil',r1],['÷ Geräte',r2],['× (1 − BLER)',r3]],rh=nar?22:24,y0=8,ry=function(i){return nar?y0+i*44+16:y0+i*(rh+6)};
+ rows.forEach(function(rw,i){var y=ry(i);c.fillStyle=t2;c.textAlign='left';if(!nar)c.fillText(rw[0],0,y+rh/2);c.fillStyle=i===3?(ok?tea:cor):pur;c.globalAlpha=i===3?1:0.55+0.15*i;c.fillRect(L,y,Math.max(1,X(rw[1])-L),rh);c.globalAlpha=1;c.fillStyle=tx;c.textAlign='left';var xe=X(rw[1])+6;if(xe>Rr-70){c.textAlign='right';xe=X(rw[1])-6;c.fillStyle=dark?'#26215C':'#ffffff'}c.fillText(fmt(rw[1],0)+' Mbit/s',xe,y+rh/2)});
+ var xg=X(200);c.strokeStyle=tx;c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.moveTo(xg,y0-4);c.lineTo(xg,nar?ry(3)+rh+6:y0+4*(rh+6));c.stroke();c.setLineDash([]);
+ if(nar){var pg=col('--surface-0');rows.forEach(function(rw,i){var tw=c.measureText(rw[0]).width;c.fillStyle=pg;c.fillRect(L-2,ry(i)-16,tw+6,15);c.fillStyle=t2;c.textAlign='left';c.fillText(rw[0],L,ry(i)-8)})}
+ c.fillStyle=tx;c.textAlign='center';c.fillText('Forderung 200 Mbit/s',nar?Math.max(xg,c.measureText('Forderung 200 Mbit/s').width/2+2):xg,h-8);
+ $('err').textContent='';
+}catch(ex){$('err').textContent='Fehler im Widget: '+ex.message}}
+window.addEventListener('resize',sched);
+if(window.ResizeObserver){var ro=new ResizeObserver(sched);ro.observe($('cv'))}
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sched);
+draw();
+})();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP12 A5 Zuverlässigkeit und Entwurf<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

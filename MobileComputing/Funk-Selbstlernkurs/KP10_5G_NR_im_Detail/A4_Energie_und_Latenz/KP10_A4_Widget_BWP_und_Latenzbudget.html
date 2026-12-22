@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Latenz-Canvas (520 px) und BWP-Canvas (340 px) in scrollbaren Containern mit Mindestbreite (Legende lief bei 320–390 px aus dem Bild), ResizeObserver;
+     Reglerzeilen: Label auf dem Handy in eigener Zeile, Slider darf schrumpfen; Slider 24 px hoch, Knöpfe mind. 32 px;
+     Fußzeile mit Übersichtslink.
+     Fachhinweise 2026-11-28: Bei µ = 3 sagt der Ergebnistext jetzt, dass 120 kHz nur in FR2 vorgesehen ist (im FR1-Träger aus Teil 1 ist µ = 2 das Kürzeste).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Startwerte bleiben die Lehrbilanz der Folie (2 / 0,5 / 1,5 / 8 / 8 = 20 ms), mit der Sprechtext und Quiz F2 im Widget arbeiten; die Anwenden-Aufgabe (12 ms gegen 10 ms) bleibt zum Selbstrechnen, der Aufgabensatz nennt ihre Werte zum Prüfen.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: BWP- und Latenz-Canvas ohne Mindestbreite; unter 560 px eigenes Layout (BWP: „Zeit →“ in eigener Zeile über der BWP-Angabe;
+     Latenz: Achsentitel umbrochen, Legende als Raster in zwei Spalten, Canvas dafür höher); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Regler mit Label verbunden (label for), Umschaltknöpfe mit aria-pressed.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energie und Latenz: BWP und Ende-zu-Ende-Budget</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;
+--border:rgba(0,0,0,.15);--border-strong:rgba(0,0,0,.3);--radius:8px;
+--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#378add;--bg-success:#eaf3de;--text-success:#3b6d11;
+--bg-warning:#faeeda;--text-warning:#854f0b;--bg-danger:#fcebeb;--text-danger:#a32d2d;--accent:#534ab7;--track:#d3d1c7}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1a;--surface-1:#2c2c2a;--surface-2:#262624;
+--border:rgba(255,255,255,.15);--border-strong:rgba(255,255,255,.3);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#85b7eb;
+--bg-success:#27500a;--text-success:#c0dd97;--bg-warning:#633806;--text-warning:#fac775;--bg-danger:#791f1f;--text-danger:#f7c1c1;--accent:#afa9ec;--track:#5f5e5a}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}.hint{color:var(--text-secondary);font-size:14px;margin:0 0 16px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;min-width:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);margin-top:-7px;border:none}
+input[type=range]::-moz-range-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:none}
+*{box-sizing:border-box}
+.wrap{max-width:800px}
+button{min-height:32px}
+.kurs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="wrap">
+<h1>Energie und Latenz: BWP und Ende-zu-Ende-Budget</h1><p class="hint">Oben: Schalte zwischen Ruhe und Kamera-Stream und finde die schmalste BWP-Breite, die noch reicht. Unten: Verkürze den Funk mit größerem µ oder Mini-Slot und vergleiche mit „Transport halbieren“. Wo bringt es am meisten? Rechne die Anwenden-Aufgabe zuerst selbst und prüf sie dann mit Warten 1,5 ms, Verarbeitung 1 ms, Transport 5 ms und Anwendung 4 ms (µ = 1, Slot) – einmal mit Mini-Slot 2, einmal mit Transport 1 ms.</p>
+<h2 class="sr-only">Energie und Latenz: Bandwidth Part innerhalb des Trägers mit Rechenaufwand und Rate, darunter die Ende-zu-Ende-Verzögerung als gestapelter Balken aus Warten, Funk, Verarbeitung, Transport und Anwendung mit Zielmarke.</h2>
+<style>
+.a4-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.a4-row label{font-size:13px;color:var(--text-secondary);min-width:165px}
+.a4-row input[type=range]{flex:1 1 150px;min-width:0}
+@media (max-width:600px){.a4-row>label{flex-basis:100%;min-width:0}}
+.a4-val{font-size:13px;font-weight:500;min-width:80px;text-align:right}
+.a4-b.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.a4-cap{font-size:12px;color:var(--text-secondary);margin:10px 0 4px}
+.a4-st{font-size:13px;padding:6px 10px;border-radius:var(--radius);margin:4px 0}
+.a4-h{font-size:14px;font-weight:500;margin:14px 0 2px}
+</style>
+<div class="a4-h">Teil 1: Bandwidth Part (Teilbandbreite)</div>
+<div class="a4-row"><label>Betriebszustand Roboter</label><button class="a4-b" data-k="mode" data-v="0">Ruhe: Telemetrie 2 Mbit/s</button><button class="a4-b" data-k="mode" data-v="1">Kamera-Stream 120 Mbit/s</button></div>
+<div class="a4-row"><label for="a4-bw">Aktive BWP-Breite</label><input type="range" id="a4-bw" min="12" max="273" step="1" value="51"><span class="a4-val" id="a4-bwv"></span></div>
+<div class="a4-cap">Träger 100 MHz (30 kHz, 273 RB) über die Zeit: violett der aktive BWP, grau der übrige Träger</div>
+<div class="kurs-scroll"><canvas id="a4-c1" data-h="140" style="width:100%;display:block"></canvas></div>
+<div class="a4-st" id="a4-s1"></div>
+<div class="a4-h">Teil 2: Ende-zu-Ende-Verzögerung eines Steuerbefehls</div>
+<div class="a4-row"><label>Funk: Numerologie</label><button class="a4-b" data-k="mu" data-v="0">µ = 0</button><button class="a4-b" data-k="mu" data-v="1">µ = 1</button><button class="a4-b" data-k="mu" data-v="2">µ = 2</button><button class="a4-b" data-k="mu" data-v="3">µ = 3</button></div>
+<div class="a4-row"><label>Funk: Sendeabschnitt</label><button class="a4-b" data-k="ms" data-v="14">Slot (14 Symbole)</button><button class="a4-b" data-k="ms" data-v="7">Mini-Slot 7</button><button class="a4-b" data-k="ms" data-v="2">Mini-Slot 2</button></div>
+<div class="a4-row"><label for="a4-tw">Warten auf Zuteilung</label><input type="range" id="a4-tw" min="0" max="5" step="0.5" value="2"><span class="a4-val" id="a4-twv"></span></div>
+<div class="a4-row"><label for="a4-tv">RAN-Verarbeitung</label><input type="range" id="a4-tv" min="0" max="5" step="0.5" value="1.5"><span class="a4-val" id="a4-tvv"></span></div>
+<div class="a4-row"><label for="a4-tt">Transport (Netz bis Server)</label><input type="range" id="a4-tt" min="0" max="15" step="0.5" value="8"><span class="a4-val" id="a4-ttv"></span></div>
+<div class="a4-row"><label for="a4-ta">Anwendung</label><input type="range" id="a4-ta" min="0" max="15" step="0.5" value="8"><span class="a4-val" id="a4-tav"></span></div>
+<div class="a4-row"><label for="a4-goal">Ziel des Dienstes</label><input type="range" id="a4-goal" min="2" max="30" step="1" value="10"><span class="a4-val" id="a4-goalv"></span></div>
+<div class="kurs-scroll"><canvas id="a4-c2" data-h="150" style="width:100%;display:block"></canvas></div>
+<div class="a4-st" id="a4-s2"></div>
+<div class="a4-row"><button id="a4-hf">Funk halbieren</button><button id="a4-ht">Transport halbieren</button><button id="a4-ha">Anwendung halbieren</button><span class="a4-val" id="a4-hres" style="text-align:left;min-width:220px"></span></div>
+<div id="a4-err" style="font-size:13px;color:var(--text-danger)"></div>
+<script>
+(function(){
+var S={mode:0,mu:1,ms:14};
+var q=function(id){return document.getElementById(id)};
+var cv=function(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888'};
+var C={w:'#378ADD',f:'#7F77DD',v:'#85B7EB',t:'#639922',a:'#97C459'};
+function prep(c,hh){var dpr=window.devicePixelRatio||1;var w=c.clientWidth||640;var h=hh||+c.getAttribute('data-h');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.height=h+'px';var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);x.font='12px sans-serif';return {x:x,w:w,h:h}}
+function de(v,d){return v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function wrapT(x,t,mw){var ws=t.split(' '),L=[],l='';ws.forEach(function(wd){var tt=l?l+' '+wd:wd;if(l&&x.measureText(tt).width>mw){L.push(l);l=wd}else l=tt});if(l)L.push(l);return L}
+function bwp(){var c0=q('a4-c1'),nar=(c0.clientWidth||640)<560,o=prep(c0,nar?156:0),x=o.x,w=o.w,h=o.h,tx=cv('--text-primary'),ts=cv('--text-secondary');
+var n=+q('a4-bw').value,m=60,W=w-m-10,H=h-(nar?52:36),top=6,rows=24,cols=28;
+var f0=Math.round((273-n)/2),rh=H/rows,cw=W/cols;
+for(var r=0;r<rows;r++){var rbLo=(rows-1-r)/rows*273,rbHi=(rows-r)/rows*273;var act=rbHi>f0&&rbLo<f0+n;
+for(var c=0;c<cols;c++){x.fillStyle=act?'#7F77DD':'rgba(136,135,128,0.25)';x.fillRect(m+c*cw+0.5,top+r*rh+0.5,cw-1,rh-1);}}
+x.fillStyle=ts;x.fillText('100 MHz',4,top+12);x.fillText('Frequenz',4,top+H/2+4);if(nar){x.textAlign='right';x.fillText('Zeit →',m+W,top+H+16);x.textAlign='left';}else x.fillText('Zeit →',m+W-40,h-6);
+var mhz=n*12*0.03;x.fillStyle=tx;x.fillText('aktiver BWP: '+n+' RB = '+de(mhz,1)+' MHz',m,h-6);
+var need=S.mode?120:2,full=849,rate=full*n/273,eff=n/273;
+var ok=rate>=need;var s=q('a4-s1');
+s.textContent='Rechenaufwand (Lehrmodell, wächst mit der aktiven Breite): '+de(eff*100,0)+' % des vollen Trägers · Spitzenrate im BWP ≈ '+de(rate,0)+' Mbit/s bei Bedarf '+need+' Mbit/s → '+(ok?(eff>0.5&&!S.mode?'reicht, aber unnötig breit: Energie verschenkt':'reicht'):'reicht nicht, auf breiteren BWP umschalten (kostet Signalisierung und Umschaltzeit)');
+s.style.background=ok?(eff>0.5&&!S.mode?'var(--bg-warning)':'var(--bg-success)'):'var(--bg-danger)';s.style.color=ok?(eff>0.5&&!S.mode?'var(--text-warning)':'var(--text-success)'):'var(--text-danger)';}
+function vals(){var tf=S.ms/14/Math.pow(2,S.mu);return [['Warten',+q('a4-tw').value,C.w,'w'],['Funk',tf,C.f,'f'],['Verarbeitung',+q('a4-tv').value,C.v,'v'],['Transport',+q('a4-tt').value,C.t,'t'],['Anwendung',+q('a4-ta').value,C.a,'a']];}
+function lat(){var c0=q('a4-c2'),cw0=c0.clientWidth||640,nar=cw0<560,NL=null,lc=1,tl=null;
+if(nar){var mc=c0.getContext('2d');mc.font='12px sans-serif';tl=wrapT(mc,'Zeit in ms (Anteile addiert, ohne Überlappung)',cw0-20);lc=Math.max(1,Math.floor((cw0-20)/120));NL=108+15*(tl.length-1)+24+(Math.ceil(5/lc)-1)*17+5;}
+var o=prep(c0,NL),x=o.x,w=o.w,h=o.h,tx=cv('--text-primary'),ts=cv('--text-secondary');
+var V=vals(),tot=0;V.forEach(function(v){tot+=v[1]});var goal=+q('a4-goal').value;
+var m=10,W=w-2*m,mx=Math.max(30,Math.ceil(tot/5)*5),sx=function(t){return m+t/mx*W};var y=18,bh=42,acc=0;
+V.forEach(function(v){var a=sx(acc),b=sx(acc+v[1]);x.fillStyle=v[2];x.fillRect(a,y,b-a,bh);if(b-a>46){x.fillStyle='#fff';x.fillText(v[0],a+4,y+18);x.fillText(de(v[1],v[1]<1?2:1)+' ms',a+4,y+34);}acc+=v[1];});
+x.strokeStyle='#E24B4A';x.lineWidth=2;x.setLineDash([5,3]);x.beginPath();x.moveTo(sx(goal),8);x.lineTo(sx(goal),y+bh+8);x.stroke();x.setLineDash([]);x.fillStyle='#E24B4A';x.fillText('Ziel '+goal+' ms',Math.min(sx(goal)+4,w-70),12);
+x.strokeStyle=ts;x.lineWidth=1;x.beginPath();x.moveTo(m,y+bh+14);x.lineTo(w-m,y+bh+14);x.stroke();
+for(var t=0;t<=mx;t+=5){var p=sx(t);x.beginPath();x.moveTo(p,y+bh+11);x.lineTo(p,y+bh+17);x.stroke();x.fillStyle=ts;x.fillText(t,p-4,y+bh+30);}
+if(nar){tl.forEach(function(l,i){x.fillText(l,m,y+bh+48+15*i)});var cwl=W/lc,ly0=y+bh+48+15*(tl.length-1)+24;V.forEach(function(v,i){var lx=m+(i%lc)*cwl,ly=ly0+Math.floor(i/lc)*17;x.fillStyle=v[2];x.fillRect(lx,ly-9,10,10);x.fillStyle=ts;x.fillText(v[0]+' '+de(v[1],v[1]<1?2:1),lx+14,ly);});}else{
+x.fillText('Zeit in ms (Anteile addiert, ohne Überlappung)',m,y+bh+48);
+var lx=m;V.forEach(function(v){x.fillStyle=v[2];x.fillRect(lx,h-14,10,10);x.fillStyle=ts;var lab=v[0]+' '+de(v[1],v[1]<1?2:1);x.fillText(lab,lx+14,h-5);lx+=x.measureText(lab).width+30;});}
+var big=V.slice().sort(function(a,b){return b[1]-a[1]})[0];var s=q('a4-s2');
+s.textContent='Ende-zu-Ende: '+de(tot,2)+' ms, davon Funk '+de(V[1][1],2)+' ms ('+de(V[1][1]/tot*100,1)+' %). Größter Anteil: '+big[0]+' ('+de(big[1],1)+' ms). '+(tot<=goal?'Ziel erreicht.':'Ziel um '+de(tot-goal,2)+' ms verfehlt.')+(S.mu===3?' µ = 3 (120 kHz) gibt es nur in FR2 (Millimeterwellen), nicht im 100-MHz-Träger aus Teil 1; dort ist µ = 2 das Kürzeste.':'');
+s.style.background=tot<=goal?'var(--bg-success)':'var(--bg-danger)';s.style.color=tot<=goal?'var(--text-success)':'var(--text-danger)';
+return {V:V,tot:tot};}
+var last=null;
+function draw(){try{
+q('a4-bwv').textContent=q('a4-bw').value+' RB';['tw','tv','tt','ta'].forEach(function(k){q('a4-'+k+'v').textContent=de(+q('a4-'+k).value,1)+' ms'});q('a4-goalv').textContent=q('a4-goal').value+' ms';
+document.querySelectorAll('.a4-b').forEach(function(b){b.classList.toggle('on',+b.dataset.v===S[b.dataset.k]);});
+bwp();last=lat();q('a4-err').textContent='';}catch(e){q('a4-err').textContent='Fehler im Widget: '+e.message;}}
+function half(i,name){if(!last)return;var d=last.V[i][1]/2;q('a4-hres').textContent=name+' halbieren spart '+de(d,2)+' ms → '+de(last.tot-d,2)+' ms ('+de(d/last.tot*100,1)+' % weniger)';}
+var pend=false;function req(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;draw();});}
+document.querySelectorAll('.a4-b').forEach(function(b){b.addEventListener('click',function(){S[b.dataset.k]=+b.dataset.v;q('a4-hres').textContent='';req();});});
+['a4-bw','a4-tw','a4-tv','a4-tt','a4-ta','a4-goal'].forEach(function(id){q(id).addEventListener('input',function(){q('a4-hres').textContent='';req();});});
+q('a4-hf').addEventListener('click',function(){half(1,'Funk')});q('a4-ht').addEventListener('click',function(){half(3,'Transport')});q('a4-ha').addEventListener('click',function(){half(4,'Anwendung')});
+window.addEventListener('resize',req);
+if(window.ResizeObserver){var kursRo=new ResizeObserver(req);document.querySelectorAll('canvas').forEach(function(c){kursRo.observe(c);});}
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',req);
+draw();
+})();
+// aria-pressed folgt der Klasse on der Umschaltknöpfe
+document.querySelectorAll('.a4-b').forEach(function(b){var s=function(){b.setAttribute('aria-pressed',b.classList.contains('on'));};s();new MutationObserver(s).observe(b,{attributes:true,attributeFilter:['class']});});
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP10 A4 – Energie und Latenz<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

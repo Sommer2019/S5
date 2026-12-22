@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Hallen-Canvas (560 px) und Kachel-Canvas (360 px) in scrollbaren Containern mit Mindestbreite (Beschriftungen überlappten bei 320–390 px), ResizeObserver;
+     Reglerzeilen: Label auf dem Handy in eigener Zeile, Slider darf schrumpfen; Slider 24 px hoch, Knöpfe mind. 32 px;
+     dynamische Variablennamen --bg-/--text-{success,warning,danger} geprüft: alle in hell und dunkel definiert; Fußzeile mit Übersichtslink.
+     Fachkorrektur 2026-11-28: Hinweis a1-s3, wenn µ und Band in NR für Daten nicht vorgesehen sind (FR1 nur 15/30/60 kHz, FR2 nur 60/120 kHz);
+     bei 28 GHz und Echo länger als das CP von µ = 2 zusätzlich der Verweis auf das erweiterte CP bei 60 kHz (4,17 µs). Bedienelemente unverändert.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Start mit Spannung statt überall grün: µ = 0, Halle 300 m, Roboter bei 0 m (Umweg 600 m, τ = 2,00 µs), 10 m/s, 0,25 ppm, 3,7 GHz → µ = 0 über der 1-%-ICI-Grenze (1,6 %), µ = 2 und 3 scheitern am Echo, nur µ = 1 passt; bewusst nicht die Werte der Rechenaufgabe (450 m, 3,75 GHz, 0,2 ppm), die bleibt zum Selbstrechnen; Übersprechen-Zeile nennt die 1-%-Grenze.
+     Fachprüfung Konzept 2026-11-28: Startwert Frequenzfehler 0,25 → 0,2 ppm (3,7 GHz: µ = 0 ICI 1,09 % > 1 %, µ = 1 0,27 %; 28 GHz: µ = 3 ICI 0,97 % < 1 %); Aufgabensatz „Stelle dann 28 GHz ein und mach die Halle kürzer“ statt „länger“, denn µ = 3 (CP 0,59 µs) schafft das Echo erst ab ≤ 80 m Halle; Übersprechen ab 1 % rot („zu groß (über der 1-%-Grenze)“); Etikett „Echo: Umweg …“ rückt bei kurzer Halle rechts neben „Basisstation“ (überlagerte sich vorher).
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Hallen- und Kachel-Canvas ohne Mindestbreite, unter 560 px eigenes Layout (Halle mit schmalem Rand und etwas höher, „direkt“ und „Echo: Umweg …“ als Legende über der Halle; Kachel-Zusammenfassung in eigener Zeile unter 0 / 1 ms); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Regler mit Label verbunden (label for), µ- und Frequenzknöpfe mit aria-pressed.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numerologie wählen: Echo gegen Frequenzfehler</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;
+--border:rgba(0,0,0,.15);--border-strong:rgba(0,0,0,.3);--radius:8px;
+--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#378add;--bg-success:#eaf3de;--text-success:#3b6d11;
+--bg-warning:#faeeda;--text-warning:#854f0b;--bg-danger:#fcebeb;--text-danger:#a32d2d;--accent:#534ab7;--track:#d3d1c7}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1a;--surface-1:#2c2c2a;--surface-2:#262624;
+--border:rgba(255,255,255,.15);--border-strong:rgba(255,255,255,.3);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#85b7eb;
+--bg-success:#27500a;--text-success:#c0dd97;--bg-warning:#633806;--text-warning:#fac775;--bg-danger:#791f1f;--text-danger:#f7c1c1;--accent:#afa9ec;--track:#5f5e5a}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}.hint{color:var(--text-secondary);font-size:14px;margin:0 0 16px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;min-width:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);margin-top:-7px;border:none}
+input[type=range]::-moz-range-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:none}
+*{box-sizing:border-box}
+.wrap{max-width:800px}
+button{min-height:32px}
+.kurs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="wrap">
+<h1>Numerologie wählen: Echo gegen Frequenzfehler</h1><p class="hint">Schalte µ von 0 bis 3 durch und beobachte Schutzintervall und Übersprechen. Stelle dann 28 GHz ein und mach die Halle kürzer: Welches µ passt jetzt zu beidem?</p>
+<h2 class="sr-only">Numerologie wählen: Halle von oben mit Roboter und Echo, Zeitachse mit Schutzintervall, Zeit-Frequenz-Kacheln und Messwerte für Trägerabstand, Schutzintervall und Übersprechen.</h2>
+<style>
+.a1-row{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
+.a1-row label{font-size:13px;color:var(--text-secondary);min-width:170px}
+.a1-row input[type=range]{flex:1 1 150px;min-width:0}
+@media (max-width:600px){.a1-row>label{flex-basis:100%;min-width:0}}
+.a1-val{font-size:13px;font-weight:500;min-width:80px;text-align:right}
+.a1-btn.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.a1-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.a1-m{background:var(--surface-1);border-radius:var(--radius);padding:8px 10px}
+.a1-m .l{font-size:12px;color:var(--text-secondary)}
+.a1-m .v{font-size:18px;font-weight:500}
+.a1-cap{font-size:12px;color:var(--text-secondary);margin:2px 0 4px}
+.a1-st{font-size:13px;padding:6px 10px;border-radius:var(--radius);margin:4px 0}
+</style>
+<div class="a1-row"><label>Numerologie (µ)</label>
+<button class="a1-btn" data-mu="0">µ = 0</button><button class="a1-btn" data-mu="1">µ = 1</button><button class="a1-btn" data-mu="2">µ = 2</button><button class="a1-btn" data-mu="3">µ = 3</button></div>
+<div class="a1-row"><label>Trägerfrequenz</label>
+<button class="a1-btn" data-fc="3.7">3,7 GHz (Campusband)</button><button class="a1-btn" data-fc="28">28 GHz (Millimeterwelle)</button></div>
+<div class="a1-row"><label for="a1-L">Hallenlänge</label><input type="range" id="a1-L" min="50" max="400" step="10" value="300"><span class="a1-val" id="a1-Lv"></span></div>
+<div class="a1-row"><label for="a1-x">Roboter: Abstand zur Basisstation</label><input type="range" id="a1-x" min="0" max="100" step="1" value="0"><span class="a1-val" id="a1-xv"></span></div>
+<div class="a1-row"><label for="a1-v">Geschwindigkeit</label><input type="range" id="a1-v" min="0" max="30" step="1" value="10"><span class="a1-val" id="a1-vv"></span></div>
+<div class="a1-row"><label for="a1-p">Rest-Frequenzfehler Oszillator</label><input type="range" id="a1-p" min="0" max="1" step="0.05" value="0.2"><span class="a1-val" id="a1-pv"></span></div>
+<div class="a1-cap">Halle von oben: direkter Weg und Echo über die Rückwand</div>
+<div class="kurs-scroll"><canvas id="a1-scene" data-h="150" style="width:100%;display:block"></canvas></div>
+<div class="a1-cap">Zeit (Zoom auf den Symbolanfang): Ragt das Echo des Vorgängersymbols ins Auswertefenster?</div>
+<canvas id="a1-time" data-h="135" style="width:100%;display:block"></canvas>
+<div class="a1-cap">1 ms × 240 kHz in Kacheln (je Kachel 1 Ressourcenelement): andere Form, gleiche Fläche</div>
+<div class="kurs-scroll"><canvas id="a1-tiles" data-h="150" style="width:100%;display:block"></canvas></div>
+<div class="a1-grid">
+<div class="a1-m"><div class="l">Trägerabstand (Δf)</div><div class="v" id="a1-df"></div></div>
+<div class="a1-m"><div class="l">Nutzsymbol (T_u = 1/Δf)</div><div class="v" id="a1-tu"></div></div>
+<div class="a1-m"><div class="l">Schutzintervall (CP)</div><div class="v" id="a1-cp"></div></div>
+<div class="a1-m"><div class="l">Slot (14 Symbole)</div><div class="v" id="a1-sl"></div></div>
+<div class="a1-m"><div class="l">Echo-Verzögerung (τ)</div><div class="v" id="a1-tau"></div></div>
+<div class="a1-m"><div class="l">Frequenzversatz (ε)</div><div class="v" id="a1-eps"></div></div>
+<div class="a1-m"><div class="l">Übersprechen (ICI)</div><div class="v" id="a1-ici"></div></div>
+</div>
+<div class="a1-st" id="a1-s1"></div>
+<div class="a1-st" id="a1-s2"></div>
+<div class="a1-st" id="a1-s3" style="display:none"></div>
+<div id="a1-err" style="font-size:13px;color:var(--text-danger)"></div>
+<script>
+(function(){
+var S={mu:0,fc:3.7};
+var q=function(id){return document.getElementById(id)};
+var cv=function(n){return getComputedStyle(document.body).getPropertyValue(n).trim()||'#888'};
+var PUR='#7F77DD',TEA='#1D9E75',RED='#E24B4A',GRY='#888780',AMB='#EF9F27';
+function prep(c,hn){var dpr=window.devicePixelRatio||1;var w=c.clientWidth||640;var n=!!hn&&w<560;var h=n?hn:+c.getAttribute('data-h');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.height=h+'px';var x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);x.font='12px sans-serif';return {x:x,w:w,h:h,n:n}}
+function fmt(v,d){return v.toFixed(d).replace('.',',')}
+function sinc(e){if(Math.abs(e)<1e-9)return 1;var a=Math.PI*e;return Math.sin(a)/a}
+function calc(){
+var L=+q('a1-L').value,xp=+q('a1-x').value/100*L,v=+q('a1-v').value,p=+q('a1-p').value;
+var df=15*Math.pow(2,S.mu),tu=1000/df,cp=4.6875/Math.pow(2,S.mu),sl=1/Math.pow(2,S.mu);
+var det=2*(L-xp),tau=det/300;
+var fD=v*S.fc*1e9/3e8,fo=p*1e-6*S.fc*1e9,eps=(fo+fD)/(df*1000);
+var ici=1-Math.pow(sinc(eps),2);
+return {L:L,xp:xp,v:v,p:p,df:df,tu:tu,cp:cp,sl:sl,det:det,tau:tau,fD:fD,fo:fo,eps:eps,ici:ici};
+}
+function scene(r){var o=prep(q('a1-scene'),175),x=o.x,w=o.w,h=o.h,n=o.n;var tx=cv('--text-primary'),ts=cv('--text-secondary');
+var m=n?14:40,hw=w-2*m,sc=hw/400,hl=r.L*sc,y0=n?40:25,y1=h-25;
+x.strokeStyle=GRY;x.lineWidth=2;x.strokeRect(m,y0,hl,y1-y0);
+x.fillStyle=ts;if(n){x.textAlign='right';x.fillText('Rückwand',Math.max(m+hl,m+x.measureText('Rückwand').width),y0-6);x.textAlign='center';x.fillText(r.L+' m',Math.max(m+hl/2,m+18),y1+16);x.textAlign='left';}
+else{x.fillText('Rückwand',m+hl-58,y0-6);x.fillText(r.L+' m',m+hl/2-12,y1+16);}
+var gy=(y0+y1)/2,rx=m+r.xp*sc,ry=gy+18;
+x.strokeStyle=PUR;x.lineWidth=2;x.beginPath();x.moveTo(m,gy);x.lineTo(rx,ry);x.stroke();
+x.strokeStyle=AMB;x.setLineDash([5,4]);x.beginPath();x.moveTo(m,gy);x.lineTo(m+hl,gy-8);x.lineTo(rx,ry);x.stroke();x.setLineDash([]);
+x.fillStyle=PUR;x.fillRect(m-8,gy-8,10,16);x.fillStyle=tx;x.fillText('Basisstation',m+6,gy-14);
+x.fillStyle=TEA;x.beginPath();x.arc(rx,ry,7,0,6.3);x.fill();x.fillStyle=tx;x.fillText('Roboter',n?Math.max(2,Math.min(rx-20,w-70)):Math.min(rx-20,w-70),ry+22);
+if(n){var et='Echo: Umweg '+Math.round(r.det)+' m',ew=x.measureText(et).width;x.lineWidth=2;x.strokeStyle=PUR;x.beginPath();x.moveTo(m,10);x.lineTo(m+16,10);x.stroke();x.fillStyle=ts;x.fillText('direkt',m+21,14);
+x.strokeStyle=AMB;x.setLineDash([5,4]);x.beginPath();x.moveTo(w-4-ew-23,10);x.lineTo(w-4-ew-5,10);x.stroke();x.setLineDash([]);x.fillStyle=AMB;x.textAlign='right';x.fillText(et,w-4,14);x.textAlign='left';return;}
+x.fillStyle=ts;x.fillText('direkt',m+8,gy+28);x.fillStyle=AMB;x.fillText('Echo: Umweg '+Math.round(r.det)+' m',Math.min(Math.max(m+hl*0.45,m+6+x.measureText('Basisstation').width+14),w-150),gy-14);}
+function timeplot(r){var o=prep(q('a1-time')),x=o.x,w=o.w,h=o.h;var tx=cv('--text-primary'),ts=cv('--text-secondary');
+var m=70,T0=-1,T1=6,sx=function(t){return m+(t-T0)/(T1-T0)*(w-m-15)};
+var rows=[{n:'direkt',d:0,y:22},{n:'Echo',d:r.tau,y:62}],bh=26;
+rows.forEach(function(rw){x.fillStyle=ts;x.fillText(rw.n,6,rw.y+17);
+var a=sx(T0),b=sx(Math.min(rw.d,T1));x.fillStyle=GRY;x.globalAlpha=0.45;x.fillRect(a,rw.y,b-a,bh);x.globalAlpha=1;
+var c0=sx(Math.min(rw.d,T1)),c1=sx(Math.min(rw.d+r.cp,T1));x.fillStyle=PUR;x.globalAlpha=0.35;x.fillRect(c0,rw.y,c1-c0,bh);x.globalAlpha=1;
+x.fillStyle=PUR;x.fillRect(c1,rw.y,sx(T1)-c1,bh);
+x.fillStyle=tx;if(c1-c0>28)x.fillText('CP',c0+4,rw.y+17);x.fillStyle='#fff';if(sx(T1)-c1>60)x.fillText('Nutzteil',c1+6,rw.y+17);
+if(b-a>80){x.fillStyle=tx;x.fillText('Vorgänger',a+4,rw.y+17);}});
+var wf=sx(r.cp);x.strokeStyle=tx;x.lineWidth=1.5;x.setLineDash([4,3]);x.beginPath();x.moveTo(wf,12);x.lineTo(wf,96);x.stroke();x.setLineDash([]);
+x.fillStyle=tx;x.fillText('Fenster ab hier',Math.min(wf+4,w-100),108);
+if(r.tau>r.cp){x.fillStyle=RED;x.globalAlpha=0.8;x.fillRect(wf,62,sx(Math.min(r.tau,T1))-wf,bh);x.globalAlpha=1;}
+x.strokeStyle=ts;x.lineWidth=1;x.beginPath();x.moveTo(m,118);x.lineTo(w-15,118);x.stroke();
+for(var t=-1;t<=6;t++){var px=sx(t);x.beginPath();x.moveTo(px,115);x.lineTo(px,121);x.stroke();x.fillStyle=ts;x.fillText(t,px-3,132);}
+x.fillText('Zeit in µs',6,122);}
+function tiles(r){var o=prep(q('a1-tiles'),166),x=o.x,w=o.w,h=o.h,n=o.n;var tx=cv('--text-primary'),ts=cv('--text-secondary');
+var m=n?58:70,top=8,H=h-(n?50:34),W=w-m-15,ns=14*Math.pow(2,S.mu),nf=240/r.df;
+var tw=W/ns,th=H/nf;
+for(var i=0;i<ns;i++)for(var k=0;k<nf;k++){x.fillStyle=((i+k)%2)?'rgba(127,119,221,0.55)':'rgba(127,119,221,0.32)';x.fillRect(m+i*tw,top+k*th,tw,th);}
+x.strokeStyle=tx;x.lineWidth=2;for(var s=0;s<=Math.pow(2,S.mu);s++){var px=m+s*14*tw;x.beginPath();x.moveTo(px,top);x.lineTo(px,top+H);x.stroke();}
+x.fillStyle=ts;x.fillText('240 kHz',6,top+H/2);
+if(n){var st=ns+' Symbole, '+Math.pow(2,S.mu)+' Slot(s), '+nf+' Träger',sw=x.measureText(st).width;x.fillText('0',m-3,top+H+16);x.fillText('1 ms',w-40,top+H+16);
+x.textAlign='center';x.fillText(st,Math.min(Math.max(m+W/2,4+sw/2),w-4-sw/2),h-6);x.textAlign='left';return;}
+x.fillText('0',m-3,h-8);x.fillText('1 ms',w-40,h-8);
+x.fillText(ns+' Symbole, '+Math.pow(2,S.mu)+' Slot(s), '+nf+' Träger',m+W/2-90,h-8);}
+function draw(){try{var r=calc();
+q('a1-Lv').textContent=r.L+' m';q('a1-xv').textContent=Math.round(r.xp)+' m';q('a1-vv').textContent=r.v+' m/s';q('a1-pv').textContent=fmt(r.p,2)+' ppm';
+q('a1-df').textContent=r.df+' kHz';q('a1-tu').textContent=fmt(r.tu,r.tu<10?2:1)+' µs';q('a1-cp').textContent=fmt(r.cp,2)+' µs';
+q('a1-sl').textContent=fmt(r.sl,r.sl<0.2?3:(r.sl<1?2:0))+' ms';q('a1-tau').textContent=fmt(r.tau,2)+' µs';
+q('a1-eps').textContent=fmt(r.eps*100,1)+' %';q('a1-ici').textContent=fmt(r.ici*100,2)+' %';
+var s1=q('a1-s1'),s2=q('a1-s2');
+if(r.tau<=r.cp){s1.textContent='Echo passt ins Schutzintervall: '+fmt(r.tau,2)+' µs ≤ '+fmt(r.cp,2)+' µs';s1.style.background='var(--bg-success)';s1.style.color='var(--text-success)';}
+else{s1.textContent='Echo zu lang: '+fmt(r.tau,2)+' µs > '+fmt(r.cp,2)+' µs, Vorgänger stört (ISI)';s1.style.background='var(--bg-danger)';s1.style.color='var(--text-danger)';}
+var tag=r.ici<0.01?['klein (unter der 1-%-Grenze)','success']:(r.ici<0.05?['zu groß (über der 1-%-Grenze)','danger']:['viel zu groß','danger']);
+s2.textContent='Übersprechen '+tag[0]+': '+fmt(r.ici*100,2)+' % (Frequenzfehler '+Math.round(r.fo)+' Hz + Doppler '+Math.round(r.fD)+' Hz im Verhältnis zu '+r.df+' kHz)';
+s2.style.background='var(--bg-'+tag[1]+')';s2.style.color='var(--text-'+tag[1]+')';
+var s3=q('a1-s3'),fr2=S.fc>=24;if(fr2?S.mu<2:S.mu>2){s3.textContent='In NR nicht vorgesehen: Für Daten gibt es in FR1 (3,7 GHz) nur 15, 30 und 60 kHz, in FR2 (28 GHz) nur 60 und 120 kHz.'+(fr2&&r.tau>4.6875/4?' Für so lange Echos sieht NR bei 60 kHz das erweiterte Schutzintervall vor (4,17 µs).':'');s3.style.background='var(--bg-warning)';s3.style.color='var(--text-warning)';s3.style.display='';}else{s3.textContent='';s3.style.display='none';}
+document.querySelectorAll('.a1-btn').forEach(function(b){var on=(b.dataset.mu!==undefined&&+b.dataset.mu===S.mu)||(b.dataset.fc!==undefined&&+b.dataset.fc===S.fc);b.classList.toggle('on',on);});
+scene(r);timeplot(r);tiles(r);q('a1-err').textContent='';}catch(e){q('a1-err').textContent='Fehler im Widget: '+e.message;}}
+var pend=false;function req(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;draw();});}
+document.querySelectorAll('.a1-btn').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.mu!==undefined)S.mu=+b.dataset.mu;else S.fc=+b.dataset.fc;req();});});
+['a1-L','a1-x','a1-v','a1-p'].forEach(function(id){q(id).addEventListener('input',req);});
+window.addEventListener('resize',req);
+if(window.ResizeObserver){var kursRo=new ResizeObserver(req);document.querySelectorAll('canvas').forEach(function(c){kursRo.observe(c);});}
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',req);
+draw();
+})();
+// aria-pressed folgt der Klasse on der Umschaltknöpfe
+document.querySelectorAll('.a1-btn').forEach(function(b){var s=function(){b.setAttribute('aria-pressed',b.classList.contains('on'));};s();new MutationObserver(s).observe(b,{attributes:true,attributeFilter:['class']});});
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP10 A1 – Numerologie<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

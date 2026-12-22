@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Slider 24 px hoch mit 18-px-Griff, Knöpfe min. 32 px, box-sizing; Regler-Zeilen umbrechbar (Label/Wert ohne feste Mindestbreite unter 600 px);
+     zweispaltige Canvas-Raster und Kennzahl-Kacheln brechen auf dem Handy um; Canvas per ResizeObserver + rAF neu gezeichnet; Fußzeile. Modell, Zahlen und Texte unverändert.
+     Canvas-Beschriftungen passen sich schmalen Breiten an (km-Achse 1-km-Schritte, Achsentitel eingepasst, TDD-Zellen kleinere Schrift).
+     Fachkorrektur 2026-11-28: Nachbar-Downlink kommt mit 16,7 µs Laufzeit (5 km) an; das Uplink-Symbol direkt nach seinem letzten DL zählt als Störung (Balken anteilig),
+     damit meldet jeder Versatz ≥ 1 Cross-Link-Interferenz (vorher bei 1 Symbol „von der Schutzzeit geschluckt“); „1 Symbol“ statt „1 Symbolen“.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Regler mit Label verbunden, Umschaltknöpfe mit aria-pressed.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Im Takt bleiben (Zeit): Zeitvorlauf, Schutzzeit und Nachbarzelle</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--text-accent:#185FA5;--surface-0:#f5f4ef;--surface-1:#faf9f5;--surface-2:#ffffff;--border:rgba(31,30,29,0.15);--border-strong:rgba(31,30,29,0.3);--border-accent:#378ADD;--bg-accent:#E6F1FB;--radius:8px;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#85B7EB;--surface-0:#1f1e1d;--surface-1:#2a2927;--surface-2:#2f2e2b;--border:rgba(241,239,232,0.15);--border-strong:rgba(241,239,232,0.3);--border-accent:#378ADD;--bg-accent:#0C447C}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+main{max-width:720px;margin:0 auto;padding:1.5rem 1rem 2rem}
+h1{font-size:22px;font-weight:500;margin:0 0 .4rem}
+.hint{font-size:15px;line-height:1.6;color:var(--text-secondary);margin:0 0 1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:13px;padding:6px 12px;min-height:32px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:transparent;color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+*{box-sizing:border-box}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;cursor:pointer;accent-color:#378ADD}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#378ADD;margin-top:-7px;border:2px solid var(--surface-0)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#378ADD;border:2px solid var(--surface-0)}
+.row{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:13px;color:var(--text-secondary);flex-wrap:wrap}
+.row input[type=range]{flex:1 1 160px;min-width:0}
+.lab{min-width:170px}
+.val{min-width:150px;font-size:13px;color:var(--text-primary)}
+.cap{font-size:12px;color:var(--text-secondary);margin:2px 0 10px}
+.tg button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.st{font-size:13px;color:var(--text-primary);margin:4px 0 2px}
+@media (max-width:600px){.row .lab{min-width:0;flex:1 1 100%}.row .val{min-width:0;flex:1 1 120px}.two{grid-template-columns:1fr !important}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style>
+<style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<main>
+<h1>Im Takt bleiben (Zeit): Zeitvorlauf, Schutzzeit und Nachbarzelle</h1>
+<p class="hint">Schieb die Kamera auf etwa 1 km und schau, ob ihre Ankunft noch ins Präfix-Band passt; schalte dann den Zeitvorlauf ein und erhöhe den Restfehler. Zum Schluss versetze die Nachbarzelle um ein bis drei Symbole und beobachte die rote Störung.</p>
+<h2 class="sr-only">Campus mit Funkmast, Roboter, Kamera und Nachbarzelle; Ankunftszeiten der Uplink-Symbole am Mast mit und ohne Zeitvorlauf sowie TDD-Rahmen mit Schutzzeit und Cross-Link-Interferenz.</h2>
+
+<div style="padding:0.5rem 0">
+<div class="row"><label class="lab" for="d">Abstand Kamera zum Mast (d)</label><input type="range" id="d" min="0" max="3000" step="10" value="600"><span class="val" id="dO"></span></div>
+<div class="row tg"><span class="lab">Zeitvorlauf (Timing Advance)</span><button id="taOff" class="on">ohne Vorlauf</button><button id="taOn">mit Vorlauf</button></div>
+<div class="row"><label class="lab" for="re">Restfehler des Vorlaufs</label><input type="range" id="re" min="0" max="3" step="0.1" value="0.5"><span class="val" id="reO"></span></div>
+<div class="row"><label class="lab" for="nb">Nachbarzelle (TDD) versetzt um</label><input type="range" id="nb" min="0" max="4" step="1" value="0"><span class="val" id="nbO"></span></div>
+<canvas id="sc" style="width:100%;height:150px"></canvas>
+<p class="cap">Campus von oben, Abstände maßstäblich (Roboter fest bei 50 m). Rechts außerhalb: Mast der Nachbarzelle in 5 km.</p>
+<p class="st" id="aS"></p>
+<canvas id="ar" style="width:100%;height:150px"></canvas>
+<p class="cap">Ankunft eines Uplink-Symbols am Mast. Dunkel: zyklisches Präfix (2,34 µs bei 30 kHz). Band: so weit dürfen die Ankünfte auseinanderliegen (grün passt, rot passt nicht).</p>
+<p class="st" id="tS"></p>
+<canvas id="td" style="width:100%;height:150px"></canvas>
+<p class="cap">TDD-Rahmen in Symbolen (je 35,7 µs): Downlink, Schutzzeit G, Uplink. Rot: Ein Mast sendet Downlink, während der andere Uplink hört (Cross-Link-Interferenz).</p>
+</div>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP07 A3 – Synchronisation in Zeit und Frequenz<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main>
+<script>
+// aria-pressed folgt der Klasse „on“ der Umschaltknöpfe
+document.querySelectorAll('.tg button').forEach(b=>{const s=()=>b.setAttribute('aria-pressed',b.classList.contains('on'));s();new MutationObserver(s).observe(b,{attributes:true,attributeFilter:['class']})});
+const C=3e8,TCP=2.34,TSY=35.7,DR=50,DNB=5000;
+let ta=false;
+const $=id=>document.getElementById(id);
+const fmt=(x,d)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim()||'#888'}
+function prep(c){const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);return [g,r.width,r.height]}
+function scene(d){
+ const [g,w,h]=prep($('sc'));const tp=css('--text-primary'),ts=css('--text-secondary'),bd=css('--border-strong');
+ g.clearRect(0,0,w,h);g.strokeStyle=bd;g.strokeRect(0.5,0.5,w-1,h-1);g.font='11px sans-serif';
+ const L=36,R=w-70,X=m=>L+m/3000*(R-L),my=h/2;
+ g.fillStyle=tp;g.beginPath();g.moveTo(L,my-16);g.lineTo(L-9,my+9);g.lineTo(L+9,my+9);g.closePath();g.fill();g.fillStyle=ts;g.fillText('Mast',L-14,my+24);
+ g.strokeStyle='#D4537E';g.lineWidth=2;g.beginPath();g.moveTo(L,my);g.lineTo(X(DR),my-28);g.stroke();
+ g.fillStyle='#D4537E';g.beginPath();g.arc(X(DR),my-28,7,0,2*Math.PI);g.fill();g.fillStyle=tp;g.fillText('Roboter 50 m',X(DR)+10,my-30);
+ g.strokeStyle='#378ADD';g.beginPath();g.moveTo(L,my);g.lineTo(X(d),my+30);g.stroke();
+ g.fillStyle='#378ADD';g.fillRect(X(d)-8,my+23,16,14);g.fillStyle=tp;g.fillText('Kamera '+fmt(d,0)+' m',Math.min(X(d)+12,R-80),my+50);
+ g.fillStyle=ts;for(let m=0;m<=3000;m+=(w<480?1000:500)){g.fillRect(X(m),h-14,1,5);g.fillText(m/1000+' km',X(m)-10,h-2)}
+ g.fillStyle=tp;g.beginPath();g.moveTo(w-30,my-16);g.lineTo(w-39,my+9);g.lineTo(w-21,my+9);g.closePath();g.fill();
+ g.fillStyle=ts;g.fillText('Nachbar',w-52,my+24);g.fillText('5 km →',w-50,my-22);
+}
+function arrivals(d,re){
+ const [g,w,h]=prep($('ar'));const tp=css('--text-primary'),ts=css('--text-secondary'),bd=css('--border-strong');
+ g.clearRect(0,0,w,h);g.font='11px sans-serif';
+ const L=70,R=w-10,T0=-1,T1=25,X=t=>L+(t-T0)/(T1-T0)*(R-L),B=h-28;
+ const tr=ta?0:2*DR/C*1e6,tc=ta?re:2*d/C*1e6;
+ const lo=Math.min(tr,tc),sp=Math.abs(tc-tr),ok=sp<=TCP;
+ g.fillStyle=ok?'rgba(29,158,117,0.18)':'rgba(226,75,74,0.18)';g.fillRect(X(lo),8,X(lo+TCP)-X(lo),B-8);
+ [[tr,'Roboter','#D4537E',30],[tc,'Kamera','#378ADD',72]].forEach(([t,n,c,y])=>{
+  g.fillStyle=ts;g.fillText(n,6,y+14);g.globalAlpha=0.95;g.fillStyle=c;g.fillRect(X(t),y,X(t+TCP)-X(t),24);g.globalAlpha=0.35;g.fillRect(X(t+TCP),y,R-X(t+TCP),24);g.globalAlpha=1;
+  g.fillStyle=tp;g.fillText(fmt(t,2)+' µs',X(t)+3,y-3)});
+ g.strokeStyle=bd;g.beginPath();g.moveTo(L,B);g.lineTo(R,B);g.stroke();g.fillStyle=ts;
+ for(let t=0;t<=25;t+=5){g.fillRect(X(t),B,1,4);g.fillText(t+'',X(t)-4,B+14)}
+ {const cap='Ankunftszeit am Mast (µs) – Bezug: Takt des Masts',tw=g.measureText(cap).width;g.fillText(cap,Math.max(6,Math.min(L+60,w-6-tw)),h-2)}
+ $('aS').textContent=(ok?'Passt: ':'Passt nicht: ')+'Die Ankünfte liegen '+fmt(sp,2)+' µs auseinander, das Präfix ist '+fmt(TCP,2)+' µs lang.'+(ok?'':' Die Symbole von Roboter und Kamera überlappen im FFT-Fenster.');
+}
+function tdd(d,nb){
+ const [g,w,h]=prep($('td'));const tp=css('--text-primary'),ts=css('--text-secondary'),bd=css('--border');
+ g.clearRect(0,0,w,h);g.font='11px sans-serif';
+ const pat=['DL','DL','DL','DL','DL','DL','G','UL','UL','UL','UL'];const n=pat.length+3,nar=w<420,L=nar?78:90,cw=(w-L-6)/n;
+ const col={DL:'#7F77DD',G:'#888780',UL:'#1D9E75'};
+ const our=i=>(i>=0&&i<pat.length)?pat[i]:(i<0?'DL':'UL');
+ const nbr=i=>our(i-nb);
+ [['Unser Mast',our,22],['Nachbar-Mast',nbr,62]].forEach(([lab,f,y])=>{g.fillStyle=ts;g.fillText(lab,4,y+16);
+  for(let i=0;i<n;i++){const s=f(i);g.fillStyle=col[s];g.globalAlpha=0.8;g.fillRect(L+i*cw+1,y,cw-2,26);g.globalAlpha=1;g.fillStyle='#ffffff';g.font=nar?'9px sans-serif':'11px sans-serif';g.fillText(s,L+i*cw+cw/2-(nar?6:8),y+17);g.font='11px sans-serif'}});
+ const tn=DNB/C*1e6;let cli=0;for(let i=0;i<n;i++){const full=(our(i)==='UL'&&nbr(i)==='DL')||(our(i)==='DL'&&nbr(i)==='UL'),late=!full&&our(i)==='UL'&&nbr(i-1)==='DL';if(full||late){cli++;g.fillStyle='rgba(226,75,74,0.85)';g.fillRect(L+i*cw+1,100,(full?cw:cw*tn/TSY)-2,12)}}
+ g.fillStyle=ts;g.fillText('Störung',4,110);
+ const rt=2*d/C*1e6;g.fillStyle=ts;g.fillText('Zeit in Symbolen →',L,h-6);
+ $('tS').textContent=(cli?'Cross-Link-Interferenz in '+cli+' Symbol'+(cli>1?'en':'')+': Ein Mast sendet, während der andere schwache Endgeräte hören will. Der Downlink des Nachbarn kommt mit '+fmt(tn,1)+' µs Laufzeit (5 km) an und reicht so über unsere Schutzzeit hinaus in den Uplink. Synchron heißt Versatz 0. ':'Synchron: Kein Mast sendet, während der andere hört. ')+'Schutzzeit G = '+fmt(TSY,1)+' µs, Rundlauf zur Kamera 2d/c = '+fmt(rt,1)+' µs → '+(rt<TSY?'reicht.':'reicht nicht.');
+}
+function update(){
+ const d=+$('d').value,re=+$('re').value,nb=+$('nb').value;
+ $('dO').textContent=fmt(d,0)+' m → Laufzeit d/c = '+fmt(d/C*1e6,2)+' µs';
+ $('reO').textContent=ta?(fmt(re,1)+' µs'):'(nur mit Vorlauf wirksam)';
+ $('nbO').textContent=nb==0?'0 Symbole (synchron)':nb+' Symbol'+(nb>1?'e':'')+' (unsynchron)';
+ scene(d);arrivals(d,re);tdd(d,nb);
+}
+['d','re','nb'].forEach(id=>$(id).addEventListener('input',update));
+$('taOff').addEventListener('click',()=>{ta=false;$('taOff').className='on';$('taOn').className='';update()});
+$('taOn').addEventListener('click',()=>{ta=true;$('taOn').className='on';$('taOff').className='';update()});
+(function(){let raf=0;const kick=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;update()})};if(window.ResizeObserver){const o=new ResizeObserver(kick);document.querySelectorAll('canvas').forEach(c=>o.observe(c))}else window.addEventListener('resize',kick)})();
+update();
+</script>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body>
+</html>

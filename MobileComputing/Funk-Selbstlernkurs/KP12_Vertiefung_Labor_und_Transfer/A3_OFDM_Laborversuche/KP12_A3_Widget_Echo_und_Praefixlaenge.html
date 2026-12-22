@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Zeitachsen-Canvas: min-width 480 px in einem horizontal scrollbaren Container, damit sich „Symbol davor“ und „FFT-Fenster“ auf 320 px nicht überlagern; Canvas-Höhe aus data-h, ResizeObserver zusätzlich zum resize-Ereignis.
+     Slider 24 px hoch (waren 18 px), Präfix-Knöpfe min-height 32 px (waren 26 px), box-sizing border-box, Kacheln umbrechbar.
+     Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. OFDM-Modell, Zufallsdaten, Formeln und Texte unverändert.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeitachsen-Canvas ohne Mindestbreite; unter 560 px eigenes Layout (Zeilennamen über den Balken statt in der linken Spalte,
+     „FFT-Fenster (64 Samples)“ zweizeilig oben, CP-Beschriftung nur wo sie in den Block passt); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: „1 Tap“ statt „1 Taps“; Minuszeichen U+2212 („−11,3 dB“, auch im Exponenten); Regler mit label for, Präfix-Knöpfe mit aria-pressed.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OFDM-Labor 1: Echo und Präfixlänge</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--text-accent:#185FA5;--text-danger:#A32D2D;--text-success:#3B6D11;--text-warning:#854F0B;
+--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.22);--border-accent:#85B7EB;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB;--bg-warning:#FAEEDA;--radius:8px;--font-sans:system-ui,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=dark]{--text-primary:#eceae4;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#85B7EB;--text-danger:#F09595;--text-success:#97C459;--text-warning:#EF9F27;
+--surface-0:#1f1e1d;--surface-1:#2a2927;--surface-2:#262624;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.26);--border-accent:#378ADD;
+--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F;--bg-warning:#633806}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);margin:0}
+main{max-width:760px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:20px;font-weight:500;margin:0 0 6px} p.hint{color:var(--text-secondary);font-size:14px;margin:0 0 18px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:5px 8px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:3px 0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary);margin-top:-7px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary)}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>OFDM-Labor 1: Echo und Präfixlänge</h1>
+<p class="hint">Stell die Präfixlänge auf 0, 4 und 16 (Knöpfe) und beobachte rote Fläche, Punktwolke und EVM. Verschieb dann die Echo-Verzögerung: Ab wann wird es wieder rot? Dreh die Echo-Amplitude auf 0,95 und sieh dir den kleinsten Kanalbetrag an.</p>
+<h2 class="sr-only">OFDM-Labor zyklisches Präfix: Zeitachse mit Echo und FFT-Fenster, Konstellation nach Entzerrung und Fehlermaß in Abhängigkeit von Präfixlänge und Echo</h2>
+<style>
+.a3c-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0 0 12px}
+.a3c-c label{font-size:13px;color:var(--text-secondary);display:flex;justify-content:space-between;gap:8px}
+.a3c-c label b{font-weight:500;color:var(--text-primary)}
+.a3c-c input[type=range]{width:100%}
+.a3c-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.a3c-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.a3c-k{background:var(--surface-1);border-radius:var(--radius);padding:7px 9px;min-width:0;overflow-wrap:anywhere}
+.a3c-k .t{font-size:12px;color:var(--text-secondary);line-height:1.3}
+.a3c-k .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.a3c-k .s{font-size:11.5px;color:var(--text-muted);line-height:1.3}
+.a3c-k.bad{background:var(--bg-danger)} .a3c-k.bad .v,.a3c-k.bad .t,.a3c-k.bad .s{color:var(--text-danger)}
+.a3c-k.good{background:var(--bg-success)} .a3c-k.good .v,.a3c-k.good .t,.a3c-k.good .s{color:var(--text-success)}
+.a3c-cap{font-size:12px;color:var(--text-secondary);margin:2px 0 8px}
+.a3c-b{display:flex;gap:6px;flex-wrap:wrap}.a3c-b button{font-size:13px;padding:4px 10px}
+.a3c-b button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+</style>
+<div class="a3c-g">
+  <div class="a3c-c"><label for="a3c-cp">Präfixlänge (N_CP) <b id="a3c-cpv"></b></label><input id="a3c-cp" type="range" min="0" max="16" step="1" value="4"><div class="a3c-b" style="margin-top:4px"><button data-v="0" aria-pressed="false">0</button><button data-v="4" class="on" aria-pressed="true">4</button><button data-v="16" aria-pressed="false">16</button></div></div>
+  <div class="a3c-c"><label for="a3c-d">Echo-Verzögerung <b id="a3c-dv"></b></label><input id="a3c-d" type="range" min="0" max="16" step="1" value="8"></div>
+  <div class="a3c-c"><label for="a3c-a">Echo-Amplitude <b id="a3c-av"></b></label><input id="a3c-a" type="range" min="0" max="0.95" step="0.05" value="0.5"></div>
+</div>
+<div class="kurs-scroll"><canvas id="a3c-t" data-h="170" style="width:100%;height:170px;display:block"></canvas></div>
+<p class="a3c-cap">Zeitachse in Samples: zwei aufeinanderfolgende OFDM-Symbole, oben direkter Pfad, unten das Echo. Rot: Teil des Vorgängers, der ins FFT-Fenster ragt. Grün: Echo-Anteil aus dem eigenen Präfix (macht die Faltung zyklisch).</p>
+<div class="a3c-row">
+  <div><canvas id="a3c-k" data-h="260" style="width:100%;height:260px;display:block"></canvas><p class="a3c-cap">QPSK-Punkte nach Entzerrung (Division durch den Kanalfaktor), 20 Symbole × 48 Träger, ohne Rauschen.</p></div>
+  <div class="a3c-m">
+    <div class="a3c-k" id="a3c-m1b"><div class="t">Bedingung</div><div class="v" id="a3c-m1"></div><div class="s" id="a3c-m1s"></div></div>
+    <div class="a3c-k"><div class="t">Kleinster Kanalbetrag</div><div class="v" id="a3c-m2"></div><div class="s" id="a3c-m2s"></div></div>
+    <div class="a3c-k" id="a3c-m3b"><div class="t">Fehlermaß nach Entzerrung (EVM)</div><div class="v" id="a3c-m3"></div><div class="s" id="a3c-m3s"></div></div>
+    <div class="a3c-k"><div class="t">Falsch entschiedene Symbole</div><div class="v" id="a3c-m4"></div><div class="s">von 960 (ohne Rauschen!)</div></div>
+  </div>
+</div>
+<div class="a3c-cap" id="a3c-err" style="color:var(--text-danger)"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById('a3c-'+i)};
+var N=64,M=20,ACT=[],k;for(k=1;k<=24;k++)ACT.push(k);for(k=40;k<=63;k++)ACT.push(k);
+var CS=[],SN=[];for(k=0;k<N;k++){CS.push(Math.cos(2*Math.PI*k/N));SN.push(Math.sin(2*Math.PI*k/N))}
+function rng(s){var a=s>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=rng(12),DR=[],DI=[],q=Math.SQRT1_2;
+for(var m=0;m<M;m++){var xr=new Float64Array(N),xi=new Float64Array(N);ACT.forEach(function(kk){xr[kk]=(R()<0.5?-1:1)*q;xi[kk]=(R()<0.5?-1:1)*q});DR.push(xr);DI.push(xi)}
+function idft(Xr,Xi){var yr=new Float64Array(N),yi=new Float64Array(N);for(var n=0;n<N;n++){var sr=0,si=0;for(var kk=0;kk<N;kk++){if(Xr[kk]===0&&Xi[kk]===0)continue;var p=(kk*n)%N;sr+=Xr[kk]*CS[p]-Xi[kk]*SN[p];si+=Xr[kk]*SN[p]+Xi[kk]*CS[p]}yr[n]=sr/N;yi[n]=si/N}return [yr,yi]}
+function dft(xr,xi){var Yr=new Float64Array(N),Yi=new Float64Array(N);for(var kk=0;kk<N;kk++){var sr=0,si=0;for(var n=0;n<N;n++){var p=(kk*n)%N;sr+=xr[n]*CS[p]+xi[n]*SN[p];si+=xi[n]*CS[p]-xr[n]*SN[p]}Yr[kk]=sr;Yi[kk]=si}return [Yr,Yi]}
+var TX=[];for(m=0;m<M;m++)TX.push(idft(DR[m],DI[m]));
+function sim(ncp,d,a){
+ var L=N+ncp,T=M*L,tr=new Float64Array(T),ti=new Float64Array(T),i,n;
+ for(m=0;m<M;m++){var x=TX[m];for(n=0;n<ncp;n++){tr[m*L+n]=x[0][N-ncp+n];ti[m*L+n]=x[1][N-ncp+n]}for(n=0;n<N;n++){tr[m*L+ncp+n]=x[0][n];ti[m*L+ncp+n]=x[1][n]}}
+ var rr=new Float64Array(T),ri=new Float64Array(T);for(i=0;i<T;i++){rr[i]=tr[i]+(i-d>=0?a*tr[i-d]:0);ri[i]=ti[i]+(i-d>=0?a*ti[i-d]:0)}
+ var Hr=[],Hi=[],hmin=9;for(var kk=0;kk<N;kk++){var p=(kk*d)%N;Hr.push(1+a*CS[p]);Hi.push(-a*SN[p]);var mg=Math.hypot(Hr[kk],Hi[kk]);if(ACT.indexOf(kk)>=0&&mg<hmin)hmin=mg}
+ var e2=0,s2=0,err=0,pts=[];
+ for(m=0;m<M;m++){var wr=rr.slice(m*L+ncp,m*L+ncp+N),wi=ri.slice(m*L+ncp,m*L+ncp+N),Y=dft(wr,wi);
+  ACT.forEach(function(kk){var den=Hr[kk]*Hr[kk]+Hi[kk]*Hi[kk],zr=(Y[0][kk]*Hr[kk]+Y[1][kk]*Hi[kk])/den,zi=(Y[1][kk]*Hr[kk]-Y[0][kk]*Hi[kk])/den;
+   var dr=zr-DR[m][kk],di=zi-DI[m][kk];e2+=dr*dr+di*di;s2+=DR[m][kk]*DR[m][kk]+DI[m][kk]*DI[m][kk];
+   if(Math.sign(zr)!==Math.sign(DR[m][kk])||Math.sign(zi)!==Math.sign(DI[m][kk]))err++;pts.push([zr,zi])})}
+ return {evm:Math.sqrt(e2/s2),err:err,pts:pts,hmin:hmin}
+}
+function fmt(x,d){return Number(x).toLocaleString('de-DE',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).replace('-','−')}
+function setup(cv,nh){var dpr=window.devicePixelRatio||1,w=cv.clientWidth||600,h=(nh&&w<560)?nh:+cv.getAttribute('data-h');cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c:c,w:w,h:h}}
+function col(v){return getComputedStyle(document.body).getPropertyValue(v).trim()||'#888'}
+var pend=false;function sched(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;draw()})}
+['cp','d','a'].forEach(function(i){$(i).addEventListener('input',function(){syncB();sched()})});
+var BB=document.querySelectorAll('.a3c-b button');BB.forEach(function(b){b.addEventListener('click',function(){$('cp').value=b.getAttribute('data-v');syncB();sched()})});
+function syncB(){BB.forEach(function(b){var on=b.getAttribute('data-v')===$('cp').value;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function draw(){try{
+ var ncp=+$('cp').value,d=+$('d').value,a=+$('a').value,r=sim(ncp,d,a);
+ var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+ var pur=dark?'#AFA9EC':'#534AB7',purL=dark?'#3C3489':'#CECBF6',cor=dark?'#F0997B':'#D85A30',tea=dark?'#5DCAA5':'#0F6E56',gr=dark?'#888780':'#B4B2A9',tx=col('--text-primary'),t2=col('--text-secondary'),mu=col('--text-muted');
+ $('cpv').textContent=ncp+' Samples';$('dv').textContent=d+' Samples · '+(d+1)+(d?' Taps':' Tap');$('av').textContent=fmt(a,2);
+ var ok=ncp>=d;$('m1').textContent='N_CP = '+ncp+(ok?' ≥ ':' < ')+d;$('m1s').textContent=ok?'Präfix deckt das Echo ab':'Echo ragt '+(d-ncp)+' Samples ins Fenster';$('m1b').className='a3c-k '+(ok?'good':'bad');
+ $('m2').textContent=fmt(r.hmin,2);$('m2s').textContent='Grenze 1 − '+fmt(a,2)+' = '+fmt(1-a,2)+(a>=0.9?' – fast null: ZF verstärkt stark':'');
+ var tiny=r.evm<1e-9;$('m3').textContent=tiny?'≈ 0 %':fmt(r.evm*100,r.evm<0.01?2:1)+' %';$('m3s').textContent=tiny?'nur Rechengenauigkeit ('+r.evm.toExponential(0).replace('-','−')+')':'≈ '+fmt(20*Math.log10(r.evm),1)+' dB';$('m3b').className='a3c-k '+(tiny?'good':(r.evm>0.1?'bad':''));
+ $('m4').textContent=fmt(r.err);
+ var A=setup($('t'),160),c=A.c,w=A.w,h=A.h,nar=w<560,L=N+ncp,span=2*L+16,x0=nar?8:96,X=function(s){return x0+s/span*(w-x0-8)};
+ c.clearRect(0,0,w,h);c.font='12px sans-serif';c.textBaseline='middle';
+ var y1=nar?56:48,y2=104,bh=26;
+ c.fillStyle=t2;c.textAlign='left';if(nar){c.fillText('direkter Pfad',x0,y1-10);c.fillText('Echo (×'+fmt(a,2)+')',x0,y2-10);}else{c.fillText('direkter Pfad',0,y1+bh/2);c.fillText('Echo (×'+fmt(a,2)+')',0,y2+bh/2);}
+ function blk(off,y,alpha,lab){[0,1].forEach(function(mm){var s=off+mm*L;c.globalAlpha=alpha;c.fillStyle=purL;c.fillRect(X(s),y,X(s+ncp)-X(s),bh);c.fillStyle=mm?pur:gr;c.globalAlpha=alpha*(mm?0.55:0.45);c.fillRect(X(s+ncp),y,X(s+L)-X(s+ncp),bh);c.globalAlpha=1;c.strokeStyle=gr;c.lineWidth=1;c.strokeRect(X(s),y,X(s+L)-X(s),bh);
+  if(lab&&ncp>0&&(!nar||X(s+ncp)-X(s)>=16)){c.fillStyle=t2;c.textAlign='center';c.fillText('CP',(X(s)+X(s+ncp))/2,y+bh/2)}})}
+ blk(0,y1,1,true);blk(d,y2,0.8,false);
+ var ws=L+ncp,we=2*L;
+ if(d>ncp){c.fillStyle=cor;c.globalAlpha=0.85;c.fillRect(X(ws),y2,X(Math.min(L+d,we))-X(ws),bh);c.globalAlpha=1}
+ if(ncp>0&&d>0){c.fillStyle=tea;c.globalAlpha=0.7;var gs=Math.max(ws,L+d),ge=Math.min(L+d+ncp,we);if(ge>gs)c.fillRect(X(gs),y2,X(ge)-X(gs),bh);c.globalAlpha=1}
+ c.strokeStyle=tx;c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.moveTo(X(ws),y1-14);c.lineTo(X(ws),y2+bh+8);c.moveTo(X(we),y1-14);c.lineTo(X(we),y2+bh+8);c.stroke();c.setLineDash([]);
+ c.fillStyle=tx;c.textAlign='center';if(nar){var fc=Math.min((X(ws)+X(we))/2,w-42);c.fillText('FFT-Fenster',fc,10);c.fillText('(64 Samples)',fc,24);}else c.fillText('FFT-Fenster (64 Samples)',(X(ws)+X(we))/2,y1-24);
+ c.fillStyle=t2;if(nar)c.fillText('Symbol davor',Math.max((X(0)+X(L))/2,44),24);else c.fillText('Symbol davor',(X(0)+X(L))/2,y1-24);
+ c.fillStyle=mu;c.textAlign='left';c.fillText('0',X(0),h-10);c.textAlign='right';c.fillText(span+' Samples',X(span),h-10);
+ var B=setup($('k'));c=B.c;w=B.w;h=B.h;var S=Math.min(w,h)-24,ox=(w-S)/2,oy=4,lim=1.6,PX=function(v){return ox+(v+lim)/(2*lim)*S},PY=function(v){return oy+(lim-v)/(2*lim)*S};
+ c.clearRect(0,0,w,h);c.strokeStyle=gr;c.lineWidth=1;c.strokeRect(ox,oy,S,S);c.setLineDash([4,4]);c.beginPath();c.moveTo(PX(0),oy);c.lineTo(PX(0),oy+S);c.moveTo(ox,PY(0));c.lineTo(ox+S,PY(0));c.stroke();c.setLineDash([]);
+ c.fillStyle=pur;c.globalAlpha=0.5;r.pts.forEach(function(p){var px=Math.max(-lim,Math.min(lim,p[0])),py=Math.max(-lim,Math.min(lim,p[1]));c.fillRect(PX(px)-1.2,PY(py)-1.2,2.6,2.6)});c.globalAlpha=1;
+ c.strokeStyle=tx;c.lineWidth=1.5;[[q,q],[q,-q],[-q,q],[-q,-q]].forEach(function(p){c.beginPath();c.arc(PX(p[0]),PY(p[1]),6,0,7);c.stroke()});
+ c.fillStyle=mu;c.font='11px sans-serif';c.textAlign='center';c.fillText('I',ox+S-8,PY(0)-8);c.fillText('Q',PX(0)+8,oy+10);
+ $('err').textContent='';
+}catch(e){$('err').textContent='Fehler im Widget: '+e.message}}
+window.addEventListener('resize',sched);
+if(window.ResizeObserver){var kursFirst=true,kursRo=new ResizeObserver(function(){if(kursFirst){kursFirst=false;return}sched()});document.querySelectorAll('canvas').forEach(function(c){kursRo.observe(c)})}
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sched);
+draw();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP12 A3 – OFDM-Laborversuche<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

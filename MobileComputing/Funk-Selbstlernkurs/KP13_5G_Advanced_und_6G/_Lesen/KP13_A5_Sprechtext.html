@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- Erzeugt von _Werkzeug/build.js. Nicht von Hand ändern, sondern neu bauen. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprechtext: 6G: Behauptung und Herausforderungen</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#76756f;--surface-0:#f4f3ef;--surface-1:#ffffff;--surface-2:#ecebe6;--border:rgba(0,0,0,.12);--accent:#534AB7;--accent-bg:#EEEDFE;--radius:10px;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#94938b;--surface-0:#1c1c1b;--surface-1:#262624;--surface-2:#2f2f2d;--border:rgba(255,255,255,.14);--accent:#AFA9EC;--accent-bg:#2c2850}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;overflow-wrap:break-word}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 48px}
+header h1{font-size:26px;font-weight:600;margin:0 0 6px}
+header .kicker{font-size:13px;color:var(--text-muted);margin:0 0 2px}
+header p{color:var(--text-secondary);margin:0 0 8px;max-width:72ch}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 26px}
+nav.toc a{font-size:13px;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:4px 10px;text-decoration:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+nav.toc a:hover{text-decoration:underline}
+section{margin:0 0 30px}
+section h2{font-size:19px;font-weight:600;margin:0 0 10px;padding-top:8px}
+section h2 span{color:var(--text-muted);font-weight:500;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-decoration:none;color:inherit;min-width:0}
+.card:hover,.card:focus-within{border-color:var(--accent)}
+.card b{font-weight:600;font-size:15px;color:var(--text-primary)}
+.card b small{color:var(--text-muted);font-weight:500;margin-right:6px}
+.card p{margin:0;font-size:13.5px;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{font-size:12.5px;color:var(--text-muted);margin-top:auto}
+.card a.main{color:inherit;text-decoration:none}
+.card a.main::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.card a.main:focus-visible{outline:none}
+.card:has(a.main:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.kind{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--text-muted);text-transform:uppercase}
+.card.widget{border:1.5px solid var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.card.widget .kind{color:var(--accent)}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px;text-transform:none;letter-spacing:0}
+.card.pic{padding:0;overflow:hidden}
+.card.pic img{display:block;width:100%;height:160px;object-fit:cover;object-position:top;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.card.pic .txt{display:flex;flex-direction:column;gap:4px;padding:10px 16px 12px}
+footer{margin-top:36px;font-size:13px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:12px}
+a{color:var(--accent)}
+.kurs-foot{margin:36px 0 0;padding:12px 0 8px;border-top:1px solid var(--border);font-size:13px;color:var(--text-muted)}
+main.read{max-width:780px}
+.doc{font-size:16px;line-height:1.6}
+.doc h2{font-size:21px;font-weight:600;margin:28px 0 8px}
+.doc h3{font-size:18px;font-weight:600;margin:24px 0 6px}
+.doc h4,.doc h5{font-size:16px;font-weight:600;margin:20px 0 6px}
+.doc p{margin:0 0 12px}
+.doc ul,.doc ol{margin:0 0 12px;padding-left:24px}
+.doc li{margin:2px 0}
+.doc li>ul,.doc li>ol{margin:2px 0 4px}
+.doc hr{border:0;border-top:1px solid var(--border);margin:22px 0}
+.doc code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--surface-2);border-radius:4px;padding:1px 4px}
+.doc pre{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.45;margin:0 0 14px}
+.doc pre code{background:none;padding:0;font-size:inherit}
+.doc blockquote{margin:0 0 12px;padding:4px 14px;border-left:3px solid var(--accent);color:var(--text-secondary)}
+.doc .tbl{overflow-x:auto;margin:0 0 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1)}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--border);min-width:7em}
+.doc th{background:var(--surface-2);font-weight:600}
+.doc tr:last-child td{border-bottom:0}
+.doc strong{font-weight:650}
+.speech p{margin:0 0 14px}
+.kurs-foot .rel{margin:8px 0 0;line-height:1.9}
+.kurs-foot .rel a{margin-right:14px;display:inline-block}
+.kurs-foot .src{margin:6px 0 0;font-size:12px}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main class="read">
+<header><p class="kicker">KP13 · A5 6G: Behauptung und Herausforderungen</p><h1>Sprechtext: 6G: Behauptung und Herausforderungen</h1></header>
+<div class="doc speech">
+<p>Kapitel dreizehn, Abschnitt fünf: eine sechs G Behauptung wissenschaftlich prüfen, und die offenen Herausforderungen.</p>
+<p>Das ist der letzte Abschnitt des Kapitels, und er bündelt alles, was wir bisher geübt haben. Stell dir vor, ein Anbieter stellt sich beim Campus-Team vor und sagt: Sechs G liefert ein Terabit pro Sekunde, null Komma eins Millisekunden und perfekte Abdeckung, und zwar alles zugleich. Wie reagierst du? Weder begeistert noch abwinkend, sondern so, dass am Ende ein prüfbarer Vergleich steht.</p>
+<p>Die Folien zeigen dazu sieben Schritte, die ich dir als fertige Lösung erzähle.</p>
+<p>Schritt eins: Die Behauptung in drei Größen zerlegen, nämlich Datenrate, Latenz und Abdeckung. Ein Gesamturteil über ein Paket aus drei Zahlen ist nicht möglich.</p>
+<p>Schritt zwei: Für jede Größe den Bezugsrahmen verlangen. Bei der Datenrate: pro Nutzer oder Summe im ganzen System? Bei der Latenz: eine Richtung oder Rundlauf, nur die Funkstrecke oder Ende zu Ende mit Server? Bei der Abdeckung: welches Gebiet, mit welcher Mindestrate und mit welcher Erfolgswahrscheinlichkeit? Diese Fragen kennst du aus den Latenzbudgets der Kapitel zehn und elf.</p>
+<p>Schritt drei: Die Evidenz einordnen. Ist der Wert ein Forschungsziel, ein normativer Rahmen, ein Laborergebnis oder eine tatsächlich verfügbare Fähigkeit? Das ist die Ampel-Logik aus dem ersten Abschnitt.</p>
+<p>Schritt vier: Die Messbedingungen verlangen: Bandbreite, Sendeleistung, Antennen, Entfernung, Mobilität, Last und Hardware.</p>
+<p>Schritt fünf: Prüfen, ob alle Werte im selben Versuch und unter denselben Bedingungen erreicht wurden. Das ist der Kern des Wortes zugleich.</p>
+<p>Schritt sechs: Perfekte Abdeckung als unzureichend definierte Absolutaussage zurückweisen und durch eine messbare Forderung ersetzen. Zum Beispiel: Auf neunundneunzig Prozent der Hallenfläche mindestens fünfzig Megabit pro Sekunde im Uplink bei Volllast.</p>
+<p>Schritt sieben: Eine wissenschaftlich brauchbare Antwort nennt die fehlenden Nachweise und entwirft einen reproduzierbaren Vergleich, statt nur optimistisch oder skeptisch zu urteilen.</p>
+<p>Im Widget kannst du genau das durchspielen. Oben ordnest du jede der drei Größen ein. Solange ein Bezug fehlt oder nur ein Ziel als Evidenz da ist, bleibt die Karte rot. Darunter wählst du, ob alles im selben Versuch gemessen wurde, und hakst die Messbedingungen ab. Die Liste der fehlenden Nachweise wird dabei kürzer. Das ist deine fertige Antwort an den Anbieter.</p>
+<p>Unten im Widget steht eine Plausibilitätsrechnung, denn manchmal kann man schon mit drei bekannten Formeln zeigen, dass die Rekordwerte in verschiedene Richtungen ziehen.</p>
+<p>Erste Formel: Nötige Bandbreite gleich Datenrate durch spektrale Effizienz. Beispiel mit anderen Zahlen als auf der Folie: Hundert Gigabit pro Sekunde bei zehn Bit pro Sekunde und Hertz brauchen zehn Gigahertz Bandbreite. Ein Campusnetz hat heute hundert Megahertz. So viel Spektrum gibt es nur weit oben, im Millimeterwellen- und Sub Terahertz Bereich. Und dort, das kennst du aus dem vierten Abschnitt, ist die Reichweite klein und jedes Hindernis ein Problem. Genau dort ist perfekte Abdeckung am schwersten.</p>
+<p>Zweite Formel: Laufzeit gleich Entfernung durch Lichtgeschwindigkeit. In null Komma eins Millisekunden kommt Licht nur dreißig Kilometer weit. Ein Server in einer entfernten Cloud ist damit ausgeschlossen, und für den Rundlauf bleibt sogar nur die Hälfte.</p>
+<p>Dritte Formel: Die Slotdauer ist eine Millisekunde geteilt durch zwei hoch my. Selbst bei my gleich drei dauert ein Slot null Komma eins zwei fünf Millisekunden, also schon mehr als das ganze Ziel. Ohne Mini-Slots und sofortige Zuteilung geht es nicht. Die Fallen kennst du: Einweg und Rundlauf verwechseln, Verarbeitung und Wartezeit vergessen, und Exponenten bei Gigahertz.</p>
+<p>Die Grenze dieser Rechnung: Sie zeigt nur, ob die Werte überhaupt zusammenpassen können. Sie ersetzt keinen Messnachweis.</p>
+<p>Zum Schluss die offenen Herausforderungen für sechs G, die auf der letzten Folie stehen. Erstens hohe Frequenzen: Verluste, Phasenrauschen und effiziente Hardware. Zweitens verteilte Kooperation, wie bei Cell free: Kanalwissen, Synchronisation und Skalierung. Drittens künstliche Intelligenz und Sensing: Robustheit gegen Verteilungswechsel, reproduzierbare Daten und Datenschutz. Viertens der nachweisbare Systemgewinn bei Energie, Kosten und Zuverlässigkeit. Und der Merksatz dazu: Jede Verbesserung benötigt eine prüfbare Hypothese und eine faire Vergleichsbasis. Fair heißt: dieselbe Halle, dieselbe Last, dieselben Messgrößen, und das alte Verfahren gut eingestellt, nicht absichtlich schlecht.</p>
+<p>Damit schließt sich der Kreis des Kapitels. Standard, Gerät und Netz sind drei Ampeln. Jede Zahl braucht einen Bezug, Bedingungen und einen Nachweis. Und jede neue Technik hat einen Preis.</p>
+<p>Jetzt die Fragen zum Check, ohne Lösungen.</p>
+<p>Frage eins: Was ist der erste Schritt bei der Bewertung der Behauptung, und warum?</p>
+<p>Frage zwei: Der Anbieter belegt die drei Werte mit drei verschiedenen Versuchen. Was folgt daraus für das Wort zugleich?</p>
+<p>Frage drei: Wie ersetzt man perfekte Abdeckung durch eine messbare Forderung?</p>
+<p>Frage vier: Welche Bandbreite braucht ein Terabit pro Sekunde bei zehn Bit pro Sekunde und Hertz?</p>
+<p>Frage fünf: Ein Anbieter sagt, seine K I spare dreißig Prozent Energie. Was brauchst du, um das wissenschaftlich zu prüfen?</p></div>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP13 A5 – 6G: Behauptung und Herausforderungen<div class="rel">Zum selben Abschnitt: <a href="../A5_6G_Behauptung_und_Herausforderungen/KP13_A5_Widget_6G_Behauptung_pruefen.html">Widget: Eine 6G-Behauptung prüfen</a><a href="KP13_A5_Notizen.html">Notizen</a></div><div class="src">Aufbereitet aus KP13_A5_Sprechtext.txt</div><a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+</body></html>

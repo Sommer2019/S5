@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Beide Canvas-Elemente in scrollbaren Containern (Geräteklassen-Balken 560 px, Energiekurve 420 px Mindestbreite), damit Beschriftungen nicht abgeschnitten werden.
+     Slider 24 px hoch, Knöpfe mind. 32 px, Kacheln umbrechbar; box-sizing global.
+     ResizeObserver auf den Canvas-Elementen; Fußzeile mit Kapitel und Link zur Übersicht.
+     Fachhinweise 2026-11-28: Sensor-Urteil nennt LTE-M/NB-IoT als passende Klasse; eRedCap-Bandbreite als „5 MHz Basisband (HF 20 MHz)“; Kamera-Text sagt, dass der Uplink zählt und die Balken die Downlink-Spitze zeigen.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Energieachse in Teil 2 logarithmisch (0,1 … 100 µJ, Linien bei 1-2-5), damit die Kurven bei hoher Last nicht auf null liegen; bei eingeschalteter Zusatzoption zwei Balken „ohne / mit Zusatzoption“ beim aktuellen Bedarf. Fachprüfung: Satz zur Zusatzoption über 800 Mbit/s folgt jetzt den Balken (sinkt / steigt noch / etwa gleich).
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: beide Zeichnungen ohne Mindestbreite, unter 560 px eigenes Layout (Teil 1: Namen über den Balken, Wert rechts daneben, Vergleich in zwei Zeilen, Fußnote umbrochen; Teil 2: Legende unter der Kurve, Achse in 400er-Schritten); kein Seitwärts-Scrollen mehr.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geräteklasse und Energie pro Nutzbit</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f1efe8;--surface-1:#f7f6f2;--surface-2:#ffffff;
+--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;--bg-neutral:#f1efe8;
+--bg-danger:#FCEBEB;--text-danger:#A32D2D;--bg-warning:#FAEEDA;--text-warning:#854F0B;--bg-success:#EAF3DE;--text-success:#3B6D11;
+--bg-accent:#E6F1FB;--text-accent:#185FA5;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1b;--surface-1:#242423;--surface-2:#2c2c2a;
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.28);--bg-neutral:#2c2c2a;
+--bg-danger:#501313;--text-danger:#F09595;--bg-warning:#412402;--text-warning:#FAC775;--bg-success:#173404;--text-success:#97C459;
+--bg-accent:#042C53;--text-accent:#85B7EB}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}.kurs-foot{max-width:760px;margin:24px auto 0;padding:12px 18px 0;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+body{margin:0;padding:24px;background:var(--surface-1);min-width:0;color:var(--text-primary);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.6}
+main{max-width:760px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.hint{color:var(--text-secondary);font-size:14px;margin:0 0 20px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-0)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 8px;height:36px;min-width:0;max-width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;min-width:0;max-width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-primary);margin-top:-7px;border:2px solid var(--surface-1)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-primary);border:2px solid var(--surface-1)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>Geräteklasse und Energie pro Nutzbit</h1>
+<p class="hint">Teil 1: Wähle ein Campus-Gerät und probiere die drei Geräteklassen. Teil 2: Schieb den Verkehrsbedarf, wechsle das Leistungsmodell und schalte die Zusatzoption bei 400 und bei 1100 Mbit/s ein.</p>
+<h2 class="sr-only">Zwei Teile: Geräteklasse (volle NR-Ausstattung, RedCap, eRedCap) passend zu Campus-Geräten wählen, und Energie pro erfolgreichem Nutzbit einer Basisstation abhängig von Last, Leistungsmodell, Blockfehlerrate und einer Zusatzoption für mehr spektrale Effizienz.</h2>
+<style>
+.a2e-row{display:flex;align-items:center;gap:10px;margin:0 0 .6rem;flex-wrap:wrap}
+.a2e-lab{font-size:14px;color:var(--text-secondary);min-width:130px}
+.a2e-out{font-size:14px;font-weight:500;min-width:96px}
+.a2e-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:.6rem 0 .5rem}
+.a2e-m{background:var(--bg-neutral);border-radius:var(--radius);padding:.55rem .75rem;min-width:0;overflow-wrap:anywhere}
+.a2e-m span{display:block;font-size:12px;color:var(--text-secondary);line-height:1.35}
+.a2e-m b{display:block;font-size:19px;font-weight:500;margin-top:2px}
+.a2e-v{border-radius:12px;padding:.6rem .85rem;font-size:13px;line-height:1.5;margin:.4rem 0 1.4rem;border:0.5px solid var(--border)}
+.a2e-h{font-size:15px;font-weight:500;margin:.4rem 0 .5rem}
+.a2e-cmp{margin:.5rem 0 .3rem}
+.a2e-ct{font-size:12px;color:var(--text-secondary);margin:0 0 4px}
+.a2e-br{display:grid;grid-template-columns:9.5em 1fr auto;align-items:center;gap:8px;font-size:12px;margin:3px 0}
+.a2e-br span{color:var(--text-secondary);min-width:0}
+.a2e-br i{display:block;height:14px;background:var(--surface-0);border-radius:3px;overflow:hidden;min-width:40px}
+.a2e-br em{display:block;height:100%}
+.a2e-br b{font-size:13px;font-weight:500;min-width:58px;text-align:right}
+</style>
+<p class="a2e-h">Teil 1: Welche Geräteklasse passt?</p>
+<div class="a2e-row"><span class="a2e-lab">Campus-Gerät</span><select id="a2e-dev" style="flex:1;min-width:220px">
+ <option value="0">Temperatursensor (Batterie)</option><option value="1" selected>Überwachungskamera (Full HD)</option><option value="2">XR-Brille für Fernwartung</option></select></div>
+<div class="a2e-row"><span class="a2e-lab">Geräteklasse</span><select id="a2e-cls" style="flex:1;min-width:220px">
+ <option value="0">NR mit voller Ausstattung</option><option value="1" selected>RedCap (Release 17)</option><option value="2">eRedCap (Release 18)</option></select></div>
+<div class="kurs-scroll" style="position:relative;width:100%"><canvas id="a2e-c1" data-h="160" style="width:100%;height:160px;display:block"></canvas></div>
+<div class="a2e-v" id="a2e-ver"><b id="a2e-vt"></b> <span id="a2e-vx"></span></div>
+<p class="a2e-h">Teil 2: Energie pro erfolgreichem Nutzbit (Basisstation)</p>
+<div class="a2e-row"><span class="a2e-lab">Verkehrsbedarf</span><input type="range" id="a2e-r" min="10" max="1200" step="10" value="100" style="flex:1;min-width:180px" aria-label="Verkehrsbedarf"><span class="a2e-out" id="a2e-ro">100 Mbit/s</span></div>
+<div class="a2e-row"><span class="a2e-lab">Leistungsmodell</span><select id="a2e-mod" style="flex:1;min-width:220px">
+ <option value="0">Konstant 100 W (Lehrmodell der Folie)</option><option value="1">Leerlauf 60 W + lastabhängig bis 100 W</option><option value="2">Mit Schlafzuständen: 15 W + lastabhängig bis 100 W</option></select></div>
+<div class="a2e-row"><span class="a2e-lab">Blockfehlerrate</span><input type="range" id="a2e-b" min="0" max="50" step="1" value="10" style="flex:1;min-width:180px" aria-label="Blockfehlerrate"><span class="a2e-out" id="a2e-bo">10 %</span></div>
+<div class="a2e-row"><label style="font-size:14px;color:var(--text-secondary)"><input type="checkbox" id="a2e-x"> Zusatzoption: mehr Antennen und Rechenleistung (+20 W, Kapazität 800 → 1200 Mbit/s)</label></div>
+<div class="kurs-scroll" style="position:relative;width:100%"><canvas id="a2e-c2" data-h="250" style="width:100%;height:250px;display:block"></canvas></div>
+<div class="a2e-cmp" id="a2e-cmp" hidden><div class="a2e-ct" id="a2e-ct"></div>
+ <div class="a2e-br"><span>ohne Zusatzoption</span><i><em id="a2e-b0" style="background:#7F77DD"></em></i><b id="a2e-b0v"></b></div>
+ <div class="a2e-br"><span>mit Zusatzoption</span><i><em id="a2e-b1" style="background:#1D9E75"></em></i><b id="a2e-b1v"></b></div></div>
+<div class="a2e-grid">
+ <div class="a2e-m"><span>Leistung (P)</span><b id="a2e-p">–</b></div>
+ <div class="a2e-m"><span>Erfolgreicher Durchsatz</span><b id="a2e-g">–</b></div>
+ <div class="a2e-m"><span>Energie pro Nutzbit (E_bit)</span><b id="a2e-e">–</b></div>
+ <div class="a2e-m"><span>Bit pro Joule</span><b id="a2e-bj">–</b></div>
+</div>
+<p id="a2e-msg" style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin:.3rem 0 1rem"></p>
+<p id="a2e-err" style="font-size:13px;color:var(--text-danger);margin:2px 0"></p>
+<script>
+(function(){
+var devs=[{n:'Temperatursensor',need:0.01,txt:'Der Sensor braucht ein paar Kilobit pro Sekunde, soll aber Jahre mit einer Batterie laufen.'},
+ {n:'Überwachungskamera',need:8,txt:'Die Kamera braucht dauerhaft etwa 8 Mbit/s im Uplink. Verglichen wird hier mit der Downlink-Spitze; im Uplink schafft jede Klasse weniger.'},
+ {n:'XR-Brille',need:150,txt:'Die XR-Brille braucht über 100 Mbit/s und gleichzeitig kurze Latenz.'}];
+var cls=[{n:'NR voll',bw:100,rx:4,lay:4,peak:2000,cost:'hoch'},{n:'RedCap',bw:20,rx:2,lay:2,peak:150,cost:'mittel'},{n:'eRedCap',bw:5,rx:1,lay:1,peak:10,cost:'niedrig'}];
+var c1=document.getElementById('a2e-c1'), x1=c1.getContext('2d'), H1=+c1.getAttribute('data-h');
+var c2=document.getElementById('a2e-c2'), x2=c2.getContext('2d'), H2=+c2.getAttribute('data-h');
+var dI=document.getElementById('a2e-dev'), cI=document.getElementById('a2e-cls'), rI=document.getElementById('a2e-r'), mI=document.getElementById('a2e-mod'), bI=document.getElementById('a2e-b'), xI=document.getElementById('a2e-x'), err=document.getElementById('a2e-err');
+var pend=false;
+function css(v,f){var x=getComputedStyle(document.body).getPropertyValue(v).trim();return x||f;}
+function de(n,k){return n.toFixed(k).replace('.',',');}
+function setup(cv,ctx,H){var dpr=window.devicePixelRatio||1,W=cv.clientWidth||680;if(cv.style.height!==H+'px')cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);return W;}
+function power(mod,R,cap,extra){var u=Math.min(R,cap)/cap; var p= mod===0?100 : (mod===1? 60+40*u : 15+85*u); return p+(extra?20:0);}
+function wrap(ctx,s,w){var out=[],ln='';s.split(' ').forEach(function(wd){var t=ln?ln+' '+wd:wd;if(ln&&ctx.measureText(t).width>w){out.push(ln);ln=wd;}else ln=t;});if(ln)out.push(ln);return out;}
+function drawDevN(Wc){
+ // schmales Layout: Namen über den Balken, Wert daneben oder darunter, Vergleich in zwei Zeilen, Fußnote umbrochen
+ var txt=css('--text-primary','#222'), sub=css('--text-secondary','#666');
+ var d=devs[+dI.value], k=+cI.value, L=4, R=Wc-4;
+ var rows=[['Kanalbandbreite','bw',' MHz',100],['Empfangsantennen','rx','',4],['Datenströme (Layer)','lay','',4]];
+ x1.font='12px sans-serif';
+ var y=10, pl=[];
+ rows.forEach(function(r){ var val=cls[k][r[1]]+r[2]+(r[1]==='bw'&&k===2?' Basisband (HF 20 MHz)':''), one=x1.measureText(r[0]).width+12+x1.measureText(val).width<=R-L;
+  pl.push({r:r,val:val,y:y,vy:one?y:y+16,by:one?y+10:y+26}); y+=(one?0:16)+42; });
+ var ratio0=cls[k].peak/d.need, fac='→ Faktor '+(ratio0>=10?Math.round(ratio0).toLocaleString('de-DE'):de(ratio0,1));
+ var sp='≈ '+cls[k].peak.toLocaleString('de-DE')+' Mbit/s Spitze', nd=(d.need<1?de(d.need*1000,0)+' kbit/s':d.need+' Mbit/s')+' Bedarf';
+ var yS=y+2, ySp=yS+18, ndOne=x1.measureText(sp).width+14+x1.measureText(nd).width<=R-L, yNd=ndOne?ySp:ySp+18;
+ x1.font='11px sans-serif';
+ var foot=wrap(x1,'Graue Balken: die anderen beiden Klassen. Werte als Größenordnung (FR1, Downlink-Spitze).',R-L), yF=yNd+22;
+ var Hn=Math.ceil(yF+(foot.length-1)*14+10);
+ setup(c1,x1,Hn); x1.textBaseline='middle'; x1.font='12px sans-serif';
+ pl.forEach(function(p){ x1.fillStyle=txt; x1.textAlign='left'; x1.fillText(p.r[0],L,p.y);
+  cls.forEach(function(c,j){ var w=(R-L)*c[p.r[1]]/p.r[3]; x1.fillStyle= j===k?'#7F77DD':'rgba(136,135,128,0.35)'; x1.fillRect(L,p.by-3+j*8,Math.max(w,2),6); });
+  x1.fillStyle='#7F77DD'; if(p.vy===p.y){x1.textAlign='right'; x1.fillText(p.val,R,p.y);} else {x1.textAlign='left'; x1.fillText(p.val,L,p.vy);} });
+ x1.textAlign='left'; x1.fillStyle=txt; x1.fillText('Spitzenrate : Bedarf',L,yS); x1.textAlign='right'; x1.fillText(fac,R,yS); x1.textAlign='left';
+ x1.fillStyle='#7F77DD'; x1.fillText(sp,L,ySp);
+ x1.fillStyle='#D85A30'; if(ndOne){x1.textAlign='right'; x1.fillText(nd,R,ySp); x1.textAlign='left';} else x1.fillText(nd,L,yNd);
+ x1.fillStyle=sub; x1.font='11px sans-serif'; foot.forEach(function(s,i){x1.fillText(s,L,yF+i*14);});
+}
+function drawDev(){
+ var d=devs[+dI.value], k=+cI.value;
+ if((c1.clientWidth||680)<560) drawDevN(c1.clientWidth); else {
+ var W=setup(c1,x1,H1), txt=css('--text-primary','#222'), sub=css('--text-secondary','#666');
+ x1.font='12px sans-serif'; x1.textBaseline='middle';
+ var L=118, R=W-80, rows=[['Kanalbandbreite','bw',' MHz',100],['Empfangsantennen','rx','',4],['Datenströme (Layer)','lay','',4]];
+ rows.forEach(function(r,i){ var y=18+i*34; x1.fillStyle=txt; x1.textAlign='left'; x1.fillText(r[0],4,y);
+  cls.forEach(function(c,j){ var w=(R-L)*c[r[1]]/r[3], yy=y-11+j*8; x1.fillStyle= j===k?'#7F77DD':'rgba(136,135,128,0.35)'; x1.fillRect(L,yy,Math.max(w,2),6); });
+  x1.fillStyle='#7F77DD'; x1.textAlign='left'; x1.fillText(cls[k][r[1]]+r[2]+(r[1]==='bw'&&k===2?' Basisband (HF 20 MHz)':''),Math.min(L+(R-L)*cls[k][r[1]]/r[3]+6,W-60),y-3); });
+ var y=18+3*34+8, ratio0=cls[k].peak/d.need;
+ x1.fillStyle=txt; x1.textAlign='left'; x1.fillText('Spitzenrate : Bedarf',4,y);
+ x1.fillStyle='#7F77DD'; x1.fillText('≈ '+cls[k].peak.toLocaleString('de-DE')+' Mbit/s Spitze',L,y);
+ x1.fillStyle='#D85A30'; x1.fillText((d.need<1?de(d.need*1000,0)+' kbit/s':d.need+' Mbit/s')+' Bedarf',L+170,y);
+ x1.fillStyle=txt; x1.fillText('→ Faktor '+(ratio0>=10?Math.round(ratio0).toLocaleString('de-DE'):de(ratio0,1)),L+300,y);
+ x1.fillStyle=sub; x1.font='11px sans-serif'; x1.fillText('Graue Balken: die anderen beiden Klassen. Werte als Größenordnung (FR1, Downlink-Spitze).',4,H1-8); }
+ var ratio=cls[k].peak/d.need, v=document.getElementById('a2e-ver'), t,x,l;
+ if(ratio<1.5){l=0;t='Reicht nicht oder ohne Reserve.';x='Die Spitzenrate gilt nur unter besten Bedingungen; am Zellrand bleibt viel weniger. Hier eine größere Klasse wählen.';}
+ else if(ratio>200){l=1;t='Überdimensioniert.';x='Das Gerät bezahlt Antennen, Bandbreite und Rechenleistung, die der Dienst nie nutzt: höhere Kosten, mehr Energie, größeres Gehäuse.';}
+ else {l=2;t='Passt.';x='Fähigkeit und Bedarf liegen in einer vernünftigen Größenordnung, mit Reserve für den Zellrand.';}
+ if(+dI.value===0&&l===1){x+=' Für kbit/s und Jahre mit einer Batterie gibt es eigene Klassen: LTE-M oder NB-IoT (mMTC). eRedCap zielt auf Sensoren mit einigen Mbit/s.';}
+ if(+dI.value===2&&k!==0&&l===2){l=1;t='Rate könnte reichen, aber prüfen.';x='Die XR-Brille braucht zusätzlich kurze Latenz und Reserve; eine reduzierte Klasse hat dafür wenig Spielraum.';}
+ var m=[['--bg-danger','--text-danger'],['--bg-warning','--text-warning'],['--bg-success','--text-success']][l];
+ v.style.background='var('+m[0]+')'; v.style.borderColor='var('+m[1]+')'; document.getElementById('a2e-vt').style.color='var('+m[1]+')';
+ document.getElementById('a2e-vt').textContent=d.n+' mit '+cls[k].n+': '+t; document.getElementById('a2e-vx').textContent=d.txt+' '+x;
+}
+function drawE(){
+ var nar=(c2.clientWidth||680)<560, nLeg=1+(+mI.value!==0?1:0)+(xI.checked?1:0);
+ var W=setup(c2,x2,nar?230+nLeg*16+6:H2), txt=css('--text-primary','#222'), sub=css('--text-secondary','#666'), bd=css('--border-strong','rgba(0,0,0,.25)');
+ var mod=+mI.value, bl=+bI.value/100, ex=xI.checked, dem=+rI.value;
+ var L=52, R=W-14, T=12, B=(nar?230:H2)-42, xm=1200, l0=-1, l1=2;
+ var X=function(v){return L+v/xm*(R-L);}, Y=function(v){var lv=Math.log(Math.max(0.1,Math.min(v,100)))/Math.LN10; return B-(lv-l0)/(l1-l0)*(B-T);};
+ x2.strokeStyle=bd; x2.lineWidth=0.5; x2.font='11px sans-serif'; x2.fillStyle=sub; x2.textBaseline='middle';
+ [0.1,0.2,0.5,1,2,5,10,20,50,100].forEach(function(g){var dec=[0.1,1,10,100].indexOf(g)>=0; x2.lineWidth=dec?0.9:0.4; x2.beginPath();x2.moveTo(L,Y(g));x2.lineTo(R,Y(g));x2.stroke();x2.textAlign='right';x2.fillText(String(g).replace('.',','),L-6,Y(g));}); x2.lineWidth=0.5;
+ for(var g2=0;g2<=1200;g2+=(nar&&X(200)-X(0)<40?400:200)){x2.textAlign='center';x2.fillText(String(g2),X(g2),B+12);}
+ x2.fillText('Erfolgreicher Durchsatz (Mbit/s)',(L+R)/2,B+30);
+ x2.save(); x2.translate(12,(T+B)/2); x2.rotate(-Math.PI/2); x2.fillText('Energie pro Nutzbit (µJ, log.)',0,0); x2.restore();
+ function curve(m,ext,col,dash){ var cap=ext?1200:800; x2.strokeStyle=col; x2.lineWidth=2; x2.setLineDash(dash); x2.beginPath(); var st=false;
+  for(var r=5;r<=1200;r+=5){ var rr=Math.min(r,cap), good=rr*(1-bl); if(good<=0)continue; var e=power(m,r,cap,ext)/good; if(r>cap)break; var px=X(good), py=Y(e); if(!st){x2.moveTo(px,py);st=true;} else x2.lineTo(px,py);} x2.stroke(); x2.setLineDash([]); }
+ if(mod!==0) curve(0,false,'rgba(136,135,128,0.7)',[4,4]);
+ curve(mod,false,'#7F77DD',[]);
+ if(ex) curve(mod,true,'#1D9E75',[]);
+ var cap=ex?1200:800, Rr=Math.min(dem,cap), good=Rr*(1-bl), P=power(mod,dem,cap,ex), E=good>0?P/good:Infinity;
+ x2.fillStyle='#D85A30'; x2.beginPath(); x2.arc(X(good),Y(E),5,0,2*Math.PI); x2.fill();
+ x2.font='12px sans-serif'; x2.textAlign='left'; x2.fillStyle=txt;
+ if(nar){ // Legende unter der Zeichnung, Einträge ohne Lücke
+  var ln=0; [['#7F77DD','gewähltes Modell',true],['rgba(136,135,128,0.9)','konstant 100 W (Vergleich)',mod!==0],['#1D9E75','mit Zusatzoption',ex]].forEach(function(e){ if(!e[2])return; var yy=B+50+ln*16; x2.fillStyle=e[0]; x2.fillRect(4,yy-4,14,3); x2.fillStyle=sub; x2.fillText(e[1],24,yy); ln++; });
+ } else {
+ var ly=T+8; x2.fillStyle='#7F77DD'; x2.fillRect(R-230,ly-4,14,3); x2.fillStyle=sub; x2.fillText('gewähltes Modell',R-210,ly);
+ if(mod!==0){x2.fillStyle='rgba(136,135,128,0.9)'; x2.fillRect(R-230,ly+12,14,3); x2.fillStyle=sub; x2.fillText('konstant 100 W (Vergleich)',R-210,ly+16);}
+ if(ex){x2.fillStyle='#1D9E75'; x2.fillRect(R-230,ly+28,14,3); x2.fillStyle=sub; x2.fillText('mit Zusatzoption',R-210,ly+32);}
+ }
+ var cmp=document.getElementById('a2e-cmp'); cmp.hidden=!ex;
+ if(ex){ var e0=power(mod,dem,800,false)/(Math.min(dem,800)*(1-bl)), e1=power(mod,dem,1200,true)/(Math.min(dem,1200)*(1-bl)), em=Math.max(e0,e1), ef=function(v){return (v<1?de(v,2):de(v,1))+' µJ';};
+  document.getElementById('a2e-ct').textContent='Energie pro Nutzbit beim Bedarf '+dem+' Mbit/s: mit Zusatzoption '+(Math.abs(e1/e0-1)<0.005?'gleich viel':(e1<e0?'weniger':'mehr')+' ('+(e1<e0?'−':'+')+Math.round(Math.abs(e1/e0-1)*100)+' %)');
+  document.getElementById('a2e-b0').style.width=(e0/em*100)+'%'; document.getElementById('a2e-b1').style.width=(e1/em*100)+'%';
+  document.getElementById('a2e-b0v').textContent=ef(e0); document.getElementById('a2e-b1v').textContent=ef(e1); }
+ document.getElementById('a2e-ro').textContent=dem+' Mbit/s'; document.getElementById('a2e-bo').textContent=Math.round(bl*100)+' %';
+ document.getElementById('a2e-p').textContent=de(P,0)+' W';
+ document.getElementById('a2e-g').textContent=de(good,0)+' Mbit/s';
+ document.getElementById('a2e-e').textContent=isFinite(E)?(E<1?de(E,2):de(E,1))+' µJ':'–';
+ document.getElementById('a2e-bj').textContent=isFinite(E)?de(1/E,1)+' Mbit/J':'–';
+ var msg='';
+ if(dem>cap) msg='Der Bedarf liegt über der Kapazität ('+cap+' Mbit/s): Es kommen nur '+cap+' Mbit/s brutto durch. ';
+ if(ex && dem<=800) msg+='Die Zusatzoption kostet hier nur: Bei diesem Bedarf steigt der Durchsatz nicht, aber die Leistung um 20 W. ';
+ if(ex && dem>800){ var q=e1/e0;
+  if(q<0.995) msg+='Die Zusatzoption lohnt sich hier: Mehr Bits kommen durch, die Energie pro Nutzbit sinkt trotz +20 W. ';
+  else if(q>1.005) msg+='Mehr Bits kommen durch, aber bei diesem Bedarf steigt die Energie pro Nutzbit noch: Die +20 W verteilen sich auf zu wenige zusätzliche Bits. ';
+  else msg+='Mehr Bits kommen durch, die Energie pro Nutzbit bleibt etwa gleich: Die +20 W und die zusätzlichen Bits halten sich die Waage. '; }
+ msg+= dem<150 ? 'Bei wenig Last dominiert die Grundleistung: Jedes Bit trägt einen großen Teil der Leerlaufleistung.' : 'Bei hoher Last verteilt sich die Leistung auf viele Bits.';
+ document.getElementById('a2e-msg').textContent=msg;
+}
+function draw(){pend=false; try{drawDev(); drawE(); err.textContent='';}catch(e){err.textContent='Fehler im Widget: '+e.message;}}
+function req(){if(!pend){pend=true;requestAnimationFrame(draw);}}
+[rI,bI].forEach(function(i){i.addEventListener('input',req);}); [dI,cI,mI,xI].forEach(function(i){i.addEventListener('change',req);}); window.addEventListener('resize',req);
+if(window.ResizeObserver){var ro=new ResizeObserver(req);ro.observe(c1);ro.observe(c2);}
+draw();
+})();
+</script>
+
+</main>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP13 A2 RedCap, NTN, Energie<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

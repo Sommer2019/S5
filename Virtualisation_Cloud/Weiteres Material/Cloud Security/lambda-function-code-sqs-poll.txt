@@ -1,0 +1,21 @@
+
+export const handler = async (event) => {
+  // Zugriff auf die erste (und einzige) Nachricht
+  const record = event.Records[0];
+  
+  // Den reinen Text der Nachricht auslesen
+  const nachrichtenInhalt = record.body;
+  
+  // Ausgabe in die CloudWatch Logs
+  console.log("Neue SQS-Nachricht empfangen:");
+  console.log(nachrichtenInhalt);
+  
+  // Tipp: Falls die Nachricht ein JSON-Objekt ist:
+  // const daten = JSON.parse(nachrichtenInhalt);
+  // console.log("Wert aus JSON:", daten.meinFeld);
+
+  return {
+      statusCode: 200,
+      body: "Erfolgreich verarbeitet",
+  };
+};

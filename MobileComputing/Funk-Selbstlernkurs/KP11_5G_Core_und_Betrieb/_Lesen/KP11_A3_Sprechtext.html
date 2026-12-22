@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!-- Erzeugt von _Werkzeug/build.js. Nicht von Hand ändern, sondern neu bauen. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprechtext: QoS-Flows und Slicing</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#76756f;--surface-0:#f4f3ef;--surface-1:#ffffff;--surface-2:#ecebe6;--border:rgba(0,0,0,.12);--accent:#534AB7;--accent-bg:#EEEDFE;--radius:10px;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#94938b;--surface-0:#1c1c1b;--surface-1:#262624;--surface-2:#2f2f2d;--border:rgba(255,255,255,.14);--accent:#AFA9EC;--accent-bg:#2c2850}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;overflow-wrap:break-word}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 48px}
+header h1{font-size:26px;font-weight:600;margin:0 0 6px}
+header .kicker{font-size:13px;color:var(--text-muted);margin:0 0 2px}
+header p{color:var(--text-secondary);margin:0 0 8px;max-width:72ch}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 26px}
+nav.toc a{font-size:13px;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:4px 10px;text-decoration:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+nav.toc a:hover{text-decoration:underline}
+section{margin:0 0 30px}
+section h2{font-size:19px;font-weight:600;margin:0 0 10px;padding-top:8px}
+section h2 span{color:var(--text-muted);font-weight:500;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-decoration:none;color:inherit;min-width:0}
+.card:hover,.card:focus-within{border-color:var(--accent)}
+.card b{font-weight:600;font-size:15px;color:var(--text-primary)}
+.card b small{color:var(--text-muted);font-weight:500;margin-right:6px}
+.card p{margin:0;font-size:13.5px;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{font-size:12.5px;color:var(--text-muted);margin-top:auto}
+.card a.main{color:inherit;text-decoration:none}
+.card a.main::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.card a.main:focus-visible{outline:none}
+.card:has(a.main:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.kind{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--text-muted);text-transform:uppercase}
+.card.widget{border:1.5px solid var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.card.widget .kind{color:var(--accent)}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px;text-transform:none;letter-spacing:0}
+.card.pic{padding:0;overflow:hidden}
+.card.pic img{display:block;width:100%;height:160px;object-fit:cover;object-position:top;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.card.pic .txt{display:flex;flex-direction:column;gap:4px;padding:10px 16px 12px}
+footer{margin-top:36px;font-size:13px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:12px}
+a{color:var(--accent)}
+.kurs-foot{margin:36px 0 0;padding:12px 0 8px;border-top:1px solid var(--border);font-size:13px;color:var(--text-muted)}
+main.read{max-width:780px}
+.doc{font-size:16px;line-height:1.6}
+.doc h2{font-size:21px;font-weight:600;margin:28px 0 8px}
+.doc h3{font-size:18px;font-weight:600;margin:24px 0 6px}
+.doc h4,.doc h5{font-size:16px;font-weight:600;margin:20px 0 6px}
+.doc p{margin:0 0 12px}
+.doc ul,.doc ol{margin:0 0 12px;padding-left:24px}
+.doc li{margin:2px 0}
+.doc li>ul,.doc li>ol{margin:2px 0 4px}
+.doc hr{border:0;border-top:1px solid var(--border);margin:22px 0}
+.doc code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--surface-2);border-radius:4px;padding:1px 4px}
+.doc pre{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.45;margin:0 0 14px}
+.doc pre code{background:none;padding:0;font-size:inherit}
+.doc blockquote{margin:0 0 12px;padding:4px 14px;border-left:3px solid var(--accent);color:var(--text-secondary)}
+.doc .tbl{overflow-x:auto;margin:0 0 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1)}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--border);min-width:7em}
+.doc th{background:var(--surface-2);font-weight:600}
+.doc tr:last-child td{border-bottom:0}
+.doc strong{font-weight:650}
+.speech p{margin:0 0 14px}
+.kurs-foot .rel{margin:8px 0 0;line-height:1.9}
+.kurs-foot .rel a{margin-right:14px;display:inline-block}
+.kurs-foot .src{margin:6px 0 0;font-size:12px}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main class="read">
+<header><p class="kicker">KP11 · A3 QoS-Flows und Slicing</p><h1>Sprechtext: QoS-Flows und Slicing</h1></header>
+<div class="doc speech">
+<p>Kapitel elf, Abschnitt drei: QoS Flows, fünf Q I und Network Slicing.</p>
+<p>Stell dir die Halle jetzt mit vielen Diensten gleichzeitig vor. Der Roboter bekommt kleine Steuerbefehle, die sehr schnell ankommen müssen. Gleichzeitig schicken mehrere Kameras ihre Bilder, und im Hintergrund lädt ein Software Update. Alle teilen sich dieselbe Funkzelle. Wenn alle Pakete gleich behandelt werden, stellt sich ein Steuerbefehl hinter einem großen Videobild an. Bei viel Last wartet er dann zu lange. Genau das ist das Problem dieses Abschnitts: Gleiche Behandlung für alle reicht nicht.</p>
+<p>Im ersten Abschnitt stand als Grenze: Dienstqualität weiter prüfen. Und im zweiten Abschnitt hast du die P C F kennengelernt, die Richtlinien liefert, und die S M F, die Sitzungen einrichtet. Jetzt sehen wir, wie aus einer Dienstanforderung tatsächlich eine Behandlung im Funk wird.</p>
+<p>Die Kette auf der Folie lautet: Dienstanforderung, QoS Flow, Funkträger, Funkressourcen. Schritt für Schritt: Am Anfang steht ein I P Fluss, zum Beispiel die Steuerbefehle für den Roboter. Innerhalb einer P D U Sitzung wird dieser Fluss einem QoS Flow zugeordnet. Eine Sitzung kann mehrere QoS Flows enthalten. Jeder QoS Flow hat eine Kennung, den Q F I, das steht für QoS Flow Identifier. Der Q F I ist also nur ein Name, eine Nummer innerhalb der Sitzung. Was die Behandlung bedeutet, sagt der fünf Q I, der fünf G QoS Identifier. Der fünf Q I verweist auf eine Zeile in einer Tabelle mit festgelegten Eigenschaften, zum Beispiel wie lange ein Paket höchstens unterwegs sein soll und wie viele Pakete verloren gehen dürfen. In der Norm gibt es zum Beispiel einen fünf Q I für industrielle Steuerung mit einem Verzögerungsbudget von zehn Millisekunden. Und es gibt einen Standardwert für einfache Datenübertragung, der dreihundert Millisekunden erlaubt.</p>
+<p>Dann kommt die Funkseite. Die Protokollschicht S D A P ordnet die QoS Flows den Datenfunkträgern zu. Ein Datenfunkträger heißt D R B, Data Radio Bearer. Du kennst ihn sinngemäß schon aus Kapitel neun, dort hieß das Gegenstück E P S Bearer mit Q C I. Mehrere QoS Flows können auf denselben D R B gelegt werden, oder jeder bekommt einen eigenen. Am Ende entscheidet der Scheduler in der Basisstation, welcher D R B wann welche Ressourcenblöcke bekommt. Erst dort wird die Priorität wirklich zu Funkkapazität. Merk dir also: Eine Kennung allein bewirkt nichts. Wirksam wird sie erst, wenn S D A P richtig zuordnet und der Scheduler danach handelt.</p>
+<p>Jetzt zum Network Slicing. Ein Slice organisiert logische Netzfähigkeiten für bestimmte Anforderungen. Im Campus könnte es einen Slice A für den industriellen Dienst geben und einen Slice B für Breitband, also Video und Updates. Beide laufen auf derselben physischen Infrastruktur, demselben Ressourcenpool. Der wichtige Satz der Folie lautet: Ein Slice Name reserviert noch keine Funkkapazität. Isolation, Zulassung, Kapazitätsplanung und Überwachung müssen technisch umgesetzt werden. Erst eine Regel, zum Beispiel ein reservierter Anteil der Ressourcenblöcke, schützt Slice A vor der Last in Slice B.</p>
+<p>Jetzt zum Widget. Oben laufen drei Dienste von links nach rechts durch die Kette: Robotersteuerung in grün, Kamerabild in lila, Software Update in blau. Rechts siehst du ein Raster mit hundert Ressourcenblöcken, und unten stehen Balken für die Verzögerung im Scheduler. Die Zahlen kommen aus einem einfachen Lehrmodell und sind nur qualitativ gemeint. Starte ohne QoS Flows. Alle drei Dienste stecken dann in einem Standard Flow und in einem Funkträger und werden der Reihe nach bedient. Schieb die Zahl der Kameras hoch. Irgendwann füllt sich die Warteschlange, und die Steuerung reißt ihr Ziel von zehn Millisekunden, obwohl sie selbst nur zwei Prozent Last hat. Setz dann das Häkchen bei QoS Flows. Jetzt hat jeder Dienst seinen eigenen QoS Flow mit eigenem fünf Q I und einen eigenen Funkträger, und der Scheduler bedient die Steuerung zuerst. Ihre Verzögerung bleibt klein. Das Update leidet als erstes, denn es hat die niedrigste Priorität.</p>
+<p>Dann schalte die QoS Flows wieder aus und probier die Auswahl Slice. Bei Slice A nur als Name ändert sich gar nichts, das ist genau die Aussage der Folie. Bei Slice A mit reservierter Kapazität bekommt die Steuerung einen festen Anteil des Rasters, grün umrandet. Sie ist jetzt geschützt, auch ganz ohne Prioritäten. Aber schau auf den Preis: Die Steuerung braucht nur zwei Prozent, reserviert sind zum Beispiel zwanzig. Der Rest der Reservierung bleibt leer, und Slice B hat nur noch achtzig Prozent. Schieb die Reservierung hoch und beobachte, wie früh dann das Video in den Stau gerät.</p>
+<p>Eine Formel gibt es auch hier nicht. Die Begriffskarte beantwortet die Frage: Wie wird aus einer Dienstanforderung eine bevorzugte Behandlung im Funk, und was trennt Slices voneinander? Typische Fallen sind: Q F I und fünf Q I verwechseln, also Name und Bedeutung. Glauben, ein fünf Q I garantiere eine Datenrate, obwohl er nur auf Eigenschaften verweist und der Scheduler sie umsetzen muss. Annehmen, ein angelegter Slice reserviere automatisch Kapazität. Und vergessen, dass Reservierung etwas kostet, weil reservierte, aber ungenutzte Ressourcen den anderen fehlen.</p>
+<p>Die Gültigkeitsgrenze: Priorität hilft nur, solange die bevorzugten Dienste selbst nicht mehr Last erzeugen, als die Zelle hat. Wenn zum Beispiel zwanzig Roboter mit hoher Priorität senden, stauen auch sie sich. Deshalb braucht man eine Zulassung, die neue Flüsse ablehnt, wenn die Kapazität nicht reicht. Und das Lehrmodell im Widget betrachtet nur die Warteschlange im Funk, nicht den Transport und nicht die Anwendung.</p>
+<p>Kurz zusammengefasst: Ein I P Fluss wird einem QoS Flow mit Q F I zugeordnet. Der fünf Q I sagt, welche Eigenschaften gelten. S D A P legt den QoS Flow auf einen Funkträger, und der Scheduler setzt die Priorität in Ressourcenblöcke um. Ein Slice organisiert Netzfähigkeiten auf geteilter Infrastruktur, aber Schutz entsteht erst durch Regeln wie Reservierung und Zulassung, und Reservierung kostet Kapazität für die anderen.</p>
+<p>Jetzt die Aufgaben. Zuerst drei Fragen zum Antippen: die Reihenfolge der Kette, der Unterschied zwischen Q F I und fünf Q I und was ein Slice ohne Regeln bewirkt.</p>
+<p>Dann eine Aufgabe am Campus. Die Zelle hat hundert Prozent Kapazität. Die Steuerung braucht zwei Prozent mit einem Ziel von zehn Millisekunden, sechs Kameras brauchen zusammen sechsundsechzig Prozent, das Update zwanzig Prozent. Ein Kollege sagt: Wir legen einfach einen Slice Industrie an, dann ist die Steuerung sicher. Teil a: Was fehlt an diesem Vorschlag? Teil b: Vergleiche zwei Optionen. Option eins sind QoS Flows mit eigenem fünf Q I und Priorität für die Steuerung. Option zwei ist ein Slice mit zwanzig Prozent reservierter Funkkapazität. Was bringt jede Option der Steuerung, und was kostet sie? Rechne bei Option zwei nach, ob für Video und Update noch genug Platz bleibt. Teil c: Mit welcher Messung prüfst du nach der Umstellung, ob die Steuerung wirklich bevorzugt behandelt wird? Und zum Schluss eine konkrete Gültigkeitsgrenze.</p>
+<p>Viel Erfolg!</p></div>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP11 A3 – QoS-Flows und Slicing<div class="rel">Zum selben Abschnitt: <a href="../A3_QoS_Flows_und_Slicing/KP11_A3_Widget_QoS_Flows_und_Slicing.html">Widget: QoS-Flows und Slicing: Wer kommt zuerst dran?</a><a href="KP11_A3_Notizen.html">Notizen</a></div><div class="src">Aufbereitet aus KP11_A3_Sprechtext.txt</div><a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+</body></html>

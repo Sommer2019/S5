@@ -1,0 +1,248 @@
+<!doctype html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas rendert in CSS-Breite × devicePixelRatio (ResizeObserver, rAF-entprellt), Zeichnung bleibt in 900-px-Logik;
+     auf schmalen Fenstern liegen die Zeichnungen in einem horizontal scrollbaren Container (min-width 640 px) statt unleserlich zu schrumpfen.
+     Slider 24 px / Griff 18 px, Knöpfe min. 32 px, Fußzeile ergänzt.
+     Dunkelmodus 2026-11-28: Farben als CSS-Variablen (hell unverändert, dunkel per prefers-color-scheme), Canvas liest sie beim Zeichnen und zeichnet beim Wechsel neu.
+     Modell, Zahlen und Texte unverändert.
+     Fachkorrektur 2026-11-28: f genau f_s/2 gilt nicht mehr als „Korrekt“, sondern als Grenzfall (f_s muss größer als 2f sein; dort liegen alle Messpunkte auf null).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Teil 2 zeichnet über dem Rundungsrauschen ein schraffiertes Band „nicht nutzbar (nötiger Abstand)“; das grüne Fenster beginnt erst darüber (Beschriftung rechts daneben, ersetzt „mindestens nötig …“), Fensterzahl „SQNR − Abstand“.
+     Fachprüfung Konzept 2026-11-28: Aufgabensatz Teil 2 um „abzüglich des nötigen Abstands zum Rauschen (schraffiert)“ ergänzt (das Fenster endet über dem Band, nicht am Rauschboden).
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnungen ohne Mindestbreite, unter 640 px Canvas-Breite eigenes Layout (Teil 1: Legende zweizeilig, kleinere Messpunkte; Teil 2: Beschriftung von Kamera, Roboter und Schraffur als Legende unter der Zeichnung); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Roboter lauter als Kamera: Messbereich endet beim lauteren Signal (max(Kamera, Roboter) + Reserve), Abstand |Kamera − Roboter|,
+     „Passt“ prüft das leisere Signal, Roboter-Marke prüft den Roboter; negative Pegel mit „−“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“; Datei hieß KP01_A4_Widget.html. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Abtastung und ADC-Fenster</title>
+<style>
+:root{color-scheme:light dark;--text:#1c1b22;--bg:#fff;--accent:#5b4bc4;--hint:#555;--muted:#777;--track:#dcd9ee;--btn-border:#b9b2ec;--btn-bg:#f4f2fd;--on-bg:#5b4bc4;--on-fg:#fff;--frame:#e3e0f5;--ok:#2f7d32;--bad:#c9413b;
+ --c-zero:#ddd;--c-sample-fg:#b8650f;--c-text:#555;--c-grid:#eee;--c-muted:#777;--c-over:#f7c1c1;--c-win:#c9eee0;--c-noise:#d3d1c7;--c-over-fg:#791f1f;--c-win-fg:#085041;--c-noise-fg:#444;--c-cam:#ba7517;--c-need:#888;--c-need-fg:#666}
+:root[data-theme=dark]{--text:#ecebe6;--bg:#1f1e1d;--accent:#a89ff0;--hint:#b4b2a9;--muted:#9c9a92;--track:#4a4660;--btn-border:#5a5390;--btn-bg:#2c2a3a;--on-bg:#a89ff0;--on-fg:#1c1b22;--frame:#3d3a4a;--ok:#6cc070;--bad:#f07a72;
+ --c-zero:#4a4843;--c-sample-fg:#f0a840;--c-text:#b4b2a9;--c-grid:#363531;--c-muted:#9c9a92;--c-over:#5a2a2a;--c-win:#1d4a3e;--c-noise:#44423d;--c-over-fg:#f5a5a5;--c-win-fg:#7fe0c0;--c-noise-fg:#c8c6be;--c-cam:#e0a040;--c-need:#9c9a92;--c-need-fg:#a09e96}
+*{box-sizing:border-box}
+body{box-sizing:content-box;font-family:"Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);max-width:940px;margin:0 auto;padding:16px}
+h1{font-size:20px;color:var(--accent);margin:4px 0 4px}
+h2{font-size:17px;color:var(--accent);margin:22px 0 4px}
+p.hint{font-size:14px;color:var(--hint);margin:0 0 10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 22px;margin:8px 0;font-size:14px}
+.ctl label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.v{font-weight:600;color:var(--accent)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;padding:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);border:0;margin-top:-6px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+button{font:inherit;font-size:13px;min-height:32px;padding:6px 12px;border-radius:8px;border:1px solid var(--btn-border);background:var(--btn-bg);color:var(--text);cursor:pointer}
+.cv{overflow-x:auto;margin:6px 0}
+canvas{display:block;width:100%;max-width:900px;height:auto;border:1px solid var(--frame);border-radius:10px}
+.out{font-size:15px;line-height:1.65;margin:6px 0}
+#v1,#v2{font-size:16px;font-weight:600;margin:6px 0 2px}
+.small{font-size:12px;color:var(--muted)}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--frame);font-size:13px;color:var(--muted)}
+.kurs-foot a{color:var(--accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>Am Übergang analog → digital: Abtastung und ADC</h1>
+
+<h2>1. Wie oft messen? Abtastrate und Aliasing</h2>
+<p class="hint">Stell die Frequenz der Schwingung und die Abtastrate ein. Liegt die Frequenz über der halben Abtastrate, sehen die Messpunkte aus wie eine langsamere Schwingung, die es gar nicht gibt.</p>
+<div class="btns"><button id="q1">Aufgabe: 10 MHz, 15 MS/s</button><button id="q2">10 MHz, 25 MS/s</button><button id="q3">knapp: 10 MHz, 21 MS/s</button></div>
+<div class="ctl">
+ <label>Frequenz der Schwingung: <span class="v" id="vf"></span><input id="f" type="range" min="1" max="30" step="0.5" value="10"></label>
+ <label>Abtastrate des ADC: <span class="v" id="vfs"></span><input id="fs" type="range" min="5" max="80" step="1" value="15"></label>
+</div>
+<div class="cv"><canvas id="ca"></canvas></div>
+<div id="v1"></div>
+<div class="out" id="o1"></div>
+
+<h2>2. Wie genau messen? Das Fenster des ADC</h2>
+<p class="hint">Die nahe Kamera bestimmt den Messbereich (plus Reserve). Darunter reicht das Fenster so weit, wie die Bits es erlauben, abzüglich des nötigen Abstands zum Rauschen (schraffiert). Passt der leise Roboter mit genug Abstand zum Rauschen hinein?</p>
+<div class="ctl">
+ <label>Auflösung des ADC: <span class="v" id="vb"></span><input id="b" type="range" min="4" max="16" value="12"></label>
+ <label>Pegel der Kamera: <span class="v" id="vk"></span><input id="k" type="range" min="-60" max="-10" value="-30"></label>
+ <label>Pegel des Roboters: <span class="v" id="vr"></span><input id="r" type="range" min="-110" max="-40" value="-90"></label>
+ <label>Reserve oben: <span class="v" id="vres"></span><input id="res" type="range" min="0" max="12" value="6"></label>
+ <label>Nötiger Abstand des Roboters zum Rauschen: <span class="v" id="vsnr"></span><input id="snr" type="range" min="0" max="20" value="10"></label>
+</div>
+<div class="cv"><canvas id="cb"></canvas></div>
+<div id="v2"></div>
+<div class="out" id="o2"></div>
+<div class="small">SQNR ≈ 6,02·b + 1,76 dB gilt nur für einen voll ausgesteuerten Sinus am idealen Wandler: Ein echter ADC ist schlechter, die Werte hier sind eine Obergrenze. Pegelachse in dBm (logarithmisch, wie üblich).</div>
+
+<script>
+// Canvas: logische Zeichenfläche w×h, Pixelgröße aus CSS-Breite × devicePixelRatio; Neuzeichnen bei Größenänderung.
+// Schmal (Canvas unter 640 px): nar(cw,x) liefert ein eigenes Layout {w,h} mit w = CSS-Breite (Schrift in echten px), x.N = true.
+function setup(c,w,h,nar){var x=c.getContext('2d');x.W=w;x.H=h;x.N=false;
+ x.fit=function(){var d=window.devicePixelRatio||1,cw=c.getBoundingClientRect().width||w,L=nar&&cw<640?nar(cw,x):null;x.N=!!L;x.W=L?L.w:w;x.H=L?L.h:h;c.style.aspectRatio=x.W+' / '+x.H;
+  var s=cw/x.W,pw=Math.round(cw*d),ph=Math.round(cw*x.H/x.W*d);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}x.setTransform(d*s,0,0,d*s,0,0);return x;};
+ return x.fit();}
+function watch(c,x,redraw){var pend=false;function go(){pend=false;x.fit();redraw();}function req(){if(!pend){pend=true;requestAnimationFrame(go);}}
+ if(window.ResizeObserver){new ResizeObserver(req).observe(c);}else{window.addEventListener('resize',req);}}
+// Farben aus den CSS-Variablen (hell/dunkel), zur Zeichenzeit gelesen
+var RS=getComputedStyle(document.documentElement);function CV(n){return RS.getPropertyValue('--'+n).trim();}
+function fmt(v,n){return v.toFixed(n).replace('.',',').replace('-','−');}
+// Schmales Layout (Canvas unter 640 px), Schrift in echten px
+function wrapLines(x,t,mw){var ws=t.split(' '),out=[],cur='';ws.forEach(function(w){var c=cur?cur+' '+w:w;if(cur&&x.measureText(c).width>mw){out.push(cur);cur=w;}else cur=c;});if(cur)out.push(cur);return out;}
+var WORSTB='schraffiert: nicht nutzbar (nötiger Abstand 20 dB, bis −148 dBm)';
+// Teil 1 schmal: Legende zweizeilig, feinere Kurve, kleinere Messpunkte
+function drawAN(f,fs,fa,alias){
+ var x=ca,Wc=x.W;x.clearRect(0,0,Wc,x.H);x.font='13px Segoe UI, sans-serif';
+ var x0=24,W=Wc-48,yc=126,H=70,T=1.0,px,t,y;function X(t){return x0+t/T*W;}
+ x.strokeStyle=CV('c-zero');x.beginPath();x.moveTo(x0,yc);x.lineTo(x0+W,yc);x.stroke();
+ x.strokeStyle=CV('accent');x.lineWidth=1.5;x.beginPath();for(px=0;px<=W;px+=0.25){t=px/W*T;y=yc-H*Math.sin(2*Math.PI*f*t);if(px===0)x.moveTo(x0+px,y);else x.lineTo(x0+px,y);}x.stroke();
+ if(alias){x.strokeStyle=CV('bad');x.lineWidth=2.5;x.setLineDash([7,5]);x.beginPath();for(px=0;px<=W;px+=0.25){t=px/W*T;y=yc-H*Math.sin(2*Math.PI*fa*t);if(px===0)x.moveTo(x0+px,y);else x.lineTo(x0+px,y);}x.stroke();x.setLineDash([]);}
+ x.lineWidth=1;x.fillStyle='#ef9f27';x.strokeStyle='#854f0b';
+ for(var n=0;n/fs<=T+1e-9;n++){t=n/fs;x.beginPath();x.arc(X(t),yc-H*Math.sin(2*Math.PI*f*t),3.5,0,7);x.fill();x.stroke();}
+ x.fillStyle=CV('c-text');x.textAlign='center';for(var m=0;m<=10;m+=2){x.fillText(fmt(m/10,1)+' µs',X(m/10),yc+H+26);}x.fillText('Zeit',x0+W/2,yc+H+46);
+ x.textAlign='left';x.fillStyle=CV('accent');x.fillText('echte Schwingung',x0,18);x.fillStyle=CV('c-sample-fg');x.fillText('● Messpunkte',x0+x.measureText('echte Schwingung').width+16,18);if(alias){x.fillStyle=CV('bad');x.fillText('– – das „sieht“ der Rechner',x0,36);}
+}
+// Teil 2 schmal: Fenster breiter, Beschriftung von Kamera, Roboter und Schraffur als Legende unter der Zeichnung
+function drawBN(k,r,snr,sq,fsl,floor,ok){
+ var x=cb,Wc=x.W;x.clearRect(0,0,Wc,x.H);
+ var top=10,bot=-170,y0=20,y1=320;function Y(v){return y0+(top-v)/(top-bot)*(y1-y0);}
+ x.font='12px Segoe UI, sans-serif';x.strokeStyle=CV('c-grid');x.fillStyle=CV('c-muted');x.textAlign='right';for(var v=0;v>=-160;v-=20){x.beginPath();x.moveTo(60,Y(v));x.lineTo(Wc-6,Y(v));x.stroke();x.fillText(fmt(v,0)+' dBm',54,Y(v)+4);}
+ x.font='13px Segoe UI, sans-serif';
+ var bx=116,bw=Wc-bx-14;
+ var fl=Math.max(floor,bot),gt=Math.min(Math.max(floor+snr,bot),fsl),band=Y(fl)-Y(gt)>0.5;
+ x.fillStyle=CV('c-over');x.fillRect(bx,Y(top),bw,Y(fsl)-Y(top));
+ x.fillStyle=CV('c-win');x.fillRect(bx,Y(fsl),bw,Y(gt)-Y(fsl));
+ x.fillStyle=CV('c-noise');x.fillRect(bx,Y(gt),bw,Y(bot)-Y(gt));
+ if(band){x.save();x.beginPath();x.rect(bx,Y(gt),bw,Y(fl)-Y(gt));x.clip();x.strokeStyle=CV('c-need');x.lineWidth=1;
+  for(var hx=bx-40;hx<bx+bw+40;hx+=8){x.beginPath();x.moveTo(hx,Y(fl));x.lineTo(hx+(Y(fl)-Y(gt)),Y(gt));x.stroke();}
+  x.restore();}
+ x.fillStyle=CV('c-over-fg');x.textAlign='center';x.fillText('zu laut (Übersteuerung)',bx+bw/2,Y(top)+16);
+ x.fillStyle=CV('c-win-fg');x.fillText('nutzbares Fenster',bx+bw/2,Y((fsl+gt)/2)+4);x.fillText(fmt(sq,1)+' − '+snr+' = '+fmt(Math.max(sq-snr,0),1)+' dB',bx+bw/2,Y((fsl+gt)/2)+22);
+ x.fillStyle=CV('c-noise-fg');if(floor>bot+12)x.fillText('Rauschen (Rundung)',bx+bw/2,Y(floor)+18);
+ function line(x1,x2,y,col,dash){x.strokeStyle=col;x.lineWidth=3;x.setLineDash(dash||[]);x.beginPath();x.moveTo(x1,y);x.lineTo(x2,y);x.stroke();x.setLineDash([]);x.lineWidth=1;}
+ var rc=ok?CV('ok'):CV('bad'),rd=ok?[]:[6,4],xr=Math.min(bx+bw+8,Wc-4);
+ line(bx-6,xr,Y(k),CV('c-cam'));line(bx-6,xr,Y(r),rc,rd);
+ x.strokeStyle=CV('c-need');x.setLineDash([3,3]);x.beginPath();x.moveTo(bx,Y(floor+snr));x.lineTo(bx+bw,Y(floor+snr));x.stroke();x.setLineDash([]);
+ // Klammer Abstand
+ x.strokeStyle=CV('accent');x.beginPath();x.moveTo(bx-8,Y(k));x.lineTo(bx-14,Y(k));x.lineTo(bx-14,Y(r));x.lineTo(bx-8,Y(r));x.stroke();
+ x.fillStyle=CV('accent');x.textAlign='right';x.fillText(Math.abs(k-r)+' dB',bx-18,Y((k+r)/2)+4);
+ // Legende
+ var ly=344;x.textAlign='left';
+ line(8,28,ly-4,CV('c-cam'));x.fillStyle=CV('c-cam');x.fillText('Kamera '+fmt(k,0)+' dBm',34,ly);
+ line(8,28,ly+14,rc,rd);x.fillStyle=rc;x.fillText('Roboter '+fmt(r,0)+' dBm'+(ok?' – erkannt':' – geht unter'),34,ly+18);
+ if(snr>0&&band){x.fillStyle=CV('c-noise');x.fillRect(8,ly+25,20,12);x.save();x.beginPath();x.rect(8,ly+25,20,12);x.clip();x.strokeStyle=CV('c-need');for(var q=-4;q<28;q+=8){x.beginPath();x.moveTo(8+q,ly+37);x.lineTo(20+q,ly+25);x.stroke();}x.restore();
+  x.fillStyle=CV('c-need-fg');wrapLines(x,'schraffiert: nicht nutzbar (nötiger Abstand '+snr+' dB, bis '+fmt(floor+snr,0)+' dBm)',Wc-40).forEach(function(l,i){x.fillText(l,34,ly+36+i*16);});}
+}
+var ca=setup(document.getElementById('ca'),900,250,function(w){return {w:w,h:250};}),
+    cb=setup(document.getElementById('cb'),900,340,function(w,x){x.font='13px Segoe UI, sans-serif';return {w:w,h:344+36+(wrapLines(x,WORSTB,w-40).length-1)*16+10};});
+var F=document.getElementById('f'),FS=document.getElementById('fs');
+function drawA(){
+ var f=+F.value,fs=+FS.value;document.getElementById('vf').textContent=fmt(f,1)+' MHz';document.getElementById('vfs').textContent=fs+' Mio. Samples/s (Hälfte: '+fmt(fs/2,1)+' MHz)';
+ var kk=Math.round(f/fs),fa=f-kk*fs,alias=Math.abs(fa)<f-1e-9,edge=!alias&&Math.abs(2*f-fs)<1e-9;
+ if(ca.N)drawAN(f,fs,fa,alias);else{
+ var x=ca;x.clearRect(0,0,900,250);x.font='13px Segoe UI, sans-serif';
+ var x0=40,W=840,yc=115,H=70,T=1.0; // µs
+ function X(t){return x0+t/T*W;}
+ x.strokeStyle=CV('c-zero');x.beginPath();x.moveTo(x0,yc);x.lineTo(x0+W,yc);x.stroke();
+ x.strokeStyle=CV('accent');x.lineWidth=1.5;x.beginPath();for(var px=0;px<=W;px++){var t=px/W*T;var y=yc-H*Math.sin(2*Math.PI*f*t);if(px===0)x.moveTo(x0+px,y);else x.lineTo(x0+px,y);}x.stroke();
+ if(alias){x.strokeStyle=CV('bad');x.lineWidth=2.5;x.setLineDash([7,5]);x.beginPath();for(px=0;px<=W;px++){t=px/W*T;y=yc-H*Math.sin(2*Math.PI*fa*t);if(px===0)x.moveTo(x0+px,y);else x.lineTo(x0+px,y);}x.stroke();x.setLineDash([]);}
+ x.lineWidth=1;x.fillStyle='#ef9f27';x.strokeStyle='#854f0b';
+ for(var n=0;n/fs<=T+1e-9;n++){t=n/fs;x.beginPath();x.arc(X(t),yc-H*Math.sin(2*Math.PI*f*t),5,0,7);x.fill();x.stroke();}
+ x.fillStyle=CV('c-text');x.textAlign='center';for(var m=0;m<=10;m+=2){x.fillText(fmt(m/10,1)+' µs',X(m/10),yc+H+30);}x.fillText('Zeit',x0+W/2,yc+H+50);
+ x.textAlign='left';x.fillStyle=CV('accent');x.fillText('echte Schwingung',x0,18);x.fillStyle=CV('c-sample-fg');x.fillText('● Messpunkte',x0+130,18);if(alias){x.fillStyle=CV('bad');x.fillText('– – das „sieht“ der Rechner',x0+240,18);}
+ }
+ var v=document.getElementById('v1');
+ if(alias){v.textContent='Aliasing: Aus den Messpunkten erkennt der Rechner '+fmt(Math.abs(fa),1)+' MHz statt '+fmt(f,1)+' MHz.';v.style.color='var(--bad)';}
+ else if(edge){v.textContent='Grenzfall: Abtastrate '+fs+' MS/s = 2 × '+fmt(f,1)+' MHz. Das reicht nicht, sie muss größer sein.';v.style.color='var(--bad)';}
+ else{v.textContent='Korrekt: Abtastrate '+fs+' MS/s > 2 × '+fmt(f,1)+' MHz = '+fmt(2*f,1)+' MS/s.';v.style.color='var(--ok)';}
+ document.getElementById('o1').textContent='Regel: f_s > 2B. Hier ist 2 × '+fmt(f,1)+' MHz = '+fmt(2*f,1)+' Mio. Samples/s nötig. '+(alias?'Die falsche Frequenz ergibt sich aus |f − k·f_s| = |'+fmt(f,1)+' − '+kk+'·'+fs+'| = '+fmt(Math.abs(fa),1)+' MHz. Nachträglich lässt sich das nicht korrigieren, weil die Punkte genauso gut zu dieser langsamen Schwingung passen. Deshalb sitzt ein Filter vor dem ADC, das alles über der halben Abtastrate entfernt.':edge?'Genau auf der Grenze können alle Messpunkte auf null liegen (wie hier): Dann zeigen die Punkte gar keine Schwingung.':(2*f>fs*0.85?'Das ist knapp: Das Filter vor dem ADC braucht etwas Abstand, darum wählt man die Abtastrate deutlich höher (LTE 20 MHz: 30,72 MS/s).':'Genug Abstand für das Filter vor dem ADC.'));
+}
+F.addEventListener('input',drawA);FS.addEventListener('input',drawA);
+document.getElementById('q1').addEventListener('click',function(){F.value=10;FS.value=15;drawA();});
+document.getElementById('q2').addEventListener('click',function(){F.value=10;FS.value=25;drawA();});
+document.getElementById('q3').addEventListener('click',function(){F.value=10;FS.value=21;drawA();});
+
+var Bb=document.getElementById('b'),K=document.getElementById('k'),Rr=document.getElementById('r'),RES=document.getElementById('res'),SNR=document.getElementById('snr');
+function drawB(){
+ var b=+Bb.value,k=+K.value,r=+Rr.value,res=+RES.value,snr=+SNR.value;
+ var sq=6.02*b+1.76, fsl=Math.max(k,r)+res, floor=fsl-sq, need=res+Math.abs(k-r)+snr, ok=Math.min(k,r)-floor>=snr, okR=r-floor>=snr;
+ document.getElementById('vb').textContent=b+' Bit = '+Math.pow(2,b)+' Stufen';document.getElementById('vk').textContent=fmt(k,0)+' dBm';document.getElementById('vr').textContent=fmt(r,0)+' dBm';document.getElementById('vres').textContent=res+' dB';document.getElementById('vsnr').textContent=snr+' dB';
+ if(cb.N)drawBN(k,r,snr,sq,fsl,floor,okR);else{
+ var x=cb;x.clearRect(0,0,900,340);x.font='13px Segoe UI, sans-serif';
+ var top=10,bot=-170,y0=20,y1=320;function Y(v){return y0+(top-v)/(top-bot)*(y1-y0);}
+ x.strokeStyle=CV('c-grid');x.fillStyle=CV('c-muted');x.textAlign='right';for(var v=0;v>=-160;v-=20){x.beginPath();x.moveTo(70,Y(v));x.lineTo(880,Y(v));x.stroke();x.fillText(fmt(v,0)+' dBm',64,Y(v)+4);}
+ var bx=180,bw=170;
+ // Sperrband: vom Rundungsrauschen bis „Rauschen + nötiger Abstand“ ist ein Signal zwar über dem Rauschen, aber nicht nutzbar.
+ var fl=Math.max(floor,bot),gt=Math.min(Math.max(floor+snr,bot),fsl);
+ x.fillStyle=CV('c-over');x.fillRect(bx,Y(top),bw,Y(fsl)-Y(top));
+ x.fillStyle=CV('c-win');x.fillRect(bx,Y(fsl),bw,Y(gt)-Y(fsl));
+ x.fillStyle=CV('c-noise');x.fillRect(bx,Y(gt),bw,Y(bot)-Y(gt));
+ if(Y(fl)-Y(gt)>0.5){x.save();x.beginPath();x.rect(bx,Y(gt),bw,Y(fl)-Y(gt));x.clip();x.strokeStyle=CV('c-need');x.lineWidth=1;
+  for(var hx=bx-40;hx<bx+bw+40;hx+=8){x.beginPath();x.moveTo(hx,Y(fl));x.lineTo(hx+(Y(fl)-Y(gt)),Y(gt));x.stroke();}
+  x.restore();}
+ x.fillStyle=CV('c-over-fg');x.textAlign='center';x.fillText('zu laut (Übersteuerung)',bx+bw/2,Y(top)+16);
+ x.fillStyle=CV('c-win-fg');x.fillText('nutzbares Fenster',bx+bw/2,Y((fsl+gt)/2)+4);x.fillText(fmt(sq,1)+' − '+snr+' = '+fmt(Math.max(sq-snr,0),1)+' dB',bx+bw/2,Y((fsl+gt)/2)+22);
+ x.fillStyle=CV('c-noise-fg');if(floor>bot+12)x.fillText('Rauschen (Rundung)',bx+bw/2,Y(floor)+18);
+ function mark(val,col,label,dash){x.strokeStyle=col;x.lineWidth=3;x.setLineDash(dash||[]);x.beginPath();x.moveTo(bx-20,Y(val));x.lineTo(bx+bw+20,Y(val));x.stroke();x.setLineDash([]);x.lineWidth=1;x.fillStyle=col;x.textAlign='left';x.fillText(label,bx+bw+28,Y(val)+4);}
+ mark(k,CV('c-cam'),'Kamera '+fmt(k,0)+' dBm');
+ mark(r,okR?CV('ok'):CV('bad'),'Roboter '+fmt(r,0)+' dBm'+(okR?' – erkannt':' – geht unter'),okR?[]:[6,4]);
+ x.strokeStyle=CV('c-need');x.setLineDash([3,3]);x.beginPath();x.moveTo(bx,Y(floor+snr));x.lineTo(bx+bw,Y(floor+snr));x.stroke();x.setLineDash([]);
+ // Beschriftung des Sperrbands rechts neben dem Band; weicht den Beschriftungen von Kamera und Roboter aus
+ if(snr>0&&Y(fl)-Y(gt)>0.5){var gm=(Y(fl)+Y(gt))/2,taken=[Y(k),Y(r)],gy=gm,bestN=1e9;
+  [gm,gm+15,gm-15,Y(fl)+13,Y(gt)-8,gm+28,gm-28].forEach(function(c){var n=0;taken.forEach(function(t){if(Math.abs(c-t)<14)n+=10;});n+=Math.abs(c-gm)/30;if(n<bestN){bestN=n;gy=c;}});
+  x.fillStyle=CV('c-need-fg');x.textAlign='left';x.fillText('schraffiert: nicht nutzbar (nötiger Abstand '+snr+' dB, bis '+fmt(floor+snr,0)+' dBm)',bx+bw+28,gy+4);}
+ // Klammer Abstand
+ x.strokeStyle=CV('accent');x.beginPath();x.moveTo(150,Y(k));x.lineTo(140,Y(k));x.lineTo(140,Y(r));x.lineTo(150,Y(r));x.stroke();
+ x.fillStyle=CV('accent');x.textAlign='right';x.fillText(Math.abs(k-r)+' dB',134,Y((k+r)/2)+4);
+ }
+ var v=document.getElementById('v2');v.textContent=(ok?'Passt: ':'Passt nicht: ')+'nötig ≈ '+res+' + '+Math.abs(k-r)+' + '+snr+' = '+need+' dB, der ADC schafft ≈ '+fmt(sq,1)+' dB.';v.style.color=ok?'var(--ok)':'var(--bad)';
+ document.getElementById('o2').textContent='SQNR ≈ 6,02 · '+b+' + 1,76 = '+fmt(sq,1)+' dB (Einheit dB, ein Verhältnis). Der Messbereich endet bei '+(r>k?'Roboter':'Kamera')+' + Reserve = '+fmt(fsl,0)+' dBm, das Rundungsrauschen liegt bei '+fmt(floor,0)+' dBm. '+(ok?'Spielraum: '+fmt(sq-need,1)+' dB.':'Abhilfe: mehr Bits (kostet Energie), Leistungsregelung (Kamera sendet leiser, kleinerer Abstand) oder Filter, die starke Signale auf anderen Frequenzen vorher entfernen.');
+}
+[Bb,K,Rr,RES,SNR].forEach(function(e){e.addEventListener('input',drawB);});
+drawA();drawB();
+watch(document.getElementById('ca'),ca,drawA);
+watch(document.getElementById('cb'),cb,drawB);
+// Hell/Dunkel-Wechsel: Canvas mit den neuen Farben neu zeichnen
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){drawA();drawB();});}catch(e){}
+</script>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP01 A4 – Abtastung und ADC<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

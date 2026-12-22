@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Beide Canvases in scrollbaren Containern mit Mindestbreite 600 px (Schrift auf dem Handy lesbar), Farben aus den CSS-Variablen,
+     ResizeObserver und Reaktion auf Wechsel hell/dunkel; Reglerzeile umbrechbar (vorher Überbreite auf dem Handy), Slider 24 px hoch,
+     Knöpfe mind. 32 px; Fußzeile mit Übersichtslink.
+     Fachhinweise 2026-11-28: Kopf „40 Byte IP/UDP“ → „IP/UDP/RTP“ (IPv4+UDP allein sind 28 Byte); Szenario „Auch RLC wiederholt nicht“: das UDP-Paket wird nicht wiederholt, die TCP-Wartezeit gilt nur „wäre es ein TCP-Paket“ (Balken „nur bei TCP: wartet ≥ 200 ms“).
+     Layout 2026-11-28: PDCP-Beschriftung rutscht unter den Balken, wenn sie rechts daneben über den Rand liefe (Blockgröße 3000 Byte).
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnungen ohne Mindestbreite, unter 600 px Canvasbreite eigenes Layout (Schicht- und Spurnamen über den Balken statt links daneben, Bildunterschriften umbrochen, logische Breite 300 bis CSS-Breite·6/7, Schrift höchstens 7/6-fach); kein Seitwärts-Scrollen mehr.
+     Korrektur 2026-11-29: Kreuzt eine Balkenbeschriftung die grüne Endlinie („3× HARQ, erfolglos“), ist die Linie hinter der Schrift unterbrochen.
+     Review 2026-11-29: Szenario-Knöpfe mit aria-pressed.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protokollstapel: ein Kamerapaket auf dem Weg nach unten</title>
+<style>
+:root{--text-primary:#2c2c2a;--text-secondary:#5f5e5a;--text-muted:#888780;--text-success:#3B6D11;--text-danger:#A32D2D;--text-accent:#185FA5;
+--surface-0:#f6f5f1;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--radius:8px;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB}
+:root[data-theme=dark]{--text-primary:#e8e6dc;--text-secondary:#b4b2a9;--text-muted:#888780;--text-success:#97C459;--text-danger:#F09595;--text-accent:#85B7EB;
+--surface-0:#1e1e1c;--surface-1:#2a2a28;--surface-2:#323230;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}
+.page{max-width:720px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.tip{font-size:15px;color:var(--text-secondary);margin:0 0 14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{background:transparent;color:var(--text-primary);border:0.5px solid var(--border-strong);border-radius:var(--radius);font-family:inherit}
+button:hover{background:var(--surface-1)}button:active{transform:scale(.98)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;min-width:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-accent);margin-top:-7px;border:2px solid var(--surface-2)}
+input[type=range]::-moz-range-track{height:4px;background:var(--border-strong);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text-accent);border:2px solid var(--surface-2)}
+*{box-sizing:border-box}
+.page{max-width:760px}
+button{min-height:32px}
+.kurs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kurs-row{flex-wrap:wrap}
+.kurs-row input[type=range]{flex:1 1 140px}
+@media (max-width:600px){.kurs-row>.kurs-lab{flex-basis:100%;white-space:normal}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="page">
+<h1>Protokollstapel: ein Kamerapaket auf dem Weg nach unten</h1><p class="tip">Schieb die Zuteilung pro ms und beobachte, in wie viele Stücke RLC das Paket zerteilt. Klick dann die Fehlerfälle durch: Welche Schicht repariert, und wie lange dauert es?</p>
+<h2 class="sr-only">Ein IP-Paket des Roboter-Kamerabilds wandert durch den LTE-Protokollstapel PDCP, RLC, MAC und PHY. Darunter eine Zeitachse, auf welcher Schicht ein Fehler repariert wird und wie lange das dauert.</h2>
+<style>
+#a3p-root button{font-size:13px;padding:6px 12px;cursor:pointer}
+#a3p-root button.a3p-on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--text-accent)}
+#a3p-root .a3p-box{background:var(--surface-1);border-radius:var(--radius);padding:10px 12px;font-size:14px;line-height:1.55;color:var(--text-primary)}
+</style>
+<div id="a3p-root" style="padding:0.5rem 0">
+ <div class="kurs-row" style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+  <label for="a3p-tb" class="kurs-lab" style="font-size:13px;color:var(--text-secondary);white-space:nowrap">Zuteilung pro ms (Transportblock)</label>
+  <input type="range" id="a3p-tb" min="200" max="3000" step="100" value="600" style="flex:1">
+  <span id="a3p-tbv" style="font-size:13px;font-weight:500;min-width:70px;color:var(--text-primary)">600 Byte</span>
+ </div>
+ <div class="kurs-scroll"><canvas id="a3p-cv1" data-h="300" style="width:100%;display:block;border-radius:12px;background:var(--surface-1)"></canvas></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 8px">
+  <span style="font-size:13px;color:var(--text-secondary)">Was passiert auf der Funkstrecke?</span>
+  <button id="a3p-s0" class="a3p-on">Alles klappt</button><button id="a3p-s1">1× Funkfehler</button><button id="a3p-s2">HARQ gibt auf</button><button id="a3p-s3">Auch RLC wiederholt nicht</button>
+ </div>
+ <div class="kurs-scroll"><canvas id="a3p-cv2" data-h="190" style="width:100%;display:block;border-radius:12px;background:var(--surface-1)"></canvas></div>
+ <div class="a3p-box" id="a3p-txt" style="margin-top:8px"></div>
+ <div id="a3p-err" style="font-size:13px;color:var(--text-danger)"></div>
+</div>
+<script>
+(function(){
+var W=680,$=function(i){return document.getElementById('a3p-'+i);},cv1=$('cv1'),cv2=$('cv2'),c1=cv1.getContext('2d'),c2=cv2.getContext('2d'),H1=+cv1.getAttribute('data-h'),H2=+cv2.getAttribute('data-h'),pend=false,sc=0;
+var IPB=1500,PAY=1460;
+function V(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}function lum(c){var m=c.match(/^#([0-9a-f]{6})$/i);if(m){var h=m[1];return (parseInt(h.slice(0,2),16)+parseInt(h.slice(2,4),16)+parseInt(h.slice(4,6),16))/3;}m=c.match(/\d+/g);return m?(+m[0]+ +m[1]+ +m[2])/3:0;}function dark(){return lum(V('--text-primary')||'#2c2c2a')>140;}
+/* Handy: unter 600 px CSS-Breite eigenes Layout mit Höhe HN; logische Breite NW = 300, ab 350 px CSS-Breite·6/7 (Maßstab höchstens 7/6) */
+var NW=300;function prep(cv,ctx,H,HN){var cw=cv.clientWidth||W,nr=cw<600,LW=nr?Math.max(300,cw*6/7):W,HH=nr?HN:H,dpr=window.devicePixelRatio||1,ch=cw*HH/LW;if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.height=ch+'px';}NW=LW;ctx.setTransform(dpr*cw/LW,0,0,dpr*cw/LW,0,0);ctx.clearRect(0,0,LW,HH);return nr;}
+function wrap(ctx,t,x,y,mw,lh){var w=t.split(' '),l='',n=0;for(var i=0;i<w.length;i++){var q=l?l+' '+w[i]:w[i];if(l&&ctx.measureText(q).width>mw){ctx.fillText(l,x,y+n*lh);n++;l=w[i];}else l=q;}if(l){ctx.fillText(l,x,y+n*lh);n++;}return n;}
+function rr(ctx,x,y,w,h,f,s){ctx.fillStyle=f;ctx.fillRect(x,y,w,h);if(s){ctx.strokeStyle=s;ctx.lineWidth=1;ctx.strokeRect(x+0.5,y+0.5,w-1,h-1);}}
+function segs(){var tb=+$('tb').value,cap=tb-6;var n=Math.ceil((PAY+4+2)/(cap-2));return {tb:tb,n:n,cap:cap};}
+function draw1(){
+ var dk=dark(),tx=V('--text-primary')||'#2c2c2a',sb=V('--text-secondary')||'#5f5e5a';var nr=prep(cv1,c1,H1,446),LW=nr?NW:W;
+ var L=[['IP','Kamerapaket'],['PDCP','Kopf klein, sicher'],['RLC','zerteilt'],['MAC','Transportblöcke'],['PHY','Codierung, QAM']];
+ var x0=nr?10:140,x1=nr?NW-10:670,y0=nr?6:14,rh=nr?88:56,yb=nr?22:8;
+ function cap(t,x,y){if(nr)wrap(c1,t,x,y-3,x1-x0,15);else c1.fillText(t,x,y);}
+ L.forEach(function(l,i){var y=y0+i*rh;c1.fillStyle=tx;c1.font='500 14px sans-serif';c1.textAlign='left';if(nr){c1.fillText(l[0],10,y+12);var nw=c1.measureText(l[0]).width;c1.fillStyle=sb;c1.font='12px sans-serif';c1.fillText(l[1],18+nw,y+12);}else{c1.fillText(l[0],10,y+18);c1.fillStyle=sb;c1.font='12px sans-serif';c1.fillText(l[1],10,y+34);}c1.strokeStyle=dk?'#444441':'#d3d1c7';c1.beginPath();c1.moveTo(8,y+rh-4);c1.lineTo(LW-8,y+rh-4);c1.stroke();});
+ var S=segs(),pxB=Math.min(0.32,(x1-x0-10)/Math.max(IPB,S.n*S.tb+ (S.n-1)*10/0.32)),hdr=dk?'#888780':'#888780';
+ var y=y0+yb,w=IPB*pxB;
+ rr(c1,x0,y,40*pxB,26,hdr);rr(c1,x0+40*pxB,y,PAY*pxB,26,'#378ADD');c1.fillStyle='#fff';c1.font='12px sans-serif';c1.textAlign='center';var ipt='1500 Byte (40 Byte IP/UDP/RTP-Kopf)';if(nr&&c1.measureText(ipt).width>w-24){c1.fillStyle=sb;c1.textAlign='left';cap(ipt,x0,y+43);c1.textAlign='center';}else c1.fillText(ipt,x0+w/2+10,y+17);
+ y+=rh;var pdw=(4+2+PAY)*pxB;
+ rr(c1,x0,y,6*pxB+3,26,'#7F77DD');rr(c1,x0+6*pxB+3,y,PAY*pxB,26,dk?'#0C447C':'#185FA5');var pdt='Kopf 40 → ca. 4 Byte, Inhalt verschlüsselt, Nr. vergeben';if(c1.measureText(pdt).width<pdw-6){c1.fillStyle='#fff';c1.fillText(pdt,x0+pdw/2+10,y+17);}else if(x0+pdw+14+c1.measureText(pdt).width<=LW-8){c1.fillStyle=tx;c1.textAlign='left';c1.fillText(pdt,x0+pdw+14,y+17);c1.textAlign='center';}else{c1.fillStyle=sb;c1.textAlign='left';cap(pdt,x0,y+43);c1.textAlign='center';}
+ y+=rh;var xs=x0,per=Math.ceil((PAY+6)/S.n);
+ for(var k=0;k<S.n;k++){var sw=Math.max(per*pxB,4);rr(c1,xs,y,3,26,'#D85A30');rr(c1,xs+3,y,sw,26,'#378ADD');xs+=sw+3+(S.n>1?6:0);if(xs>x1)break;}
+ c1.fillStyle=tx;c1.textAlign='left';c1.font='12px sans-serif';
+ var rl=S.n===1?'1 Stück – passt in einen Block':S.n+' Segmente (rot = RLC-Kopf mit Segmentnummer)';c1.fillStyle=sb;cap(rl,x0,y+43);
+ y+=rh;xs=x0;
+ for(k=0;k<Math.min(S.n,12);k++){var tw=S.tb*pxB;rr(c1,xs,y,tw,26,dk?'#2c2c2a':'#ffffff',sb);var fill=Math.min(per,S.cap)*pxB;rr(c1,xs+2,y+4,Math.min(fill,tw-4),18,'#378ADD');if(per<S.cap-10){rr(c1,xs+2+fill,y+4,tw-4-fill,18,'#1D9E75');}xs+=tw+6;if(xs>x1)break;}
+ c1.fillStyle=sb;c1.font='12px sans-serif';
+ var ml=S.n===1&&per<S.cap-10?'grün = freier Platz: MAC packt andere Daten oder Steuerinfo dazu (Multiplex)':'je 1 ms ein Transportblock, jeder mit eigenem HARQ-Prozess';c1.textAlign='left';cap(ml,x0,y+43);
+ y+=rh;xs=x0;
+ for(k=0;k<Math.min(S.n,12);k++){tw=S.tb*pxB;for(var j=0;j<Math.max(2,Math.floor(tw/8));j++){c1.fillStyle=(j+k)%2?'#1D9E75':'#5DCAA5';c1.fillRect(xs+j*8,y+4,7,18);if(j*8>tw-8)break;}xs+=tw+6;if(xs>x1)break;}
+ c1.fillStyle=sb;cap('auf Ressourcenelemente gelegt · Sendezeit des Pakets ≈ '+S.n+' ms',x0,y+43);
+}
+var SC=[{d:function(n){return [['Funk',0,n,'#378ADD','1. Versuch']]},t:'Alles klappt: Das Paket ist nach etwa {n} ms Sendezeit durch. Keine Wiederholung nötig.'},
+ {d:function(n){return [['Funk',0,n,'#378ADD','1. Versuch'],['MAC / HARQ',n,n+8,'#D85A30','HARQ +8 ms']]},t:'Ein Transportblock kam kaputt an (CRC falsch → NACK). HARQ in der MAC-Schicht sendet nach 8 ms nach, mit Soft Combining (KP5). Gesamt etwa {t} ms. Das ist der schnelle Reparaturtrupp direkt an der Funkstrecke.'},
+ {d:function(n){return [['Funk',0,n,'#378ADD','1. Versuch'],['MAC / HARQ',n,n+24,'#D85A30','3× HARQ, erfolglos'],['RLC / ARQ',n+24,n+64,'#7F77DD','RLC holt Segment neu, ≈ 40 ms']]},t:'HARQ hat nach mehreren Versuchen aufgegeben (zum Beispiel ein tiefer Schwundeinbruch). Jetzt merkt die RLC-Schicht anhand der Segmentnummern, dass ein Stück fehlt, und fordert es per ARQ neu an. Das dauert einige zehn Millisekunden (hängt von Timern ab). Gesamt etwa {t} ms.'},
+ {d:function(n){return [['Funk',0,n,'#378ADD','1. Versuch'],['MAC / HARQ',n,n+24,'#D85A30','HARQ erfolglos'],['TCP / Anwendung',n+24,n+224,'#E24B4A','nur bei TCP: wartet ≥ 200 ms']]},t:'Die RLC-Schicht ist hier ohne Wiederholung konfiguriert (Betriebsart ohne ARQ, oft für Echtzeitdaten). Das Paket ist für den Funk verloren. Unser UDP-Kamerapaket wird gar nicht wiederholt: Das Bild ruckelt. Wäre es ein TCP-Paket, würde erst TCP am Ende den Verlust merken – nach einem Timeout von mindestens etwa 200 ms, gesamt etwa {t} ms.'}];
+function draw2(){
+ var dk=dark(),tx=V('--text-primary')||'#2c2c2a',sb=V('--text-secondary')||'#5f5e5a';var nr=prep(cv2,c2,H2,238);
+ var n=segs().n,ev=SC[sc].d(n),x0=nr?10:150,x1=nr?NW-10:660,tmax=260,s=(x1-x0)/tmax,ya=nr?196:152;
+ var lanes=['Funk','MAC / HARQ','RLC / ARQ','TCP / Anwendung'],lt=['','Zeitskala ≈ 8 ms','≈ einige 10 ms','≥ 200 ms'];
+ lanes.forEach(function(l,i){var y=14+i*34;c2.fillStyle=tx;c2.font='500 13px sans-serif';c2.textAlign='left';if(nr)return;else{c2.fillText(l,10,y+14);c2.fillStyle=sb;c2.font='12px sans-serif';c2.fillText(lt[i],10,y+28);}});
+ var end=ev[ev.length-1][2];c2.strokeStyle='#1D9E75';c2.lineWidth=2;c2.beginPath();c2.moveTo(x0+end*s,8);c2.lineTo(x0+end*s,ya-4);c2.stroke();
+ if(nr){var bg=V('--surface-1')||'#f1efe8';lanes.forEach(function(l,i){var y=8+i*46;c2.font='500 13px sans-serif';c2.textAlign='left';var lw=c2.measureText(l).width;c2.font='12px sans-serif';var tw=lt[i]?8+c2.measureText(lt[i]).width:0;c2.fillStyle=bg;c2.fillRect(6,y-2,lw+tw+8,18);c2.fillStyle=tx;c2.font='500 13px sans-serif';c2.fillText(l,10,y+12);c2.fillStyle=sb;c2.font='12px sans-serif';c2.fillText(lt[i],18+lw,y+12);});}
+ ev.forEach(function(e){var i=lanes.indexOf(e[0]),y=nr?24+i*46:14+i*34;c2.fillStyle=e[3];c2.fillRect(x0+e[1]*s,y+2,Math.max(3,(e[2]-e[1])*s),20);var fc=tx;c2.font='12px sans-serif';c2.textAlign='left';var lx=x0+e[2]*s+6;var tw=c2.measureText(e[4]).width;if(nr?lx+tw>x1:lx>x1-150){lx=x0+e[1]*s-tw-6;if(lx<x0){lx=x0+e[2]*s-tw-6;fc='#fff';}}
+  /* Beschriftung neben dem Balken, die die grüne Endlinie kreuzt: Linie dort hinter der Schrift unterbrechen */
+  var xe=x0+end*s;if(fc!=='#fff'&&lx-4<xe&&lx+tw+4>xe){c2.fillStyle=V('--surface-1')||'#f1efe8';c2.fillRect(lx-4,y+4,tw+8,18);}c2.fillStyle=fc;c2.fillText(e[4],lx,y+16);});
+ c2.strokeStyle=sb;c2.lineWidth=1;c2.beginPath();c2.moveTo(x0,ya);c2.lineTo(x1,ya);c2.stroke();
+ for(var v=0;v<=250;v+=50){var xx=x0+v*s;c2.beginPath();c2.moveTo(xx,ya-4);c2.lineTo(xx,ya+4);c2.stroke();c2.fillStyle=sb;c2.textAlign='center';c2.fillText(String(v),xx,ya+18);}
+ c2.textAlign='right';c2.fillText('Zeit bis das Paket heil ankommt (ms)',x1,ya+34);
+ return Math.round(end);
+}
+function redraw(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;try{var S=segs();$('tbv').textContent=S.tb+' Byte';draw1();var t=draw2();$('txt').textContent=SC[sc].t.replace('{n}',S.n).replace('{t}',t);$('err').textContent='';}catch(e){$('err').textContent='Fehler im Widget: '+e.message;}});}
+// aria-pressed folgt der Klasse a3p-on der Szenario-Knöpfe
+['s0','s1','s2','s3'].forEach(function(id){var e=$(id),s=function(){e.setAttribute('aria-pressed',e.classList.contains('a3p-on'));};s();new MutationObserver(s).observe(e,{attributes:true,attributeFilter:['class']});});
+['s0','s1','s2','s3'].forEach(function(id,i){$(id).onclick=function(){['s0','s1','s2','s3'].forEach(function(j){$(j).classList.remove('a3p-on');});this.classList.add('a3p-on');sc=i;redraw();};});
+$('tb').oninput=redraw;window.addEventListener('resize',redraw);
+if(window.ResizeObserver){var kursRo=new ResizeObserver(function(){redraw();});[cv1,cv2].forEach(function(c){kursRo.observe(c);});}
+if(window.matchMedia)try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);}catch(e){}
+redraw();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP09 A3 – Zellzugang und Protokollstapel<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

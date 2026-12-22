@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Canvas-Höhe aus data-h gesetzt, ResizeObserver auf beiden Canvas zusätzlich zum resize-Ereignis (scharf bei jeder Breite, DPR berücksichtigt).
+     Slider 24 px hoch (war 18 px), Knöpfe und Zahlenfeld min-height 32 px, box-sizing border-box, Kacheln umbrechbar.
+     Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. Simulation, Zufallsgenerator, Formeln und Texte unverändert.
+     Fachkorrektur 2026-11-28: Theorielinie immer zum eingestellten Es/N₀ (gE = 10 bei „Normierung vergessen“ entfernt), die falsch normierten Messpunkte liegen jetzt sichtbar ≈ 10 dB neben der Linie.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Regler und Seed-Feld mit label for, Knöpfe (Versuche, „Normierung vergessen“) mit aria-pressed; Minuszeichen U+2212 im Exponenten (Kacheln, y-Achse).
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QAM unter Rauschen: Punktwolke und Fehlerrate</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--text-accent:#185FA5;--text-danger:#A32D2D;--text-success:#3B6D11;--text-warning:#854F0B;
+--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.22);--border-accent:#85B7EB;
+--bg-accent:#E6F1FB;--bg-success:#EAF3DE;--bg-danger:#FCEBEB;--bg-warning:#FAEEDA;--radius:8px;--font-sans:system-ui,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=dark]{--text-primary:#eceae4;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#85B7EB;--text-danger:#F09595;--text-success:#97C459;--text-warning:#EF9F27;
+--surface-0:#1f1e1d;--surface-1:#2a2927;--surface-2:#262624;--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.26);--border-accent:#378ADD;
+--bg-accent:#0C447C;--bg-success:#27500A;--bg-danger:#791F1F;--bg-warning:#633806}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);margin:0}
+main{max-width:760px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:20px;font-weight:500;margin:0 0 6px} p.hint{color:var(--text-secondary);font-size:14px;margin:0 0 18px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:5px 8px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:3px 0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary);margin-top:-7px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:1px solid var(--text-secondary)}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main>
+<h1>QAM unter Rauschen: Punktwolke und Fehlerrate</h1>
+<p class="hint">Schieb das Signal-Rausch-Verhältnis von 0 auf 24 dB und beobachte Punktwolke und rote Fehler. Klick „Ganze Kurve messen“ mit 1 000 und dann mit 100 000 Versuchen: Wo endet die Messung in einer reinen Obergrenze? Schalte „Normierung vergessen“ ein und sieh dir die Kontrollen an.</p>
+<h2 class="sr-only">Simulationslabor: 16-QAM-Punktwolke mit Rauschen, gezählte Symbolfehler und Fehlerkurve über dem Signal-Rausch-Verhältnis mit Vertrauensbereich</h2>
+<style>
+.a2-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0 0 12px}
+.a2-c label{font-size:13px;color:var(--text-secondary);display:flex;justify-content:space-between;gap:8px}
+.a2-c label b{font-weight:500;color:var(--text-primary)}
+.a2-c input[type=range]{width:100%}
+.a2-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.a2-row button{font-size:13px;padding:5px 10px}
+.a2-row button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.a2-row input[type=number]{width:72px;min-height:32px;font-size:13px;padding:4px 6px;border:0.5px solid var(--border-strong);border-radius:var(--radius);background:transparent;color:var(--text-primary)}
+.a2-cv{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.a2-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0 4px}
+.a2-k{background:var(--surface-1);border-radius:var(--radius);padding:7px 9px;min-width:0;overflow-wrap:anywhere}
+.a2-k .t{font-size:12px;color:var(--text-secondary);line-height:1.3}
+.a2-k .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.a2-k .s{font-size:11.5px;color:var(--text-muted);line-height:1.3}
+.a2-k.bad{background:var(--bg-danger)} .a2-k.bad .v,.a2-k.bad .t,.a2-k.bad .s{color:var(--text-danger)}
+.a2-k.ok .s{color:var(--text-success)}
+.a2-cap{font-size:12px;color:var(--text-secondary);margin:2px 0 0}
+</style>
+<div class="a2-g">
+  <div class="a2-c"><label for="a2-snr">Signal-Rausch-Verhältnis <b id="a2-snrv"></b></label><input id="a2-snr" type="range" min="0" max="24" step="1" value="10"></div>
+  <div class="a2-c"><label>Versuche pro Messpunkt</label><div class="a2-row" id="a2-n"><button data-n="1000" aria-pressed="false">1 000</button><button data-n="10000" class="on" aria-pressed="true">10 000</button><button data-n="100000" aria-pressed="false">100 000</button></div></div>
+  <div class="a2-c"><label for="a2-seed">Startwert des Zufalls (Seed)</label><div class="a2-row"><input id="a2-seed" type="number" value="7" min="1" step="1"><button id="a2-new">Neue Stichprobe</button></div></div>
+  <div class="a2-c"><label>Versuchsablauf</label><div class="a2-row"><button id="a2-all">Ganze Kurve messen</button><button id="a2-norm" aria-pressed="false">Normierung vergessen: aus</button></div></div>
+</div>
+<div class="a2-cv">
+  <div><canvas id="a2-c1" data-h="300" style="width:100%;height:300px;display:block"></canvas><p class="a2-cap">Punktwolke (bis 3000 Empfangswerte). Rot: falsch entschieden. Linien: Entscheidungsgrenzen.</p></div>
+  <div><canvas id="a2-c2" data-h="300" style="width:100%;height:300px;display:block"></canvas><p class="a2-cap">Symbolfehlerrate (logarithmisch, wie üblich) über dem Signal-Rausch-Verhältnis (dB). Linie: Theorie. Punkte: gezählt, mit 95-%-Bereich.</p></div>
+</div>
+<div class="a2-m">
+  <div class="a2-k"><div class="t">Rauschen gesamt (N₀)</div><div class="v" id="a2-m1"></div><div class="s" id="a2-m1s"></div></div>
+  <div class="a2-k"><div class="t">Gezählte Symbolfehler</div><div class="v" id="a2-m2"></div><div class="s" id="a2-m2s"></div></div>
+  <div class="a2-k"><div class="t">95-%-Bereich</div><div class="v" id="a2-m3"></div><div class="s" id="a2-m3s"></div></div>
+  <div class="a2-k" id="a2-m4b"><div class="t">Kontrolle Energie</div><div class="v" id="a2-m4"></div><div class="s" id="a2-m4s"></div></div>
+  <div class="a2-k" id="a2-m5b"><div class="t">Kontrolle Rauschen</div><div class="v" id="a2-m5"></div><div class="s" id="a2-m5s"></div></div>
+</div>
+<div class="a2-cap" id="a2-err" style="color:var(--text-danger)"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById('a2-'+i)};
+var st={N:10000,norm:true,pts:{}};
+function fmt(x,d){return Number(x).toLocaleString('de-DE',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).replace('-','−')}
+function sci(x){if(x===0)return '0';var e=Math.floor(Math.log10(x)),m=x/Math.pow(10,e);if(e>=-2)return fmt(x,e>=-1?3:4);return fmt(m,1)+'·10^'+String(e).replace('-','−')}
+function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function erfc(x){var z=Math.abs(x),t=1/(1+0.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));return x>=0?r:2-r}
+function Q(x){return 0.5*erfc(x/Math.SQRT2)}
+function theo(g){var p=1.5*Q(Math.sqrt(g/5));return 1-(1-p)*(1-p)}
+var LV=[-3,-1,1,3];
+function sim(snr,keep){
+ var g=Math.pow(10,snr/10),N0=1/g,sg=Math.sqrt(N0/2),sc=st.norm?1/Math.sqrt(10):1;
+ var seed=(+$('seed').value||1)*1000+snr,R=rng(seed),k=0,E=0,NV=0,cloud=[];
+ for(var i=0;i<st.N;i++){
+  var a=LV[Math.floor(R()*4)],b=LV[Math.floor(R()*4)],sI=a*sc,sQ=b*sc;
+  var u1=Math.max(R(),1e-12),u2=R(),rr=Math.sqrt(-2*Math.log(u1)),nI=sg*rr*Math.cos(2*Math.PI*u2),nQ=sg*rr*Math.sin(2*Math.PI*u2);
+  var rI=sI+nI,rQ=sQ+nQ;
+  var dI=Math.max(-3,Math.min(3,2*Math.floor((rI/sc)/2)+1)),dQ=Math.max(-3,Math.min(3,2*Math.floor((rQ/sc)/2)+1));
+  var e=(dI!==a||dQ!==b);if(e)k++;
+  E+=sI*sI+sQ*sQ;NV+=nI*nI+nQ*nQ;
+  if(keep&&cloud.length<3000)cloud.push([rI,rQ,e]);
+ }
+ return {snr:snr,g:g,N0:N0,sg:sg,k:k,N:st.N,E:E/st.N,NV:NV/st.N,cloud:cloud,sc:sc}
+}
+function ci(k,N){var z=1.96;if(k===0)return [0,3/N];var p=k/N,d=1+z*z/N,c=(p+z*z/(2*N))/d,h=z*Math.sqrt(p*(1-p)/N+z*z/(4*N*N))/d;return [Math.max(0,c-h),c+h]}
+var cur=null,pend=false;
+function sched(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;run()})}
+function run(){try{var s=+$('snr').value;cur=sim(s,true);st.pts[s]={k:cur.k,N:cur.N};show()}catch(e){$('err').textContent='Fehler im Widget: '+e.message}}
+function all(){try{for(var s=0;s<=24;s++){var r=sim(s,false);st.pts[s]={k:r.k,N:r.N}}run()}catch(e){$('err').textContent='Fehler im Widget: '+e.message}}
+function reset(){st.pts={};sched()}
+$('snr').addEventListener('input',sched);
+$('seed').addEventListener('change',reset);
+$('new').addEventListener('click',function(){$('seed').value=(+$('seed').value||1)+1;reset()});
+$('all').addEventListener('click',all);
+$('norm').addEventListener('click',function(){st.norm=!st.norm;$('norm').textContent='Normierung vergessen: '+(st.norm?'aus':'an');$('norm').classList.toggle('on',!st.norm);$('norm').setAttribute('aria-pressed',!st.norm);reset()});
+$('n').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){$('n').querySelectorAll('button').forEach(function(o){o.classList.remove('on');o.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');st.N=+b.getAttribute('data-n');reset()})});
+function setup(cv){var dpr=window.devicePixelRatio||1,w=cv.clientWidth||330,h=+cv.getAttribute('data-h');cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c:c,w:w,h:h}}
+function col(v){return getComputedStyle(document.body).getPropertyValue(v).trim()||'#888'}
+function show(){
+ var r=cur,dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+ var pur=dark?'#AFA9EC':'#534AB7',cor=dark?'#F0997B':'#D85A30',gr=dark?'#888780':'#B4B2A9',tx=col('--text-secondary'),mu=col('--text-muted'),tea=dark?'#5DCAA5':'#0F6E56';
+ $('snrv').textContent=r.snr+' dB · linear '+fmt(r.g,r.g<10?2:1);
+ $('m1').textContent=fmt(r.N0,4);$('m1s').textContent='pro Achse σ = '+fmt(r.sg,3)+' (Varianz '+fmt(r.N0/2,4)+')';
+ $('m2').textContent=fmt(r.k)+' von '+fmt(r.N);$('m2s').textContent='geschätzt P̂ = '+sci(r.k/r.N)+' · Theorie '+sci(theo(r.g));
+ var iv=ci(r.k,r.N);
+ if(r.k===0){$('m3').textContent='< '+sci(iv[1]);$('m3s').textContent='0 Fehler: nur Obergrenze ≈ 3/N'}else{$('m3').textContent=sci(iv[0])+' … '+sci(iv[1]);$('m3s').textContent='relative Streuung ≈ ±'+fmt(196/Math.sqrt(r.k),0)+' %'}
+ var eok=Math.abs(r.E-1)<0.05;$('m4').textContent='E[|s|²] = '+fmt(r.E,3);$('m4s').textContent=eok?'passt zur Annahme 1':'Soll 1 – SNR stimmt nicht!';$('m4b').className='a2-k '+(eok?'ok':'bad');
+ var nok=Math.abs(r.NV/r.N0-1)<0.05;$('m5').textContent='gemessen '+fmt(r.NV,4);$('m5s').textContent=nok?'Soll N₀ = '+fmt(r.N0,4)+' ✓':'weicht von N₀ ab';$('m5b').className='a2-k '+(nok?'ok':'bad');
+ var A=setup($('c1')),c=A.c,w=A.w,h=A.h,S=Math.min(w,h)-30,ox=(w-S)/2,oy=(h-S)/2,lim=st.norm?1.6:5.06;
+ var X=function(v){return ox+(v+lim)/(2*lim)*S},Y=function(v){return oy+(lim-v)/(2*lim)*S};
+ c.clearRect(0,0,w,h);c.strokeStyle=gr;c.lineWidth=1;c.strokeRect(ox,oy,S,S);
+ c.setLineDash([4,4]);[-2,0,2].forEach(function(t){var v=t*r.sc;c.beginPath();c.moveTo(X(v),oy);c.lineTo(X(v),oy+S);c.moveTo(ox,Y(v));c.lineTo(ox+S,Y(v));c.stroke()});c.setLineDash([]);
+ r.cloud.forEach(function(p){if(Math.abs(p[0])>lim||Math.abs(p[1])>lim)return;c.fillStyle=p[2]?cor:pur;c.globalAlpha=p[2]?0.9:0.35;c.fillRect(X(p[0])-1,Y(p[1])-1,2.2,2.2)});c.globalAlpha=1;
+ c.fillStyle=col('--text-primary');LV.forEach(function(a){LV.forEach(function(b){c.beginPath();c.arc(X(a*r.sc),Y(b*r.sc),3.2,0,7);c.fill()})});
+ c.fillStyle=mu;c.font='11px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Inphase (I)',w/2,h-7);c.save();c.translate(8,h/2);c.rotate(-Math.PI/2);c.fillText('Quadratur (Q)',0,0);c.restore();
+ var B=setup($('c2'));c=B.c;w=B.w;h=B.h;c.clearRect(0,0,w,h);
+ var L=46,Rr=w-10,T=12,Bo=h-34,ymin=-6,ymax=0,PX=function(s){return L+s/24*(Rr-L)},PY=function(p){var l=Math.log10(Math.max(p,1e-7));return T+(ymax-Math.max(ymin,Math.min(ymax,l)))/(ymax-ymin)*(Bo-T)};
+ c.strokeStyle=gr;c.lineWidth=1;c.font='11px sans-serif';c.fillStyle=mu;c.textAlign='right';c.textBaseline='middle';
+ for(var e=ymin;e<=ymax;e++){var yy=PY(Math.pow(10,e));c.globalAlpha=0.35;c.beginPath();c.moveTo(L,yy);c.lineTo(Rr,yy);c.stroke();c.globalAlpha=1;c.fillText(e===0?'1':'10^'+String(e).replace('-','−'),L-4,yy)}
+ c.textAlign='center';for(var s=0;s<=24;s+=4){c.fillText(s,PX(s),Bo+12)}c.fillText('Signal-Rausch-Verhältnis (dB)',(L+Rr)/2,h-7);
+ c.strokeStyle=tea;c.lineWidth=2;c.beginPath();for(var q=0;q<=240;q++){var sd=q/10,p=theo(Math.pow(10,sd/10)),x=PX(sd),y=PY(p);if(p<1e-7){break}q?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+ Object.keys(st.pts).forEach(function(kk){var s=+kk,P=st.pts[kk],x=PX(s),iv=ci(P.k,P.N);c.strokeStyle=pur;c.fillStyle=pur;c.lineWidth=1.5;
+  if(P.k===0){var yu=PY(iv[1]);c.beginPath();c.moveTo(x,yu);c.lineTo(x,yu+12);c.stroke();c.beginPath();c.moveTo(x,yu+16);c.lineTo(x-4,yu+9);c.lineTo(x+4,yu+9);c.closePath();c.fill();c.beginPath();c.moveTo(x-5,yu);c.lineTo(x+5,yu);c.stroke()}
+  else{c.beginPath();c.moveTo(x,PY(iv[0]));c.lineTo(x,PY(iv[1]));c.stroke();c.beginPath();c.arc(x,PY(P.k/P.N),s===r.snr?4.5:3,0,7);c.fill()}});
+ var xc=PX(r.snr);c.strokeStyle=cor;c.setLineDash([3,3]);c.beginPath();c.moveTo(xc,T);c.lineTo(xc,Bo);c.stroke();c.setLineDash([]);
+ $('err').textContent='';
+}
+window.addEventListener('resize',sched);
+if(window.ResizeObserver){var kursFirst=true,kursRo=new ResizeObserver(function(){if(kursFirst){kursFirst=false;return}sched()});document.querySelectorAll('canvas').forEach(function(c){kursRo.observe(c)})}
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sched);
+run();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP12 A2 – QAM unter Rauschen<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

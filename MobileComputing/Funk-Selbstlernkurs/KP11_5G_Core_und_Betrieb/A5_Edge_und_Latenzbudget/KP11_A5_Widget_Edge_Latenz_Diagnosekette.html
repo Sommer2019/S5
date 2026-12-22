@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Szenen-Canvas (Logikbreite 680) liegt in einem horizontal scrollbaren Container mit min-width 600 px statt auf Handybreite geschrumpft zu werden.
+     Messkette: vier feste Spalten → repeat(auto-fit,minmax(150px,1fr)); Störungs-Auswahl darf nicht breiter als das Fenster werden (320 px lief 12 px über).
+     Slider 24 px hoch, Knöpfe min-height 32 px, box-sizing border-box, Fußzeile mit Link zur Übersicht. Modell, Zahlen und Texte unverändert.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnung ohne Mindestbreite, unter 600 px Breite (alte Mindestbreite) eigenes Layout, Canvas dort höchstens 360 px breit und mittig (Logikbreite 320: Werksgelände oben, zentrale UPF und Rechenzentrum darunter, Balkentitel umbrochen, Summe über dem Balken, Legende umbrechend, Schrift 12–14); kein Seitwärts-Scrollen mehr.
+     Review 2026-11-29: Balkenwert weicht der Ziellinie (10 ms) aus, wenn sie ihn sonst kreuzt (320 px: „12“); Knöpfe entfernt/Edge mit aria-pressed.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wo wartet das Paket? Edge, Latenzbudget und Diagnosekette</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;
+--border:rgba(0,0,0,.15);--border-strong:rgba(0,0,0,.3);--radius:8px;
+--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#378add;--bg-success:#eaf3de;--text-success:#3b6d11;
+--bg-warning:#faeeda;--text-warning:#854f0b;--bg-danger:#fcebeb;--text-danger:#a32d2d;--accent:#534ab7;--track:#d3d1c7}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1a;--surface-1:#2c2c2a;--surface-2:#262624;
+--border:rgba(255,255,255,.15);--border-strong:rgba(255,255,255,.3);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#85b7eb;
+--bg-success:#27500a;--text-success:#c0dd97;--bg-warning:#633806;--text-warning:#fac775;--bg-danger:#791f1f;--text-danger:#f7c1c1;--accent:#afa9ec;--track:#5f5e5a}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}.hint{color:var(--text-secondary);font-size:14px;margin:0 0 16px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+select{font:inherit;font-size:13px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:4px 8px;max-width:100%;min-height:32px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);margin-top:-7px;border:none}
+input[type=range]::-moz-range-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:none}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%}
+@media (max-width:480px){.kurs-kv{grid-template-columns:minmax(0,1fr)!important}.kurs-kv>span:nth-child(odd){margin-top:6px}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="wrap">
+<h1>Wo wartet das Paket? Edge, Latenzbudget und Diagnosekette</h1><p class="hint">Vergleiche entfernte Anwendung und Edge im Werk: Welcher Balkenanteil schrumpft? Nimm dann das Häkchen beim installierten Dienst weg. Spiel zum Schluss die Störungen durch und schau, welche Station der Messkette zuerst rot wird.</p>
+<h2 class="sr-only">Campus von oben mit Roboter, Basisstation, lokaler UPF mit Edge-Anwendung und entferntem Rechenzentrum; ein gestapelter Balken zeigt die Anteile der Verzögerung, und eine Messkette von Signalstärke bis Dienstqualität zeigt, welche Messgröße auf welche Störung reagiert.</h2>
+<style>
+.a5-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 6px;font-size:14px;color:var(--text-secondary)}
+.a5-ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 0}
+.a5-st{min-width:0;overflow-wrap:anywhere}
+.a5-st{border-radius:var(--radius);padding:8px 10px;font-size:13px;line-height:1.45}
+.a5-st b{font-weight:500;display:block;font-size:13px;margin-bottom:2px}
+</style>
+<div class="a5-row">
+  <span>Anwendung läuft</span>
+  <button id="a5-far" type="button">entfernt (Rechenzentrum)</button>
+  <button id="a5-edge" type="button">Edge im Werk (lokale UPF)</button>
+  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="a5-inst" checked> Dienst auf Edge installiert</label>
+</div>
+<div class="a5-row">
+  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="a5-half"> Funkzeit halbieren (kürzerer Slot)</label>
+  <label style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%;">Störung
+    <select id="a5-dis"><option value="0">keine</option><option value="1">Roboter hinter Regal (schlechter Funk)</option><option value="2">Zelle überlastet</option><option value="3">Stau im Transportnetz</option><option value="4">Server überlastet</option></select></label>
+</div>
+<div class="kurs-scroll"><canvas id="a5-cv" data-h="275" style="width:100%;display:block;"></canvas></div>
+<p id="a5-err" style="color:var(--text-danger);font-size:13px;margin:4px 0 0;"></p>
+<p id="a5-msg" style="font-size:14px;margin:4px 0 0;"></p>
+<div class="a5-ch">
+  <div class="a5-st" id="a5-m0"><b>1 Signalstärke</b><span id="a5-v0"></span></div>
+  <div class="a5-st" id="a5-m1"><b>2 Signalqualität</b><span id="a5-v1"></span></div>
+  <div class="a5-st" id="a5-m2"><b>3 Ressourcenzuweisung</b><span id="a5-v2"></span></div>
+  <div class="a5-st" id="a5-m3"><b>4 Dienstqualität</b><span id="a5-v3"></span></div>
+</div>
+<span id="a5-ct" style="color:var(--text-primary);display:none"></span><span id="a5-cs" style="color:var(--text-secondary);display:none"></span>
+<script>
+(function(){
+var cv=document.getElementById('a5-cv'),er=document.getElementById('a5-err'),msg=document.getElementById('a5-msg');
+var bF=document.getElementById('a5-far'),bE=document.getElementById('a5-edge'),inst=document.getElementById('a5-inst'),half=document.getElementById('a5-half'),dis=document.getElementById('a5-dis');
+var LW=680,LH=parseFloat(cv.getAttribute('data-h')),pending=false,t0=performance.now(),edge=false,st={};
+function col(id){return getComputedStyle(document.getElementById(id)).color;}
+var CS=['#1D9E75','#5DCAA5','#378ADD','#D85A30','#7F77DD'],NM=['Funk','Scheduling','RAN-Verarbeitung','Transport','Anwendung'],R='#E24B4A',G='#9a9890';
+function de(x){return (Math.round(x*10)/10).toString().replace('.',',');}
+function calc(){
+ var d=+dis.value,useEdge=edge&&inst.checked;
+ var p=[1.0,1.5,1.0,useEdge?1.5:(edge?13.5:12),6];
+ if(half.checked)p[0]=p[0]/2;
+ if(d===1)p[0]+=1.5;if(d===2)p[1]+=6.5;if(d===3)p[3]+=10;if(d===4)p[4]+=14;
+ var T=p.reduce(function(a,b){return a+b;},0),net=2*(p[0]+p[1]+p[2]+p[3]);
+ var m=[['RSRP −82 dBm','ok'],['SINR 21 dB · BLER 2 %','ok'],['MCS hoch · 2 Layer · 30 % der RB','ok'],['','ok']];
+ var gp=400;
+ if(d===1){m[0]=['RSRP −113 dBm','bad'];m[1]=['SINR 1 dB · BLER 24 %','bad'];m[2]=['MCS niedrig · 1 Layer · 30 % der RB','warn'];gp=110;}
+ if(d===2){m[2]=['MCS hoch · 2 Layer · nur 4 % der RB (viele Nutzer)','bad'];gp=60;}
+ if(d===3){gp=150;}
+ m[3]=['Netz-RTT (Ping) '+de(net)+' ms · Antwortzeit '+de(net+p[4])+' ms · Goodput '+gp+' Mbit/s · Verlust '+(d===3?'1 %':'0 %'),(d===0&&!(edge&&!inst.checked))?'ok':(d===4?'warn':'bad')];
+ if(d===4)m[3][0]='Netz-RTT (Ping) '+de(net)+' ms ok · Antwortzeit '+de(net+p[4])+' ms hoch · Goodput '+gp+' Mbit/s';
+ return {p:p,T:T,d:d,useEdge:useEdge,net:net,m:m};
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function txt(c,s,x,y,color,size,bold,al){c.fillStyle=color;c.font=(bold?'500 ':'400 ')+size+'px sans-serif';c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s,x,y);}
+function bx(c,x,y,w,h,stroke,fill,dash){c.save();c.fillStyle=fill;c.strokeStyle=stroke;c.lineWidth=1.2;c.setLineDash(dash||[]);rr(c,x,y,w,h,7);c.fill();c.stroke();c.restore();}
+function pl(c,p,color,w,dash){c.save();c.strokeStyle=color;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();c.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)c.lineTo(p[i][0],p[i][1]);c.stroke();c.restore();}
+function plen(p){var L=0;for(var i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L;}
+function pat(p,s){var L=plen(p)*s;for(var i=1;i<p.length;i++){var d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(L<=d){var f=d?L/d:0;return [p[i-1][0]+f*(p[i][0]-p[i-1][0]),p[i-1][1]+f*(p[i][1]-p[i-1][1])];}L-=d;}return p[p.length-1];}
+/* Umbruch nach Wörtern; Zeilen ab y nach unten, gibt die Zeilenzahl zurück */
+/* Balkenwert neben die Ziellinie (10 ms) schieben, wenn sie ihn sonst kreuzt; bleibt im eigenen Segment */
+function vlab(c,s,x,wv,tx,y,size){c.font='500 '+size+'px sans-serif';var hw=c.measureText(s).width/2,cx=x+wv/2;
+ if(Math.abs(cx-tx)<hw+3){var l=tx-hw-4,r=tx+hw+4,okl=l-hw>=x+2,okr=r+hw<=x+wv-3;if(cx<tx&&okl||!okr&&okl)cx=l;else if(okr)cx=r;}
+ txt(c,s,cx,y,'#ffffff',size,true);}
+function para(c,s,x,y,mw,color,size,bold,al,lh){c.font=(bold?'500 ':'400 ')+size+'px sans-serif';var ws=s.split(' '),L=[],cur='';
+ for(var i=0;i<ws.length;i++){var t=cur?cur+' '+ws[i]:ws[i];if(cur&&c.measureText(t).width>mw){L.push(cur);cur=ws[i];}else cur=t;}if(cur)L.push(cur);
+ for(i=0;i<L.length;i++)txt(c,L[i],x,y+i*lh,color,size,bold,al);return L.length;}
+/* Schmales Layout (unter 600 px, Canvas dann höchstens 360 px breit): Logikbreite 320, Werksgelände oben, zentrale UPF und Rechenzentrum darunter,
+   Balkentitel umbrochen, Summe über dem Balken, Legende umbrechend; Schrift 12–14. */
+var LWN=320,LHN=430;
+function drawN(c,k,now,T,S){
+ bx(c,6,8,308,118,G,'rgba(150,150,150,0.03)',[5,4]);txt(c,'Werksgelände',14,20,S,12,false,'left');
+ var rx=40,ry=58;c.save();c.fillStyle='rgba(29,158,117,0.15)';c.strokeStyle='#1D9E75';c.lineWidth=1.5;rr(c,rx-20,ry-12,40,26,6);c.fill();c.stroke();c.beginPath();c.arc(rx-11,ry+18,4.5,0,7);c.arc(rx+11,ry+18,4.5,0,7);c.stroke();c.restore();
+ txt(c,'Roboter',rx,ry+36,T,13,false);
+ if(k.d===1){c.fillStyle='rgba(150,150,150,0.45)';c.fillRect(78,36,10,60);txt(c,'Regal',83,108,S,12,false);}
+ var gx=124,gy=60;c.save();c.strokeStyle=T;c.lineWidth=2;c.beginPath();c.moveTo(gx-10,gy+18);c.lineTo(gx,gy-12);c.lineTo(gx+10,gy+18);c.stroke();c.beginPath();c.arc(gx,gy-12,6,-2.4,-0.7);c.stroke();c.restore();
+ txt(c,'gNB',gx,gy+32,T,13,false);if(k.d===2)txt(c,'viele Nutzer',gx,gy+48,R,12,true);
+ var eAct=edge,fAct=!edge||!inst.checked;
+ bx(c,192,36,118,46,eAct?'#1D9E75':G,'rgba(29,158,117,'+(eAct?0.12:0.03)+')',eAct?[]:[4,3]);txt(c,'lokale UPF',251,51,T,13,true);txt(c,'+ Edge-App'+(edge&&!inst.checked?' (fehlt)':''),251,69,edge&&!inst.checked?R:S,12,false);
+ bx(c,20,156,120,40,(!edge)?'#7F77DD':G,'rgba(127,119,221,'+(!edge?0.12:0.03)+')',!edge?[]:[4,3]);txt(c,'zentrale UPF',80,176,T,13,true);
+ bx(c,190,156,120,44,fAct?'#7F77DD':G,'rgba(127,119,221,'+(fAct?0.12:0.03)+')',fAct?[]:[4,3]);txt(c,'Rechenzentrum',250,170,T,13,true);txt(c,'Cloud-App',250,187,S,12,false);
+ if(k.d===3)txt(c,'Stau',200,140,R,13,true);if(k.d===4){txt(c,'Server',250,214,R,12,true);txt(c,'überlastet',250,228,R,12,true);}
+ var segs;
+ if(k.useEdge)segs=[[[62,58],[114,58],[134,58],[192,59]]];
+ else if(edge)segs=[[[62,58],[134,58],[192,59]],[[251,82],[251,156]]];
+ else segs=[[[62,58],[166,58],[166,140],[80,140],[80,156]],[[140,176],[190,176]]];
+ var lc=k.useEdge?'#1D9E75':'#7F77DD',tt=(now-t0)/1000,sp=k.useEdge?0.9:0.35;
+ segs.forEach(function(sg,si){pl(c,sg,lc,2.2);var nd=si===0?4:1;for(var q=0;q<nd;q++){var pp=pat(sg,(tt*sp+q/nd+si*0.3)%1);c.fillStyle=lc;c.beginPath();c.arc(pp[0],pp[1],3.5,0,7);c.fill();}});
+ if(k.useEdge)txt(c,'Transportweg: '+de(k.p[3])+' ms',251,100,S,12,true);else txt(c,'Transportweg: '+de(k.p[3])+' ms',20,214,S,12,true,'left');
+ var n=para(c,'Ende-zu-Ende-Verzögerung, eine Richtung, additive Anteile (ms, lineare Achse)',4,250,312,T,13,true,'left',17);
+ var by=250+(n-1)*17+34,x0=10,x1=310,mx=40,i;
+ for(var tk=0;tk<=mx;tk+=5){var xx=x0+(x1-x0)*tk/mx;pl(c,[[xx,by],[xx,by+44]],'rgba(150,150,150,0.25)',1);txt(c,tk+'',xx,by+56,S,12,false);}
+ var x=x0,tx=x0+(x1-x0)*10/mx;for(i=0;i<5;i++){var wv=(x1-x0)*k.p[i]/mx;c.fillStyle=CS[i];c.globalAlpha=0.85;c.fillRect(x,by+6,Math.max(0,wv-1),30);c.globalAlpha=1;if(wv>30)vlab(c,de(k.p[i]),x,wv,tx,by+21,12);x+=wv;}
+ txt(c,'= '+de(k.T)+' ms',x1,by-10,T,14,true,'right');
+ pl(c,[[tx,by-2],[tx,by+44]],R,2,[4,3]);txt(c,'Ziel 10 ms',tx+4,by-10,R,12,true,'left');
+ var lx=10,ly=by+80;c.font='400 12px sans-serif';
+ for(i=0;i<5;i++){var wl=16+c.measureText(NM[i]).width;if(lx>10&&lx+wl>316){lx=10;ly+=20;}
+  c.fillStyle=CS[i];c.fillRect(lx,ly-6,12,12);txt(c,NM[i],lx+16,ly,S,12,false,'left');lx+=wl+18;}
+}
+function draw(now){
+ pending=false;
+ try{
+ var T=col('a5-ct'),S=col('a5-cs'),k=st;
+ /* schmal unter der alten Mindestbreite 600 px; dann Canvas höchstens 360 px breit (mittig), damit die Schrift 11–14 px bleibt */
+ var pw=cv.parentNode.clientWidth||680,nar=pw<600,w=nar?Math.min(pw,360):pw,sw=nar?w+'px':'100%';
+ if(cv.style.width!==sw){cv.style.width=sw;cv.style.marginLeft=cv.style.marginRight=nar?'auto':'';}
+ var LWg=nar?LWN:LW,LHg=nar?LHN:LH,sc=w/LWg,h=LHg*sc,dpr=window.devicePixelRatio||1;
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px';}
+ var c=cv.getContext('2d');c.setTransform(dpr*sc,0,0,dpr*sc,0,0);c.clearRect(0,0,LWg,LHg);
+ if(nar){drawN(c,k,now,T,S);er.textContent='';return;}
+ bx(c,10,8,370,132,G,'rgba(150,150,150,0.03)',[5,4]);txt(c,'Werksgelände',20,20,S,11,false,'left');
+ var rx=50,ry=60;c.save();c.fillStyle='rgba(29,158,117,0.15)';c.strokeStyle='#1D9E75';c.lineWidth=1.5;rr(c,rx-20,ry-12,40,26,6);c.fill();c.stroke();c.beginPath();c.arc(rx-11,ry+18,4.5,0,7);c.arc(rx+11,ry+18,4.5,0,7);c.stroke();c.restore();
+ txt(c,'Roboter',rx,ry+36,T,11,false);
+ if(k.d===1){c.fillStyle='rgba(150,150,150,0.45)';c.fillRect(86,36,10,60);txt(c,'Regal',91,104,S,10,false);}
+ var gx=150,gy=60;c.save();c.strokeStyle=T;c.lineWidth=2;c.beginPath();c.moveTo(gx-10,gy+18);c.lineTo(gx,gy-12);c.lineTo(gx+10,gy+18);c.stroke();c.beginPath();c.arc(gx,gy-12,6,-2.4,-0.7);c.stroke();c.restore();
+ txt(c,'gNB',gx,gy+32,T,11,false);if(k.d===2)txt(c,'viele Nutzer',gx,gy+46,R,10,true);
+ var eAct=edge,fAct=!edge||!inst.checked;
+ bx(c,250,40,120,40,eAct?'#1D9E75':G,'rgba(29,158,117,'+(eAct?0.12:0.03)+')',eAct?[]:[4,3]);txt(c,'lokale UPF',310,53,T,12,true);txt(c,'+ Edge-App'+(edge&&!inst.checked?' (fehlt)':''),310,69,edge&&!inst.checked?R:S,11,false);
+ bx(c,440,30,100,40,(!edge)?'#7F77DD':G,'rgba(127,119,221,'+(!edge?0.12:0.03)+')',!edge?[]:[4,3]);txt(c,'zentrale UPF',490,50,T,12,true);
+ bx(c,570,30,100,40,fAct?'#7F77DD':G,'rgba(127,119,221,'+(fAct?0.12:0.03)+')',fAct?[]:[4,3]);txt(c,'Rechenzentrum',620,43,T,12,true);txt(c,'Cloud-App',620,59,S,11,false);
+ if(k.d===3)txt(c,'Stau',505,96,R,12,true);if(k.d===4){txt(c,'Server',620,84,R,11,true);txt(c,'überlastet',620,98,R,11,true);}
+ var segs;
+ if(k.useEdge)segs=[[[72,58],[140,58],[160,58],[250,60]]];
+ else if(edge)segs=[[[72,58],[160,58],[250,60]],[[370,60],[380,60],[380,110],[620,110],[620,70]]];
+ else segs=[[[72,58],[160,58],[180,58],[180,110],[490,110],[490,70]],[[540,50],[570,50]]];
+ var lc=k.useEdge?'#1D9E75':'#7F77DD',tt=(now-t0)/1000,sp=k.useEdge?0.9:0.35;
+ segs.forEach(function(sg,si){pl(c,sg,lc,2.2);var nd=si===0?4:1;for(var q=0;q<nd;q++){var pp=pat(sg,(tt*sp+q/nd+si*0.3)%1);c.fillStyle=lc;c.beginPath();c.arc(pp[0],pp[1],3.5,0,7);c.fill();}});
+ txt(c,'Transportweg: '+de(k.p[3])+' ms',k.useEdge?310:500,k.useEdge?96:124,S,11,true);
+ var by=178,x0=20,x1=620,mx=40;
+ txt(c,'Ende-zu-Ende-Verzögerung, eine Richtung, additive Anteile (ms, lineare Achse)',20,by-24,T,12,true,'left');
+ for(var tk=0;tk<=mx;tk+=5){var xx=x0+(x1-x0)*tk/mx;pl(c,[[xx,by],[xx,by+44]],'rgba(150,150,150,0.25)',1);txt(c,tk+'',xx,by+54,S,10,false);}
+ var x=x0,tx=x0+(x1-x0)*10/mx;for(var i=0;i<5;i++){var wv=(x1-x0)*k.p[i]/mx;c.fillStyle=CS[i];c.globalAlpha=0.85;c.fillRect(x,by+6,Math.max(0,wv-1),30);c.globalAlpha=1;if(wv>34)vlab(c,de(k.p[i]),x,wv,tx,by+21,11);x+=wv;}
+ txt(c,'= '+de(k.T)+' ms',Math.min(x+6,600),by+21,T,13,true,'left');
+ pl(c,[[tx,by-2],[tx,by+44]],R,2,[4,3]);txt(c,'Ziel 10 ms',tx+4,by-6,R,10,true,'left');
+ var lx=20;for(i=0;i<5;i++){c.fillStyle=CS[i];c.fillRect(lx,by+76,12,12);txt(c,NM[i],lx+16,by+82,S,11,false,'left');lx+=16+c.measureText(NM[i]).width+22;}
+ er.textContent='';
+ }catch(e){er.textContent='Fehler im Widget: '+e.message;}
+}
+function info(){
+ st=calc();var k=st;
+ bF.style.background=edge?'':'var(--bg-accent)';bE.style.background=edge?'var(--bg-accent)':'';bF.setAttribute('aria-pressed',!edge);bE.setAttribute('aria-pressed',edge);
+ var cls={ok:['var(--bg-success)','var(--text-success)'],warn:['var(--bg-warning)','var(--text-warning)'],bad:['var(--bg-danger)','var(--text-danger)']};
+ for(var i=0;i<4;i++){var e=document.getElementById('a5-m'+i),c=cls[k.m[i][1]];e.style.background=c[0];e.style.color=c[1];document.getElementById('a5-v'+i).textContent=k.m[i][0];}
+ var big=0;for(i=1;i<5;i++)if(k.p[i]>k.p[big])big=i;
+ var t='Größter Anteil: '+NM[big]+' ('+de(k.p[big])+' ms).';
+ if(edge&&!inst.checked)t+=' Die lokale UPF hilft nicht: Der Dienst fehlt am Edge, die Pakete müssen trotzdem ins Rechenzentrum.';
+ else if(half.checked&&big!==0)t+=' Halbierte Funkzeit spart nur 0,5 ms.';
+ msg.textContent=t;
+}
+function req(){if(!pending){pending=true;requestAnimationFrame(loop);}}
+function loop(now){draw(now);req();}
+bF.addEventListener('click',function(){edge=false;info();});bE.addEventListener('click',function(){edge=true;info();});
+[inst,half].forEach(function(e){e.addEventListener('change',info);});dis.addEventListener('change',info);
+info();req();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP11 A5 – Edge und Latenzbudget<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

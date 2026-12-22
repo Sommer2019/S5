@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Canvas ohne feste Pixelgröße (scharf bei jedem DPR, Neuzeichnen per ResizeObserver), Raster unter 600 px einspaltig,
+     Regler-Zeilen umbrechbar, Slider 24 px mit 18-px-Griff, Knöpfe mind. 32 px hoch, Fußzeile; Modell, Zahlen und Texte unverändert. Titel ohne Kürzel.
+     Entfernungsangabe rückt bei kurzer Strecke über die Beschriftung „Roboter“ (lagen übereinander).
+     Fachhinweise 2026-11-28: Bei „Matched Filter aus“ nennt die SNR-Anzeige die pauschalen −4 dB des Lehrmodells.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Frequenzversatz als drehende Wolke: bei Versatz > 0 nur die letzten 30 Symbole des laufenden Stroms (Winkel ph + n·Δφ, ältere blasser),
+     EVM und Fehlerzahl über genau diese Symbole; Anzeige „Drehung: …°“ und gestricheltes, mitgedrehtes Gitter (steht beim Phasenfehler, läuft beim Versatz). Aufgabensatz: Phasenfehler zurück,
+     Matched Filter als Lehrmodell (pauschal −4 dB) und Timingfehler getrennt. Handy (≤ 600 px): Campus-Kachel als schmaler Streifen mit SNR-Zeile.
+     Fachprüfung Konzept 2026-11-28: Ab 360° zeigt die Anzeige zusätzlich den Winkel modulo 360°, z. B. „Drehung: 692° (= 332°)“.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: Regler mit Label verbunden; Roboter rückt bei kurzer Strecke nicht mehr auf den Mast; falsch entschiedene Punkte umrandet; Legende auf Hintergrund; Minuszeichen „−“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rauschen, EVM, Phasen-/Frequenzfehler, Matched Filter</title>
+<style>
+:root{--text-primary:#222;--text-secondary:#5F5E5A;--text-muted:#888780;--text-success:#3B6D11;--text-danger:#A32D2D;--text-warning:#854F0B;
+--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.28);--border-accent:#378ADD;--surface-1:#F4F3EF;--surface-2:#fff;--radius:8px;--page:#fff}
+:root[data-theme=dark]{--text-primary:#ECEBE6;--text-secondary:#B4B2A9;--text-muted:#888780;--text-success:#97C459;--text-danger:#F09595;--text-warning:#EF9F27;
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.32);--border-accent:#85B7EB;--surface-1:#2C2C2A;--surface-2:#1F1F1E;--page:#1F1F1E}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:var(--text-primary);background:var(--page);line-height:1.5}
+h1{font-size:20px;font-weight:500;margin:0 0 6px}
+.hint{font-size:14px;color:var(--text-secondary);margin:0 0 14px}
+button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-2);color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{accent-color:#7F77DD}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+*{box-sizing:border-box}
+button{min-height:32px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;min-width:0;cursor:pointer}
+input[type=range]:focus{outline:none}
+input[type=range]:focus-visible{outline:2px solid #7F77DD;outline-offset:2px;border-radius:4px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#7F77DD;margin-top:-6px;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--border-strong)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#7F77DD;border:0}
+.kurs-scroll{overflow-x:auto}
+.kurs-scroll>canvas{display:block}
+@media (max-width:600px){.kurs-grid{grid-template-columns:1fr!important}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:inherit}
+@media (max-width:480px){.row>:first-child:not(button){flex:1 0 100%}}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+
+<h1>KP05 A1 – Rauschen, EVM, Phasen-/Frequenzfehler, Matched Filter</h1>
+<p class="hint">Schieb den Roboter weg und beobachte, ab wann rote (falsch entschiedene) Punkte auftauchen. Stell dann den Phasenfehler auf etwa 20° und danach wieder auf 0°. Gib nun einen kleinen Frequenzversatz ein und drück „Zeit laufen lassen“. Zum Schluss Matched Filter aus (Lehrmodell: pauschal 4 dB weniger SNR) und, wieder an, Timingfehler hoch (Abtastung neben der Pulsmitte) – achte jeweils auf die EVM.</p>
+<h2 class="sr-only">Interaktives Modell: Roboter auf dem Campus sendet 16-QAM; Rauschen, Phasenfehler, Frequenzversatz, Timingfehler und Matched Filter verändern die Empfangspunkte und die EVM.</h2>
+<style>
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
+.row label{font-size:13px;color:var(--text-secondary);min-width:210px}
+.row input[type=range]{flex:1 1 140px;min-width:0}
+.row .v{font-size:13px;font-weight:500;min-width:70px;text-align:right}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:.6rem .8rem;min-width:0;overflow-wrap:anywhere}
+.m .l{font-size:12px;color:var(--text-secondary)}
+.m .n{font-size:20px;font-weight:500}
+</style>
+<div style="padding:.5rem 0">
+<div class="row"><label for="d">Abstand Roboter–Funkmast</label><input type="range" id="d" min="20" max="400" step="10" value="120"><span class="v" id="dv"></span></div>
+<div class="row"><label for="ph">Phasenfehler (konstant)</label><input type="range" id="ph" min="-45" max="45" step="1" value="0"><span class="v" id="phv"></span></div>
+<div class="row"><label for="fo">Frequenzversatz (Drehung pro Symbol)</label><input type="range" id="fo" min="0" max="2" step="0.05" value="0"><span class="v" id="fov"></span></div>
+<div class="row"><label for="tau">Timingfehler (Anteil der Symboldauer)</label><input type="range" id="tau" min="0" max="0.5" step="0.01" value="0"><span class="v" id="tauv"></span></div>
+<div class="row"><label for="mf">Matched Filter</label><label style="min-width:0;display:flex;gap:6px;align-items:center;color:var(--text-primary)"><input type="checkbox" id="mf" checked> an</label><span style="flex:1"></span><button id="play">Zeit laufen lassen</button></div>
+</div>
+<div class="kurs-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start">
+<div>
+<svg id="scene" viewBox="0 0 280 300" style="width:100%">
+<g id="tileOnly"><rect x="10" y="10" width="260" height="280" rx="8" fill="none" stroke="var(--border-strong)" stroke-dasharray="5 4"/>
+<text x="20" y="30" font-size="12" fill="var(--text-secondary)">Campus von oben</text></g>
+<g id="mast"><line x1="40" y1="250" x2="40" y2="215" stroke="var(--text-secondary)" stroke-width="2.5"/><path d="M30 215 L50 215 L40 200 Z" fill="var(--text-secondary)"/><text x="40" y="270" font-size="12" text-anchor="middle" fill="var(--text-secondary)">Funkmast</text></g>
+<line id="link" x1="40" y1="215" x2="200" y2="215" stroke="#7F77DD" stroke-width="2" stroke-dasharray="4 3"/>
+<g id="robot"><rect x="-11" y="-9" width="22" height="16" rx="3" fill="#FAC775" stroke="#854F0B"/><circle cx="-6" cy="9" r="3.5" fill="#5F5E5A"/><circle cx="6" cy="9" r="3.5" fill="#5F5E5A"/><text y="-16" font-size="12" text-anchor="middle" fill="var(--text-secondary)">Roboter</text></g>
+<text id="dlab" x="120" y="205" font-size="12" text-anchor="middle" fill="var(--text-primary)"></text>
+<g id="snrTile"><text x="140" y="60" font-size="12" text-anchor="middle" fill="var(--text-secondary)">Signal-Rauschabstand</text>
+<text id="snrBig" x="140" y="92" font-size="26" text-anchor="middle" fill="var(--text-primary)"></text>
+<text id="snrNote" x="140" y="120" font-size="11" text-anchor="middle" fill="var(--text-muted)">vereinfachtes Lehrmodell</text></g>
+<text id="snrLine" x="14" y="176" font-size="13" fill="var(--text-primary)" style="display:none"></text>
+</svg>
+</div>
+<div><canvas id="cv" style="width:100%;max-width:420px;aspect-ratio:1;height:auto"></canvas></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px">
+<div class="m"><div class="l" id="evmL">EVM gemessen</div><div class="n" id="evm"></div></div>
+<div class="m"><div class="l">EVM nur aus Rauschen ≈ 1/√SNR</div><div class="n" id="evmt"></div></div>
+<div class="m"><div class="l" id="serL">falsch entschiedene Symbole</div><div class="n" id="ser"></div></div>
+<div class="m"><div class="l">Grenze 16-QAM (Basisstation)</div><div class="n">12,5 %</div></div>
+</div>
+<script>
+function kursFit(cv,LW,LH){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,cw=r.width,ch=r.height;if(cw<2){cw=LW;ch=LH}if(ch<2){ch=cw*LH/LW;cv.style.height=ch+'px'}var w=Math.max(1,Math.round(cw*d)),h=Math.max(1,Math.round(ch*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}var g=cv.getContext('2d');g.setTransform(w/LW,0,0,h/LH,0,0);g.clearRect(0,0,LW,LH);return g}
+function kursWatch(els,fn){var raf=0,k=function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;fn()})};if(window.ResizeObserver){var ro=new ResizeObserver(k);els.forEach(function(e){ro.observe(e)})}window.addEventListener('resize',k);if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',k)}}
+const $=id=>document.getElementById(id);
+const N=300,WIN=30,lv=[-3,-1,1,3],nrm=Math.sqrt(10);
+let sym=[],nz=[],t0=0,playing=false;
+function gauss(){let u=Math.random()||1e-9,v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+for(let k=0;k<N;k++){sym.push([lv[Math.floor(Math.random()*4)]/nrm,lv[Math.floor(Math.random()*4)]/nrm]);nz.push([gauss(),gauss()])}
+function rc(t){const a=0.25;if(Math.abs(t)<1e-9)return 1;const den=1-Math.pow(2*a*t,2);if(Math.abs(den)<1e-6)return Math.PI/4*Math.sin(Math.PI*t)/(Math.PI*t);return Math.sin(Math.PI*t)/(Math.PI*t)*Math.cos(Math.PI*a*t)/den}
+function fmt(x,n){return x.toFixed(n).replace('.',',').replace('-','−')}
+function draw(){
+const d=+$('d').value,ph=+$('ph').value,fo=+$('fo').value,tau=+$('tau').value,mf=$('mf').checked;
+let snr=42-25*Math.log10(d/20);if(!mf)snr-=4;
+$('dv').textContent=d+' m';$('phv').textContent=fmt(ph,0)+'°';$('fov').textContent=fmt(fo,2)+'°';$('tauv').textContent=Math.round(tau*100)+' %';
+const rx=75+(d-20)/380*180;$('robot').setAttribute('transform','translate('+rx+',225)');$('link').setAttribute('x2',rx);
+$('dlab').setAttribute('x',(40+rx)/2);$('dlab').setAttribute('y',rx-40<80?192:205);$('dlab').textContent=d+' m';
+$('snrBig').textContent=fmt(snr,1)+' dB';$('snrNote').textContent=mf?'vereinfachtes Lehrmodell':'Lehrmodell: ohne Matched Filter pauschal −4 dB';
+// Handy: Campus als schmaler Streifen (nur Strecke + SNR-Zeile) statt großer Kachel
+const strip=window.matchMedia&&matchMedia('(max-width:600px)').matches;
+$('scene').setAttribute('viewBox',strip?'0 156 280 124':'0 0 280 300');$('tileOnly').style.display=$('snrTile').style.display=strip?'none':'';
+$('snrLine').style.display=strip?'':'none';$('snrLine').textContent='SNR '+fmt(snr,1)+' dB'+(mf?'':' · ohne Matched Filter: −4 dB');
+const sl=Math.pow(10,snr/10),sig=Math.sqrt(1/sl/2);
+const cs=getComputedStyle(document.body);
+const cv=$('cv'),W=420,S=W/3.6,o=W/2,c=kursFit(cv,W,W);
+c.strokeStyle=cs.getPropertyValue('--border-strong')||'#bbb';c.lineWidth=1;
+c.beginPath();c.moveTo(0,o);c.lineTo(W,o);c.moveTo(o,0);c.lineTo(o,W);c.stroke();
+c.setLineDash([3,4]);c.beginPath();for(const t of[-2,2]){const p=o+t/nrm*S;c.moveTo(p,0);c.lineTo(p,W);c.moveTo(0,p);c.lineTo(W,p)}c.stroke();c.setLineDash([]);
+c.fillStyle=cs.getPropertyValue('--text-secondary')||'#666';c.font='13px sans-serif';
+c.fillText('Inphase (I)',W-80,o-8);c.fillText('Quadratur (Q)',o+6,14);
+// Ohne Frequenzversatz: alle 300 Symbole (Standbild). Mit Frequenzversatz: nur die letzten WIN Symbole des laufenden Stroms
+// (Symbol n hat den Winkel ph + n·fo; ältere blasser), damit die Wolke sichtbar dreht statt zum Ring zu verschmieren.
+const win=fo>0,K=win?WIN:N,n0=win?t0:0,ix=j=>((j%N)+N)%N;
+let e2=0,s2=0,err=0;
+for(let k=0;k<K;k++){
+const n=n0+k,q=ix(n),sk=sym[q];
+let I=0,Q=0;for(let m=-2;m<=2;m++){const j=n-m;if(!win&&(j<0||j>=N))continue;const g=rc(tau+m),sj=sym[ix(j)];I+=g*sj[0];Q+=g*sj[1]}
+const a=(ph+n*fo)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+let rI=I*ca-Q*sa+sig*nz[q][0],rQ=I*sa+Q*ca+sig*nz[q][1];
+e2+=(rI-sk[0])**2+(rQ-sk[1])**2;s2+=sk[0]**2+sk[1]**2;
+const dec=x=>{let b=lv[0]/nrm,bd=1e9;for(const l of lv){const dd=Math.abs(x-l/nrm);if(dd<bd){bd=dd;b=l/nrm}}return b};
+const ok=Math.abs(dec(rI)-sk[0])<1e-6&&Math.abs(dec(rQ)-sk[1])<1e-6;if(!ok)err++;
+const fr=win?k/(K-1):1;
+c.fillStyle=ok?'#D85A30':'#E24B4A';c.globalAlpha=win?(ok?0.12+0.8*fr:0.25+0.7*fr):(ok?0.55:0.95);
+c.beginPath();c.arc(o+rI*S,o-rQ*S,ok?(win?3.2:2.6):3.6,0,7);c.fill();
+if(!ok){c.strokeStyle=cs.getPropertyValue('--text-primary')||'#222';c.lineWidth=1.2;c.beginPath();c.arc(o+rI*S,o-rQ*S,5.2,0,7);c.stroke()}}
+c.globalAlpha=1;c.strokeStyle='#185FA5';c.lineWidth=2;
+for(const x of lv)for(const y of lv){c.beginPath();c.arc(o+x/nrm*S,o-y/nrm*S,6,0,7);c.stroke()}
+// Gitter um die aktuelle Drehung gedreht (steht beim Phasenfehler, läuft beim Frequenzversatz mit)
+const rot=ph+(win?n0+K-1:0)*fo,rr=rot*Math.PI/180,showRot=Math.abs(((rot%90)+90)%90-45)<44.5;
+if(showRot){c.strokeStyle='#7F77DD';c.lineWidth=1.5;c.setLineDash([2,2]);
+for(const x of lv)for(const y of lv){const X=(x*Math.cos(rr)-y*Math.sin(rr))/nrm,Y=(x*Math.sin(rr)+y*Math.cos(rr))/nrm;c.beginPath();c.arc(o+X*S,o-Y*S,5,0,7);c.stroke()}
+c.setLineDash([])}
+c.font='12px sans-serif';c.fillStyle=cs.getPropertyValue('--text-primary')||'#222';
+const rd=Math.round(rot)||0,rm=((rd%360)+360)%360; // aufgelaufene Drehung, ab 360° dazu der Winkel im Bild (modulo 360°)
+c.fillText('Drehung: '+fmt(rd,0).replace('-','−')+'°'+(Math.abs(rd)>=360?' (= '+fmt(rm,0)+'°)':''),8,16);
+if(win){c.fillStyle=cs.getPropertyValue('--text-secondary')||'#666';c.fillText('letzte '+WIN+' Symbole, ältere blasser',8,32)}
+c.globalAlpha=0.85;c.fillStyle=cs.getPropertyValue('--surface-2')||'#fff';c.fillRect(4,W-40,showRot?256:214,36);c.globalAlpha=1;
+c.fillStyle='#185FA5';c.fillText('o ideal',8,W-26);if(showRot){c.fillStyle='#7F77DD';c.fillText('o ideal, um die Drehung gedreht',60,W-26)}c.fillStyle='#D85A30';c.fillText('• empfangen   ',8,W-10);c.fillStyle='#E24B4A';c.fillText('• falsch entschieden',90,W-10);
+const evm=Math.sqrt(e2/s2)*100;
+$('evmL').textContent='EVM gemessen ('+(win?'letzte '+WIN:N)+' Symbole)';$('serL').textContent='falsch entschiedene Symbole ('+(win?'letzte '+WIN:'von '+N)+')';
+$('evm').textContent=fmt(evm,1)+' %';$('evm').style.color=evm>12.5?'var(--text-danger)':'var(--text-success)';
+$('evmt').textContent=fmt(100/Math.sqrt(sl),1)+' %';
+$('ser').textContent=fmt(err/K*100,1)+' %';
+}
+function loop(){if(!playing)return;t0+=1;draw();requestAnimationFrame(loop)}
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Anhalten':'Zeit laufen lassen';if(playing)loop()};
+['d','ph','fo','tau','mf'].forEach(i=>$(i).addEventListener('input',draw));
+draw();kursWatch([$('cv')],draw);
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP05 A1 – Rauschen, EVM, Offsets, Matched Filter<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+<script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27:
+     Szenen-Canvas (Logikbreite 680, Schrift 10–12 px) liegt in einem horizontal scrollbaren Container mit min-width 640 px, damit Raster und Achsen auf dem Handy lesbar bleiben.
+     Slider 24 px hoch (waren 18 px), Knöpfe min-height 32 px, box-sizing border-box, Regler-Labels umbrechbar.
+     Fußzeile mit Kapitel/Abschnitt und Link zur Übersicht. Lehrmodell, Zahlen und Texte unverändert.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Handy 2026-11-29: Zeichnung ohne Mindestbreite, unter 640 px Breite (alte Mindestbreite) eigenes Layout, Canvas dort höchstens 360 px breit und mittig (Logikbreite 320: Kette von oben nach unten mit den Diensten als Spalten, Pool-Texte unter dem Balken, Dienstnamen über den Verzögerungsbalken, Schrift 12–13); kein Seitwärts-Scrollen mehr.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QoS-Flows und Slicing: Wer kommt zuerst dran?</title>
+<style>
+:root{--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-0:#f5f4ef;--surface-1:#f1efe8;--surface-2:#ffffff;
+--border:rgba(0,0,0,.15);--border-strong:rgba(0,0,0,.3);--radius:8px;
+--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#378add;--bg-success:#eaf3de;--text-success:#3b6d11;
+--bg-warning:#faeeda;--text-warning:#854f0b;--bg-danger:#fcebeb;--text-danger:#a32d2d;--accent:#534ab7;--track:#d3d1c7}
+:root[data-theme=dark]{--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-0:#1c1c1a;--surface-1:#2c2c2a;--surface-2:#262624;
+--border:rgba(255,255,255,.15);--border-strong:rgba(255,255,255,.3);--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#85b7eb;
+--bg-success:#27500a;--text-success:#c0dd97;--bg-warning:#633806;--text-warning:#fac775;--bg-danger:#791f1f;--text-danger:#f7c1c1;--accent:#afa9ec;--track:#5f5e5a}
+html,body{background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}.hint{color:var(--text-secondary);font-size:14px;margin:0 0 16px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;min-height:32px;cursor:pointer}
+button:hover{background:var(--surface-1)}
+select{font:inherit;font-size:13px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:4px 8px;max-width:100%;min-height:32px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);margin-top:-7px;border:none}
+input[type=range]::-moz-range-track{height:4px;background:var(--track);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:none}
+*{box-sizing:border-box}
+.kurs-scroll{overflow-x:auto;width:100%}
+@media (max-width:480px){.kurs-kv{grid-template-columns:minmax(0,1fr)!important}.kurs-kv>span:nth-child(odd){margin-top:6px}}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="wrap">
+<h1>QoS-Flows und Slicing: Wer kommt zuerst dran?</h1><p class="hint">Erhöhe die Zahl der Kameras, bis die Robotersteuerung ihr Ziel von 10 ms verfehlt. Schalte dann QoS-Flows ein. Probier danach die drei Slice-Varianten und schieb die Reservierung hoch: Was gewinnt die Steuerung, was verliert das Video?</p>
+<h2 class="sr-only">Drei Dienste eines Campus-Roboters laufen über QoS-Flows, SDAP und Funkträger zum Scheduler; mit Videolast, QoS-Priorisierung und Network Slicing lässt sich zeigen, wie sich die Verzögerung der Robotersteuerung ändert.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 6px;font-size:14px;color:var(--text-secondary);">
+  <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">Kameras (Videolast) <input type="range" id="a3-cam" min="1" max="8" step="1" value="4" style="width:140px;"><span id="a3-camv" style="font-weight:500;color:var(--text-primary);min-width:20px;"></span></label>
+  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="a3-qos"> QoS-Flows mit 5QI (eigene Funkträger, Priorität)</label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 8px;font-size:14px;color:var(--text-secondary);">
+  <label style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%;">Slice für Steuerung
+    <select id="a3-sl"><option value="0">kein Slice</option><option value="1">Slice A nur als Name</option><option value="2">Slice A mit reservierter Kapazität</option></select></label>
+  <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">reserviert <input type="range" id="a3-r" min="5" max="50" step="5" value="20" style="width:120px;"><span id="a3-rv" style="font-weight:500;color:var(--text-primary);min-width:36px;"></span></label>
+</div>
+<div class="kurs-scroll"><canvas id="a3-cv" data-h="430" style="width:100%;display:block;"></canvas></div>
+<p id="a3-err" style="color:var(--text-danger);font-size:13px;margin:4px 0 0;"></p>
+<p id="a3-msg" style="font-size:14px;margin:6px 0 0;"></p>
+<span id="a3-ct" style="color:var(--text-primary);display:none"></span><span id="a3-cs" style="color:var(--text-secondary);display:none"></span>
+<script>
+(function(){
+var cv=document.getElementById('a3-cv'),err=document.getElementById('a3-err'),msg=document.getElementById('a3-msg');
+var cam=document.getElementById('a3-cam'),qos=document.getElementById('a3-qos'),sl=document.getElementById('a3-sl'),rs=document.getElementById('a3-r');
+var LW=680,LH=parseFloat(cv.getAttribute('data-h')),pending=false,t0=performance.now(),st={};
+function col(id){return getComputedStyle(document.getElementById(id)).color;}
+var C1='#1D9E75',C2='#7F77DD',C3='#378ADD',R='#E24B4A',G='#9a9890';
+var SV=[{n:'Robotersteuerung',q:'QFI 1 · 5QI 82',c:C1,y:58},{n:'Kamerabild',q:'QFI 2 · 5QI 2',c:C2,y:112},{n:'Software-Update',q:'QFI 3 · 5QI 9',c:C3,y:166}];
+function delay(rho){return rho>=0.97?null:1+1/(1-rho);}
+function calc(){
+ var V=11*(+cam.value),L=[2,V,20],q=qos.checked,m=+sl.value,r=(+rs.value)/100;
+ var pools=(m===2)?[{cap:100*r,f:[0]},{cap:100*(1-r),f:[1,2]}]:[{cap:100,f:[0,1,2]}];
+ var d=[0,0,0],rho=[0,0,0];
+ pools.forEach(function(p){var tot=0;p.f.forEach(function(i){tot+=L[i];});var cum=0;
+  p.f.forEach(function(i){cum+=L[i];var x=q?cum/p.cap:tot/p.cap;rho[i]=x;d[i]=delay(x);});});
+ return {L:L,d:d,rho:rho,q:q,m:m,r:r,V:V};
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function txt(c,s,x,y,color,size,bold,al){c.fillStyle=color;c.font=(bold?'500 ':'400 ')+size+'px sans-serif';c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s,x,y);}
+function bx(c,x,y,w,h,stroke,fill){c.save();c.fillStyle=fill;c.strokeStyle=stroke;c.lineWidth=1.2;rr(c,x,y,w,h,6);c.fill();c.stroke();c.restore();}
+function ln(c,x1,y1,x2,y2,color,w,dash){c.save();c.strokeStyle=color;c.lineWidth=w||1;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
+function fmt(v){return v===null?'Stau':(Math.round(v*10)/10).toString().replace('.',',')+' ms';}
+/* Belegung des 10×10-Ressourcenrasters (für beide Layouts gleich) */
+function grid(k,now){
+ var cols=10,rows=10,i;
+ var shares=[0,0,0],cap=100;
+ if(k.m===2){shares[0]=Math.min(k.L[0],100*k.r);var capB=100*(1-k.r),rem=capB;
+   [1,2].forEach(function(j){var g=k.q?Math.min(k.L[j],rem):Math.min(k.L[j],capB*k.L[j]/(k.L[1]+k.L[2]));shares[j]=g;rem-=g;});}
+ else{var rem2=100,tot=k.L[0]+k.L[1]+k.L[2];[0,1,2].forEach(function(j){var g=k.q?Math.min(k.L[j],rem2):Math.min(k.L[j],100*k.L[j]/Math.max(tot,100));shares[j]=g;rem2-=g;});}
+ var tick=Math.floor((now-t0)/700),seed=tick*9301+49297;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
+ function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+ var order=[];for(var cc=0;cc<cols;cc++)for(var r0=0;r0<rows;r0++)order.push(r0*cols+cc);
+ var Nr=(k.m===2)?Math.round(k.r*100):0,resv={},cells=new Array(100);
+ for(i=0;i<Nr;i++)resv[order[i]]=1;
+ function fill(idx,list){idx=shuf(idx);var p=0;list.forEach(function(j){var n=Math.round(shares[j]);for(var z=0;z<n&&p<idx.length;z++)cells[idx[p++]]=SV[j].c;});}
+ if(k.m===2){fill(order.slice(0,Nr),[0]);fill(order.slice(Nr),[1,2]);}else fill(order.slice(),[0,1,2]);
+ return {cells:cells,resv:resv};
+}
+/* Umbruch nach Wörtern; Zeilen ab y nach unten, gibt die Zeilenzahl zurück */
+function para(c,s,x,y,mw,color,size,bold,al,lh){c.font=(bold?'500 ':'400 ')+size+'px sans-serif';var ws=s.split(' '),L=[],cur='';
+ for(var i=0;i<ws.length;i++){var t=cur?cur+' '+ws[i]:ws[i];if(cur&&c.measureText(t).width>mw){L.push(cur);cur=ws[i];}else cur=t;}if(cur)L.push(cur);
+ for(i=0;i<L.length;i++)txt(c,L[i],x,y+i*lh,color,size,bold,al);return L.length;}
+/* Schmales Layout (unter 640 px, Canvas dann höchstens 360 px breit): Logikbreite 320, die Kette läuft von oben nach unten (Dienste als Spalten,
+   Stufen als Zeilen mit Namen links), darunter Ressourcenpool und Verzögerungsbalken; Schrift 12–14. */
+var LWN=320,LHN=708;
+function drawN(c,k,now,T,S){
+ var i,p,CX=[144,212,280],X0=108,X1=316,XM=212;
+ txt(c,'Dienst (IP-Fluss)',4,10,S,12,true,'left');
+ for(i=0;i<3;i++){var s=SV[i],y=28+i*18;c.fillStyle=s.c;c.beginPath();c.arc(12,y,4.5,0,7);c.fill();
+  txt(c,s.n,22,y,s.c,13,true,'left');txt(c,(i===1?k.V:k.L[i])+' % Last',316,y,S,12,false,'right');
+  c.beginPath();c.arc(CX[i],80,4.5,0,7);c.fill();}
+ var HD=[['QoS-Flow',110],['SDAP',156],['Funkträger',202],['Scheduler',248],['Funkressourcen',346]];
+ HD.forEach(function(q){txt(c,q[0],4,q[1],S,12,true,'left');});
+ if(k.q){for(i=0;i<3;i++){bx(c,CX[i]-31,92,62,36,SV[i].c,'rgba(150,150,150,0.06)');var qq=SV[i].q.split(' · ');txt(c,qq[0],CX[i],103,T,12,true);txt(c,qq[1],CX[i],118,T,12,true);
+   bx(c,CX[i]-31,184,62,36,SV[i].c,'rgba(150,150,150,0.06)');txt(c,'DRB '+(i+1),CX[i],195,T,13,true);}}
+ else{bx(c,X0,92,X1-X0,36,G,'rgba(150,150,150,0.06)');txt(c,'ein Standard-Flow',XM,103,T,12,true);txt(c,'QFI 1 · 5QI 9',XM,118,S,12,false);
+   bx(c,X0,184,X1-X0,36,G,'rgba(150,150,150,0.06)');txt(c,'DRB 1',XM,195,T,13,true);}
+ bx(c,X0,144,X1-X0,24,S,'rgba(150,150,150,0.04)');txt(c,'ordnet zu',XM,156,S,12,false);
+ bx(c,X0,236,X1-X0,24,S,'rgba(150,150,150,0.04)');txt(c,k.q?'Priorität nach 5QI':'alle gleich (der Reihe nach)',XM,248,S,12,false);
+ var gx=112,gy=276,cw=20,chh=14,gr=grid(k,now);
+ for(i=0;i<100;i++){var cx=gx+(i%10)*cw,cy=gy+Math.floor(i/10)*chh;c.save();
+   if(gr.resv[i]){c.strokeStyle=C1;c.lineWidth=1.4;}else{c.strokeStyle=G;c.lineWidth=0.6;}
+   c.fillStyle=gr.cells[i]||'rgba(150,150,150,0.05)';c.fillRect(cx+1,cy+1,cw-2,chh-2);c.strokeRect(cx+1,cy+1,cw-2,chh-2);c.restore();}
+ var tt=(now-t0)/1000,GP=[[84,92],[128,144],[168,184],[220,236],[260,276]],GL=0;GP.forEach(function(q){GL+=q[1]-q[0];});
+ for(i=0;i<3;i++){var xx=CX[i],dd=k.d[i],nq=dd===null?9:Math.min(9,Math.floor((dd-1)/1.2));
+   GP.forEach(function(q){ln(c,xx,q[0],xx,q[1],SV[i].c,1.5);});
+   for(p=0;p<3;p++){var f=((tt*0.5+p/3+i*0.11)%1)*GL,py=GP[0][0];for(var g=0;g<GP.length;g++){var gl=GP[g][1]-GP[g][0];if(f<=gl){py=GP[g][0]+f;break;}f-=gl;}
+     c.fillStyle=SV[i].c;c.beginPath();c.arc(xx,py,3.5,0,7);c.fill();}
+   for(p=0;p<nq;p++){c.fillStyle=dd===null?R:SV[i].c;c.fillRect(xx-27+p*6,207,5,5);}}
+ var by=434,n=para(c,'Gemeinsamer Ressourcenpool der Funkzelle (100 %)',4,by,312,T,13,true,'left',17);
+ var bx0=10,bw=300,bh=26,yb=by+(n-1)*17+14,ty=yb+bh+14;
+ c.save();c.strokeStyle=S;c.lineWidth=1;c.strokeRect(bx0,yb,bw,bh);c.restore();
+ if(k.m===2){var wa=bw*k.r;c.save();c.fillStyle='rgba(29,158,117,0.18)';c.fillRect(bx0,yb,wa,bh);c.strokeStyle=C1;c.lineWidth=2;c.strokeRect(bx0,yb,wa,bh);c.restore();
+   c.fillStyle=C1;c.fillRect(bx0,yb+bh-6,bw*Math.min(k.L[0],100*k.r)/100,6);
+   var ub=(k.L[1]+k.L[2])/100*bw,capw=bw-wa;c.fillStyle='rgba(127,119,221,0.25)';c.fillRect(bx0+wa,yb,Math.min(ub,capw),bh);
+   txt(c,'Slice A '+Math.round(k.r*100)+' %',bx0,ty,C1,12,true,'left');
+   para(c,'Slice B: Video + Update brauchen '+Math.round(k.L[1]+k.L[2])+' % von '+Math.round(100-k.r*100)+' %',bx0,ty+16,300,(ub>capw)?R:T,12,true,'left',15);}
+ else{var tot2=k.L[0]+k.L[1]+k.L[2];c.fillStyle='rgba(127,119,221,0.25)';c.fillRect(bx0,yb,bw*Math.min(tot2,100)/100,bh);
+   txt(c,'alle Dienste zusammen brauchen '+Math.round(tot2)+' %',bx0+bw/2,yb+bh/2,tot2>97?R:T,12,true);
+   if(k.m===1)para(c,'Slice A existiert nur als Name: Es gibt keine Regel, die ihm Funkkapazität sichert',bx0,ty,300,R,12,false,'left',15);}
+ var ly=550;txt(c,'Verzögerung im Funk-Scheduler (Lehrmodell)',4,ly,T,13,true,'left');
+ var ax0=10,ax1=294,mx=30;
+ for(var tk=0;tk<=30;tk+=5){var x2=ax0+(ax1-ax0)*tk/mx;ln(c,x2,ly+26,x2,ly+138,'rgba(150,150,150,0.25)',1);txt(c,tk+'',x2,ly+148,S,12,false);}
+ txt(c,'ms',ax1+16,ly+148,S,12,false);
+ var tx=ax0+(ax1-ax0)*10/mx;ln(c,tx,ly+24,tx,ly+62,R,2,[4,3]);txt(c,'Ziel Steuerung 10 ms',tx+4,ly+20,R,12,true,'left');
+ var BG=getComputedStyle(document.body).backgroundColor;c.font='500 12px sans-serif';
+ for(i=0;i<3;i++){var y2=ly+34+i*36,dv=k.d[i];c.fillStyle=BG;c.fillRect(ax0-2,y2-7,c.measureText(SV[i].n).width+4,14);txt(c,SV[i].n,ax0,y2,SV[i].c,12,true,'left');
+   var wv=dv===null?(ax1-ax0):Math.min(1,dv/mx)*(ax1-ax0);c.fillStyle=SV[i].c;c.globalAlpha=dv===null?0.35:0.85;c.fillRect(ax0,y2+8,wv,16);c.globalAlpha=1;
+   txt(c,dv===null?'Stau':(dv>mx?'> 30 ms':''),ax0+wv-6,y2+16,dv===null?R:T,12,true,'right');}
+}
+function draw(now){
+ pending=false;
+ try{
+ var T=col('a3-ct'),S=col('a3-cs'),k=st;
+ /* schmal unter der alten Mindestbreite 640 px; dann Canvas höchstens 360 px breit (mittig), damit die Schrift 11–14 px bleibt */
+ var pw=cv.parentNode.clientWidth||680,nar=pw<640,w=nar?Math.min(pw,360):pw,sw=nar?w+'px':'100%';
+ if(cv.style.width!==sw){cv.style.width=sw;cv.style.marginLeft=cv.style.marginRight=nar?'auto':'';}
+ var LWg=nar?LWN:LW,LHg=nar?LHN:LH,sc=w/LWg,h=LHg*sc,dpr=window.devicePixelRatio||1;
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px';}
+ var c=cv.getContext('2d');c.setTransform(dpr*sc,0,0,dpr*sc,0,0);c.clearRect(0,0,LWg,LHg);
+ if(nar){drawN(c,k,now,T,S);err.textContent='';return;}
+ var hd=['Dienst (IP-Fluss)','QoS-Flow','SDAP','Funkträger','Scheduler','Funkressourcen'],hx=[52,188,300,395,490,605];
+ for(var i=0;i<6;i++)txt(c,hd[i],hx[i],18,S,11,true);
+ for(i=0;i<3;i++){var s=SV[i];txt(c,s.n,52,s.y-6,s.c,12,true);txt(c,(i===1?(k.V+' % Last'):(k.L[i]+' % Last')),52,s.y+10,S,11,false);}
+ if(k.q){for(i=0;i<3;i++){bx(c,130,SV[i].y-16,116,32,SV[i].c,'rgba(150,150,150,0.06)');txt(c,SV[i].q,188,SV[i].y,T,11,true);
+   bx(c,355,SV[i].y-14,80,28,SV[i].c,'rgba(150,150,150,0.06)');txt(c,'DRB '+(i+1),395,SV[i].y,T,12,true);}}
+ else{bx(c,130,40,116,144,G,'rgba(150,150,150,0.06)');txt(c,'ein Standard-Flow',188,100,T,11,true);txt(c,'QFI 1 · 5QI 9',188,118,S,11,false);
+   bx(c,355,40,80,144,G,'rgba(150,150,150,0.06)');txt(c,'DRB 1',395,49,T,12,true);}
+ bx(c,272,30,56,164,S,'rgba(150,150,150,0.04)');txt(c,'ordnet',300,104,S,11,false);txt(c,'zu',300,120,S,11,false);
+ bx(c,456,30,68,164,S,'rgba(150,150,150,0.04)');txt(c,k.q?'Priorität':'alle gleich',490,104,S,11,false);txt(c,k.q?'nach 5QI':'(der Reihe nach)',490,120,S,11,false);
+ var gx=545,gy=30,cw=12.5,chh=16.4,cols=10,rows=10;
+ var gr=grid(k,now),resv=gr.resv,cells=gr.cells;
+ for(i=0;i<100;i++){var cx=gx+(i%cols)*cw,cy=gy+Math.floor(i/cols)*chh;c.save();
+   if(resv[i]){c.strokeStyle=C1;c.lineWidth=1.4;}else{c.strokeStyle=G;c.lineWidth=0.6;}
+   c.fillStyle=cells[i]||'rgba(150,150,150,0.05)';c.fillRect(cx+1,cy+1,cw-2,chh-2);c.strokeRect(cx+1,cy+1,cw-2,chh-2);c.restore();}
+ var tt=(now-t0)/1000;
+ for(i=0;i<3;i++){var yy=SV[i].y,dd=k.d[i];var nq=dd===null?9:Math.min(9,Math.floor((dd-1)/1.2));
+   ln(c,100,yy,130,yy,SV[i].c,1.5);ln(c,246,yy,272,yy,SV[i].c,1.5);ln(c,328,yy,355,yy,SV[i].c,1.5);ln(c,435,yy,456,yy,SV[i].c,1.5);ln(c,524,yy,545,yy,SV[i].c,1.5);
+   var GP=[[100,130],[246,272],[328,355],[435,456],[524,545]],GL=125;
+   for(var p=0;p<3;p++){var f=((tt*0.5+p/3+i*0.11)%1)*GL,px=GP[0][0];for(var g=0;g<GP.length;g++){var gl=GP[g][1]-GP[g][0];if(f<=gl){px=GP[g][0]+f;break;}f-=gl;}
+     c.fillStyle=SV[i].c;c.beginPath();c.arc(px,yy,3.5,0,7);c.fill();}
+   for(p=0;p<nq;p++){c.fillStyle=dd===null?R:SV[i].c;c.fillRect(361+p*7,yy+7,5,5);}}
+ var by=222;txt(c,'Gemeinsamer Ressourcenpool der Funkzelle (100 %)',20,by,T,12,true,'left');
+ var bx0=20,bw=640,bh=26,yb=by+14;
+ c.save();c.strokeStyle=S;c.lineWidth=1;c.strokeRect(bx0,yb,bw,bh);c.restore();
+ if(k.m===2){var wa=bw*k.r;c.save();c.fillStyle='rgba(29,158,117,0.18)';c.fillRect(bx0,yb,wa,bh);c.strokeStyle=C1;c.lineWidth=2;c.strokeRect(bx0,yb,wa,bh);c.restore();
+   c.fillStyle=C1;c.fillRect(bx0,yb+bh-6,bw*Math.min(k.L[0],100*k.r)/100,6);
+   txt(c,'Slice A '+Math.round(k.r*100)+' %',bx0+wa/2,yb+bh/2-2,C1,11,true);
+   var ub=(k.L[1]+k.L[2])/100*bw,capw=bw-wa;c.fillStyle='rgba(127,119,221,0.25)';c.fillRect(bx0+wa,yb,Math.min(ub,capw),bh);
+   txt(c,'Slice B: Video + Update brauchen '+Math.round(k.L[1]+k.L[2])+' % von '+Math.round(100-k.r*100)+' %',bx0+wa+capw/2,yb+bh/2,(ub>capw)?R:T,11,true);}
+ else{var tot2=k.L[0]+k.L[1]+k.L[2];c.fillStyle='rgba(127,119,221,0.25)';c.fillRect(bx0,yb,bw*Math.min(tot2,100)/100,bh);
+   txt(c,'alle Dienste zusammen brauchen '+Math.round(tot2)+' %',bx0+bw/2,yb+bh/2,tot2>97?R:T,11,true);
+   if(k.m===1)txt(c,'Slice A existiert nur als Name: Es gibt keine Regel, die ihm Funkkapazität sichert',bx0,yb+bh+14,R,11,false,'left');}
+ var ly=300;txt(c,'Verzögerung im Funk-Scheduler (Lehrmodell)',20,ly,T,12,true,'left');
+ var ax0=160,ax1=620,mx=30;
+ for(var tk=0;tk<=30;tk+=5){var xx=ax0+(ax1-ax0)*tk/mx;ln(c,xx,ly+14,xx,ly+100,'rgba(150,150,150,0.25)',1);txt(c,tk+'',xx,ly+110,S,10,false);}
+ txt(c,'ms',ax1+20,ly+110,S,10,false);
+ var tx=ax0+(ax1-ax0)*10/mx;ln(c,tx,ly+14,tx,ly+44,R,2,[4,3]);txt(c,'Ziel Steuerung 10 ms',tx+4,ly+10,R,10,true,'left');
+ for(i=0;i<3;i++){var yb2=ly+20+i*27,dv=k.d[i];txt(c,SV[i].n,20,yb2+8,SV[i].c,12,true,'left');
+   var wv=dv===null?(ax1-ax0):Math.min(1,dv/mx)*(ax1-ax0);c.fillStyle=SV[i].c;c.globalAlpha=dv===null?0.35:0.85;c.fillRect(ax0,yb2,wv,16);c.globalAlpha=1;
+   txt(c,dv===null?'Stau':(dv>mx?'> 30 ms':''),ax0+wv-6,yb2+8,dv===null?R:T,11,true,'right');}
+ err.textContent='';
+ }catch(e){err.textContent='Fehler im Widget: '+e.message;}
+}
+function info(){
+ st=calc();document.getElementById('a3-camv').textContent=cam.value;document.getElementById('a3-rv').textContent=rs.value+' %';
+ var d=st.d,ok=d[0]!==null&&d[0]<=10;
+ var t='Steuerung: '+fmt(d[0])+(ok?' ✔ Ziel 10 ms erreicht':' ✘ Ziel 10 ms verfehlt')+'  ·  Kamerabild: '+fmt(d[1])+'  ·  Update: '+fmt(d[2]);
+ if(st.m===1)t+='  ·  Der Slice-Name allein ändert nichts.';
+ if(st.m===2&&(d[1]===null||d[2]===null))t+='  ·  Preis der Reservierung: Slice B hat weniger Platz.';
+ msg.textContent=t;msg.style.color=ok?'var(--text-success)':'var(--text-danger)';
+}
+function req(){if(!pending){pending=true;requestAnimationFrame(loop);}}
+function loop(now){draw(now);req();}
+[cam,rs].forEach(function(e){e.addEventListener('input',info);});
+[qos,sl].forEach(function(e){e.addEventListener('change',info);});
+info();req();
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP11 A3 – QoS-Flows und Slicing<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

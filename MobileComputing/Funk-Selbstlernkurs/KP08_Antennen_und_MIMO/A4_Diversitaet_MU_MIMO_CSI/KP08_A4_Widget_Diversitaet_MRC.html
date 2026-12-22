@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!-- Änderungen
+     Überarbeitung 2026-11-27: Knöpfe min. 32 px hoch (Polsterung 6/12 px), Slider 24 px hoch mit 18-px-Griff; Canvas-Höhe als data-h statt festem height-Attribut
+     (Breite × devicePixelRatio, ResizeObserver wie bisher); Fußzeile. Modell, Zahlen und Texte unverändert.
+     Pegel-Diagramm: Legende und Achsentitel brechen unter 520 px Canvas-Breite auf mehrere Zeilen um.
+     Hell/Dunkel 2026-11-28: Schalter oben (Standard dunkel, Wahl bleibt gespeichert), Knopf „← Übersicht“ oben und in der Fußzeile; Dunkel-Regeln als [data-theme=dark], matchMedia folgt dem Schalter.
+     Konzept 2026-11-28: Satz bei hoher Korrelation (> 0,7) nennt die Aussetzer Antenne 1 → MRC und zum Vergleich MRC bei 0,5 λ (einmal gerechnet, gleiche Fahrt); vorher „kaum weniger Aussetzer“.
+     Ablage 2026-11-29: liegt jetzt im Abschnittsordner und ersetzt dort die Lernfassung (v1, nur noch in der Git-Historie); „← Übersicht“ führt zur Kapitelseite,
+     aus der Widget-Übersicht geöffnet (?back=../../Widgets/index.html) dorthin zurück; Theme-Weitergabe gilt für alle relativen .html-Links.
+     Review 2026-11-29: negative Pegel (Regler, Achse, Werte) mit „−“.
+     Übersicht 2026-11-29: Die Widget-Übersicht liegt jetzt als Widgets.html im Hauptordner; von dort geöffnet heißt es ?back=../../Widgets.html.
+     Namen 2026-11-29: Kennungen des Kurs-Systems heißen kurs-… statt v2-… (Klassen, Theme- und Zurück-Skript), dieser Kommentar „Änderungen“ statt „v2“. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diversität: zwei Antennen gegen Funklöcher</title>
+<style>
+:root{--text-primary:#1f2328;--text-secondary:#59636e;--text-danger:#c62828;--text-accent:#0c447c;--surface-0:#ffffff;--surface-1:#f3f4f6;--border:#d0d7de;--border-strong:#afb8c1;--bg-accent:#e6f1fb;--border-accent:#378ADD;--radius:8px;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#e6edf3;--text-secondary:#9da7b3;--text-danger:#ff8a80;--text-accent:#b5d4f4;--surface-0:#0d1117;--surface-1:#161b22;--border:#30363d;--border-strong:#484f58;--bg-accent:#0c447c;--border-accent:#85B7EB}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--surface-0);color:var(--text-primary)}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:20px;font-weight:500;margin:0 0 4px}
+.try{color:var(--text-secondary);font-size:14px;margin:0 0 12px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+button{font:inherit;min-height:32px;border-radius:var(--radius);border:1px solid var(--border-strong);background:transparent;color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--surface-1)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;margin:0;padding:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#378ADD;margin-top:-7px;border:2px solid var(--surface-0)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#378ADD;border:2px solid var(--surface-0)}
+.kurs-foot{margin-top:24px;padding-top:10px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.kurs-foot a{color:var(--text-accent)}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<div class="wrap">
+<h1>Diversität: zwei Antennen gegen Funklöcher</h1>
+<p class="try">Der Roboter fährt durch die Halle, beide Antennen empfangen dieselbe Information. Beobachte, wie die blaue und die orange Kurve zu verschiedenen Zeiten einbrechen und die grüne MRC-Kurve trotzdem oben bleibt. Schieb dann den Antennenabstand auf 0,05 λ und vergleiche die Aussetzer.</p>
+<h2 class="sr-only">Empfangsdiversität: Ein Roboter mit zwei Antennen fährt durch die Halle. Die Pegel beider Antennen schwanken, Maximum Ratio Combining fasst sie zusammen und verringert die Aussetzer, abhängig vom Antennenabstand.</h2>
+<style>
+#a4w .a4c{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 16px;margin-bottom:10px;align-items:end}
+#a4w .a4c label{font-size:13px;color:var(--text-secondary);display:block;margin-bottom:2px}
+#a4w .a4c b{color:var(--text-primary);font-weight:500}
+#a4w .a4p{background:var(--surface-1);border-radius:12px;padding:8px;min-width:0;margin-top:10px}
+#a4w .a4p p{font-size:12px;color:var(--text-secondary);margin:2px 4px 6px}
+#a4w .a4v{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:10px}
+#a4w .a4v div{background:var(--surface-1);border-radius:var(--radius);padding:8px 10px;min-width:0;overflow-wrap:anywhere}
+#a4w .a4v span{display:block;font-size:12px;color:var(--text-secondary)}
+#a4w .a4v strong{font-size:17px;font-weight:500}
+#a4w canvas{display:block;width:100%}
+#a4w input[type=range]{width:100%}
+#a4w button{font-size:13px;padding:6px 12px}
+</style>
+<div id="a4w">
+<div class="a4c">
+ <div><label for="a4-d">Abstand der zwei Roboter-Antennen: <b id="a4-ld"></b></label><input id="a4-d" type="range" min="0.05" max="2" step="0.05" value="0.5"></div>
+ <div><label for="a4-t">Nötiger Pegel (Aussetzer darunter): <b id="a4-lt"></b></label><input id="a4-t" type="range" min="-15" max="-5" step="1" value="-10"></div>
+ <div><button type="button" id="a4-pl">Pause</button></div>
+</div>
+<div class="a4p"><p>Halle von oben: Der Roboter fährt zwischen den Regalen, die Wellen kommen über viele Umwege an</p><canvas id="a4-s" data-h="120" style="height:120px"></canvas></div>
+<div class="a4p"><p>Empfangspegel während der Fahrt (relativ zum Mittel einer Antenne)</p><canvas id="a4-g" data-h="280" style="height:280px"></canvas></div>
+<div class="a4v">
+ <div><span>Korrelation der Antennen</span><strong id="a4-o1">–</strong></div>
+ <div><span>Aussetzer nur Antenne 1</span><strong id="a4-o2">–</strong></div>
+ <div><span>Aussetzer bessere Antenne wählen</span><strong id="a4-o3">–</strong></div>
+ <div><span>Aussetzer MRC</span><strong id="a4-o4">–</strong></div>
+ <div><span>Mittlerer Gewinn MRC</span><strong id="a4-o5">–</strong></div>
+</div>
+<p id="a4-msg" style="font-size:14px;margin:10px 0 0;color:var(--text-secondary)"></p>
+</div>
+<script>
+(function(){
+var root=document.getElementById('a4w');function $(i){return document.getElementById('a4-'+i);}
+var BL='#378ADD',CO='#D85A30',TE='#1D9E75',RD='#E24B4A',SH='#888780';
+var D=$('d'),T=$('t'),PL=$('pl'),pend=false,play=true,pos=0,NS=4000,DX=0.05,WIN=400,K=24,P=[],A1=[],A2=[],cur=-1,stats=null;
+function fm(x,n){var v=Number(x.toFixed(n));if(Object.is(v,-0)||v===0)v=0;return v.toFixed(n).replace('.',',').replace('-','−');}
+function css(v,fb){var x=getComputedStyle(root).getPropertyValue(v).trim();return x||fb;}
+var seed=777;function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+for(var k=0;k<K;k++)P.push([2*Math.PI*rnd(),2*Math.PI*rnd()]);
+var SC=[];for(k=0;k<14;k++)SC.push([rnd(),rnd()<0.5?0.12+0.1*rnd():0.78+0.1*rnd()]);
+function build(d){var a=1/Math.sqrt(K),r1,i1,r2,i2,x,ph,c=0,cr=0,ci=0,p1=0,p2=0;A1=new Float64Array(NS);A2=new Float64Array(NS);
+ for(var n=0;n<NS;n++){x=n*DX;r1=i1=r2=i2=0;for(var k=0;k<K;k++){var ct=Math.cos(P[k][0]),st=Math.sin(P[k][0]);ph=2*Math.PI*x*ct+P[k][1];r1+=a*Math.cos(ph);i1+=a*Math.sin(ph);ph+=2*Math.PI*d*st;r2+=a*Math.cos(ph);i2+=a*Math.sin(ph);}
+  A1[n]=r1*r1+i1*i1;A2[n]=r2*r2+i2*i2;cr+=r1*r2+i1*i2;ci+=i1*r2-r1*i2;p1+=A1[n];p2+=A2[n];}
+ var m1=p1/NS;for(n=0;n<NS;n++){A1[n]/=m1;A2[n]/=m1;}
+ return Math.hypot(cr,ci)/Math.sqrt(p1*p2);}
+var R1=null,R2=null;function refOut(th){var t=Math.pow(10,th/10),o=0;for(var n=0;n<NS;n++)if(R1[n]+R2[n]<t)o++;return o/NS;}
+function calc(th){var t=Math.pow(10,th/10),o1=0,os=0,om=0,s1=0,sm=0;for(var n=0;n<NS;n++){var m=A1[n]+A2[n];if(A1[n]<t)o1++;if(Math.max(A1[n],A2[n])<t)os++;if(m<t)om++;s1+=A1[n];sm+=m;}return{o1:o1/NS,os:os/NS,om:om/NS,g:10*Math.log10(sm/s1)};}
+function cv(c){if(!c.getAttribute('data-h'))c.setAttribute('data-h',c.getAttribute('height'));var r=window.devicePixelRatio||1,w=Math.max(200,c.clientWidth||0),h=+c.getAttribute('data-h');
+ if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);}c.style.height=h+'px';var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return[x,w,h];}
+function db(v){return 10*Math.log10(Math.max(v,1e-4));}
+function scene(d){var a=cv($('s')),c=a[0],w=a[1],h=a[2],tp=css('--text-primary','#222'),ts=css('--text-secondary','#666');
+ c.strokeStyle=css('--border','#ccc');c.lineWidth=1;c.strokeRect(4,4,w-8,h-8);c.fillStyle=SH;
+ c.fillRect(20,10,w-40,10);c.fillRect(20,h-20,w-40,10);
+ SC.forEach(function(s){c.beginPath();c.arc(20+s[0]*(w-40),s[1]*h,3,0,2*Math.PI);c.fill();});
+ var fr=(pos%WIN)/WIN,rx=30+fr*(w-110),ry=h/2,sp=Math.max(7,d*16);
+ c.fillStyle='#F5C542';c.strokeStyle=tp;c.lineWidth=1;c.beginPath();c.rect(rx,ry-21,44,42);c.fill();c.stroke();
+ c.fillStyle=BL;c.beginPath();c.arc(rx+22,ry-sp/2,3.5,0,2*Math.PI);c.fill();c.fillStyle=CO;c.beginPath();c.arc(rx+22,ry+sp/2,3.5,0,2*Math.PI);c.fill();
+ c.fillStyle=ts;c.font='11px sans-serif';c.fillText('Regal',24,32);c.fillText('Regal',24,h-24);c.fillText('Fahrtrichtung →',w-118,ry+4);
+ c.fillStyle=tp;c.fillText('Abstand '+fm(d,2)+' λ = '+fm(d*8.57,1)+' cm bei 3,5 GHz',rx+50,ry-6);}
+function graph(th){var a=cv($('g')),c=a[0],w=a[1],h=a[2],ts=css('--text-secondary','#666'),L=52,R=10,nar=w<520,Tp=nar?72:8,Lg=8,B=nar?42:30,ymin=-30,ymax=16;
+ function Y(v){return Tp+(ymax-Math.max(ymin,Math.min(ymax,v)))/(ymax-ymin)*(h-Tp-B);}
+ c.font='11px sans-serif';c.fillStyle=ts;c.strokeStyle=css('--border','#ccc');c.lineWidth=1;
+ for(var g=ymin;g<=ymax;g+=10){c.beginPath();c.moveTo(L,Y(g));c.lineTo(w-R,Y(g));c.stroke();c.fillText((g>0?'+':'')+String(g).replace('-','−')+' dB',4,Y(g)+4);}
+ if(nar){c.fillText('zurückgelegte Strecke:',L,h-18);c.fillText('die letzten 20 Wellenlängen (≈ 1,7 m)',L,h-6);}else c.fillText('zurückgelegte Strecke: die letzten 20 Wellenlängen (≈ 1,7 m)',L,h-6);
+ var st=Math.max(0,pos-WIN),n0=st;function X(n){return L+(n-n0)/WIN*(w-L-R);}
+ c.strokeStyle=RD;c.setLineDash([6,4]);c.beginPath();c.moveTo(L,Y(th));c.lineTo(w-R,Y(th));c.stroke();c.setLineDash([]);
+ function line(arr2,col,lw,sum){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(var n=st;n<=pos;n++){var v=sum?A1[n]+A2[n]:arr2[n],x=X(n),y=Y(db(v));if(n===st)c.moveTo(x,y);else c.lineTo(x,y);}c.stroke();}
+ line(A1,BL,1.2,false);line(A2,CO,1.2,false);line(null,TE,2.6,true);
+ var t=Math.pow(10,th/10);c.fillStyle=RD;for(var n=st;n<=pos;n++){if(A1[n]+A2[n]<t){c.fillRect(X(n)-1,h-B-4,2,4);}}
+ c.font='12px sans-serif';c.fillStyle=BL;c.fillText('Antenne 1',L+6,Lg+14);c.fillStyle=CO;c.fillText('Antenne 2',L+80,Lg+14);c.fillStyle=TE;c.fillText('MRC (beide gewichtet addiert)',nar?L+6:L+154,nar?Lg+30:Lg+14);c.font='11px sans-serif';c.fillStyle=RD;if(nar){c.fillText('rot gestrichelt = nötiger Pegel,',L+6,Lg+46);c.fillText('rote Striche unten = MRC-Aussetzer',L+6,Lg+60);}else c.fillText('rot gestrichelt = nötiger Pegel, rote Striche unten = MRC-Aussetzer',L+6,Lg+30);}
+function draw(){pend=false;var M=$('msg');try{
+ var d=+D.value,th=+T.value;
+ if(d!==cur){var rho=build(d);cur=d;stats={rho:rho};}
+ var s=calc(th);
+ $('ld').textContent=fm(d,2)+' λ';$('lt').textContent=String(th).replace('-','−')+' dB';
+ scene(d);graph(th);
+ $('o1').textContent=fm(stats.rho,2);$('o2').textContent=fm(100*s.o1,1)+' %';$('o3').textContent=fm(100*s.os,1)+' %';$('o4').textContent=fm(100*s.om,1)+' %';$('o5').textContent='+'+fm(s.g,1)+' dB';
+ M.style.color='var(--text-secondary)';
+ M.textContent=stats.rho>0.7?'Die Antennen sitzen zu dicht: Ihre Einbrüche kommen oft gleichzeitig, die zweite Antenne kann sie seltener überbrücken. MRC senkt die Aussetzer von '+fm(100*s.o1,1)+' % auf '+fm(100*s.om,1)+' %, mit 0,5 λ Abstand wären es '+fm(100*refOut(th),1)+' %. Der Pegelgewinn (+'+fm(s.g,1)+' dB) bleibt, der Diversitätsgewinn schrumpft.':(stats.rho>0.4?'Teilweise korreliert: Die Einbrüche überlappen noch oft, der Diversitätsgewinn ist nur mittel.':'Die Einbrüche der beiden Antennen kommen zu verschiedenen Zeiten. Wenn eine einbricht, trägt die andere: Die Aussetzer sinken stark.');
+ }catch(e){M.style.color='var(--text-danger, #E24B4A)';M.textContent='Fehler im Widget: '+(e&&e.message?e.message:e);}}
+function req(){if(!pend){pend=true;requestAnimationFrame(draw);}}
+var last=0;function tick(ts){if(play){if(ts-last>30){pos=(pos+2)%NS;if(pos<WIN)pos=WIN;last=ts;draw();}requestAnimationFrame(tick);}}
+build(0.5);R1=A1;R2=A2;
+pos=WIN;
+PL.addEventListener('click',function(){play=!play;PL.textContent=play?'Pause':'Weiterfahren';if(play)requestAnimationFrame(tick);});
+D.addEventListener('input',req);T.addEventListener('input',req);
+if(window.ResizeObserver){new ResizeObserver(req).observe(root);}else{window.addEventListener('resize',req);}
+draw();requestAnimationFrame(tick);
+})();
+</script>
+
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP08 A4 – Diversität, MU-MIMO und CSI<a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</div><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+<script>/* kurs-back */(function(){var b=null;try{b=new URLSearchParams(location.search).get('back')}catch(e){}
+if(!b||!/^\.\.\/(\.\.\/(index|Widgets)|index)\.html$/.test(b))return;
+document.querySelectorAll('a.kurs-home').forEach(function(a){a.setAttribute('href',b);a.addEventListener('click',function(){try{var u=new URL(a.href);u.searchParams.set('theme',document.documentElement.getAttribute('data-theme'));a.href=u.href}catch(x){}})})})();</script>
+</body></html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- Erzeugt von _Werkzeug/build.js. Nicht von Hand ändern, sondern neu bauen. -->
+<html lang="de"><head><meta charset="utf-8">
+<script>/* kurs-theme */(function(){var K='funk-theme',d=document.documentElement,t=null,M=[];
+try{t=new URLSearchParams(location.search).get('theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(K)}catch(e){}}
+if(t!=='light'&&t!=='dark')t='dark';
+d.setAttribute('data-theme',t);
+var om=window.matchMedia?window.matchMedia.bind(window):null;
+window.matchMedia=function(q){q=String(q);if(/prefers-color-scheme/i.test(q)){var w=/dark/i.test(q)?'dark':'light',L=[],m={media:q,onchange:null,
+addEventListener:function(y,f){if(y==='change'&&f&&L.indexOf(f)<0)L.push(f)},removeEventListener:function(y,f){var i=L.indexOf(f);if(i>=0)L.splice(i,1)},
+addListener:function(f){this.addEventListener('change',f)},removeListener:function(f){this.removeEventListener('change',f)},dispatchEvent:function(){return true}};
+Object.defineProperty(m,'matches',{get:function(){return d.getAttribute('data-theme')===w}});m._L=L;M.push(m);return m}return om(q)};
+window.kursSetTheme=function(n){if(n!=='light'&&n!=='dark')return;d.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}
+try{if(/[?&]theme=/.test(location.search)){var u=new URL(location.href);u.searchParams.set('theme',n);history.replaceState(history.state,'',u.href)}}catch(e){}
+M.forEach(function(m){var ev={matches:m.matches,media:m.media};m._L.slice().forEach(function(f){f.call(m,ev)});if(typeof m.onchange==='function')m.onchange(ev)});
+window.dispatchEvent(new Event('resize'))};
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprechtext: I/Q-Prinzip</title>
+<style>
+:root{--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#76756f;--surface-0:#f4f3ef;--surface-1:#ffffff;--surface-2:#ecebe6;--border:rgba(0,0,0,.12);--accent:#534AB7;--accent-bg:#EEEDFE;--radius:10px;color-scheme:light dark}
+:root[data-theme=dark]{--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#94938b;--surface-0:#1c1c1b;--surface-1:#262624;--surface-2:#2f2f2d;--border:rgba(255,255,255,.14);--accent:#AFA9EC;--accent-bg:#2c2850}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;overflow-wrap:break-word}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 48px}
+header h1{font-size:26px;font-weight:600;margin:0 0 6px}
+header .kicker{font-size:13px;color:var(--text-muted);margin:0 0 2px}
+header p{color:var(--text-secondary);margin:0 0 8px;max-width:72ch}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 26px}
+nav.toc a{font-size:13px;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:4px 10px;text-decoration:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+nav.toc a:hover{text-decoration:underline}
+section{margin:0 0 30px}
+section h2{font-size:19px;font-weight:600;margin:0 0 10px;padding-top:8px}
+section h2 span{color:var(--text-muted);font-weight:500;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-decoration:none;color:inherit;min-width:0}
+.card:hover,.card:focus-within{border-color:var(--accent)}
+.card b{font-weight:600;font-size:15px;color:var(--text-primary)}
+.card b small{color:var(--text-muted);font-weight:500;margin-right:6px}
+.card p{margin:0;font-size:13.5px;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{font-size:12.5px;color:var(--text-muted);margin-top:auto}
+.card a.main{color:inherit;text-decoration:none}
+.card a.main::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.card a.main:focus-visible{outline:none}
+.card:has(a.main:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.kind{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--text-muted);text-transform:uppercase}
+.card.widget{border:1.5px solid var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.card.widget .kind{color:var(--accent)}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px;text-transform:none;letter-spacing:0}
+.card.pic{padding:0;overflow:hidden}
+.card.pic img{display:block;width:100%;height:160px;object-fit:cover;object-position:top;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.card.pic .txt{display:flex;flex-direction:column;gap:4px;padding:10px 16px 12px}
+footer{margin-top:36px;font-size:13px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:12px}
+a{color:var(--accent)}
+.kurs-foot{margin:36px 0 0;padding:12px 0 8px;border-top:1px solid var(--border);font-size:13px;color:var(--text-muted)}
+main.read{max-width:780px}
+.doc{font-size:16px;line-height:1.6}
+.doc h2{font-size:21px;font-weight:600;margin:28px 0 8px}
+.doc h3{font-size:18px;font-weight:600;margin:24px 0 6px}
+.doc h4,.doc h5{font-size:16px;font-weight:600;margin:20px 0 6px}
+.doc p{margin:0 0 12px}
+.doc ul,.doc ol{margin:0 0 12px;padding-left:24px}
+.doc li{margin:2px 0}
+.doc li>ul,.doc li>ol{margin:2px 0 4px}
+.doc hr{border:0;border-top:1px solid var(--border);margin:22px 0}
+.doc code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--surface-2);border-radius:4px;padding:1px 4px}
+.doc pre{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.45;margin:0 0 14px}
+.doc pre code{background:none;padding:0;font-size:inherit}
+.doc blockquote{margin:0 0 12px;padding:4px 14px;border-left:3px solid var(--accent);color:var(--text-secondary)}
+.doc .tbl{overflow-x:auto;margin:0 0 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1)}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--border);min-width:7em}
+.doc th{background:var(--surface-2);font-weight:600}
+.doc tr:last-child td{border-bottom:0}
+.doc strong{font-weight:650}
+.speech p{margin:0 0 14px}
+.kurs-foot .rel{margin:8px 0 0;line-height:1.9}
+.kurs-foot .rel a{margin-right:14px;display:inline-block}
+.kurs-foot .src{margin:6px 0 0;font-size:12px}
+</style><style>/* kurs-theme */
+:root{color-scheme:light;--kursb-fg:#0C447C;--kursb-bg:#ffffff;--kursb-bd:#378ADD;--kursb-hov:#E6F1FB}
+:root[data-theme=dark]{color-scheme:dark;--kursb-fg:#d7e8f8;--kursb-bg:#1d2a38;--kursb-bd:#4a90d9;--kursb-hov:#24384d}
+.kurs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:8px 0;box-sizing:border-box}
+.kurs-bar .kurs-btn,.kurs-foot .kurs-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;width:auto;height:auto;margin:0;padding:8px 16px;box-sizing:border-box;border:1.5px solid var(--kursb-bd);border-radius:10px;background:var(--kursb-bg);color:var(--kursb-fg);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+.kurs-bar .kurs-btn:hover,.kurs-foot .kurs-btn:hover{background:var(--kursb-hov)}
+.kurs-bar .kurs-btn:focus-visible,.kurs-foot .kurs-btn:focus-visible{outline:2px solid var(--kursb-bd);outline-offset:2px}
+.kurs-foot .kurs-btn{display:flex;width:max-content;max-width:100%;margin-top:10px}
+.kurs-bar .kurs-ti{font-size:17px;line-height:1}
+</style>
+</head><body>
+<nav class="kurs-bar" aria-label="Navigation"><a class="kurs-btn kurs-home" href="../index.html">← Übersicht</a><button type="button" class="kurs-btn kurs-theme"><span class="kurs-ti" aria-hidden="true">☀</span><span class="kurs-tl">Hell</span></button></nav>
+<main class="read">
+<header><p class="kicker">KP04 · A1 I/Q-Prinzip</p><h1>Sprechtext: I/Q-Prinzip</h1></header>
+<div class="doc speech">
+<p>Willkommen zum vierten Kapitel: I Q und QAM. Erst kurz der rote Faden. Auf unserem Campus fahren Kamera-Roboter herum und schicken Videobilder an die Funkzelle. Die Bandbreite ist fest. Das Team fragt sich: Wie bekommen wir mehr Kameradaten durch denselben Kanal? Die Idee lautet: mehr Bits pro Symbol. Dafür bauen wir in diesem Kapitel zuerst einen Raum aus Signalpunkten, die I Q Ebene. Dann sehen wir, dass mehr Punkte enger zusammenrücken und das Rauschen eher Fehler macht. Und am Ende fragen wir ehrlich: Lohnt sich die höhere Modulationsordnung wirklich?</p>
+<p>In diesem ersten Abschnitt geht es um die Grundidee. Stell dir vor, ein Roboter will pro Symbol nicht nur eine Zahl schicken, sondern zwei Zahlen gleichzeitig, auf derselben Frequenz. Das klingt erst einmal unmöglich. Wenn zwei Leute auf derselben Frequenz gleichzeitig sprechen, hört man doch nur Durcheinander.</p>
+<p>Der Trick ist: Wir nehmen zwei Schwingungen, die sich gegenseitig nicht stören. Das sind der Cosinus und der Sinus derselben Frequenz. Sie sind um eine Viertelperiode gegeneinander verschoben. Fachleute sagen: Sie sind orthogonal. Orthogonal heißt hier ganz praktisch: Wenn ich die eine Schwingung mit der anderen multipliziere und über ganze Perioden mittle, kommt null heraus. Die eine sieht die andere also einfach nicht.</p>
+<p>Jetzt kommt das Bild im Kopf. Denk an einen Zeiger, wie in Kapitel eins. Ein Zeiger hat eine Länge und einen Winkel. Man kann ihn aber auch anders beschreiben: wie weit er nach rechts zeigt und wie weit er nach oben zeigt. Der Anteil nach rechts heißt I, wie Inphase. Der Anteil nach oben heißt Q, wie Quadratur. Diese zwei Zahlen sind genau die zwei Gewichte für Cosinus und Sinus. Die komplexe Zahl I plus j mal Q fasst beides in einer Zahl zusammen. Mehr ist das j hier nicht: ein Etikett für die Richtung nach oben.</p>
+<p>Im Widget kannst du das ausprobieren. Schieb den Regler für I und beobachte das obere Zeitsignal. Die gestrichelte grüne Linie ist der Cosinus-Anteil, die gestrichelte orange Linie der Sinus-Anteil, und die dicke lila Linie ist die Summe, also das, was die Antenne wirklich abstrahlt. Achte darauf: Die Summe ist wieder eine ganz normale Schwingung. Ihre Höhe ist die Länge des Zeigers, und ihre Verschiebung ist der Winkel des Zeigers. Zwei Zahlen stecken also in Amplitude und Phase einer einzigen Schwingung.</p>
+<p>Dann klick auf die vier Bitpaare. Das ist QPSK. Vier Punkte, einer in jedem Viertel der Ebene. Alle haben dieselbe Zeigerlänge, sie unterscheiden sich nur im Winkel. Darum heißt es Phasenumtastung.</p>
+<p>Schau jetzt auf den unteren Plot, den Empfänger. Der Empfänger multipliziert das Funksignal mit einem eigenen Cosinus. Heraus kommt die graue Kurve. Sie schwingt mit der doppelten Trägerfrequenz, das kennst du vom Mischer aus Kapitel zwei: Summen- und Differenzfrequenz. Die Differenz ist hier null, also ein Gleichanteil. Ein Tiefpass glättet die schnelle Schwingung weg, und übrig bleibt der Mittelwert, die orange Linie. Das ist genau das gesendete I. Für Q macht der Empfänger dasselbe mit dem negativen Sinus.</p>
+<p>Und jetzt der wichtigste Versuch: Dreh den Regler Phasenfehler hoch. Das bedeutet, der Cosinus im Empfänger ist nicht genau im Takt mit dem Sender. Du siehst: Der empfangene Punkt, der orange Kreis, dreht sich weg vom gesendeten Punkt. I und Q vermischen sich. Bei etwa fünfundvierzig Grad liegt der Punkt genau auf der Achse, und darüber hinaus entscheidet der Empfänger falsch. Darum steht auf der Folie: Phasen- und Frequenzsynchronisation sind Voraussetzung. Das Wort kohärent heißt genau das: Der Empfänger kennt die Phase des Trägers.</p>
+<p>Jetzt die Formeln in Worten.</p>
+<p>Erste Formel: das Sendesignal. s von t ist gleich I mal Cosinus minus Q mal Sinus, jeweils mit der Trägerfrequenz. In Worten: Das Funksignal ist die Summe aus einem Cosinus, gewichtet mit I, und einem Sinus, gewichtet mit Q. Das Minuszeichen ist eine Konvention, damit ein positives Q den Zeiger nach oben dreht. Die Falle: I und Q sind keine Frequenzen und keine Leistungen. Es sind zwei Zahlen, die pro Symbol konstant bleiben. Und gültig ist das Bild nur, solange I und Q sich langsam ändern im Vergleich zur Trägerschwingung. Bei drei Komma fünf Gigahertz und einigen Millionen Symbolen pro Sekunde passen tausende Trägerperioden in ein Symbol. Das ist erfüllt.</p>
+<p>Zweite Formel: der Empfänger. Tiefpass von zwei mal s von t mal Cosinus ergibt I. Die Zwei gleicht aus, dass beim Multiplizieren zweier Cosinus-Schwingungen nur die Hälfte als Gleichanteil übrig bleibt. Ein kleines Beispiel: Gesendet wird I gleich null Komma sieben. Multipliziere ich mit dem Cosinus, bekomme ich null Komma drei fünf als Mittelwert plus eine schnelle Schwingung. Mal zwei sind es wieder null Komma sieben. Die Grenze: Das klappt nur mit richtiger Phase und richtiger Frequenz. Ein kleiner Frequenzfehler ist besonders tückisch, denn dann wächst der Phasenfehler mit der Zeit und der Punkt dreht sich immer weiter.</p>
+<p>Dritte Formel: Bits pro Symbol. Ein Alphabet mit M Punkten trägt Logarithmus zur Basis zwei von M Bits pro Symbol. Logarithmus zur Basis zwei heißt einfach: Wie oft muss ich die Zwei mit sich selbst malnehmen, um auf M zu kommen? Vier Punkte sind zwei Bit, sechzehn Punkte vier Bit, vierundsechzig Punkte sechs Bit, zweihundertsechsundfünfzig Punkte acht Bit. Die Falle: Doppelt so viele Punkte bringen nicht doppelt so viele Bits, sondern nur ein Bit mehr. Von sechzehn auf vierundsechzig vervierfacht sich die Punktzahl, aber die Bits steigen nur von vier auf sechs.</p>
+<p>Vierte Formel: die codierte Bitrate. Sie ist die Symbolrate mal Logarithmus zur Basis zwei von M. Die Symbolrate zählt, wie viele Symbolentscheidungen pro Sekunde fallen. Aus Kapitel drei weißt du: Sie ist ungefähr so groß wie die Bandbreite. Beispiel: Zehn Millionen Symbole pro Sekunde mit QPSK ergeben zwanzig Megabit pro Sekunde. Mit vierundsechzig QAM wären es sechzig Megabit pro Sekunde. Aber Achtung, das ist die codierte Bitrate, nicht die Nutzdatenrate. Fehlerschutz und Verwaltungsaufwand ziehen noch etwas ab. Genau darum geht es in der Aufgabe am Ende des Kapitels. Die Folie sagt es deutlich: Die Alphabetgröße allein bestimmt noch keinen Goodput, also keine Rate an erfolgreich angekommenen Nutzdaten.</p>
+<p>Fünfte Formel: QPSK. Die vier Punkte liegen bei plus oder minus eins, plus oder minus j, geteilt durch die Wurzel aus zwei. Warum die Wurzel aus zwei? Ohne sie hätte jeder Punkt die Energie eins zum Quadrat plus eins zum Quadrat, also zwei. Durch das Teilen wird die mittlere Symbolenergie genau eins. Das nennt man Normierung. Sie macht verschiedene Verfahren fair vergleichbar, weil alle mit derselben mittleren Sendeleistung arbeiten. Das vertiefen wir im nächsten Abschnitt bei sechzehn QAM. Und das Gray-Mapping sorgt dafür, dass sich direkte Nachbarn nur in einem Bit unterscheiden. Verwechselt der Empfänger einen Punkt mit seinem Nachbarn, ist dann nur ein Bit falsch, nicht zwei.</p>
+<p>Kurz zusammengefasst. Cosinus und Sinus derselben Frequenz stören sich nicht, darum kann ein Symbol zwei Zahlen tragen, I und Q. Zusammen bilden sie einen Zeiger in der I Q Ebene. Der Empfänger holt I und Q mit Mischer und Tiefpass zurück, aber nur, wenn er phasen- und frequenzsynchron ist. Ein Alphabet mit M Punkten trägt Logarithmus zwei von M Bits pro Symbol, und die codierte Bitrate ist Symbolrate mal diese Bitzahl.</p>
+<p>Jetzt die Aufgaben, ohne Lösungen. Erste Frage zum Antippen: Was passiert im Empfänger mit dem Punkt, wenn die Referenzschwingung eine falsche Phase hat? Zweite Frage zum Antippen: Wie viele Bits pro Symbol trägt zweihundertsechsundfünfzig QAM, und um wie viel steigt die Bitzahl, wenn man die Punktzahl verdoppelt? Und die dritte Aufgabe zum Selbstrechnen: Ein Kamera-Roboter sendet mit fünfzehn Millionen Symbolen pro Sekunde. Berechne die codierte Bitrate für QPSK und für sechzehn QAM. Und begründe in einem Satz, warum das noch nicht die Rate ist, mit der Videodaten ankommen.</p></div>
+<footer class="kurs-foot">Funk-Selbstlernkurs · KP04 A1 – I/Q-Prinzip<div class="rel">Zum selben Abschnitt: <a href="../A1_IQ_Prinzip/KP04_A1_Widget_IQ_Sender_Empfaenger.html">Widget: I/Q-Prinzip: Sender und Empfänger</a><a href="KP04_A1_Notizen.html">Notizen</a></div><div class="src">Aufbereitet aus KP04_A1_Sprechtext.txt</div><a class="kurs-btn kurs-home" href="../index.html">← Zurück zur Übersicht</a></footer>
+</main><script>/* kurs-theme */(function(){var d=document.documentElement;
+function lab(){var k=d.getAttribute('data-theme')==='dark';document.querySelectorAll('.kurs-theme').forEach(function(b){b.querySelector('.kurs-ti').textContent=k?'☀':'☾';b.querySelector('.kurs-tl').textContent=k?'Hell':'Dunkel';b.title=k?'Zu hell wechseln':'Zu dunkel wechseln'})}
+document.querySelectorAll('.kurs-theme').forEach(function(b){b.addEventListener('click',function(){window.kursSetTheme(d.getAttribute('data-theme')==='dark'?'light':'dark');lab()})});lab();
+var bar=document.querySelector('.kurs-bar'),h=document.querySelector('h1')||document.querySelector('h2');
+function al(){if(!bar)return;bar.style.paddingLeft=bar.style.paddingRight='';var r=bar.getBoundingClientRect(),q=h?h.getBoundingClientRect():r,
+l=Math.max(q.left-r.left,0),g=Math.max(r.right-q.right,0);if(!h||q.width<200){l=g=0}if(q.left<6)l=Math.max(l,12);if(innerWidth-q.right<6)g=Math.max(g,12);
+bar.style.paddingLeft=l+'px';bar.style.paddingRight=g+'px'}al();if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(al)}).observe(document.body);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');
+if(/^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)||!/\.html?([?#].*)?$/i.test(h))return;try{var u=new URL(a.href);u.searchParams.set('theme',d.getAttribute('data-theme'));a.href=u.href}catch(x){}},true)})();</script>
+</body></html>
