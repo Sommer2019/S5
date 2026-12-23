@@ -1,298 +1,374 @@
 # Probeklausur Software Engineering
 
-**Modul:** Software Engineering (Grundlage: Rau/Schuster, *Agile objektorientierte Software-Entwicklung*, und die Vorlesungsfolien)
-**Bearbeitungszeit:** 120 Minuten
-**Punkte:** 120 (Faustregel: 1 Punkt ≈ 1 Minute)
-**Hilfsmittel:** keine
-**Hinweise:** Stichpunkte genügen, wenn sie vollständig und begründet sind. Diagramme dürfen skizziert werden. Code darf in Java oder Pseudo-Java geschrieben werden, Syntaxfehler kosten keine Punkte. Die Musterlösung steht in [`Probeklausur_SE_Loesung.md`](Probeklausur_SE_Loesung.md).
+**Modul:** Software Engineering (Prof. Dr. Johannes Mauer)
+**Bearbeitungszeit:** 120 Minuten · **Gesamtpunkte:** 120
 
-| Teil | Thema | Punkte |
+> **Hinweise zum Üben**
+> - Zugeschnitten auf die als relevant genannten Themen, siehe [Klausur-Fahrplan](Zusammenfassung_SE.md#klausur-fahrplan). Aufgabenform und Punkteverteilung sind eine **eigene Annahme**.
+> - Du schreibst **keinen eigenen Code**. Du beurteilst Code, findest Fehler und ergänzt höchstens eine Annotation oder Assertion.
+> - Antwortmuster: *Stelle → Problem (Fachbegriff) → Folge → Behebung.*
+> - Als Richtwert gilt **1 Punkt ≈ 1 Minute**. Lösung: [`Probeklausur_SE_Loesung.md`](Probeklausur_SE_Loesung.md).
+
+| Teil | Thema | Punkte | Zusammenfassung |
+|---|---|---|---|
+| A | Agiles Manifest | 18 | Abschnitt 1 |
+| B | Funktionale Anforderungen | 16 | Abschnitt 2 |
+| C | Priorisierung | 14 | Abschnitt 3 |
+| D | Backend | 44 | Abschnitte 4–7, 9 |
+| E | Tests | 12 | Abschnitt 8 |
+| F | Frontend | 16 | Abschnitte 10–11 |
+
+**Durchgehendes Beispiel:** Die Stadt Rheinau lässt einen **Fahrradverleih** entwickeln. Kundinnen und Kunden (`Customer`) leihen Fahrräder (`Bike`) aus, jede Ausleihe ist ein `Rental`. Backend: Spring Boot, Frontend: vue.js.
+
+---
+
+## Teil A – Agiles Manifest (18 Punkte)
+
+### A1 Fallstudie (12 P.)
+
+> Die Stadt Rheinau hat für den Fahrradverleih zuerst 14 Monate lang ein Lastenheft mit 380 Seiten schreiben lassen. Im monatlichen Bericht steht: „Projekt zu 90 % fertig“, gemeint sind die Dokumente. Lauffähig ist noch nichts.
+>
+> Die Mitarbeitenden der Verleihstationen sollen die Software erst bei der Abnahme sehen. Fragen aus dem Entwicklungsteam sind nur über ein Formular erlaubt, die Antwort dauert etwa zwei Wochen.
+>
+> Inzwischen möchte die Stadt auch E-Bikes verleihen. Die Projektleitung lehnt ab: „Das steht nicht im Plan. Dafür müssen Sie einen kostenpflichtigen Änderungsantrag stellen.“
+>
+> Getestet werden soll in den letzten drei Wochen vor dem Start, und zwar der Ablauf „ausleihen und zurückgeben“. Das Team arbeitet seit Monaten auch am Wochenende. Die Retrospektive wurde gestrichen, weil dafür keine Zeit sei.
+
+Nennen Sie **vier verschiedene Probleme**. Geben Sie zu jedem an:
+- das Problem mit einem passenden **Fachbegriff** (1 P.),
+- den verletzten **Wert** oder das verletzte **Prinzip** des Agilen Manifests (1 P.),
+- eine konkrete **Verbesserung** für dieses Projekt (1 P.).
+
+### A2 Aussagen beurteilen (6 P.)
+
+Richtig oder falsch? Begründen Sie in ein bis zwei Sätzen. (je 2 P.)
+
+1. „Wer agil arbeitet, braucht keine Dokumentation mehr.“
+2. „Unser Team arbeitet in Zwei-Wochen-Zyklen, also arbeiten wir inkrementell.“
+3. „Änderungswünsche kurz vor dem nächsten Release sind laut Agilem Manifest willkommen.“
+
+---
+
+## Teil B – Funktionale Anforderungen (16 Punkte)
+
+### B1 Begriffe (4 P.)
+
+Ordnen Sie jeweils einen Begriff zu: **Geschäftsprozess**, **Geschäftsanwendungsfall (GAF)**, **Systemanwendungsfall (SAF)**, **Akzeptanzkriterium**. (je 1 P.)
+
+1. „Fahrrad reservieren“: Eine Kundin wählt in der App ein Rad und bestätigt.
+2. „Ein Rad mit gemeldetem Defekt kann nicht reserviert werden.“
+3. „Fahrrad verleihen“: von der Nachfrage der Kundin über Übergabe und Rückgabe bis zur bezahlten Rechnung.
+4. „Rad an der Station übergeben“: Ausweis prüfen, Rad auswählen, Übergabe dokumentieren. Teils mit, teils ohne Software.
+
+### B2 User Stories beurteilen (8 P.)
+
+Beurteilen Sie jede Story in ein bis zwei Sätzen. Verbessern Sie sie, wenn nötig. (je 2 P.)
+
+1. „Als Entwickler möchte ich eine Tabelle `rental` mit Fremdschlüssel auf `customer` anlegen.“
+2. „Es soll verhindert werden, dass kein Rad ausgegeben wird, das nicht fahrbereit ist.“
+3. „Als Kundin möchte ich freie Räder in meiner Nähe sehen, damit ich nicht umsonst zur Station laufe.“
+4. „Als Kunde möchte ich eine schöne und schnelle App.“
+
+### B3 Akzeptanzkriterien und Zuschnitt (4 P.)
+
+a) Formulieren Sie **zwei** prüfbare Akzeptanzkriterien zu Story 3 aus B2. (2 P.)
+
+b) Die Story „Als Verleih möchte ich Ausleihen abrechnen, damit ich mein Geld bekomme“ ist zu groß. Schlagen Sie **zwei** kleinere Stories vor und nennen Sie jeweils, wonach Sie geschnitten haben. (2 P.)
+
+---
+
+## Teil C – Priorisierung (14 Punkte)
+
+### C1 Reihenfolge festlegen (10 P.)
+
+| | User Story | Aufwand |
 |---|---|---|
-| A | Grundlagen, Vorgehensmodelle, Agilität | 18 |
-| B | Rollen, Verträge, Schätzung, Planung, Priorisierung | 29 |
-| C | Anforderungen (funktional, nicht-funktional, Begriffsmodell) | 24 |
-| D | Architektur, GRASP, Entwurfsmuster, Tests, Persistenz | 36 |
-| E | Sicherheit und Deployment | 13 |
-| | **Summe** | **120** |
+| **A** | Als Kundin möchte ich das Rad per App über das elektronische Schloss öffnen, damit ich kein Personal brauche. *(Das Team hat mit dem Schloss noch nie gearbeitet.)* | 13 SP |
+| **B** | Als Kundin möchte ich der Verarbeitung meiner Standortdaten zustimmen, damit die Datenschutzregeln eingehalten werden. | 3 SP |
+| **C** | Als Kundin möchte ich ein freies Rad ausleihen, damit ich losfahren kann. | 8 SP |
+| **D** | Als Kunde möchte ich mein Profilbild ändern, damit die App persönlicher wirkt. | 3 SP |
+| **E** | Als Kunde möchte ich eine Erinnerung vor Ablauf der Leihzeit bekommen, damit ich keine Zusatzkosten habe. | 2 SP |
+| **F** | Als Verleih möchte ich eine Statistik über alle Stationen, damit ich Räder besser verteilen kann. | 8 SP |
+
+Legen Sie eine Reihenfolge fest (4 P.) und begründen Sie jede Position mit mindestens einem der Kriterien **Risiko, Kosten, Nutzen, Sachlogik** (6 P.).
+
+### C2 Vorgehen beurteilen (4 P.)
+
+a) Eine Kollegin schlägt vor: „Wir setzen die Stories einfach in der Reihenfolge um, in der die Kundin die App benutzt.“ Beurteilen Sie das. (2 P.)
+
+b) Ein Product Backlog enthält 200 Einträge. Alle sind bis ins Detail beschrieben, seit einem halben Jahr hat sich nichts geändert. Welche **zwei** Eigenschaften von **DEEP** sind verletzt? Begründen Sie. (2 P.)
 
 ---
 
-## Teil A – Grundlagen, Vorgehensmodelle, Agilität (18 Punkte)
+## Teil D – Backend (44 Punkte)
 
-### Aufgabe A1 – Ziele und Scheitern (5 Punkte)
+### D1 Schichten und ihre Verbindung (10 P.)
 
-Die Bundesagentur für Arbeit stoppte das Projekt ROBASO nach rund 60 Mio. € Kosten. Es lief seit 2010 nach einer „klassischen, etablierten Entwicklungsmethode“ in einer fünfjährigen „Labor“-Phase. Erst ein Pilottest zeigte, dass die Software zu unflexibel für die Praxis war.
+a) In welche Schicht gehört die Aufgabe? (4 × 1 P.)
+1. prüfen, ob das JSON eine gültige E-Mail-Adresse enthält, und die Anfrage weiterreichen
+2. den Preis einer Ausleihe berechnen
+3. alle offenen Ausleihen aus der Datenbank laden
+4. den Knopf „Ausleihen“ sperren, solange kein Rad ausgewählt ist
 
-a) Nennen Sie drei Ursachen für das Scheitern, die sich aus dem Text ableiten lassen, und drei Maßnahmen aus der Vorlesung, die solche Fehlschläge verhindern. *(3 P.)*
+b) Eine Kundin klickt auf „Ausleihen“. Beschreiben Sie den Weg vom Klick bis zur Datenbank. Nennen Sie zu jedem der vier Übergänge, **wie** die Schichten verbunden sind oder **was** übergeben wird. (4 P.)
 
-b) Nennen Sie die drei Zielkategorien in Softwareprojekten. Ordnen Sie zu: (1) Verkürzung der Durchlaufzeit eines Beschaffungsvorgangs, (2) Termintreue, (3) Fehlertoleranz, (4) Wartbarkeit. *(2 P.)*
+Vue-Komponente → Controller → Service → Repository → Datenbank
 
-### Aufgabe A2 – Vorgehensmodelle (7 Punkte)
+c) `RentalService` verwendet das Interface `RentalRepository`, nicht direkt die Klasse für PostgreSQL. Wie heißt dieses Prinzip, und welchen Vorteil hat es? (2 P.)
 
-a) Nennen Sie die Phasen des Wasserfallmodells nach IEEE und drei Nachteile des Modells. *(3 P.)*
-
-b) Was kennzeichnet das Spiralmodell, und warum wird es selten in Reinform eingesetzt? *(1 P.)*
-
-c) Ist iterative Softwareentwicklung zwingend auch inkrementell? Definieren Sie beide Begriffe und begründen Sie Ihre Antwort mit einem Beispiel. *(3 P.)*
-
-### Aufgabe A3 – Agiles Manifest (6 Punkte)
-
-a) Nennen Sie die vier Werte des Agilen Manifests. *(2 P.)*
-
-b) Prinzip 1 lautet „… early and continuous delivery of valuable software“, Prinzip 3 „Deliver working software frequently …“. Auf welchen Fachbegriff spielen beide an? Nennen Sie zwei Scrum-Termine und das Prinzip, aus dem sie jeweils entstanden sind. *(2 P.)*
-
-c) Beurteilen Sie die Aussage: „Gemäß dem Agilen Manifest sind Regeln zum Entwicklungsprozess, Modellierungswerkzeuge, umfassende Dokumentation, ein Plan und ein Vertrag nicht mehr notwendig.“ *(2 P.)*
-
----
-
-## Teil B – Rollen, Verträge, Schätzung, Planung (29 Punkte)
-
-### Aufgabe B1 – Disciplined Agile Delivery und Scrum (5 Punkte)
-
-a) Nennen Sie die drei Phasen von DAD. Welche Ergebnisse liefert die Vorbereitungsphase? Nennen Sie vier. *(2 P.)*
-
-b) Beschreiben Sie die Aufgaben von Product Owner, Scrum Master und Architekturverantwortlichem (Architecture Owner). *(3 P.)*
-
-### Aufgabe B2 – Vertragsgestaltung (6 Punkte)
-
-a) Vergleichen Sie Werkvertrag (klassischer Festpreis) und Time-&-Material-Vertrag. Gehen Sie auf Vertragsgegenstand, Risikoverteilung, Rechtsgrundlage und geeignete Projekte ein. *(3 P.)*
-
-b) Eine Hochschule will ein innovatives Portal für Auslandssemester entwickeln lassen, das in eine komplexe IT-Landschaft integriert werden muss. Welche Vertragsform empfehlen Sie? Beschreiben Sie die Stufen bis zum Vertragsabschluss und zwei Mechanismen, die beide Seiten schützen. *(3 P.)*
-
-### Aufgabe B3 – Schätzen und Planen (12 Punkte)
-
-a) Was sind Story Points, und warum schätzt man relativ statt in Stunden? Beschreiben Sie den Ablauf von Planning Poker. Was bedeutet die Karte „?“? *(3 P.)*
-
-b) Ein Team hat in drei Probe-Iterationen von je 2 Wochen 18, 22 und 20 Story Points erledigt. Der priorisierte Arbeitsvorrat für das erste Release umfasst 150 Story Points.
-1. Berechnen Sie die Velocity und die voraussichtliche Anzahl Iterationen und Wochen bis zum Release.
-2. Warum setzt man bei der Zeitplanung nur 50–80 % der Arbeitszeit als produktiv an?
-3. Unter welchen Bedingungen sind Erfahrungswerte aus einem früheren Projekt ein gutes Richtmaß?
-
-*(4 P.)*
-
-c) Gegeben sind Daten zu einem Burndown-Chart:
-
-| Iteration | Restaufwand zu Beginn (SP) | Während der Iteration neu hinzugekommen (SP) |
-|---|---|---|
-| 1 | 60 | 0 |
-| 2 | 50 | 4 |
-| 3 | 44 | 8 |
-| 4 | 45 | 0 |
-| 5 | 35 | – |
-
-Wie viele Story Points hat das Team in den Iterationen 1 bis 4 jeweils erledigt? Warum steigt der Restaufwand von Iteration 3 auf 4, und ist das ein schlechtes Zeichen? Wann ist der Vorrat voraussichtlich abgearbeitet, wenn keine neuen Stories hinzukommen? Was stellt die gestrichelte Ideallinie dar? *(3 P.)*
-
-d) Was ist die Definition of Done? Nennen Sie je zwei Kriterien für externe und interne Qualität. Wie unterscheidet sich die DoD von Akzeptanzkriterien? *(2 P.)*
-
-### Aufgabe B4 – Priorisierung (6 Punkte)
-
-a) Nach welchen vier Kriterien priorisiert man den Arbeitsvorrat? Warum genügt die Sachlogik allein nicht? *(2 P.)*
-
-b) Wofür steht DEEP bei einem guten Backlog? *(1 P.)*
-
-c) Im Märchen „Das Königreich der Lebendigen Maschinen“ stellen die „Vier Weisen der Reihenfolge“ folgende Fragen:
-1. „Ohne welches Stück würde der Palast gar nicht stehen?“
-2. „Was wünscht sich der König so dringend, dass er ohne es keinen Frieden findet?“
-3. „Was nützt vielen, kostet aber wenig?“
-4. „Was ist schön, aber entbehrlich?“
-
-Ordnen Sie jeder Frage einen Fachbegriff bzw. ein Priorisierungskriterium aus der Vorlesung zu. Bringen Sie dann die folgenden User Stories einer Online-Terminbuchung für Arztpraxen in eine begründete Reihenfolge: (A) Dark Mode, (B) Patient bucht freien Termin, (C) Einwilligung nach DSGVO beim ersten Login, (D) Anbindung an die Praxisverwaltungssoftware (technisch noch unerprobt), (E) Erinnerungs-SMS am Vortag. *(3 P.)*
-
----
-
-## Teil C – Anforderungen (24 Punkte)
-
-### Aufgabe C1 – Funktionale Anforderungen (10 Punkte)
-
-a) Erklären Sie Geschäftsprozess, Geschäftsanwendungsfall (GAF) und Systemanwendungsfall (SAF) und wie sie zusammenhängen. *(3 P.)*
-
-b) Nennen Sie die Schablone einer User Story und einen Unterschied zum Use Case. Formulieren Sie für die Fallstudie MedLogX (Patiententransporte im Klinikverbund) zwei User Stories mit je zwei Akzeptanzkriterien. *(4 P.)*
-
-c) Das Epic „Leistungsnachweise anerkennen“ ist zu groß für eine Iteration. Nennen Sie die drei Prinzipien zum Zerlegen und wenden Sie jedes auf das Beispiel an. *(3 P.)*
-
-### Aufgabe C2 – Nicht-funktionale Anforderungen: Fallstudie MedLogX (8 Punkte)
-
-> MedLogX verwaltet Patiententransporte in einem Klinikverbund. Stationen legen Aufträge per Weboberfläche an, Fahrer*innen erhalten sie per App. Die einfache Bedienung erlaubt auch ungeübten Mitarbeitenden schnelles Arbeiten. In Stoßzeiten verzögert sich die Verarbeitung neuer Aufträge deutlich. Auf älteren Smartphones reagiert die App sehr langsam. Die IT-Sicherheit kritisiert, dass die Übermittlung sensibler Daten nicht überall aktuellen Standards entspricht. Positiv ist die hohe Verfügbarkeit: Auch bei Netzproblemen an einem Standort bleibt das System benutzbar.
-
-a) Nennen Sie die vier Kategorien nicht-funktionaler Anforderungen aus der Vorlesung. *(2 P.)*
-
-b) Identifizieren Sie fünf nicht-funktionale Anforderungen im Text. Ordnen Sie jede einem Qualitätsmerkmal (ISO/IEC 9126 bzw. 25010) zu und sagen Sie, ob sie erfüllt ist. *(3 P.)*
-
-c) Welche Anforderung würden Sie zuerst verbessern? Diskutieren Sie den Zielkonflikt zwischen Sicherheit und Usability am Beispiel der Fahrer-App. Formulieren Sie eine Ihrer Anforderungen als messbare (kardinale) Technical Story. *(3 P.)*
-
-### Aufgabe C3 – Glossar und Begriffsmodell (6 Punkte)
-
-a) Wozu dient ein Glossar? Welche Spalten hat der Glossar-Eintrag im Projekt „Auslandssemester“ (SemA), und warum gibt es eine englische Spalte? *(2 P.)*
-
-b) Skizzieren Sie ein UML-Klassendiagramm (Begriffsmodell) mit Multiplizitäten zu folgendem Text:
-
-> Ein Student stellt eine oder mehrere Bewerbungen. Eine Bewerbung enthält eine oder mehrere Bewerbungspositionen mit Priorität. Jede verweist auf genau eine Partnerhochschule. Eine Partnerhochschule liegt in genau einem Land. Ein Hochschulbeauftragter betreut eine oder mehrere Partnerhochschulen. Zu einer angenommenen Bewerbungsposition gibt es höchstens ein Learning-Agreement. Es ordnet Lehrveranstaltungen der Partnerhochschule (Host Courses) solchen der Heimathochschule (Home Courses) zu.
-
-Kennzeichnen Sie, wo eine Komposition vorliegt. *(4 P.)*
-
----
-
-## Teil D – Architektur, Entwurf, Tests, Persistenz (36 Punkte)
-
-### Aufgabe D1 – Architektur (5 Punkte)
-
-a) Nennen Sie die Schichten der Webanwendungs-Architektur aus der Vorlesung mit ihrer jeweiligen Aufgabe. *(2 P.)*
-
-b) Was ist ein technischer Durchstich (vertical prototype), und wozu dient er? *(1 P.)*
-
-c) Erklären Sie, wie man mit Polymorphie Abhängigkeiten zwischen Schichten umkehrt. Skizzieren Sie das am Beispiel Fachkonzept → Datenhaltung. *(2 P.)*
-
-### Aufgabe D2 – Verantwortungsorientierter Entwurf (GRASP) (5 Punkte)
-
-a) Erklären Sie Kohäsion und Kopplung. Welche Kombination ist anzustreben? *(1 P.)*
-
-b) In einem Vertriebssystem gibt es die Klassen `Kunde`, `Angebot`, `Angebotsposition` und `Artikel`. Welches GRASP-Muster beantwortet die Frage, und welche Klasse übernimmt die Verantwortung? *(4 P.)*
-1. Wer erzeugt eine neue `Angebotsposition`?
-2. Wer berechnet die Gesamtsumme eines Angebots?
-3. Wer nimmt den Aufruf der System-Operation „Angebot anlegen“ aus der Oberfläche entgegen und steuert den Ablauf?
-4. Wer berechnet das Bruttoentgelt, das für Sachbearbeiter, Verkäufer und leitende Angestellte unterschiedlich ermittelt wird?
-
-### Aufgabe D3 – Entwurfsmuster (10 Punkte)
-
-a) Nennen Sie die drei Kategorien von Entwurfsmustern nach der Gang of Four und die alternative Einteilung in Klassen- und Objektmuster. *(2 P.)*
-
-b) Sind die folgenden Aussagen richtig? Begründen Sie jeweils. *(3 P.)*
-1. Entwurfsmuster unterstützen die Wiederverwendung guter Lösungen und eine gemeinsame Fachsprache.
-2. Strukturmuster beschreiben die Interaktion zwischen Objekten und komplexe Kontrollflüsse.
-3. Das Singleton-Muster gehört zu den Erzeugungsmustern.
-4. Das Kompositum eignet sich besonders für hierarchische Strukturen.
-5. Die Schablonenmethode setzt eine Vererbungsstruktur voraus.
-
-c) Vergleichen Sie Zustandsmuster (State) und Strategiemuster (Strategy). Gehen Sie auf Ziel, Wechsel der Logik und die Sicht des Clients ein und nennen Sie je ein Beispiel. *(3 P.)*
-
-d) Eine Speisekarte enthält Gerichte und Unter-Speisekarten (z. B. „Desserts“), die wiederum Gerichte enthalten. Skizzieren Sie die Klassenstruktur nach dem Kompositum-Muster und nennen Sie den Vorteil für den Client. *(2 P.)*
-
-### Aufgabe D4 – Testgetriebene Entwicklung (7 Punkte)
-
-Gegeben ist folgender Test aus dem Projekt SemA:
+### D2 Annotationen (8 P.)
 
 ```java
-class LearningAgreementControllerTest {
+__(1)__
+@RequestMapping("/api/bikes")
+public class BikeController {
+    private final BikeService bikeService;
+    public BikeController(BikeService bikeService) { this.bikeService = bikeService; }
+
+    __(2)__                                      // GET /api/bikes?city=Bonn
+    public List<BikeResponse> findByCity(__(3)__ String city) {
+        return bikeService.findByCity(city);
+    }
+
+    __(4)__                                      // POST /api/bikes mit JSON
+    public ResponseEntity<BikeResponse> create(__(5)__ __(6)__ BikeRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(bikeService.create(request));
+    }
+}
+
+public record BikeRequest(@NotBlank String category, @NotBlank String city) {}
+
+__(7)__
+public class BikeService { /* … */ }
+
+@Entity
+public class Bike {
+    __(8)__
+    @GeneratedValue
+    private Long id;
+    // …
+}
+```
+
+a) Ergänzen Sie die acht Annotationen. (5) löst die Prüfung der Regeln am DTO aus, (6) wandelt das JSON um. (8 × 0,5 P.)
+
+b) Was passiert, wenn die Annotation fehlt? Beantworten Sie das für **(5)**, **(6)**, **(7)** und **(8)**. (4 × 1 P.)
+
+### D3 Objekt- und Klassenbeziehungen (12 P.)
+
+```java
+@Entity
+public class Customer {
+    @Id @GeneratedValue private Long id;
+    private String name;
+
+    @OneToMany(mappedBy = "customer", cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private List<Rental> rentals = new ArrayList<>();
+
+    @OneToMany
+    private List<Voucher> vouchers = new ArrayList<>();
+
+    public void addRental(Rental rental) { rentals.add(rental); }
+}
+
+@Entity
+public class Rental {
+    @Id @GeneratedValue private Long id;
+    @ManyToOne private Customer customer;
+    @ManyToOne(cascade = CascadeType.ALL) private Bike bike;
+}
+
+@Entity
+public class Voucher {                 // Gutschein
+    @Id @GeneratedValue private Long id;
+    @ManyToOne private Customer customer;
+}
+
+@Entity
+public class EBike extends Bike { private int batteryLevel; }
+```
+
+a) Nennen Sie Art und Kardinalität der Beziehungen `Customer`–`Rental`, `Rental`–`Bike` und `Bike`–`EBike`. Welche ist bidirektional? (3 P.)
+
+b) In welcher Tabelle steht der Fremdschlüssel der Beziehung `Customer`–`Rental`? Was bedeutet `mappedBy = "customer"`? (2 P.)
+
+c) Bei `vouchers` fehlt etwas. Was legt JPA deshalb in der Datenbank an, und wie beheben Sie es? (2 P.)
+
+d) `addRental` wird mit einer Ausleihe aufgerufen, deren `customer` noch `null` ist. Danach wird der Kunde gespeichert. Was steht in der Datenbank, und was fehlt in der Methode? (2 P.)
+
+e) Beurteilen Sie `cascade = CascadeType.ALL` am Attribut `bike`. (2 P.)
+
+f) An `Bike` steht keine `@Inheritance`-Angabe. Welche Strategie gilt, und welchen Nachteil hat sie? (1 P.)
+
+### D4 Code-Review (14 P.)
+
+Der Endpunkt soll eine Ausleihe beenden und den Preis speichern.
+
+```java
+ 1  @RestController
+ 2  @RequestMapping("/api/rentals")
+ 3  public class RentalController {
+ 4      @PersistenceContext
+ 5      private EntityManager em;
+ 6
+ 7      @GetMapping("/close")
+ 8      public Customer closeRental(@RequestParam Long rentalId, @RequestParam String pin) {
+ 9          Rental rental = em.find(Rental.class, rentalId);
+10          Customer customer = rental.getCustomer();
+11          if (!customer.getPin().equals(pin)) {
+12              return null;
+13          }
+14          long hours = Duration.between(rental.getStart(), LocalDateTime.now()).toHours();
+15          double price = 0;
+16          switch (rental.getBike().getCategory()) {
+17              case "CITY":  price = hours * 2.0; break;
+18              case "EBIKE": price = hours * 4.5; break;
+19          }
+20          rental.setPrice(price);
+21          return customer;
+22      }
+23  }
+```
+
+a) Nennen Sie **sechs** verschiedene Probleme. Geben Sie jeweils Zeile, Folge und Behebung an. (6 × 1,5 P.)
+
+b) Welche Klasse sollte den Preis berechnen? Begründen Sie mit einem GRASP-Muster. (2 P.)
+
+c) Es sollen laufend neue Fahrradkategorien mit eigenen Tarifen dazukommen. Welches Problem hat der `switch`, und durch welches Muster ersetzen Sie ihn? (2 P.)
+
+d) Verletzt der Ausdruck in Zeile 16 die Regel von Demeter? Begründen Sie. (1 P.)
+
+---
+
+## Teil E – Tests (12 Punkte)
+
+`Customer` hat inzwischen die Methoden `createRental(bike)` (setzt beide Seiten der Beziehung) und `getOpenRentals()` (liefert nur nicht beendete Ausleihen).
+
+### E1 Annotationen und Assertions ergänzen (6 P.)
+
+```java
+class CustomerTest {
+    private Customer customer;
+
+    __(1)__                                      // vor jedem Test ein neues Objekt
+    void setUp() { customer = new Customer("Mia"); }
+
+    __(2)__
+    void openRentals_returnsOnlyOpenOnes() {
+        Rental open = customer.createRental(new Bike("CITY"));
+        Rental closed = customer.createRental(new Bike("CITY"));
+        closed.close();
+
+        List<Rental> result = customer.getOpenRentals();
+
+        __(3)__                                  // genau die offene Ausleihe
+    }
+
     @Test
-    void oneItemApproved_returnsExactlyThisItem() {
-        Student hugo = new Student("hugo@bosch.de", "secret", 1, "Bosch", "Hugo", null, null);
-        Application app = hugo.createApplication("WS 2019/2020", "WS 2019/2020", "C1", "...");
-        app.createApplicationItem(new HostUniversity("U Wyoming", "Laramie", new Country("USA")), 1);
-        ApplicationItem item = app.getApplicationItems().get(0);
-        item.setAdmitted(true);
+    void noRentals_returnsEmptyList() {
+        __(4)__                                  // keine Ausleihen → leere Liste
+    }
 
-        List<ApplicationItem> approved =
-            new LearningAgreementController().getApprovedApplicationItems(hugo);
-
-        assertThat(approved).containsExactly(item);
+    @Test
+    void closeTwice_throwsException() {
+        Rental rental = customer.createRental(new Bike("CITY"));
+        rental.close();
+        __(5)__                                  // zweites close() wirft IllegalStateException
     }
 }
 ```
 
-a) Beschreiben Sie den Zyklus der testgetriebenen Entwicklung. Warum soll der Test zuerst scheitern? Woraus leitet man in der Vorlesung ab, was ein Test prüfen muss? *(2 P.)*
+Ergänzen Sie (1) bis (5). AssertJ oder JUnit ist egal. ((1), (2), (4) je 1 P., (3), (5) je 1,5 P.)
 
-b) Ordnen Sie die Zeilen des Tests den drei Schritten eines Unit-Tests zu. Warum läuft dieser Test ohne Spring und ohne Datenbank, und warum ist das sinnvoll? *(3 P.)*
-
-c) Schreiben Sie einen zweiten Testfall für einen Sonderfall. *(2 P.)*
-
-### Aufgabe D5 – Persistenz mit JPA und Plattform (9 Punkte)
+### E2 Tests beurteilen (6 P.)
 
 ```java
-@Entity
-public class Application {
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
-    private int id;
+class RentalTest {
+    static Customer customer = new Customer("Mia");
 
-    @OneToMany(mappedBy = "application", cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
-    private List<ApplicationItem> applicationItems;
-
-    @ManyToOne
-    private Student student;
-    // ...
+    @Test void test1() {
+        customer.createRental(new Bike("CITY"));
+        assertThat(customer.getOpenRentals().size() == 1);
+    }
+    @Test void test2() {
+        System.out.println(customer.getOpenRentals());
+    }
+    @Test void test3() {
+        customer.createRental(new Bike("CITY"));
+        assertThat(customer.getOpenRentals()).hasSize(2);
+    }
 }
 ```
 
-a) Erklären Sie die Annotationen. Welche Tabellen und Fremdschlüssel entstehen, und was bewirken `mappedBy` und `cascade`? *(3 P.)*
+a) Nennen Sie **vier** Schwächen dieser Testklasse. (4 P.)
 
-b) Wäre `countryName` ein guter Primärschlüssel für `Country`? Könnte `posNo` Primärschlüssel von `ApplicationItem` sein? Begründen Sie. *(2 P.)*
-
-c) Beschreiben Sie die Zustände einer Entity im Persistenzkontext. Nennen Sie die vier ACID-Eigenschaften einer Transaktion. *(2 P.)*
-
-d) Im Projekt SemA entfernt ein Student eine Position per Papierkorb aus seinem Learning-Agreement: `agreement.getItems().remove(item)`. Der Datensatz bleibt in der Datenbank, obwohl `cascade = CascadeType.REMOVE` gesetzt ist. Erklären Sie, warum, und beheben Sie das. Warum gibt es die Lösung nicht für `@ManyToMany`? *(2 P.)*
+b) Ein Kollege sagt: „Alle drei Tests sind grün, also filtert `getOpenRentals()` richtig.“ Beurteilen Sie die Aussage. (2 P.)
 
 ---
 
-## Teil E – Sicherheit und Deployment (13 Punkte)
+## Teil F – Frontend (16 Punkte)
 
-### Aufgabe E1 – Passwörter und Login (6 Punkte)
+### F1 Vue-Komponente beurteilen (10 P.)
 
-a) Eine Anwendung hasht Passwörter im Konstruktor von `User` mit SHA-256 ohne Salt. Die Login-Abfrage lautet `… WHERE u.email = :mail AND u.password = :pw`, wobei `:pw` direkt aus dem Request stammt. Die Annotation `@Size(min = 8)` steht am Attribut `password` der Entity. Nennen Sie zwei Fehler. Erklären Sie dann, warum BCrypt besser ist und warum man für den gespeicherten Wert `$2a$10$…` keine eigene Salt-Spalte braucht. *(3 P.)*
-
-b) Unterscheiden Sie CORS und CSRF. Entscheiden Sie sich für SemA (eine Weboberfläche, ein Backend) zwischen Session-Cookie und JWT, und begründen Sie mit zwei Kriterien. *(3 P.)*
-
-### Aufgabe E2 – Einführung eines Buchungssystems (7 Punkte)
-
-Die Kette „WeserTourist“ führt auf sieben Campingplätzen ein neues Buchungssystem ein. Es besteht aus einem Datenbankserver (PostgreSQL), einem Webserver und Tablets der Platzwarte.
-
-a) Der Geschäftsführer möchte am ersten Ferienwochenende auf allen Plätzen gleichzeitig umstellen. Wie heißt diese Strategie, und welche Alternative empfehlen Sie? Skizzieren Sie einen Plan mit Begründung. *(2 P.)*
-
-b) Zeichnen Sie ein grobes UML-Verteilungsdiagramm mit Knoten, Artefakten und beschrifteten Kommunikationspfaden. Was passiert, wenn der Webserver aktualisiert wird, die Datenbank aber das alte Schema behält? *(3 P.)*
-
-c) Unterscheiden Sie Continuous Integration und Continuous Deployment. Erklären Sie außerdem „Train the Trainer“ und die Wirkung des Abnahmeprotokolls. *(2 P.)*
-
----
-
-## Anhang – Zusatzaufgaben (nicht Teil der 120 Punkte)
-
-Aufgaben aus der früheren Fassung, die für Teil E Platz gemacht haben. Lösungen im Anhang der Musterlösung.
-
-### Z1 – Zielausprägung
-
-Ziele sollen operational formuliert werden. Was unterscheidet eine nominale von einer kardinalen Zielausprägung? Geben Sie je ein Beispiel.
-
-### Z2 – V-Modell XT
-
-Für wen ist das V-Modell XT Standard? Was bedeutet „Tailoring“, und welche Vorgehensbausteine sind immer enthalten?
-
-### Z3 – Unified Process
-
-Nennen Sie zwei Merkmale des Unified Process.
-
-### Z4 – Säulen von Scrum
-
-Nennen Sie die drei Säulen von Scrum mit je einem Hilfsmittel.
-
-### Z5 – Story bewerten
-
-Bewerten Sie diese Story und verbessern Sie sie: „Als Entwickler möchte ich eine Tabelle `transport` in MySQL anlegen.“
-
-### Z6 – Aussagen zu GRASP
-
-Sind die folgenden Aussagen richtig? Begründen Sie jeweils.
-1. Das Experten-Muster ordnet die Verantwortung der Klasse zu, die über die nötigen Informationen verfügt.
-2. Beim Polymorphismus-Muster führen Erweiterungen der Vererbungshierarchie stets zu massiven Änderungen der verwendenden Klassen.
-3. Das Erzeuger-Muster besagt, dass die Oberklasse die Objekte ihrer Unterklassen erzeugt.
-4. Das Controller-Muster legt fest, welche Klasse den Kontrollfluss einer System-Operation übernimmt.
-5. Das Erzeuger-Muster (GRASP) gehört nicht zu den Erzeugungsmustern der Gang of Four.
-
-### Z7 – Muster erkennen
-
-Ein Streamingdienst erzeugt Monatsberichte für verschiedene Abo-Typen. Der Ablauf ist immer gleich (Daten laden, aufbereiten, formatieren, versenden), nur das Aufbereiten unterscheidet sich je Abo-Typ. Welches Muster passt, und warum?
-
-### Z8 – Regel von Demeter
-
-Eine frühere Version des Controllers sah so aus:
+Das Backend erwartet `POST /api/login` mit diesem DTO und antwortet mit `{"name": "Mia"}` oder dem Status 401:
 
 ```java
-List<ApplicationItem> result = new ArrayList<>();
-for (Application a : student.getApplications())
-    for (ApplicationItem i : a.getApplicationItems())
-        if (i.isAdmitted()) result.add(i);
-return result;
+public record LoginRequest(@NotBlank @Email String email, @NotBlank String pin) {}
 ```
 
-Gegen welche Regel verstößt das? Wie sieht die Verbesserung aus?
+```vue
+ 1  <script setup>
+ 2  import { ref } from 'vue'
+ 3  const email = ref('')
+ 4  const pin = ref('')
+ 5  let message = ''
+ 6
+ 7  async function login() {
+ 8    const response = fetch('/api/login?pin=' + pin.value, {
+ 9      method: 'POST',
+10      headers: { 'Content-Type': 'application/json' },
+11      body: JSON.stringify({ mail: email.value })
+12    })
+13    const user = await response.json()
+14    message = 'Hallo ' + user.name
+15  }
+16  </script>
+17
+18  <template>
+19    <form @submit.prevent="login">
+20      <input v-model="email" type="email" />
+21      <input v-model="pin" type="text" />
+22      <button>Login</button>
+23    </form>
+24    <p>{{ message }}</p>
+25  </template>
+```
 
-### Z9 – Plattformen
+Nennen Sie **fünf** Fehler oder Schwächen. Geben Sie jeweils Zeile, Folge und Behebung an. (5 × 2 P.)
 
-Grenzen Sie Java SE, Jakarta EE (früher Java EE) und Spring Boot voneinander ab.
+### F2 Verständnisfragen (6 P.)
+
+a) Das Frontend läuft auf `http://localhost:5173`, das Backend auf `http://localhost:8080`. Mit curl funktioniert der Login, im Browser nicht. Erklären Sie die Ursache und nennen Sie **zwei** Lösungen. (3 P.)
+
+b) „Die E-Mail wird schon im Frontend mit vee-validate geprüft, im Backend können wir uns das sparen.“ Beurteilen Sie die Aussage und erklären Sie, wozu beide Prüfungen dienen. (3 P.)
+
+---
+
+# Anhang: Zusatzaufgaben (ohne Punkte)
+
+**Z1 – `toString()` in SemA.** `Application.toString()` gibt die Liste `applicationItems` aus, `ApplicationItem.toString()` gibt `application` aus. Was passiert bei einer Bewerbung mit einer Position, und wie behebt man es?
+
+**Z2 – Papierkorb-Symbol.** Eine Position wird mit `applicationItems.remove(item)` aus der Liste entfernt. Die Beziehung hat `cascade = {PERSIST, REMOVE}`. Nach dem Speichern ist die Position noch in der Datenbank. Warum, und welche Einstellung fehlt?
+
+**Z3 – Muster erkennen.** Strategie oder Zustand?
+1. Der Kunde wählt beim Bezahlen zwischen PayPal, Kreditkarte und Rechnung.
+2. Eine Ausleihe reagiert auf `extend()` verschieden, je nachdem ob sie reserviert, aktiv oder beendet ist. Der Wechsel geschieht von selbst.
+
+**Z4 – JPQL lesen.** Was liefert die Abfrage, und was bedeutet `:city`?
+`SELECT b FROM Bike b WHERE b.station.city = :city`
+
+**Z5 – Passwörter.** Ein Setter hasht das Passwort und prüft danach mit `@Size(min = 8)` die Länge. Beim Login vergleicht die Abfrage `u.password = :password` mit der Eingabe. Finden Sie beide Fehler.
+
+**Z6 – Vererbung oder Attribut?** Ein Kollege modelliert `StandardCustomer` und `PremiumCustomer` als Unterklassen von `Customer`. Kunden können jederzeit zu Premium wechseln. Beurteilen Sie das.
+
+**Z7 – Manifest anwenden.** Ein Team liefert jede Woche eine neue Version. Der Auftraggeber schaut sie sich nie an und verweist auf den Vertrag. Welche Werte und Prinzipien sind erfüllt, welche verletzt?
