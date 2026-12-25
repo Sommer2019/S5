@@ -35,15 +35,15 @@
   .why{color:var(--green); font-weight:700;}
   .a{color:var(--coral); font-weight:700; font-size:.82em;}
 
-  @page{size:A4; margin:5mm 5.5mm 5mm;}
+  @page{size:A4; margin:5mm 5.5mm 4.5mm;}
   .cols{column-gap:4mm;}
   ul{padding-left:2.6mm; list-style:none;} li{position:relative;} li::before{content:'•'; position:absolute; left:-2.3mm;}
-  body{font-size:7.40pt; line-height:1.16; color:#000; letter-spacing:-.07pt;}
+  body{font-size:7.40pt; line-height:1.12; color:#000; letter-spacing:-.07pt;}
   code,pre,svg{letter-spacing:0;}
   h2{font-size:8.20pt; color:#000; background:#d9d9d9 !important; border-radius:0; margin:1.3mm 0 .7mm; padding:.5mm 1.4mm;}
   h3{font-size:7.55pt; color:#000; margin:.8mm 0 .2mm;}
-  p,ul,ol{margin-bottom:.6mm;} li{margin-bottom:.25mm;}
-  table{font-size:7.15pt; margin:.3mm 0 .7mm;} th,td{padding:.26mm .9mm; border-bottom:.4pt solid #999;}
+  p,ul,ol{margin-bottom:.6mm;} li{margin-bottom:.15mm;}
+  table{font-size:7.15pt; margin:.3mm 0 .7mm;} th,td{padding:.2mm .9mm; border-bottom:.4pt solid #999;}
   th{background:none; color:#000; border-bottom:.8pt solid #000;}
   code{background:#ececec;} pre{background:#ececec; font-size:5.90pt; line-height:1.18; padding:.5mm 1.2mm; margin:.3mm 0 .7mm;}
   .why{color:#000; text-decoration:underline; text-underline-offset:1.2pt; text-decoration-thickness:.5pt;}
@@ -64,14 +64,14 @@
 <h3>Ausbau in 8 Versionen (Kurs)</h3>
 <table class="nw">
 <thead><tr><th style="width:14%">Version</th><th style="width:32%">Anlass</th><th style="width:54%">Umsetzung</th></tr></thead>
-<tr><td>1 S3</td><td>kein Web-Auftritt</td><td>statische Website, Versionierung, Lifecycle, Kopie in Region 2 (CRR)</td></tr>
-<tr><td>2 EC2</td><td>Gäste wollen bestellen</td><td>Apache, PHP, MariaDB auf einer Instanz; AMI → Produktion in Region 2</td></tr>
-<tr><td>3 RDS</td><td>DB-Pflege kostet Überstunden</td><td>Umzug per <code>mysqldump</code> auf RDS MariaDB, privates Subnetz</td></tr>
-<tr><td>4 VPC</td><td>Admin-Port offen im Internet</td><td>App privat, Bastion, NAT Gateway, Netzwerk-ACL</td></tr>
+<tr><td>1 S3</td><td>kein Web-Auftritt</td><td>statische Website, Versionierung, Lifecycle, Kopie in Region 2 (Cross-Region Replication, CRR)</td></tr>
+<tr><td>2 EC2</td><td>Gäste wollen bestellen</td><td>Apache, PHP, MariaDB auf einer Instanz; Maschinen-Image (AMI) → Produktion in Region 2</td></tr>
+<tr><td>3 RDS</td><td>Datenbankpflege kostet Überstunden</td><td>Umzug per <code>mysqldump</code> auf RDS MariaDB, privates Subnetz</td></tr>
+<tr><td>4 VPC</td><td>Admin-Port offen im Internet</td><td>App privat, Bastion, NAT Gateway, Netzwerk-Zugriffsliste (ACL)</td></tr>
 <tr><td>5 Rollen</td><td>Zugriff nach Aufgabe</td><td>IAM-Gruppen, Ressourcen-Policies&nbsp;<span class="a">A</span></td></tr>
-<tr><td>6 HA</td><td>TV-Auftritt, Ansturm</td><td>ALB, Auto Scaling, App und DB&nbsp;<span class="a">A</span> über 2 AZs</td></tr>
-<tr><td>7 IaC</td><td>neue Länder, Test = Prod</td><td>CloudFormation, CodeCommit, CodePipeline, 2. Region</td></tr>
-<tr><td>8 Bericht</td><td>Cronjob bremst Webserver</td><td>Bericht serverlos mit Lambda, EventBridge, SNS</td></tr>
+<tr><td>6 Last</td><td>TV-Auftritt, Ansturm</td><td>Application Load Balancer (ALB), Auto Scaling, App und Datenbank&nbsp;<span class="a">A</span> über 2 Availability Zones (AZ)</td></tr>
+<tr><td>7 Code</td><td>neue Länder, Test = Produktion</td><td>Infrastruktur als Code: CloudFormation, CodeCommit, CodePipeline, 2. Region</td></tr>
+<tr><td>8 Bericht</td><td>Cronjob bremst Webserver</td><td>Bericht serverlos: Lambda, EventBridge, Simple Notification Service (SNS)</td></tr>
 </table>
 <h3>Nicht-funktionale Anforderungen&nbsp;<span class="a">A</span></h3>
 <table class="nw">
@@ -80,7 +80,7 @@
 <tr><td>Antwortzeit</td><td>95 % der Seitenabrufe unter 300 ms</td></tr>
 <tr><td>Last</td><td>50 Anfragen/s normal, 500/s nach der TV-Sendung (Lab: zehntausende Nutzer), ohne Eingriff</td></tr>
 <tr><td>Kosten</td><td>Bericht ≈ 0 € im Leerlauf, Shop mit 2 kleinen Instanzen</td></tr>
-<tr><td>Wiederanlauf</td><td>RTO ≤ 4 h, RPO ≤ 24 h</td></tr>
+<tr><td>Wiederanlauf</td><td>RTO (max. Ausfallzeit) ≤ 4 h, RPO (max. Datenverlust) ≤ 24 h</td></tr>
 <tr><td>Wartbarkeit</td><td>neue Umgebung aus Vorlage in unter 30 min</td></tr>
 <tr><td>Datenschutz</td><td>EU-Region, DSGVO-konform, Datensparsamkeit</td></tr>
 </table>
@@ -92,14 +92,14 @@
 <tr><td>AZ-Ausfall</td><td>Design for Failure</td><td>Redundanz über AZs</td><td>2 AZs, RDS Multi-AZ&nbsp;<span class="a">A</span></td></tr>
 <tr><td>Bericht bremst nicht</td><td>lose Kopplung</td><td>Zeitplan, Pub/Sub</td><td>EventBridge, SNS</td></tr>
 <tr><td>Test = Produktion</td><td>Automatisierung</td><td>Infrastruktur als Code</td><td>CloudFormation</td></tr>
-<tr><td>DB geschützt</td><td>Defense in Depth</td><td>private Subnetze</td><td>VPC, Security Group</td></tr>
+<tr><td>Datenbank geschützt</td><td>Defense in Depth</td><td>private Subnetze</td><td>VPC, Security Group</td></tr>
 </table>
 
 <h2 class="b">Architektur und Cloud-native</h2>
-<svg viewBox="0 0 372 200" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="46" y="30" width="324" height="168" rx="3" fill="#f2f2f2" stroke="#000" stroke-dasharray="3 2"/><text x="51" y="194" fill="#000" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">Region · überall: IAM (CafeRole), Secrets Manager, CloudWatch, CloudTrail</text><rect x="52" y="40" width="208" height="146" rx="3" fill="#fff" stroke="#000" stroke-dasharray="3 2"/><text x="56" y="182" fill="#000" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">VPC 10.0.0.0/16</text><text x="108" y="49" fill="#000" font-size="7" text-anchor="middle" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">AZ a</text><text x="208" y="49" fill="#000" font-size="7" text-anchor="middle" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">AZ b</text><line x1="158" y1="42" x2="158" y2="184" stroke="#000" stroke-width=".5" stroke-dasharray="2 2"/><rect x="2" y="55" width="34" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="19.0" y="66.9" text-anchor="middle">Gast</text><rect x="2" y="104" width="34" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="19.0" y="115.9" text-anchor="middle">Sofía</text><rect x="76" y="54" width="164" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="158.0" y="65.9" text-anchor="middle">Application Load Balancer</text><text x="158" y="81" fill="#222" font-size="7" text-anchor="middle" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">öffentlich · je AZ ein NAT</text><rect x="58" y="90" width="196" height="38" rx="3" fill="#f2f2f2" stroke="#000" stroke-dasharray="3 2"/><rect x="66" y="94" width="84" height="20" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="108.0" y="106.9" text-anchor="middle">EC2: Apache, PHP</text><rect x="166" y="94" width="84" height="20" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="208.0" y="106.9" text-anchor="middle">EC2: Apache, PHP</text><text x="62" y="124" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">Auto Scaling 2–6, privat</text><rect x="66" y="143" width="84" height="22" rx="2" fill="#fff" stroke="#000" stroke-width=".7" stroke-dasharray="2.5 1.8"/><text x="108.0" y="156.9" text-anchor="middle">Standby (A)</text><rect x="166" y="143" width="84" height="22" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="208.0" y="152.4" text-anchor="middle" font-weight="700">RDS MariaDB</text><text x="208.0" y="161.0" text-anchor="middle" font-size="7">cafe_db</text><text x="166" y="177" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">private DB-Subnetze</text><rect x="2" y="5" width="64" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7" stroke-dasharray="2.5 1.8"/><text x="34.0" y="16.9" text-anchor="middle">CloudFront (A)</text><rect x="84" y="5" width="88" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="128.0" y="16.9" text-anchor="middle">S3: stat. Website</text><rect x="200" y="5" width="78" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="239.0" y="16.9" text-anchor="middle">S3, 2. Region</text><text x="23" y="36" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">Edge</text><rect x="268" y="46" width="48" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="292.0" y="57.9" text-anchor="middle">EventBridge</text><rect x="332" y="46" width="32" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="348.0" y="57.9" text-anchor="middle">SNS</text><rect x="330" y="5" width="36" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="348.0" y="16.9" text-anchor="middle">E-Mail</text><rect x="268" y="84" width="96" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="316.0" y="94.4" text-anchor="middle" font-weight="700">Lambda</text><text x="316.0" y="103.0" text-anchor="middle" font-size="7">salesAnalysisReport</text><rect x="268" y="142" width="96" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="316.0" y="152.4" text-anchor="middle" font-weight="700">Lambda</text><text x="316.0" y="161.0" text-anchor="middle" font-size="7">…DataExtractor</text><text x="316" y="175" fill="#222" font-size="7" text-anchor="middle" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">per ENI im VPC</text><line x1="19" y1="55" x2="19" y2="25" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="66" y1="14" x2="82" y2="14" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="36" y1="64" x2="74" y2="64" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="8" y="82" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">HTTP</text><line x1="172" y1="14" x2="198" y2="14" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="176" y="11" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">CRR</text><line x1="108" y1="72" x2="108" y2="92" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="208" y1="72" x2="208" y2="92" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="36" y1="111" x2="64" y2="106" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="1" y="130" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">Session</text><text x="1" y="137" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">Manager</text><line x1="147" y1="114" x2="178" y2="141" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="208" y1="114" x2="208" y2="141" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="212" y="140" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">3306</text><line x1="166" y1="154" x2="152" y2="154" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="292" y1="64" x2="292" y2="82" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="289" y="76" fill="#222" font-size="7" text-anchor="end" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">täglich</text><line x1="348" y1="84" x2="348" y2="66" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="348" y1="46" x2="348" y2="25" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="316" y1="108" x2="316" y2="140" stroke="#000" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="268" y1="154" x2="252" y2="154" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/></svg>
+<svg viewBox="0 0 372 200" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="46" y="30" width="324" height="168" rx="3" fill="#f2f2f2" stroke="#000" stroke-dasharray="3 2"/><text x="51" y="194" fill="#000" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">Region · überall: IAM (CafeRole), Secrets Manager, CloudWatch, CloudTrail</text><rect x="52" y="40" width="208" height="146" rx="3" fill="#fff" stroke="#000" stroke-dasharray="3 2"/><text x="56" y="182" fill="#000" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">VPC 10.0.0.0/16</text><text x="108" y="49" fill="#000" font-size="7" text-anchor="middle" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">AZ a</text><text x="208" y="49" fill="#000" font-size="7" text-anchor="middle" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">AZ b</text><line x1="158" y1="42" x2="158" y2="184" stroke="#000" stroke-width=".5" stroke-dasharray="2 2"/><rect x="2" y="55" width="34" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="19.0" y="66.9" text-anchor="middle">Gast</text><rect x="2" y="104" width="34" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="19.0" y="115.9" text-anchor="middle">Sofía</text><rect x="76" y="54" width="164" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="158.0" y="65.9" text-anchor="middle">Application Load Balancer</text><text x="158" y="81" fill="#222" font-size="7" text-anchor="middle" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">öffentlich · je AZ ein NAT</text><rect x="58" y="90" width="196" height="38" rx="3" fill="#f2f2f2" stroke="#000" stroke-dasharray="3 2"/><rect x="66" y="94" width="84" height="20" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="108.0" y="106.9" text-anchor="middle">EC2: Apache, PHP</text><rect x="166" y="94" width="84" height="20" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="208.0" y="106.9" text-anchor="middle">EC2: Apache, PHP</text><text x="62" y="124" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">Auto Scaling 2–6, privat</text><rect x="66" y="143" width="84" height="22" rx="2" fill="#fff" stroke="#000" stroke-width=".7" stroke-dasharray="2.5 1.8"/><text x="108.0" y="156.9" text-anchor="middle">Standby (A)</text><rect x="166" y="143" width="84" height="22" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="208.0" y="152.4" text-anchor="middle" font-weight="700">RDS MariaDB</text><text x="208.0" y="161.0" text-anchor="middle" font-size="7">cafe_db</text><text x="166" y="177" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">private DB-Subnetze</text><rect x="2" y="5" width="64" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7" stroke-dasharray="2.5 1.8"/><text x="34.0" y="16.9" text-anchor="middle">CloudFront (A)</text><rect x="84" y="5" width="88" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="128.0" y="16.9" text-anchor="middle">S3: stat. Website</text><rect x="200" y="5" width="78" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="239.0" y="16.9" text-anchor="middle">S3, 2. Region</text><text x="23" y="36" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">Edge</text><rect x="268" y="46" width="48" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="292.0" y="57.9" text-anchor="middle">EventBridge</text><rect x="332" y="46" width="32" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="348.0" y="57.9" text-anchor="middle">SNS</text><rect x="330" y="5" width="36" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="348.0" y="16.9" text-anchor="middle">E-Mail</text><rect x="268" y="84" width="96" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="316.0" y="94.4" text-anchor="middle" font-weight="700">Lambda</text><text x="316.0" y="103.0" text-anchor="middle" font-size="7">salesAnalysisReport</text><rect x="268" y="142" width="96" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="316.0" y="152.4" text-anchor="middle" font-weight="700">Lambda</text><text x="316.0" y="161.0" text-anchor="middle" font-size="7">…DataExtractor</text><text x="316" y="175" fill="#222" font-size="7" text-anchor="middle" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">per Netzwerkkarte (ENI) im VPC</text><line x1="19" y1="55" x2="19" y2="25" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="66" y1="14" x2="82" y2="14" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="36" y1="64" x2="74" y2="64" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="8" y="82" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">HTTP</text><line x1="172" y1="14" x2="198" y2="14" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="176" y="11" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">CRR</text><line x1="108" y1="72" x2="108" y2="92" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="208" y1="72" x2="208" y2="92" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="36" y1="111" x2="64" y2="106" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="1" y="130" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">Session</text><text x="1" y="137" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">Manager</text><line x1="147" y1="114" x2="178" y2="141" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="208" y1="114" x2="208" y2="141" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="212" y="140" fill="#222" font-size="7" text-anchor="start" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">3306</text><line x1="166" y1="154" x2="152" y2="154" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="292" y1="64" x2="292" y2="82" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="289" y="76" fill="#222" font-size="7" text-anchor="end" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">täglich</text><line x1="348" y1="84" x2="348" y2="66" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="348" y1="46" x2="348" y2="25" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="316" y1="108" x2="316" y2="140" stroke="#000" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="268" y1="154" x2="252" y2="154" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/></svg>
 <h3>Abläufe</h3>
 <ul>
-<li><b>Bestellung:</b> Browser → ALB → eine EC2-Instanz (PHP) → holt DB-Zugang aus dem Secrets Manager → liest <code>product</code>, schreibt <code>order</code> und <code>order_item</code> in RDS → Bestätigung.</li>
+<li><b>Bestellung:</b> Browser → ALB → eine EC2-Instanz (PHP) → holt Datenbank-Zugang aus dem Secrets Manager → liest <code>product</code>, schreibt <code>order</code> und <code>order_item</code> in RDS → Bestätigung.</li>
 <li><b>Bericht:</b> EventBridge startet täglich <code>salesAnalysisReport</code> → ruft <code>salesAnalysisReportDataExtractor</code> im VPC auf → SQL auf RDS → Text an <code>SalesReportTopic</code> → E-Mail.</li>
 <li><span class="why">Warum zwei Bericht-Lambdas?</span> Nur der Extractor muss ins VPC, weil RDS privat liegt. Die andere bleibt draußen und erreicht SNS ohne NAT Gateway. Das trennt auch die Rechte.</li>
 </ul>
@@ -114,14 +114,14 @@
 <tr><td>Secrets Manager</td><td>7 Werte der App, z. B. <code>/cafe/dbPassword</code></td></tr>
 <tr><td>Lambda</td><td>Python, 128 MB, 30 s Timeout; zahlt nur je Aufruf</td></tr>
 <tr><td>EventBridge</td><td>Zeitplan für den Bericht, Uhrzeit in <b>UTC</b></td></tr>
-<tr><td>SNS</td><td>verteilt den Bericht an bestätigte Abonnenten</td></tr>
-<tr><td>CloudFront&nbsp;<span class="a">A</span></td><td>CDN und HTTPS, denn der S3-Website-Endpunkt kann nur HTTP</td></tr>
+<tr><td>SNS</td><td>Simple Notification Service: verteilt den Bericht an bestätigte Abonnenten</td></tr>
+<tr><td>CloudFront&nbsp;<span class="a">A</span></td><td>Content Delivery Network (CDN) und HTTPS, denn der S3-Website-Endpunkt kann nur HTTP</td></tr>
 <tr><td>Route 53&nbsp;<span class="a">A</span></td><td>DNS für die Domain, Health Check, Failover in Region 2</td></tr>
 </table>
 <h3>Netzwerk</h3>
 <ul>
 <li><b>Öffentlich</b> (10.0.0.0/24, 10.0.1.0/24): ALB, NAT. Route 0.0.0.0/0 → Internet Gateway. Subnetze groß genug fürs Skalieren planen (/24 = 251 Adressen).</li>
-<li><b>Privat, App</b> (10.0.2.0/24, 10.0.3.0/24): Webserver ohne öffentliche IP. Route 0.0.0.0/0 → NAT Gateway: Updates raus, niemand rein. <b>Privat, DB</b> (10.0.4.0/24, 10.0.5.0/24): RDS.</li>
+<li><b>Privat, App</b> (10.0.2.0/24, 10.0.3.0/24): Webserver ohne öffentliche IP. Route 0.0.0.0/0 → NAT Gateway: Updates raus, niemand rein. <b>Privat, Datenbank</b> (10.0.4.0/24, 10.0.5.0/24): RDS.</li>
 <li><b>Warum NAT je AZ?</b> Fällt eine AZ samt NAT aus, hat die andere weiter Internet.</li>
 <li><b>S3, SNS, Secrets Manager</b> liegen nicht im VPC, Zugriff regelt IAM. Aus dem VPC per NAT oder Endpoint: Gateway-Endpoint (S3) kostenlos, Interface-Endpoint kostet.&nbsp;<span class="a">A</span></li>
 <li><b>Region:</b> im Lab us-east-1 und us-west-2; für Gäste in Deutschland Frankfurt&nbsp;<span class="a">A</span>, <span class="why">weil</span> nah und in der EU.</li>
@@ -154,13 +154,13 @@
 <li><b>Patterns:</b> Load Balancing · Pub/Sub · Scheduler · Retry/Backoff · Circuit Breaker&nbsp;<span class="a">A</span>.</li>
 <li><b>Absicherung zwischen Services:</b> eine IAM-Rolle je Funktion, Security Group verweist auf Security Group, TLS auch intern&nbsp;<span class="a">A</span>, auch das eigene Netz gilt als unsicher (Zero Trust).</li>
 </ul>
-<h3>Ausfallsicherheit: HA ist nicht DR</h3>
+<h3>Ausfallsicherheit: Hochverfügbarkeit (HA) ist nicht Disaster Recovery (DR)</h3>
 <ul>
-<li><b>HA:</b> ALB und Webserver laufen in 2 AZs, Auto Scaling ersetzt defekte Instanzen. <b>Lücke im Lab:</b> RDS ohne Standby ist ein Single Point of Failure. Der Kurs plant die DB über 2 AZs → <b>Multi-AZ</b>&nbsp;<span class="a">A</span>: synchrones Standby. Read Replica (asynchron) dient der Leseleistung.</li>
-<li><b>DR:</b> Wiederanlauf nach Regionsausfall oder Datenverlust. Lab: S3-Replikation, AMI-Kopie und dieselben Vorlagen in Region 2. <b>Gewählt: Backup &amp; Restore mit IaC</b>&nbsp;<span class="a">A</span>, <span class="why">weil 4 h Ausfall und 24 h Datenverlust erlaubt sind und Kosten zählen.</span> DB-Snapshots täglich in Region 2 kopieren.</li>
-<li><b>DR-Stufen, RTO sinkt, Kosten steigen:</b> Backup &amp; Restore (Stunden) → Pilot Light, nur DB läuft (10er Minuten) → Warm Standby, kleine Kopie läuft (Minuten) → Multi-Site (fast sofort).</li>
-<li><b>HA ersetzt kein Backup:</b> Ein falsches <code>DELETE</code> wird mitrepliziert. RDS sichert automatisch 7, höchstens 35 Tage; manuelle Snapshots bleiben und lassen sich in andere Regionen kopieren.</li>
-<li><b>Kette laut SLA:</b> ALB 99,99 % · EC2 in 2 AZs 99,99 % · RDS Multi-AZ&nbsp;<span class="a">A</span> 99,95 % = <b>99,93 %</b>, Ziel nur damit erreicht. Im Lab ohne Standby (99,5 %): 99,48 %.</li>
+<li><b>Hochverfügbarkeit:</b> ALB und Webserver laufen in 2 AZs, Auto Scaling ersetzt defekte Instanzen. <b>Lücke im Lab:</b> RDS ohne Standby ist ein Single Point of Failure. Der Kurs plant die Datenbank über 2 AZs → <b>Multi-AZ</b>&nbsp;<span class="a">A</span>: synchrones Standby. Read Replica (asynchron) dient der Leseleistung.</li>
+<li><b>Disaster Recovery:</b> Wiederanlauf nach Regionsausfall oder Datenverlust. Lab: S3-Replikation, AMI-Kopie und dieselben Vorlagen in Region 2. <b>Gewählt: Backup &amp; Restore mit Infrastruktur als Code</b>&nbsp;<span class="a">A</span>, <span class="why">weil 4 h Ausfall und 24 h Datenverlust erlaubt sind und Kosten zählen.</span> Datenbank-Snapshots täglich in Region 2 kopieren.</li>
+<li><b>DR-Stufen, RTO sinkt, Kosten steigen:</b> Backup &amp; Restore (Stunden) → Pilot Light, nur Datenbank läuft (10er Minuten) → Warm Standby, kleine Kopie läuft (Minuten) → Multi-Site (fast sofort).</li>
+<li><b>Hochverfügbarkeit ersetzt kein Backup:</b> Ein falsches <code>DELETE</code> wird mitrepliziert. RDS sichert automatisch 7, höchstens 35 Tage; manuelle Snapshots bleiben und lassen sich in andere Regionen kopieren.</li>
+<li><b>Kette laut Service Level Agreement (SLA):</b> ALB 99,99 % · EC2 in 2 AZs 99,99&nbsp;% · RDS Multi-AZ&nbsp;<span class="a">A</span> 99,95 % = <b>99,93 %</b>, Ziel nur damit erreicht. Im Lab ohne Standby (99,5 %): 99,48 %.</li>
 </ul>
 <table class="nw">
 <thead><tr><th>Ausfall</th><th>Was passiert?</th></tr></thead>
@@ -168,7 +168,7 @@
 <tr><td>AZ fällt aus</td><td>andere AZ übernimmt, RDS schaltet in 1–2 min um&nbsp;<span class="a">A</span></td></tr>
 <tr><td>Region fällt aus</td><td>Stacks in Region 2 erstellen, Snapshot einspielen, DNS umstellen&nbsp;<span class="a">A</span></td></tr>
 <tr><td>Daten gelöscht</td><td>RDS Point-in-Time-Recovery (bis 35 Tage), S3-Versionierung</td></tr>
-<tr><td>Bericht schlägt fehl</td><td>Shop läuft weiter; 2 Retries, dann DLQ&nbsp;<span class="a">A</span></td></tr>
+<tr><td>Bericht schlägt fehl</td><td>Shop läuft weiter; 2 Retries, dann Dead Letter Queue (DLQ)&nbsp;<span class="a">A</span></td></tr>
 <tr><td>Stack-Update defekt</td><td>CloudFormation rollt automatisch zurück</td></tr>
 </table>
 
@@ -176,8 +176,8 @@
 <table>
 <thead><tr><th style="width:30%">Wahl statt …</th><th style="width:34%">weil</th><th style="width:36%">Nachteil → Gegenmittel</th></tr></thead>
 <tr><td>S3 statt Webserver (Start)</td><td>statische Dateien, billig, kein Betrieb</td><td>keine Bestellungen, nur HTTP → EC2, CloudFront</td></tr>
-<tr><td>EC2 statt Lambda (Shop)</td><td>fertige PHP-App läuft unverändert</td><td>OS-Patches, läuft dauernd → neue AMI, Auto Scaling</td></tr>
-<tr><td>RDS statt MariaDB auf EC2</td><td>Patches und Backups automatisch, spart Arbeitszeit</td><td>kostet dauernd, kein OS-Zugriff → kleine Klasse</td></tr>
+<tr><td>EC2 statt Lambda (Shop)</td><td>fertige PHP-App läuft unverändert</td><td>Betriebssystem-Patches, läuft dauernd → neue AMI, Auto Scaling</td></tr>
+<tr><td>RDS statt MariaDB auf EC2</td><td>Patches und Backups automatisch, spart Arbeitszeit</td><td>kostet dauernd, kein Betriebssystem-Zugriff → kleine Klasse</td></tr>
 <tr><td>RDS statt DynamoDB</td><td>Bericht braucht JOIN und SUM, App spricht SQL</td><td>Schreiben skaliert nur vertikal → Read Replica fürs Lesen</td></tr>
 <tr><td>ALB + Auto Scaling statt größerer Instanz</td><td>kein einzelner Ausfallpunkt, wächst mit</td><td>ALB und NAT kosten fix → Minimum klein halten</td></tr>
 <tr><td>Lambda statt Cronjob (Bericht)</td><td>Cron bremst den Shop, eigene EC2 liefe 24/7 für Minuten</td><td>Kaltstart, max. 15 min → Step Functions, Container</td></tr>
@@ -220,10 +220,10 @@ Outputs:
 # cafe-app.yaml: gleiche ID per !ImportValue nutzen</pre>
 <h3>Betrieb</h3>
 <ul>
-<li><b>CloudWatch:</b> CPU, gesunde Ziele am ALB, 5xx-Fehler, Latenz (p95), DB-Verbindungen, Lambda-Fehler. Logs beider Lambdas liegen dort.</li>
-<li><b>SLO:</b> 99,9 % der Abrufe erfolgreich → Fehlerbudget 0,1 %. Alarm, wenn es zu schnell verbraucht wird. Kein Bericht bis 23 Uhr → Alarm an Sofía.&nbsp;<span class="a">A</span></li>
+<li><b>CloudWatch:</b> CPU, gesunde Ziele am ALB, 5xx-Fehler, Latenz (p95), Datenbank-Verbindungen, Lambda-Fehler. Logs beider Lambdas liegen dort.</li>
+<li><b>Service Level Objective (SLO):</b> 99,9 % der Abrufe erfolgreich → Fehlerbudget 0,1&nbsp;%. Alarm, wenn es zu schnell verbraucht wird. Kein Bericht bis 23 Uhr → Alarm an Sofía.&nbsp;<span class="a">A</span></li>
 <li><b>Zugang:</b> Session Manager statt SSH, ohne offenen Port und Schlüssel, protokolliert.</li>
-<li><b>Kosten:</b> ALB, NAT, EC2 und RDS laufen immer, Lambda zahlt je Aufruf. Nach dem DB-Umzug kleinere Instanz und EBS-Platte; Grundlast per Savings Plan (1 oder 3 Jahre), Spitzen On-Demand, Unterbrechbares per Spot; AWS Budgets als Alarm.&nbsp;<span class="a">A</span></li>
+<li><b>Kosten:</b> ALB, NAT, EC2 und RDS laufen immer, Lambda zahlt je Aufruf. Nach dem Datenbank-Umzug kleinere Instanz und EBS-Platte; Grundlast per Savings Plan (1 oder 3 Jahre), Spitzen On-Demand, Unterbrechbares per Spot; AWS Budgets als Alarm.&nbsp;<span class="a">A</span></li>
 <li><b>Logs:</b> mit Anfrage-ID, ohne Personendaten, nach 30 Tagen löschen.&nbsp;<span class="a">A</span></li>
 <li><b>Notfallübung:</b> Snapshot zurückspielen und Zeit messen, sonst ist die RTO nur geraten (Game Day).&nbsp;<span class="a">A</span></li>
 </ul>
@@ -231,9 +231,9 @@ Outputs:
 <ul>
 <li><b>Seite lädt nicht:</b> Port in Security Group zu oder keine Route zum Internet Gateway.</li>
 <li><b>S3-Seite „403“:</b> Block Public Access an oder Bucket Policy fehlt.</li>
-<li><b>Nach Umzug noch die alte DB:</b> <code>dbUrl</code> im Secret auf RDS-Endpoint ändern.</li>
+<li><b>Nach Umzug noch die alte Datenbank:</b> <code>dbUrl</code> im Secret auf RDS-Endpoint ändern.</li>
 <li><b>Menü bleibt leer:</b> Instanz ohne <code>CafeRole</code> kann die Secrets nicht lesen.</li>
-<li><b>Keine DB-Verbindung, Lambda-Timeout:</b> Port 3306 für die Security Group des Aufrufers nicht offen; Timeout auf 30 s setzen.</li>
+<li><b>Keine Datenbank-Verbindung, Lambda-Timeout:</b> Port 3306 für die Security Group des Aufrufers nicht offen; Timeout auf 30 s setzen.</li>
 <li><b>Keine Updates im privaten Subnetz:</b> Route zum NAT Gateway fehlt.</li>
 <li><b>Keine Mail:</b> SNS-Abo nicht bestätigt, Spam, falsche UTC-Zeit.</li>
 <li><b><code>ROLLBACK_COMPLETE</code>:</b> CloudFormation hat selbst zurückgerollt. Ersten Fehler unter Events lesen, Stack löschen, neu pushen.</li>
@@ -244,8 +244,8 @@ Outputs:
 <li><b>Nutzer:</b> Gäste anonym. Die Order History ist im Lab ohne Login erreichbar → Personal über Cognito anmelden.&nbsp;<span class="a">A</span> <b>Dienste:</b> IAM-Rollen mit kurzlebigen Zugangsdaten.</li>
 <li><b>Personal:</b> IAM-Gruppen nach Aufgabe, z. B. Rezepte und Schulung für alle, Lieferanten und Gehalt nur für die Leitung (S3-Ordner)&nbsp;<span class="a">A</span>. <b>Regel:</b> ohne Allow verboten, ein explizites Deny gewinnt immer.</li>
 <li><b>Least Privilege:</b> Extractor darf ins VPC, Bericht-Lambda an das Topic senden. Replikationsrolle im Lab erlaubt alle Buckets → in echt nur Quelle und Ziel.</li>
-<li><b>Security-Group-Kette:</b> ALB → Webserver → DB. Jede Schicht nimmt nur Verkehr der Schicht davor an, per Verweis auf deren Gruppe.</li>
-<li><b>Zwei Firewalls:</b> <b>Security Group</b> an der Instanz, nur Allow, <b>zustandsbehaftet</b> (Antwort darf zurück). <b>Netzwerk-ACL</b> am Subnetz, Allow und Deny nach Nummer, <b>zustandslos</b> (Hin- und Rückweg regeln). Eigene ACL sperrt anfangs alles.</li>
+<li><b>Security-Group-Kette:</b> ALB → Webserver → Datenbank. Jede Schicht nimmt nur Verkehr der Schicht davor an, per Verweis auf deren Gruppe.</li>
+<li><b>Zwei Firewalls:</b> <b>Security Group</b> an der Instanz, nur Allow, <b>zustandsbehaftet</b> (Antwort darf zurück). <b>Netzwerk-Zugriffsliste (ACL)</b> am Subnetz, Allow und Deny nach Nummer, <b>zustandslos</b> (Hin- und Rückweg regeln). Eigene ACL sperrt anfangs alles.</li>
 </ul>
 <pre># Bucket Policy: Website für alle lesbar
 {"Effect": "Allow", "Principal": "*",
@@ -253,46 +253,46 @@ Outputs:
  "Resource": "arn:aws:s3:::cafe-bucket/*"}</pre>
 <table class="nw">
 <thead><tr><th>Angriffsfläche</th><th>Schutz</th></tr></thead>
-<tr><td>ALB</td><td>im Lab HTTP → HTTPS endet am ALB (ACM), WAF&nbsp;<span class="a">A</span></td></tr>
+<tr><td>ALB</td><td>im Lab HTTP → HTTPS endet am ALB (Certificate Manager), Web Application Firewall (WAF)&nbsp;<span class="a">A</span></td></tr>
 <tr><td>Webserver</td><td>privates Subnetz, nur Verkehr vom ALB zulassen&nbsp;<span class="a">A</span></td></tr>
 <tr><td>Admin-Zugang</td><td>Session Manager, von AWS statt Bastion empfohlen. Bastion: Port 22 nur von eigener IP, privater Server nur von der Bastion-Gruppe, zwei Schlüssel, Agent Forwarding</td></tr>
 <tr><td>RDS</td><td>privat, Port 3306 nur von Webserver- und Lambda-Gruppe, parametrisiertes SQL</td></tr>
-<tr><td>S3-Bucket</td><td>nur Website-Dateien; besser privat mit CloudFront (OAC)&nbsp;<span class="a">A</span></td></tr>
-<tr><td>AWS-Konto</td><td>MFA, Root nicht benutzen, CloudTrail protokolliert API-Aufrufe</td></tr>
+<tr><td>S3-Bucket</td><td>nur Website-Dateien; besser privat mit CloudFront (Origin Access Control)&nbsp;<span class="a">A</span></td></tr>
+<tr><td>AWS-Konto</td><td>Multi-Faktor-Anmeldung (MFA), Root nicht benutzen, CloudTrail protokolliert API-Aufrufe</td></tr>
 <tr><td>Bibliotheken</td><td>Lambda-Layer, PHP, AMI aktuell halten, scannen (Inspector)&nbsp;<span class="a">A</span></td></tr>
 </table>
 <ul>
-<li><b>Verschlüsselung:</b> Übertragung per TLS. S3 verschlüsselt von selbst; RDS und EBS beim Anlegen per KMS (RDS später nur über Snapshot-Kopie). AWS hält die Schlüssel im KMS, das Café die Rechte daran. Schlüssel deaktiviert = Daten unlesbar; CloudTrail zeigt, wer ihn nutzt.</li>
+<li><b>Verschlüsselung:</b> Übertragung per TLS. S3 verschlüsselt von selbst; RDS und EBS beim Anlegen per Key Management Service (KMS) (RDS später nur über Snapshot-Kopie). AWS hält die Schlüssel im KMS, das Café die Rechte daran. Schlüssel deaktiviert = Daten unlesbar; CloudTrail zeigt, wer ihn nutzt.</li>
 <li><b>Geteilte Verantwortung:</b> <b>AWS:</b> Rechenzentrum, Hardware; bei RDS und Lambda auch Betriebssystem und Patches. <b>Café:</b> Code, IAM, Daten, Security Groups, Backup-Einstellungen; bei EC2 auch <b>Betriebssystem, Apache, PHP</b>.</li>
-<li><b>DSGVO:</b> Bestellungen können Personenbezug haben: AVV mit AWS, Zweckbindung, Löschfristen, Auskunft; keine Personendaten in Logs und Bericht (nur Summen).&nbsp;<span class="a">A</span></li>
+<li><b>DSGVO:</b> Bestellungen können Personenbezug haben: Auftragsverarbeitungsvertrag (AVV) mit AWS, Zweckbindung, Löschfristen, Auskunft; keine Personendaten in Logs und Bericht (nur Summen).&nbsp;<span class="a">A</span></li>
 <li><b>Souveränität:</b> AWS ist US-Anbieter, der CLOUD Act gilt auch in Frankfurt. Mehr Kontrolle: Schlüssel außerhalb von AWS halten, wenig Personendaten speichern, Kundendaten beim EU-Anbieter. <b>Exit:</b> PHP und MariaDB laufen überall, <code>mysqldump</code> genügt; Lambda und CloudFormation müssten neu gebaut werden.</li>
 </ul>
 
 <h2 class="o">Weiterentwicklung</h2>
 <ul>
-<li><b>Optimieren:</b> CloudFront für Bilder und CSS (HTTPS, DDoS-Schutz, 24 h im Cache; neue Version = neuer Dateiname) · ElastiCache für die Speisekarte: selten geändert, oft gelesen → Lazy Loading mit TTL.&nbsp;<span class="a">A</span></li>
+<li><b>Optimieren:</b> CloudFront für Bilder und CSS (HTTPS, DDoS-Schutz, 24 h im Cache; neue Version = neuer Dateiname) · ElastiCache für die Speisekarte: selten geändert, oft gelesen → Lazy Loading mit Ablaufzeit (TTL).&nbsp;<span class="a">A</span></li>
 <li><b>Neue Standorte:</b> gleiche Vorlagen in der Region des Landes, andere Parameter.&nbsp;<span class="a">A</span></li>
 <li><b>Klickdaten der Speisekarte (Kurs-Szenario):</b> Browser → API Gateway → Firehose → S3 → Athena → QuickSight. <span class="why">Firehose, weil</span> niemand Sekundenwerte braucht und nichts zu betreiben ist.&nbsp;<span class="a">A</span></li>
 </ul>
 <h3>Bestellungen entkoppeln&nbsp;<span class="a">A</span></h3>
 <svg viewBox="0 0 372 38" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="2" y="6" width="36" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="20.0" y="17.9" text-anchor="middle">Gast</text><rect x="56" y="6" width="36" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="74.0" y="17.9" text-anchor="middle">ALB</text><rect x="110" y="6" width="56" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="138.0" y="17.9" text-anchor="middle">Webserver</text><text x="138.0" y="33" fill="#222" font-size="7" text-anchor="middle" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">prüft, bestätigt</text><rect x="184" y="6" width="36" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="202.0" y="17.9" text-anchor="middle">SQS</text><text x="202.0" y="33" fill="#222" font-size="7" text-anchor="middle" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">puffert</text><rect x="238" y="6" width="46" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="261.0" y="17.9" text-anchor="middle">Lambda</text><text x="261.0" y="33" fill="#222" font-size="7" text-anchor="middle" stroke="#fff" stroke-width="2" stroke-opacity=".9" paint-order="stroke">arbeitet ab</text><rect x="302" y="6" width="68" height="18" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="336.0" y="17.9" text-anchor="middle">RDS / Küche</text><line x1="38" y1="15" x2="54" y2="15" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="92" y1="15" x2="108" y2="15" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="166" y1="15" x2="182" y2="15" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="220" y1="15" x2="236" y2="15" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="284" y1="15" x2="300" y2="15" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/></svg>
 <ul>
-<li>Die <b>Queue</b> fängt die TV-Spitze ab und hält Bestellungen 4, höchstens 14 Tage; Annahme und Abarbeitung skalieren getrennt, Fehlerfälle landen in der DLQ. <b>Standard:</b> mindestens einmal, Reihenfolge nicht sicher → <b>Bestell-ID</b> verhindert Duplikate. <b>FIFO:</b> genau einmal, in Reihenfolge, weniger Durchsatz.</li>
+<li>Die <b>Queue</b> (Simple Queue Service, SQS) fängt die TV-Spitze ab und hält Bestellungen 4, höchstens 14 Tage; Annahme und Abarbeitung skalieren getrennt, Fehlerfälle landen in der DLQ. <b>Standard:</b> mindestens einmal, Reihenfolge nicht sicher → <b>Bestell-ID</b> verhindert Duplikate. <b>FIFO:</b> genau einmal, in Reihenfolge, weniger Durchsatz.</li>
 <li><b>Bezahlen → Küche → Bestätigen</b> als Saga mit Step Functions: Scheitert die Küche, wird die Zahlung erstattet. Kartendaten bleiben beim Zahlungsdienst.</li>
 </ul>
 <h3>Redesign: vom Monolithen zu Microservices&nbsp;<span class="a">A</span></h3>
 <ul>
-<li><b>Dauerhaft hohe Last:</b> PHP-App zuerst unverändert in Container (ECS mit Fargate, gleicher ALB), <span class="why">weil</span> kaum Code zu ändern ist, OS-Patches entfallen und Container portabel sind. Lambda lohnt nicht: Scale-to-Zero bringt nichts, Dauerlast je Aufruf ist teurer. <b>Nachteil:</b> Images und Skalierungsregeln pflegen. <b>Ohne Umbau:</b> Savings Plan senkt nur die Kosten.</li>
+<li><b>Dauerhaft hohe Last:</b> PHP-App zuerst unverändert in Container (ECS mit Fargate, gleicher ALB), <span class="why">weil</span> kaum Code zu ändern ist, Betriebssystem-Patches entfallen und Container portabel sind. Lambda lohnt nicht: Scale-to-Zero bringt nichts, Dauerlast je Aufruf ist teurer. <b>Nachteil:</b> Images und Skalierungsregeln pflegen. <b>Ohne Umbau:</b> Savings Plan senkt nur die Kosten.</li>
 <li><b>Dann je Service passend:</b> Speisekarte: ALB → Lambda → DynamoDB (kurze Zugriffe per Schlüssel) · Zahlung: Container, kaum Codeänderung · Abholung: Step Functions, SQS, SNS (dauert Stunden).</li>
 <li><b>Umstieg mit Strangler Fig:</b> Der ALB bleibt der Eingang (er kann auch Lambda ansprechen). Pfadregel <code>/menu*</code> schickt erst 10 % auf den neuen Service, messen, erhöhen; bei Problemen zurück auf 0. Danach der nächste Pfad.</li>
 </ul>
 <h3>Rest aus dem Kurs, kompakt</h3>
 <ul>
-<li><b>S3-Klassen:</b> Standard (oft) → Standard-IA (selten, min. 30 Tage) → One Zone-IA (nur 1 AZ, ersetzbare Daten) → Glacier (Archiv); Intelligent-Tiering wählt selbst.</li>
+<li><b>S3-Klassen:</b> Standard (oft) → Standard-IA (Infrequent Access: selten, min. 30 Tage) → One Zone-IA (nur 1 AZ, ersetzbare Daten) → Glacier (Archiv); Intelligent-Tiering wählt selbst.</li>
 <li><b>Netze verbinden:</b> VPC Peering (1:1, nicht transitiv) · Transit Gateway (Nabe für viele) · Site-to-Site VPN (verschlüsselt übers Internet) · Direct Connect (eigene Leitung).</li>
-<li><b>Mehrere Konten:</b> Organizations, SCP setzt die Obergrenze der Rechte. <b>Schutzdienste:</b> WAF, Shield (DDoS) · Macie (sensible Daten in S3) · Inspector (Schwachstellen).</li>
+<li><b>Mehrere Konten:</b> Organizations, Service Control Policy (SCP) setzt die Obergrenze der Rechte. <b>Schutzdienste:</b> WAF, Shield (DDoS) · Macie (sensible Daten in S3) · Inspector (Schwachstellen).</li>
 </ul>
-<p style="text-align:right"><span class="a">A</span> = Annahme</p>
+<p><b>Kürzel:</b> <span class="a">A</span> Annahme · VPC Virtual Private Cloud (eigenes Netz) · NAT Network Address Translation · IAM Identity and Access Management · EC2 Elastic Compute Cloud · RDS Relational Database Service · EBS Elastic Block Store</p>
 </div>
 </body>
 </html>
