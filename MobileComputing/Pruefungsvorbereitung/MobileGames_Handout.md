@@ -42,6 +42,10 @@
 - **Warum:** eine Codebasis für sieben Plattformen, eigene Render-Engine für Spielbretter,
   AOT-Maschinencode statt JavaScript-Brücke.
 - **Preis:** nativer Code für Widgets, Gamepad und zweites Display über Platform Channels; größere App.
+- **App-Typ:** plattformübergreifend und nativ kompiliert, kein Hybrid: Nur Street View läuft in einer
+  WebView. Der Web-Build ist eine PWA.
+- **Unterschiede je Plattform:** Widgets gibt es nur auf Android und iOS, einen Dauerdienst im
+  Hintergrund nur auf Android.
 
 ## Architektur: vier Schichten, kein Backend
 
@@ -73,6 +77,19 @@ flowchart TB
   Vorteil: 3 statt 6 Verbindungen bei 4 Spielern und eine Reihenfolge für alle. Nachteil: Geht der
   Host, endet das Spiel.
 
+## Beispiel: ein Zug in „Vier in einer Reihe“
+
+```dart
+void _tap(int col) {                       // Controller
+  if (!_myTurn || !game.canDrop(col)) return;
+  setState(() => game.drop(col));          // Model, View
+  widget.setup.send({'t': 'drop', 'col': col});  // Netz
+}
+```
+
+Beim Gegner kommt dieselbe Nachricht an und ruft ebenfalls `game.drop(col)` auf. Übertragen wird nur der
+Zug, nie das ganze Brett.
+
 ## Verbindungsaufbau
 
 ```mermaid
@@ -92,12 +109,6 @@ flowchart TB
 Beschleunigung (Labyrinth kippen; Würfel schütteln = 3 Ausschläge über 12 m/s² in 700 ms) ·
 Gyroskop (Darts) · Kamera (QR-Code) · GPS (nur auf Tap) · Gamepad und zweites Display (Kotlin) ·
 Vibration · ohne Sensor, etwa im Emulator: Touch als Fallback.
-
-## Mobile-spezifische Herausforderungen
-
-Akku (Sensoren nur im Spiel, seltene Relay-Pings) · Konnektivität (5 Relays, Reconnect, Fallback) ·
-Displays (Seitenleiste im Querformat, Edge-to-Edge ab Android 15) · Fragmentierung (`minSdk 29`,
-iOS 15) · Performance (AOT, `Ticker`, `CustomPainter`).
 
 <!-- pagebreak -->
 
@@ -148,8 +159,34 @@ Neuinstallation leitet Android wieder den alten Schlüssel ab, das Konto ist dan
 | Kamera, Standort, Benachrichtigungen erst bei Bedarf | Löschen auf Relays nicht erzwingbar → Einträge vorher leeren |
 | Kein Pinning nötig, der Inhalt ist E2E | Metadaten (wer, wann, IP) sichtbar → offengelegt, eigenes Relay |
 
-**MDM:** Arbeitsprofil = eigene ANDROID_ID = eigenes Konto · Managed Google Play statt APK · UDP
-gesperrt → Relay über Port 443 · Remote Wipe löscht das Konto · Managed App Configuration fehlt.
+## Verschlüsselung und faire Bestwerte
+
+- **Identität:** Ein Schlüsselpaar (secp256k1) ersetzt das Passwort. Der öffentliche Schlüssel ist die
+  Spieler-ID, der Freundescode ein kurzer Hash davon.
+- **Nachricht (NIP-44):** ECDH ergibt ein gemeinsames Geheimnis → HKDF leitet die Schlüssel ab →
+  ChaCha20 verschlüsselt → HMAC erkennt Änderungen. Das Relay sieht nur, wer wann mit wem schreibt.
+- **Bestenliste ohne Server:** Bei Spielen wie Snake, Solitär und Sudoku kommt der Zufall aus einem
+  Seed. Jede App spielt die Züge nach und prüft den Wert. Das erschwert Schummeln, verhindert es aber
+  nicht.
+- **Spam:** höchstens 5 Nachrichten in 10 s, Blockieren, signierte Sperrliste der Admins.
+
+## Einsatz auf Firmenhandys (MDM)
+
+- **Arbeitsprofil:** eigene ANDROID_ID, also automatisch getrenntes Konto.
+- **Verteilung:** Managed Google Play statt APK.
+- **Firewall:** Ist UDP gesperrt, läuft das Spiel über die Relays auf Port 443.
+- **Fernlöschen** entfernt auch das Konto, vorher per QR-Code umziehen.
+- **Es fehlt:** Managed App Configuration, um Online-Funktionen per Richtlinie abzuschalten.
+
+## Mobile-spezifische Herausforderungen
+
+| Problem | Lösung in der App |
+|---|---|
+| Akku | Sensoren nur im offenen Spiel, seltene Relay-Pings |
+| Netz schwankt | 5 Relays gleichzeitig, Reconnect, Wechsel P2P → Relay |
+| Displays | Seitenleiste im Querformat, Edge-to-Edge ab Android 15 |
+| Alte Geräte | ab Android 10 und iOS 15, Touch statt Sensor |
+| Flüssige Grafik | AOT, `Ticker` im Displaytakt, `CustomPainter` |
 
 ## Build, Test, Deployment
 
