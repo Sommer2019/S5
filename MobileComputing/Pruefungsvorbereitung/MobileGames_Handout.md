@@ -170,7 +170,7 @@ Neuinstallation leitet Android wieder den alten Schlüssel ab, das Konto ist dan
   nicht.
 - **Spam:** höchstens 5 Nachrichten in 10 s, Blockieren, signierte Sperrliste der Admins.
 
-## Einsatz auf Firmenhandys (MDM)
+## MDM
 
 - **Arbeitsprofil:** eigene ANDROID_ID, also automatisch getrenntes Konto.
 - **Verteilung:** Managed Google Play statt APK.
