@@ -39,8 +39,8 @@ Sequenznummern halten die Reihenfolge beim Wechsel. Die App zeigt „P2P“ oder
 Inhalte nicht: Nachrichten, Einladungen und Züge sind Ende-zu-Ende verschlüsselt und signiert.
 Sichtbar sind Metadaten: welcher Public Key mit welchem, wann, und die IP-Adresse. Der Public Key
 ist ein Pseudonym, also personenbezogen. Die App minimiert Daten (keine E-Mail, kein Tracking) und
-legt die Metadaten in der Datenschutzerklärung offen. Offene Lücke: Es gibt keine Löschfunktion,
-und Löschen auf fremden Relays lässt sich nicht erzwingen.
+legt die Metadaten in der Datenschutzerklärung offen. „Konto löschen“ leert das Gerät und die
+eigenen Einträge auf den Relays; erzwingen lässt sich das Löschen auf fremden Relays nicht.
 
 **5. Wo liegt die Identität, und was passiert bei Handyverlust oder Neuinstallation?**
 Die Identität ist ein secp256k1-Schlüsselpaar in SharedPreferences, auf iOS zusätzlich in der
@@ -188,7 +188,7 @@ Restrisiko, und was ändern wir.
 5. *Maßnahmenplan:* Android Keystore bzw. `flutter_secure_storage`; zufälliger Schlüssel mit Export
    über Key Stretching (PBKDF2/Argon2); Backup-Regeln; im Unternehmen ein eigenes Relay, damit
    Metadaten intern bleiben; Verteilung über Managed Google Play; Arbeitsprofil; Managed App
-   Configuration, um Online-Funktionen abzuschalten; Löschfunktion.
+   Configuration, um Online-Funktionen abzuschalten.
 6. *Berechtigungen:* nur Kamera, Standort und Benachrichtigungen zur Laufzeit, jeweils erst bei
    Bedarf; kein Mikrofon-Zugriff, obwohl iOS den Eintrag für WebRTC verlangt.
 
@@ -369,8 +369,8 @@ Netzstatus, WLAN, Vibration, Wake Lock, Foreground Service · iOS: Kamera, Stand
 Mikrofon (nur für WebRTC gefordert).
 
 **Schwachstellen → Fix:** Schlüssel Klartext → Keystore · Android `SHA-256(ANDROID_ID)` = 64 Bit →
-Zufallsschlüssel + Export mit PBKDF2/Argon2 · `allowBackup` → Backup-Regeln · keine Löschung →
-Art. 17 · Metadaten → offengelegt, eigenes Relay · kein Pinning (bewusst, E2E).
+Zufallsschlüssel + Export mit PBKDF2/Argon2 · `allowBackup` → Backup-Regeln · Löschen auf Relays nicht erzwingbar →
+Einträge leeren · Metadaten → offengelegt, eigenes Relay · kein Pinning (bewusst, E2E).
 
 **MDM:** Arbeitsprofil = eigene ANDROID_ID = eigenes Konto · Managed Google Play · UDP gesperrt →
 Relay über 443 · Remote Wipe löscht Konto · Managed App Config fehlt.
