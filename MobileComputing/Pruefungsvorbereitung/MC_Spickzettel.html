@@ -5,24 +5,22 @@
 <title>Spickzettel Mobile Games</title>
 <style>
   @page{size:A4; margin:6.5mm 7.5mm 6mm;}
-  :root{--brn:#5a3825; --ink:#141414; --mut:#575049; --line:#e0cdbd; --box:#efe6df;
-    --violet:#5246c8; --blue:#33497a; --green:#3f8a4f; --coral:#c25a44; --orange:#b8651b;}
+  :root{--brn:#000; --ink:#000; --mut:#000; --line:#888; --box:#e4e4e4;
+    --violet:#000; --blue:#000; --green:#000; --coral:#000; --orange:#000;}
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
-  body{font-family:Arial,"Liberation Sans",sans-serif; color:var(--ink); font-size:8.5pt; line-height:1.21;
+  body{font-family:Arial,"Liberation Sans",sans-serif; color:var(--ink); font-size:8pt; line-height:1.21;
        -webkit-print-color-adjust:exact; print-color-adjust:exact;}
   h1{font-size:13pt; color:var(--violet); margin:0 0 1mm;}
   h1 span{font-size:8.5pt; color:var(--mut); font-weight:400;}
   .cols{column-count:2; column-gap:6mm;}
-  h2{font-size:9.2pt; color:#fff; margin:1.6mm 0 .9mm; padding:.8mm 1.6mm; border-radius:2px; break-after:avoid;}
+  h2{font-size:9.2pt; color:#000; border-bottom:1pt solid #000; margin:1.6mm 0 .9mm; padding:.3mm 0; break-after:avoid;}
   .cols>h2:first-child{margin-top:0;}
-  h2.v{background:var(--violet);} h2.b{background:var(--blue);} h2.g{background:var(--green);}
-  h2.c{background:var(--coral);} h2.o{background:var(--orange);}
-  h3{font-size:8.60pt; color:var(--brn); margin:1.1mm 0 .3mm; break-after:avoid;}
+  h3{font-size:8.10pt; color:var(--brn); margin:1.1mm 0 .3mm; break-after:avoid;}
   p{margin:0 0 .8mm;}
   ul,ol{margin:0 0 .8mm; padding-left:3.4mm;}
   li{margin:0 0 .4mm; break-inside:avoid;}
-  table{width:100%; border-collapse:collapse; margin:.5mm 0 1mm; font-size:8.20pt;}
+  table{width:100%; border-collapse:collapse; margin:.5mm 0 1mm; font-size:7.70pt;}
   tr{break-inside:avoid;} thead{display:table-header-group; break-after:avoid;}
   th,td{text-align:left; vertical-align:top; padding:.38mm 1mm; border-bottom:.3pt solid var(--line);}
   th{background:var(--box); color:var(--brn);}
@@ -37,7 +35,6 @@
 </style>
 </head>
 <body>
-<h1>Mobile Games <span>27 Spiele, eine Flutter-App, kein eigener Server</span></h1>
 <div class="cols">
 
 <h2 class="v">Idee und Nutzen</h2>
@@ -46,23 +43,22 @@
 <ul>
 <li><b>Spiele:</b> Schach, Schiffe versenken, Kniffel, Ludo, Billard, Darts, Geo-Quiz, Solitär, Sudoku, Kugellabyrinth … Online, zu mehreren an einem Gerät oder gegen den Computer.</li>
 <li><b>Dazu:</b> Chat, Turniere, Bestenliste, Zuschauen, Homescreen-Widgets, Gamepad, zweites Display.</li>
-<li><b>Umfang:</b> 42 400 Zeilen Dart, 551 Zeilen Kotlin, Swift für Widgets, 351 Tests in 79 Dateien. Android 10+, iOS 15+, Web, Windows, macOS, Linux.</li>
+<li><b>Umfang:</b> 42 400 Zeilen Dart, 551 Zeilen Kotlin, Swift für Widgets, 355 Tests. Android 10+, iOS 15+, Web, Windows, macOS, Linux.</li>
 </ul>
 <table class="nw">
 <thead><tr><th>Stakeholder</th><th>Was überzeugt sie?</th></tr></thead>
 <tr><td>Spieler</td><td>kein Konto, sofort spielen, auf jedem Gerät</td></tr>
-<tr><td>Auftraggeber</td><td>eine Codebasis, keine Serverkosten, getestet</td></tr>
 <tr><td>Sicherheit, Datenschutz</td><td>keine zentrale Datenbank, E2E, Datenminimierung</td></tr>
 <tr><td>App-Stores</td><td>eigene Play-Variante ohne Dauerdienst</td></tr>
 <tr><td>Relay-Betreiber</td><td>flüchtige Nachrichten, Spam-Schutz, seltene Pings</td></tr>
 </table>
 <table class="nw">
 <thead><tr><th>Bewusst weggelassen</th><th>Grund</th></tr></thead>
-<tr><td>Login</td><td>Schlüsselpaar reicht als Identität</td></tr>
-<tr><td>Werbung, Tracking</td><td>keine Datenweitergabe, kein Einwilligungsdialog</td></tr>
-<tr><td>In-App-Käufe</td><td>sichere Kaufprüfung braucht einen Server</td></tr>
+<tr><td>Login</td><td>bräuchte zentrale Kontenliste; Schlüsselpaar reicht</td></tr>
+<tr><td>Werbung, Tracking</td><td>ginge ohne eigenen Server, kostet aber Datenschutz</td></tr>
+<tr><td>In-App-Käufe</td><td>Store wickelt ab, nur sichere Prüfung braucht Server</td></tr>
 <tr><td>Push (FCM, APNs)</td><td>braucht einen Server; Android: Foreground Service</td></tr>
-<tr><td>TURN-Server</td><td>kostet Betrieb und Traffic; Relay als Rückfall</td></tr>
+<tr><td>TURN-Server</td><td>ist selbst ein Server; Relay als Rückfall</td></tr>
 </table>
 
 <h2 class="b">Sprache und Plattform: warum Flutter?</h2>
@@ -78,7 +74,6 @@
 <li><span class="why">Dafür:</span> 27 Spiele nur einmal schreiben · eigene Render-Engine, Bretter sehen überall gleich aus · AOT-Maschinencode, keine JavaScript-Brücke · Hot Reload · Bibliotheken für WebRTC und secp256k1.</li>
 <li><b>Preis:</b> größere App, neue OS-Funktionen kommen später, nativer Code für Widgets, Gamepad-Sticks, zweites Display (<b>Platform Channels</b>, Kotlin/Swift).</li>
 <li><b>App-Typ:</b> plattformübergreifend, nativ kompiliert. Kein Hybrid (keine WebView als Oberfläche; nur Street View läuft darin). Web-Build als PWA.</li>
-<li><b>Nicht Unity:</b> stark bei 3D, die App besteht aber aus Listen, Chat und 2D-Brettern; dafür reicht <code>CustomPainter</code>. <b>Nicht Firebase/Amplify:</b> Anbieterkonto, Kosten, Daten in fremder Cloud.</li>
 </ul>
 
 <table class="nw">
@@ -91,7 +86,7 @@
 </table>
 
 <h2 class="b">Architektur</h2>
-<svg viewBox="0 0 372 196" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="1" y="1" width="238" height="194" rx="3" fill="#faf6f2" stroke="#33497a" stroke-dasharray="3 2"/><text x="6" y="11" fill="#33497a" font-size="7" text-anchor="start">Gerät · Flutter-App, eine Dart-Codebasis</text><rect x="8" y="17" width="140" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="78.0" y="27.6" text-anchor="middle" font-weight="700">UI-Schicht</text><text x="78.0" y="36.2" text-anchor="middle" font-size="7">Screens als StatefulWidget</text><rect x="8" y="57" width="140" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="78.0" y="67.6" text-anchor="middle" font-weight="700">Spiele</text><text x="78.0" y="76.2" text-anchor="middle" font-size="7">Logik: reines Dart · Screen: Widget</text><rect x="8" y="97" width="140" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="78.0" y="107.6" text-anchor="middle" font-weight="700">Core-Services (Services.I)</text><text x="78.0" y="116.2" text-anchor="middle" font-size="7">Konto · Chat · Matchmaker · Bestenliste</text><rect x="8" y="137" width="226" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="121.0" y="147.6" text-anchor="middle" font-weight="700">Netz und Krypto</text><text x="121.0" y="156.2" text-anchor="middle" font-size="7">RelayPool · Messenger (NIP-44) · GameSession · WebRtcTransport</text><rect x="170" y="17" width="64" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="202.0" y="27.6" text-anchor="middle" font-weight="700">Nativ</text><text x="202.0" y="36.2" text-anchor="middle" font-size="7">Kotlin / Swift</text><rect x="170" y="97" width="64" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="202.0" y="107.6" text-anchor="middle" font-weight="700">Speicher</text><text x="202.0" y="116.2" text-anchor="middle" font-size="7">Prefs · Keychain</text><line x1="50" y1="41" x2="50" y2="55" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="46" y="51" fill="#575049" font-size="7" text-anchor="end">Eingabe</text><line x1="110" y1="55" x2="110" y2="43" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="114" y="51" fill="#575049" font-size="7" text-anchor="start">neuer Zustand</text><line x1="78" y1="81" x2="78" y2="95" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="78" y1="121" x2="78" y2="135" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><line x1="148" y1="29" x2="168" y2="29" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="202" y="50" fill="#575049" font-size="7" text-anchor="middle">Platform Channel</text><line x1="148" y1="109" x2="168" y2="109" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="8" y="175" fill="#575049" font-size="7" text-anchor="start">Direkt per P2P, sonst verschlüsselt über die Relays.</text><text x="8" y="186" fill="#575049" font-size="7" text-anchor="start">Ab 3 Spielern: Stern, der Host legt die Reihenfolge fest.</text><rect x="290" y="57" width="80" height="24" rx="2" fill="#efe6df" stroke="#5a3825" stroke-width=".7"/><text x="330.0" y="67.6" text-anchor="middle" font-weight="700">Mitspieler</text><text x="330.0" y="76.2" text-anchor="middle" font-size="7">gleiche App</text><rect x="290" y="137" width="80" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="330.0" y="147.6" text-anchor="middle" font-weight="700">5 Nostr-Relays</text><text x="330.0" y="156.2" text-anchor="middle" font-size="7">Publish-Subscribe</text><rect x="290" y="8" width="80" height="24" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="330.0" y="18.6" text-anchor="middle" font-weight="700">STUN</text><text x="330.0" y="27.2" text-anchor="middle" font-size="7">Google, Cloudflare</text><line x1="234" y1="140" x2="290" y2="83" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="270" y="117" fill="#575049" font-size="7" text-anchor="start">WebRTC (DTLS)</text><line x1="234" y1="151" x2="288" y2="151" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="262" y="161" fill="#575049" font-size="7" text-anchor="middle">wss, NIP-44</text><line x1="330" y1="135" x2="330" y2="83" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="330" y1="55" x2="330" y2="34" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="334" y="46" fill="#575049" font-size="7" text-anchor="start">eigene IP?</text></svg>
+<svg viewBox="0 0 372 196" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="1" y="1" width="238" height="194" rx="3" fill="#f4f4f4" stroke="#000" stroke-dasharray="3 2"/><text x="6" y="11" fill="#000" font-size="7" text-anchor="start">Gerät · Flutter-App, eine Dart-Codebasis</text><rect x="8" y="17" width="140" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="78.0" y="27.6" text-anchor="middle" font-weight="700">UI-Schicht</text><text x="78.0" y="36.2" text-anchor="middle" font-size="7">Screens als StatefulWidget</text><rect x="8" y="57" width="140" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="78.0" y="67.6" text-anchor="middle" font-weight="700">Spiele</text><text x="78.0" y="76.2" text-anchor="middle" font-size="7">Logik: reines Dart · Screen: Widget</text><rect x="8" y="97" width="140" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="78.0" y="107.6" text-anchor="middle" font-weight="700">Core-Services (Services.I)</text><text x="78.0" y="116.2" text-anchor="middle" font-size="7">Konto · Chat · Matchmaker · Bestenliste</text><rect x="8" y="137" width="226" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="121.0" y="147.6" text-anchor="middle" font-weight="700">Netz und Krypto</text><text x="121.0" y="156.2" text-anchor="middle" font-size="7">RelayPool · Messenger (NIP-44) · GameSession · WebRtcTransport</text><rect x="170" y="17" width="64" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="202.0" y="27.6" text-anchor="middle" font-weight="700">Nativ</text><text x="202.0" y="36.2" text-anchor="middle" font-size="7">Kotlin / Swift</text><rect x="170" y="97" width="64" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="202.0" y="107.6" text-anchor="middle" font-weight="700">Speicher</text><text x="202.0" y="116.2" text-anchor="middle" font-size="7">Prefs · Keychain</text><line x1="50" y1="41" x2="50" y2="55" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="46" y="51" fill="#000" font-size="7" text-anchor="end">Eingabe</text><line x1="110" y1="55" x2="110" y2="43" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="114" y="51" fill="#000" font-size="7" text-anchor="start">neuer Zustand</text><line x1="78" y1="81" x2="78" y2="95" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="78" y1="121" x2="78" y2="135" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><line x1="148" y1="29" x2="168" y2="29" stroke="#000" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="202" y="50" fill="#000" font-size="7" text-anchor="middle">Platform Channel</text><line x1="148" y1="109" x2="168" y2="109" stroke="#000" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="8" y="175" fill="#000" font-size="7" text-anchor="start">Direkt per P2P, sonst verschlüsselt über die Relays.</text><text x="8" y="186" fill="#000" font-size="7" text-anchor="start">Ab 3 Spielern leitet der Host alle Züge weiter.</text><rect x="290" y="57" width="80" height="24" rx="2" fill="#e4e4e4" stroke="#000" stroke-width=".7"/><text x="330.0" y="67.6" text-anchor="middle" font-weight="700">Mitspieler</text><text x="330.0" y="76.2" text-anchor="middle" font-size="7">gleiche App</text><rect x="290" y="137" width="80" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="330.0" y="147.6" text-anchor="middle" font-weight="700">5 Nostr-Relays</text><text x="330.0" y="156.2" text-anchor="middle" font-size="7">Publish-Subscribe</text><rect x="290" y="8" width="80" height="24" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="330.0" y="18.6" text-anchor="middle" font-weight="700">STUN</text><text x="330.0" y="27.2" text-anchor="middle" font-size="7">Google, Cloudflare</text><line x1="234" y1="140" x2="290" y2="83" stroke="#000" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="270" y="117" fill="#000" font-size="7" text-anchor="start">WebRTC (DTLS)</text><line x1="234" y1="151" x2="288" y2="151" stroke="#000" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><text x="262" y="161" fill="#000" font-size="7" text-anchor="middle">wss, NIP-44</text><line x1="330" y1="135" x2="330" y2="83" stroke="#000" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="330" y1="55" x2="330" y2="34" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="334" y="46" fill="#000" font-size="7" text-anchor="start">eigene IP?</text></svg>
 <table>
 <thead><tr><th>Muster</th><th>Umsetzung</th></tr></thead>
 <tr><td>MVC (Flutter-Stil)</td><td>Model = <code>*_logic.dart</code> ohne Flutter · View = <code>build()</code> · Controller = <code>State</code>-Klasse</td></tr>
@@ -105,7 +100,9 @@
 <li><b>Ein Zug in „Vier in einer Reihe“:</b> Tap auf Spalte → <code>State</code> ruft <code>game.drop(col)</code> → <code>setState</code> zeichnet neu → gleichzeitig geht <code>{t:'drop', col}</code> über die <code>GameSession</code> zum Gegner → dort derselbe Weg.</li>
 <li><span class="why">Warum so?</span> Spielregeln ohne Gerät testbar, Oberfläche austauschbar, Netz im Test ersetzbar.</li>
 <li><b>Neues Spiel ergänzen:</b> Logik-Datei mit Tests → Screen mit <code>GameLayout</code> und <code>SavedGameState</code> → Eintrag in <code>registry.dart</code>. Netz, Chat, Turnier und Speichern sind schon da.</li>
-<li><b>Kein echtes MVVM:</b> Präsentationslogik steckt noch im <code>State</code>. <b>Nächster Schritt:</b> ein ViewModel je Screen, damit sie ohne Widget testbar wird und die Zerstörung der View überlebt.</li>
+<li><b>Warum kein MVVM?</b> Regeln stecken schon testbar in <code>*_logic.dart</code>, geteilter Zustand (Konto, Chat) in Services, die die UI beobachtet. Im <code>State</code> bleibt meist nur Auswahl und Animation; ein ViewModel würde nur weiterreichen. <b>Preis:</b> Große Screens (Darts, Billard) mischen Ablauf und Anzeige, nur per Widget-Test prüfbar → dort lohnt es sich.</li>
+<li><b>Grafik:</b> <code>CustomPainter</code> statt Unity: Bretter sind 2D, der Rest Listen und Chat; eine 3D-Engine vergrößert nur die App.</li>
+<li><b>Host-Modell bei 3–4 Spielern:</b> Jeder verbindet sich nur mit dem Host (wer den Raum öffnet), er leitet jeden Zug weiter. 3 statt 6 Verbindungen bei 4 Spielern, eine Reihenfolge für alle. Geht der Host, endet das Spiel.</li>
 </ul>
 
 <h2 class="g">Netz: Multiplayer ohne Server</h2>
@@ -125,7 +122,7 @@
 </ul>
 
 <h2 class="g">Lebenszyklus</h2>
-<svg viewBox="0 0 372 44" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="2" y="14" width="54" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="29.0" y="24.9" text-anchor="middle" font-weight="700">resumed</text><rect x="80" y="14" width="52" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="106.0" y="24.9" text-anchor="middle" font-weight="700">inactive</text><rect x="156" y="14" width="48" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="180.0" y="24.9" text-anchor="middle" font-weight="700">hidden</text><rect x="228" y="14" width="48" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="252.0" y="24.9" text-anchor="middle" font-weight="700">paused</text><rect x="306" y="14" width="56" height="16" rx="2" fill="#fff" stroke="#5a3825" stroke-width=".7"/><text x="334.0" y="24.9" text-anchor="middle" font-weight="700">detached</text><line x1="56" y1="22" x2="78" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="132" y1="22" x2="154" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="204" y1="22" x2="226" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="276" y1="22" x2="304" y2="22" stroke="#141414" stroke-width=".9" marker-end="url(#arw)"/><text x="144" y="9" fill="#3f8a4f" font-size="7" text-anchor="middle" font-weight="700">onHide: Spielstand speichern</text><text x="4" y="40" fill="#3f8a4f" font-size="7" text-anchor="start" font-weight="700">onResume: Relays neu verbinden</text><text x="228" y="40" fill="#c25a44" font-size="7" text-anchor="start" font-weight="700">ab hier darf das OS beenden</text></svg>
+<svg viewBox="0 0 372 44" font-family="Arial,sans-serif" font-size="8.2"><defs><marker id="arw" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z"/></marker></defs><rect x="2" y="14" width="54" height="16" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="29.0" y="24.9" text-anchor="middle" font-weight="700">resumed</text><rect x="80" y="14" width="52" height="16" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="106.0" y="24.9" text-anchor="middle" font-weight="700">inactive</text><rect x="156" y="14" width="48" height="16" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="180.0" y="24.9" text-anchor="middle" font-weight="700">hidden</text><rect x="228" y="14" width="48" height="16" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="252.0" y="24.9" text-anchor="middle" font-weight="700">paused</text><rect x="306" y="14" width="56" height="16" rx="2" fill="#fff" stroke="#000" stroke-width=".7"/><text x="334.0" y="24.9" text-anchor="middle" font-weight="700">detached</text><line x1="56" y1="22" x2="78" y2="22" stroke="#000" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="132" y1="22" x2="154" y2="22" stroke="#000" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="204" y1="22" x2="226" y2="22" stroke="#000" stroke-width=".9" marker-end="url(#arw)" marker-start="url(#arw)"/><line x1="276" y1="22" x2="304" y2="22" stroke="#000" stroke-width=".9" marker-end="url(#arw)"/><text x="144" y="9" fill="#000" font-size="7" text-anchor="middle" font-weight="700">onHide: Spielstand speichern</text><text x="4" y="40" fill="#000" font-size="7" text-anchor="start" font-weight="700">onResume: Relays neu verbinden</text><text x="228" y="40" fill="#000" font-size="7" text-anchor="start" font-weight="700">ab hier darf das OS beenden</text></svg>
 <ul>
 <li><b>Anruf oder App weg:</b> <code>onHide</code> speichert den Stand, <code>initState</code> lädt ihn beim Start. Überlebt Prozessende und Wegwischen.</li>
 <li><b>Warum nicht <code>savedInstanceState</code>?</b> Hilft nur, wenn das <b>System</b> den Prozess beendet, nicht beim Wegwischen.</li>
@@ -153,7 +150,7 @@
 <tr><td>Bestwerte</td><td>lokal + öffentlich</td><td>signiert</td></tr>
 </table>
 <ul>
-<li><b>Szenario 3:</b> Zugangs-, temporäre und permanente Daten auf dem Gerät. <b>Vorteil:</b> voll offline. <b>Risiko:</b> Verlust, Diebstahl → verschlüsseltes Backup.</li>
+<li><b>Vorlesung, 3 Szenarien:</b> 1 = nur Zugangsdaten auf dem Gerät, 2 = dazu temporäre, <b>3 = dazu permanente Daten</b>. App ist Szenario 3 → voll offline. <b>Risiko:</b> Verlust, Diebstahl; Daten sollten verschlüsselt liegen, auf Android schützt bisher nur die Sandbox.</li>
 <li><b>Neues Handy:</b> Das alte zeigt den Schlüssel als QR-Code, das neue übernimmt ihn. Name und Freunde kommen aus dem Backup auf den Relays.</li>
 <li><b>Kein SQLite:</b> keine Beziehungen, keine Abfragen über viele Datensätze. Lohnt erst bei durchsuchbarem Chatverlauf.</li>
 </ul>
@@ -166,7 +163,7 @@
 <tr><td>Gyroskop</td><td>Darts werfen</td><td>Wischgeste</td></tr>
 <tr><td>Kamera</td><td>QR-Code eines Freundes</td><td>Code tippen</td></tr>
 <tr><td>GPS</td><td>„Wo bin ich?“, nur auf Tap</td><td>Ort auf Karte</td></tr>
-<tr><td>Gamepad, 2. Display</td><td>Handheld AYN Thor, über Kotlin</td><td>Touch, ein Display</td></tr>
+<tr><td>Gamepad, 2. Display</td><td>Handhelds, über Kotlin</td><td>Touch, ein Display</td></tr>
 </table>
 <ul>
 <li><b>Zur Laufzeit gefragt, erst bei Bedarf:</b> Kamera, Standort, Benachrichtigungen (ab Android 13). <b>Bei Installation:</b> Internet, Netzstatus, Vibration, Foreground Service, Wake Lock.</li>
@@ -185,7 +182,7 @@
 <tr><td>Schlüssel im Klartext</td><td>mit Root auslesbar</td><td>Android Keystore</td></tr>
 <tr><td>Schlüssel = SHA-256(ANDROID_ID)</td><td>wer die ID kennt, hat den Schlüssel (64 Bit)</td><td>Zufallsschlüssel, Export mit Passwort (Argon2)</td></tr>
 <tr><td><code>allowBackup</code> aktiv</td><td>Schlüssel im Google-Backup</td><td>vom Backup ausnehmen</td></tr>
-<tr><td>keine Löschfunktion</td><td>Art. 17 DSGVO</td><td>Konto löschen, Lösch-Event an Relays</td></tr>
+<tr><td>Relays löschen freiwillig</td><td>Reste möglich</td><td>Einträge vorher leeren, eigenes Relay</td></tr>
 <tr><td>Metadaten sichtbar</td><td>Profilbildung möglich</td><td>offenlegen, eigenes Relay</td></tr>
 </table>
 <ul>
@@ -194,6 +191,13 @@
 <li><b>Kein Certificate Pinning:</b> Der Inhalt ist E2E-verschlüsselt, das Relay gilt ohnehin als nicht vertrauenswürdig; Pinning bräche bei jedem Zertifikatswechsel.</li>
 <li><b>Keine 2FA:</b> Der Schlüssel ist ein Besitzfaktor. Sinnvoll wäre Biometrie zur Freigabe aus dem Keystore.</li>
 </ul>
+<h3>Konto löschen (Art. 17 DSGVO)</h3>
+<ol>
+<li><b>Relays:</b> eigene Einträge suchen, Freundescode, Bestwerte und Backup leer überschreiben, signierte Löschaufträge schicken (NIP-09, NIP-62), auch für Chats.</li>
+<li><b>Kontrolle:</b> erneut abfragen, Zahl der noch lesbaren Einträge anzeigen.</li>
+<li><b>Gerät:</b> alles löschen, Neustart mit neuem Zufallsschlüssel.</li>
+</ol>
+<p><b>Grenze:</b> Fremde Relays sind nicht zwingbar, Kopien bei Freunden bleiben. Nach Neuinstallation leitet Android den alten Schlüssel wieder ab, das Konto ist dann leer.</p>
 <h3>App auf Firmenhandys</h3>
 <ul>
 <li><b>Arbeitsprofil</b> hat eine eigene ANDROID_ID → privates und dienstliches Konto automatisch getrennt.</li>
@@ -203,7 +207,7 @@
 
 <h2 class="v">Build, Test, Verteilung</h2>
 <ul>
-<li><b>GitHub Actions bei jedem Push:</b> <code>flutter analyze</code> + 351 Tests. Nur wenn alles grün ist, entstehen die Builds.</li>
+<li><b>GitHub Actions bei jedem Push:</b> <code>flutter analyze</code> + 355 Tests. Nur wenn alles grün ist, entstehen die Builds.</li>
 <li><b>Tests:</b> Spielregeln, Krypto, Matchmaking, Netz, Widgets. Netztests laufen ohne Netz, weil ein In-Memory-Bus die Relays ersetzt. Es fehlen Tests auf echten Geräten.</li>
 <li><b>Android:</b> APK und AAB (Play Internal Testing, einmalig 25 $). <b>iOS:</b> IPA unsigniert, Installation per AltStore, da das Developer Program (99 €/Jahr) fehlt. <b>Desktop:</b> Installer, <code>.deb</code>, Homebrew. <b>Web:</b> GitHub Pages.</li>
 <li><b>Signierung:</b> Keystore liegt als Secret in GitHub. Mit anderem Schlüssel scheitern Updates.</li>
@@ -234,7 +238,10 @@
 </table>
 <ul>
 <li><b>Gut gelaufen:</b> eine Codebasis, Logik ohne Flutter, Netz mit Fakes testbar.</li>
-<li><b>Nächstes Mal:</b> Schlüssel von Anfang an im Keystore, ViewModels, Löschfunktion, Tests auf echten Geräten.</li>
+<li><b>Schwierig, iOS-Hintergrund:</b> iOS hält die App bald an und kappt Sockets ohne Meldung. Einladungen kommen erst beim Öffnen; echter Push bräuchte APNs und Server.</li>
+<li><b>Schwierig, Play-Richtlinien:</b> Foreground Service für Spiele nicht zulässig → zweiter Build ohne ihn, gleiche Lücke wie iOS.</li>
+<li><b>Schwierig, NAT ohne TURN:</b> Strenge NATs vergeben je Ziel einen anderen Port, die STUN-Adresse passt nicht → langsamer über Relays.</li>
+<li><b>Nächstes Mal, und warum:</b> Zufallsschlüssel, geschützt durch den Keystore (ANDROID_ID rettet das Konto, ist aber berechenbar) · ViewModels für große Screens (Ablauf ohne UI testbar) · Tests auf echten Geräten (Fakes zeigen weder gekappte Sockets noch NAT).</li>
 <li><b>Ausblick:</b> UnifiedPush statt Dauerdienst, optionaler TURN-Server, Release in beiden Stores.</li>
 <li><b>Geld verdienen (nicht umgesetzt):</b> Basis frei, einmaliger „Supporter“-Kauf. Android: Play Billing, in 3 Tagen bestätigen, sonst Erstattung. iOS: StoreKit 2.</li>
 </ul>
