@@ -1004,8 +1004,8 @@ Zugriff per `evil-winrm` (Port 5985), `xfreerdp` (3389), SMB/psexec (445).
 |---|---|---|---|---|
 | **§ 202a** Ausspähen von Daten | sich **unbefugt Zugang** zu besonders gesicherten, nicht für einen bestimmten Daten verschaffen, unter **Überwindung der Zugangssicherung** | schon ein (schwaches) Standardpasswort ist eine Zugangssicherung | bis **3 Jahre** oder Geldstrafe | **nein** |
 | **§ 202b** Abfangen von Daten | Daten aus einer **nichtöffentlichen Übermittlung** mit **technischen Mitteln** abfangen (Sniffer) | **keine** Zugangssicherung nötig — das ist der Unterschied zu § 202a | bis 2 Jahre oder Geldstrafe | nein |
-| **§ 202c** Vorbereiten (Hacker-Paragraph) | Passwörter/Codes oder **Programme, deren Zweck** eine Tat nach §§ 202a/b ist, herstellen, verschaffen, verkaufen, verbreiten | **Dual-Use-Problem**: siehe unten | bis **1 Jahr** oder Geldstrafe (mit § 149 Abs. 2/3: tätige Reue) | — |
-| **§ 202d** Datenhehlerei | rechtswidrig erlangte Daten verschaffen, überlassen, verbreiten | Handel mit erbeuteten Daten | bis 3 Jahre | — |
+| **§ 202c** Vorbereiten (Hacker-Paragraph) | Passwörter/Codes oder **Programme, deren Zweck** eine Tat nach §§ 202a/b ist, herstellen, verschaffen, verkaufen, verbreiten | **Dual-Use-Problem**: siehe unten | bis **1 Jahr** oder Geldstrafe (mit § 149 Abs. 2/3: tätige Reue) | **nein** |
+| **§ 202d** Datenhehlerei | rechtswidrig erlangte Daten verschaffen, überlassen, verbreiten | Handel mit erbeuteten Daten | bis 3 Jahre | **nein** |
 | **§ 303a** Datenveränderung | Daten löschen, unterdrücken, unbrauchbar machen, verändern | z. B. Ransomware-Verschlüsselung (Daten werden unterdrückt) | bis **2 Jahre** oder Geldstrafe | **ja** (Abs. 2) |
 | **§ 303b** Computersabotage | eine Datenverarbeitung von **wesentlicher Bedeutung** erheblich stören | siehe Absätze unten | gestuft | **ja** (Abs. 3) |
 
@@ -1148,7 +1148,7 @@ Weitere Betroffenenrechte: Berichtigung, **Löschung** („Recht auf Vergessenwe
 - Gilt für den **Finanzsektor** (Banken, Versicherungen, Wertpapierfirmen) und **kritische IKT-Drittdienstleister** (z. B. Cloud).
 - Vier Säulen: **IKT-Risikomanagement**, **Meldepflichten**, **Tests der digitalen Resilienz** (z. B. Threat-Led Penetration Testing), **Drittanbieter-Risiken**.
 - Die nationale Aufsicht (BaFin) und Sanktionen regelt das **FinmadiG**.
-  - > **Hinweis:** DORA ist eine **Verordnung**, nicht wie oft verwechselt eine Richtlinie. Krämer prüft diesen Unterschied gern.
+  - > **Hinweis:** DORA ist eine **Verordnung**, nicht wie oft verwechselt eine Richtlinie.
 
 **DORA-Audit: sieben Schwerpunkte mit Prüffrage (Folien 235–239)**
 
@@ -1258,7 +1258,7 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 
 ## 27. Kontrollfragen zum Selbsttest
 
-*(Abschnittsverweise in Klammern.)*
+*(Abschnittsverweise in Klammern. [Lösungen](Kontrollfragen_Loesungen.md))*
 
 **Kernfragen**
 - A. Bestimme ggT(1071, 462) mit vollständigem Rechenweg. Warum bleibt der ggT beim Ersetzen von (a, b) durch (b, r) gleich? (8.3)

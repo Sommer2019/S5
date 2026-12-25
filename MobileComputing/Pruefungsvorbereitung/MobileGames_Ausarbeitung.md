@@ -400,7 +400,7 @@ bool add(double x, double y, double z, DateTime time) {
 | Privater Schlüssel im Klartext in `FlutterSharedPreferences.xml` | `flutter_secure_storage` auch auf Android (Android Keystore, AES-GCM) |
 | Android: `key = SHA-256("mobilegames-account-v1:" + ANDROID_ID)`, also nur 64 Bit Entropie; wer die ID kennt (Root), kennt den Schlüssel | Zufallsschlüssel, gesichert über Block Store API oder passwortgeschützten Export mit Key Stretching (PBKDF2/Argon2) |
 | `allowBackup` nicht gesetzt (Default `true`): Schlüssel landet im Android Auto Backup | `dataExtractionRules` bzw. Backup-Regeln setzen |
-| Keine Löschfunktion für Konto und Daten | Löschfunktion nach Art. 17 DSGVO; auf fremden Relays nur per Lösch-Event, nicht erzwingbar |
+| Löschen auf fremden Relays nicht erzwingbar | „Konto löschen“ leert die eigenen Einträge und schickt signierte Löschaufträge (NIP-09, NIP-62) |
 | Metadaten für Relays sichtbar | offengelegt; im Firmenumfeld eigenes Relay betreiben |
 
 **Bewusst kein Certificate Pinning:** Die Vertraulichkeit hängt an NIP-44, nicht an TLS. Die Relays

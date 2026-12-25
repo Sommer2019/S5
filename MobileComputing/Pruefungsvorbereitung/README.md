@@ -58,7 +58,7 @@ und die Antworten in `MobileGames_Fragen_und_Klausur.md` ergänzen.
 - Die Zahlen (27 Spiele, 351 Tests, 79 Testdateien, ca. 42 400 Zeilen Dart, 551 Zeilen Kotlin,
   Build 158) stammen aus dem Code zum Zeitpunkt der Analyse. Kommt vor dem Vortrag ein neuer Build,
   Folie 12 anpassen.
-- Schwachstellen (Schlüssel im Klartext, ANDROID_ID-Ableitung, `allowBackup`, keine Löschfunktion)
+- Schwachstellen (Schlüssel im Klartext, ANDROID_ID-Ableitung, `allowBackup`, Löschen auf Relays nicht erzwingbar)
   sind bewusst offen benannt. In der Fragerunde wirkt das besser als Verschweigen, und die Fixes
   stehen jeweils daneben.
 - Das PDF wird aus `MobileGames_Handout.md` erzeugt. Nach Änderungen am Markdown (z. B. Name
