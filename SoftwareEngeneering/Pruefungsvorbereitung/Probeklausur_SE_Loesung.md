@@ -215,7 +215,7 @@ b) **Falsch** (1 P.). Frontend-Prüfung: schnelle Rückmeldung, bessere **UX** (
 
 **Z2** `REMOVE` wirkt nur, wenn der **Parent** gelöscht wird. Es fehlt **`orphanRemoval = true`**, das löscht Kinder ohne Parent. → (6.3)
 
-**Z3** 1. **Strategie**, der Kunde wählt. 2. **Zustand**, der Wechsel geschieht intern. → (7)
+**Z3** 1. **Strategie**, der Kunde wählt. 2. **Zustand**, der Wechsel geschieht intern. → (7.9)
 
 **Z4** Eine Liste von `Bike`-**Objekten** an Stationen in der übergebenen Stadt. JPQL nutzt Klassen und Attribute. `:city` ist ein **benannter Parameter**, der bei der Ausführung gesetzt wird. → (5.2)
 
