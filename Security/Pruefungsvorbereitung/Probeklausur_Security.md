@@ -5,15 +5,15 @@
 **Punkte:** 120 (Faustregel: 1 Punkt ≈ 1 Minute)
 **Hilfsmittel:** keine *(Annahme; bitte die Ansage der Dozenten beachten)*
 
-**Hinweise:** Ausgerichtet an der offiziellen [Klausurvorbereitung v02](IT-Sicherheit_Klausurvorbereitung_v02.pdf): erklären **in eigenen Worten**, Zusammenhänge, Anwendung auf Beispiele. **Einzige Rechenaufgabe ist der einfache euklidische Algorithmus** (D1). Paragraphennummern werden nicht verlangt, der Inhalt der Regelung schon. Aufbau und Punkte sind eine eigene Annahme, keine Vorgabe der Dozenten. Lösung: [`Probeklausur_Security_Loesung.md`](Probeklausur_Security_Loesung.md).
+**Hinweise:** Ausgerichtet an der offiziellen [Klausurvorbereitung v02](IT-Sicherheit_Klausurvorbereitung_v02.pdf): erklären **in eigenen Worten**, Zusammenhänge, Anwendung auf Beispiele. Sicher rechnen können musst du den euklidischen Algorithmus (D1). Nach Auskunft der Dozenten sind daneben kleine Rechenaufgaben nach Vorlesungsbeispielen möglich (D3c, D4b). IPsec (D6) wird erst im Januar behandelt, die Aufgabe ist deshalb vorläufig. Paragraphennummern werden nicht verlangt, der Inhalt der Regelung schon. Aufbau und Punkte sind eine eigene Annahme, keine Vorgabe der Dozenten. Lösung: [`Probeklausur_Security_Loesung.md`](Probeklausur_Security_Loesung.md).
 
 | Teil | Thema | Offizieller Block | Punkte |
 |---|---|---|---|
 | A | Grundlagen, Organisation, Standards | Kapitel 1–3 | 28 |
-| B | Schwachstellen, Angriffe, Social Engineering | Kapitel 3–4 | 22 |
+| B | Schwachstellen, Angriffe, Social Engineering | Kapitel 3–4 | 20 |
 | C | Recht, Haftung, Datenschutz | Kapitel 2 und 5 | 16 |
-| D | Kryptografie und Post-Quanten | Kapitel 6–8 | 30 |
-| E | Pentesting | Pentesting | 24 |
+| D | Kryptografie, Post-Quanten, IPsec | Kapitel 6–8, IPsec | 33 |
+| E | Pentesting | Pentesting | 23 |
 | | **Summe** | | **120** |
 
 ---
@@ -54,13 +54,13 @@ c) Grenze **Input Validation** und **Input Sanitization** voneinander ab. (2 P.)
 
 ---
 
-## Teil B – Schwachstellen, Angriffe, Social Engineering (22 Punkte)
+## Teil B – Schwachstellen, Angriffe, Social Engineering (20 Punkte)
 
-### Aufgabe B1 – Denial of Service (8 Punkte)
+### Aufgabe B1 – Denial of Service (6 Punkte)
 
-a) Erkläre den Ablauf eines **DNS-Amplification-Angriffs** in eigenen Worten. Gehe auf die gefälschte Absenderadresse und die Verstärkung ein. (3 P.)
+a) Erkläre den Ablauf eines **DNS-Amplification-Angriffs** in eigenen Worten. Gehe auf die gefälschte Absenderadresse und die Verstärkung ein. (2 P.)
 
-b) Wie funktioniert **SYN Flooding**, und wie helfen SYN-Cookies? (3 P.)
+b) Wie funktioniert **SYN Flooding**, und wie kann man sich schützen? (2 P.)
 
 c) Ein Unternehmen erhält eine Mail: „Zahlen Sie 5 Bitcoin, sonst legen wir Ihre Seite lahm.“ Nenne zwei sinnvolle Schritte und begründe, warum Zahlen keine gute Lösung ist. (2 P.)
 
@@ -119,7 +119,7 @@ c) Warum lohnt es sich auch finanziell, den Schaden der Betroffenen schnell zu m
 
 ---
 
-## Teil D – Kryptografie und Post-Quanten (30 Punkte)
+## Teil D – Kryptografie, Post-Quanten, IPsec (33 Punkte)
 
 ### Aufgabe D1 – Euklidischer Algorithmus (6 Punkte)
 
@@ -137,29 +137,41 @@ b) Worin unterscheiden sich Steganografie und Kryptografie? Nenne ein Beispiel f
 
 ### Aufgabe D3 – AES und Betriebsmodi (6 Punkte)
 
-a) Nenne die vier Schritte einer AES-Runde und beschreibe jeden in einem Satz. (4 P.)
+a) Nenne die vier Schritte einer AES-Runde und erkläre, welche Eigenschaft jeder beiträgt. (3 P.)
 
 b) Ein Bild wird mit AES im ECB-Modus verschlüsselt, das Motiv bleibt erkennbar. Erkläre warum, und wie CBC das verhindert. (2 P.)
 
+c) Berechne für AddRoundKey 0x57 ⊕ 0x83. Warum lässt sich dieser Schritt leicht umkehren? (1 P.)
+
 ### Aufgabe D4 – Asymmetrische Verfahren (7 Punkte)
 
-a) Erkläre den Diffie-Hellman-Schlüsselaustausch **ohne Zahlen**. Was ist öffentlich, was geheim, und was kommt heraus? (3 P.)
+a) Erkläre den Diffie-Hellman-Schlüsselaustausch **ohne Zahlen**. Was ist öffentlich, was geheim, und was kommt heraus? (2 P.)
 
-b) Warum schützt Diffie-Hellman allein nicht vor einem Man-in-the-Middle, und was hilft? (2 P.)
+b) Rechne ein kleines Beispiel: p = 23, g = 5, Alice wählt a = 4, Bob wählt b = 3. Bestimme A, B und den gemeinsamen Schlüssel K. (2 P.)
 
-c) Alice will ein Dokument elektronisch signieren. Beschreibe Erzeugung und Prüfung der Signatur, inklusive der verwendeten Schlüssel und der Rolle des Hashs. (2 P.)
+c) Warum schützt Diffie-Hellman allein nicht vor einem Man-in-the-Middle, und was hilft? (1 P.)
 
-### Aufgabe D5 – Post-Quanten-Algorithmen (7 Punkte)
+d) Alice will ein Dokument elektronisch signieren. Beschreibe Erzeugung und Prüfung der Signatur, inklusive der verwendeten Schlüssel und der Rolle des Hashs. (2 P.)
+
+### Aufgabe D5 – Post-Quanten-Algorithmen (6 Punkte)
 
 a) Welche heutigen Verfahren bedroht der Shor-Algorithmus, und warum ist AES weniger betroffen? (2 P.)
 
-b) Wofür dienen **ML-KEM** und **ML-DSA**? Beschreibe bei ML-KEM grob den Ablauf zwischen Alice und Bob. (3 P.)
+b) Welche Aufgabe erfüllt **ML-KEM**, welche **ML-DSA**? Nenne je ein Einsatzbeispiel. (2 P.)
 
-c) „Es gibt noch keinen brauchbaren Quantencomputer, also können wir warten.“ Nimm Stellung. (2 P.)
+c) „Es gibt noch keinen brauchbaren Quantencomputer, also können wir warten.“ Widerlege die Aussage und nenne eine Herausforderung bei der Umstellung. (2 P.)
+
+### Aufgabe D6 – IPsec (4 Punkte, vorläufig)
+
+MediTerm verbindet zwei Standorte über das Internet mit einem IPsec-VPN.
+
+a) Unterscheide **AH** und **ESP** nach ihren Schutzzielen. Was braucht MediTerm, und warum? (2 P.)
+
+b) Unterscheide **Transport-** und **Tunnelmodus** und wähle den passenden für die Standortverbindung. (2 P.)
 
 ---
 
-## Teil E – Pentesting (24 Punkte)
+## Teil E – Pentesting (23 Punkte)
 
 **Szenario:** Du testest im Auftrag der *MediTerm GmbH* deren Webportal und das interne Windows-Netz.
 
@@ -179,7 +191,7 @@ c) Ein Patient ruft `/rechnung?id=1001` auf, ändert die Zahl auf 1002 und sieht
 
 d) Warum kommt ein Angreifer mit einer Reverse Shell oft eher zum Ziel als mit einer Bind Shell? (2 P.)
 
-### Aufgabe E3 – Rechteausweitung und Identitäten (10 Punkte)
+### Aufgabe E3 – Rechteausweitung und Identitäten (9 Punkte)
 
 a) Auf einem Linux-Server führt cron jede Minute als root ein Skript aus, das jeder Benutzer ändern darf. Erkläre die Gefahr und die Behebung. (2 P.)
 
@@ -188,5 +200,3 @@ b) Was ist Credential Dumping, und welche zwei Speicherorte sind unter Windows l
 c) Erkläre **Pass the Hash**. Warum hilft ein sehr langes Passwort hier nicht? (2 P.)
 
 d) Beschreibe in eigenen Worten, wie ein Benutzer mit **Kerberos** Zugriff auf einen Dateiserver bekommt. Verwende die Begriffe *Pre-Authentication*, *TGT* und *Service-Ticket*. (3 P.)
-
-e) Warum ist ein gestohlener krbtgt-Schlüssel so gefährlich? (1 P.)

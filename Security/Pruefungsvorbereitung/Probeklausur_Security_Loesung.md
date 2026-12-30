@@ -68,19 +68,19 @@ Zu [`Probeklausur_Security.md`](Probeklausur_Security.md). Die Stichpunkte sind 
 
 ---
 
-## Teil B – Schwachstellen, Angriffe, Social Engineering (22 P.)
+## Teil B – Schwachstellen, Angriffe, Social Engineering (20 P.)
 
-### B1 – Denial of Service (8 P.)
+### B1 – Denial of Service (6 P.)
 
-**a) (je 1 P.)**
+**a) (2 P.: gefälschter Absender 1, Verstärkung 1)**
 - Der Angreifer sendet viele kleine DNS-Anfragen an offene Resolver.
 - Als Absender trägt er die **IP-Adresse des Opfers** ein (Spoofing). Die Antworten gehen deshalb ans Opfer.
 - Die Antworten sind viel größer als die Anfragen (**Verstärkung**). Mit wenig eigener Bandbreite wird die Leitung des Opfers überlastet.
 
-**b) (je 1 P.)**
+**b) (2 P.: Angriff 1, Schutz 1)**
 - Der Angreifer beginnt viele TCP-Verbindungen mit SYN, schickt das letzte ACK aber nie.
 - Der Server merkt sich jede halboffene Verbindung. Die Warteschlange läuft voll, echte Nutzer kommen nicht mehr durch.
-- **SYN-Cookies:** Der Server speichert zunächst nichts, sondern kodiert die Angaben in seiner Sequenznummer. Speicher belegt er erst, wenn ein gültiges ACK zurückkommt.
+- **Schutz**, z. B. **SYN-Cookies:** Der Server speichert zunächst nichts, sondern kodiert die Angaben in seiner Sequenznummer. Speicher belegt er erst, wenn ein gültiges ACK zurückkommt. Auch richtig: kürzere Timeouts, vorgeschaltete Firewall.
 
 **c)** Schritte (1 P.): Provider bzw. DDoS-Schutzdienst einschalten, Anzeige erstatten, Beweise sichern, Notfallplan aktivieren. Nicht zahlen (1 P.): Es gibt keine Garantie, dass der Angriff ausbleibt, und wer zahlt, wird als lohnendes Ziel erneut erpresst.
 
@@ -155,7 +155,7 @@ Die Nummern in Klammern werden nicht verlangt.
 
 ---
 
-## Teil D – Kryptografie und Post-Quanten (30 P.)
+## Teil D – Kryptografie, Post-Quanten, IPsec (33 P.)
 
 ### D1 – Euklidischer Algorithmus (6 P.)
 
@@ -186,43 +186,60 @@ ggT(391, 299) = **23**, die Zahlen sind also **nicht teilerfremd** (391 = 17 · 
 
 ### D3 – AES und Betriebsmodi (6 P.)
 
-**a) (je 1 P.)**
-- **SubBytes:** Jedes Byte wird über eine feste Tabelle (S-Box) ersetzt.
-- **ShiftRows:** Die Zeilen der 4×4-Tafel werden um 0, 1, 2 und 3 Stellen nach links verschoben.
-- **MixColumns:** Jede Spalte wird in sich gemischt (Rechnung im Galois-Feld), jedes Ausgabebyte hängt von allen vier Bytes der Spalte ab.
-- **AddRoundKey:** XOR mit dem Rundenschlüssel; nur hier fließt der Schlüssel ein.
+**a) (3 P.: Schritte genannt 1, Konfusion/Diffusion 1, Schlüsseleinfluss 1)**
+- **SubBytes:** ersetzt jedes Byte über eine feste Tabelle (S-Box). Bringt **Konfusion**, der Zusammenhang ist nicht mehr linear.
+- **ShiftRows:** verschiebt die Zeilen der 4×4-Tafel um 0, 1, 2 und 3 Stellen nach links. Bringt **Diffusion** über die Spalten.
+- **MixColumns:** mischt jede Spalte im Galois-Feld, jedes Ausgabebyte hängt von allen vier Bytes ab. Bringt **Diffusion** in der Spalte.
+- **AddRoundKey:** XOR mit dem Rundenschlüssel. Nur hier wirkt der **Schlüssel**.
 
 **b)** ECB verschlüsselt jeden Block unabhängig, **gleiche Klartextblöcke ergeben gleiche Chiffratblöcke**. Flächen gleicher Farbe bleiben als Muster sichtbar (1 P.). CBC verknüpft jeden Klartextblock vorher per XOR mit dem **vorigen Chiffratblock** (beim ersten mit einem zufälligen IV), gleiche Blöcke sehen dann verschieden aus (1 P.).
 
+**c)** 0101 0111 ⊕ 1000 0011 = 1101 0100 = **0xD4** (0,5 P.). Nochmaliges XOR mit demselben Schlüssel hebt sich auf: 0xD4 ⊕ 0x83 = 0x57 (0,5 P.).
+
+→ Abschnitte 8.5, 9.1, 9.3
+
 ### D4 – Asymmetrische Verfahren (7 P.)
 
-**a) (je 1 P.)**
+**a) (2 P.: öffentlich/geheim 1, gemeinsamer Schlüssel 1)**
 - Öffentlich sind zwei gemeinsame Zahlen (Primzahl und Basis). Alice und Bob wählen je eine **geheime** Zahl.
 - Beide berechnen daraus einen öffentlichen Wert und tauschen ihn offen aus. Zurückrechnen auf die geheime Zahl ist praktisch unmöglich (**diskreter Logarithmus**).
 - Jede Seite verknüpft den fremden öffentlichen Wert mit dem eigenen Geheimnis. Beide erhalten **denselben Schlüssel**, ohne ihn zu übertragen.
 
-**b)** Die Werte sind **nicht authentisiert**. Mallory kann sich dazwischensetzen und mit beiden Seiten je einen eigenen Schlüssel vereinbaren (1 P.). Es hilft, die öffentlichen Werte zu **signieren** und den Signaturschlüssel per **Zertifikat** zu prüfen (1 P.).
+**b) (2 P.: A und B 1, K 1)**
+- A = 5⁴ mod 23 = 625 mod 23 = **4**
+- B = 5³ mod 23 = 125 mod 23 = **10**
+- Alice: K = 10⁴ mod 23: 10² = 100 ≡ 8, 8² = 64 ≡ **18**
+- Bob: K = 4³ = 64 ≡ **18**. Beide Werte stimmen überein.
 
-**c)** *Erzeugen:* Alice hasht das Dokument und signiert den Hash mit ihrem **privaten** Schlüssel (1 P.). *Prüfen:* Bob hasht das Dokument selbst und prüft die Signatur mit Alices **öffentlichem** Schlüssel. Passt es, sind Inhalt unverändert und Herkunft belegt (1 P.).
+**c)** Die Werte sind **nicht authentisiert**. Mallory kann sich dazwischensetzen und mit beiden Seiten je einen eigenen Schlüssel vereinbaren (0,5 P.). Es hilft, die öffentlichen Werte zu **signieren** und den Signaturschlüssel per **Zertifikat** zu prüfen (0,5 P.).
 
-### D5 – Post-Quanten-Algorithmen (7 P.)
+**d)** *Erzeugen:* Alice hasht das Dokument und signiert den Hash mit ihrem **privaten** Schlüssel (1 P.). *Prüfen:* Bob hasht das Dokument selbst und prüft die Signatur mit Alices **öffentlichem** Schlüssel. Passt es, sind Inhalt unverändert und Herkunft belegt (1 P.).
+
+### D5 – Post-Quanten-Algorithmen (6 P.)
 
 **a)** Shor bedroht **RSA, Diffie-Hellman, ElGamal und ECC**, weil er Faktorisierung und diskreten Logarithmus effizient löst (1 P.). AES beruht nicht auf diesen Problemen. Grover beschleunigt dort nur die Schlüsselsuche; längere Schlüssel (AES-256) gleichen das aus (1 P.).
 
-**b)**
-- **ML-KEM** stellt einen **gemeinsamen geheimen Schlüssel** her, **ML-DSA** erzeugt **digitale Signaturen** (1 P.).
-- Ablauf ML-KEM (2 P.): Alice erzeugt ein Schlüsselpaar und gibt Bob den öffentlichen Kapselungsschlüssel. Bob erzeugt damit ein Chiffrat und zugleich den gemeinsamen Schlüssel. Er sendet nur das Chiffrat. Alice gewinnt mit ihrem privaten Schlüssel denselben gemeinsamen Schlüssel. Der Schlüssel selbst wird nie übertragen; danach verschlüsselt z. B. AES.
+**b) (je 1 P.)**
+- **ML-KEM** stellt einen **gemeinsamen geheimen Schlüssel** her, z. B. für eine TLS-Verbindung. Danach verschlüsselt AES.
+- **ML-DSA** erzeugt **digitale Signaturen**, z. B. für ein Software-Update.
 
-**c)** Die Aussage ist falsch (1 P. je Argument, zwei genügen):
-- **„Harvest now, decrypt later“:** Daten werden heute mitgeschnitten und später entschlüsselt. Patientendaten müssen Jahrzehnte geheim bleiben.
-- Die **Umstellung dauert Jahre**: Inventar, Priorisierung, Produkte, Tests. Der EU-Fahrplan nennt 2030 für Systeme mit hohem Risiko.
-- Der Zeitpunkt des Durchbruchs ist **unbekannt**; Herstellerankündigungen erlauben kein sicheres Datum.
+**c) (je 1 P.)**
+- **Widerlegung:** „Harvest now, decrypt later“, Daten werden heute mitgeschnitten und später entschlüsselt. Patientendaten müssen Jahrzehnte geheim bleiben. Außerdem dauert die Umstellung Jahre, und der Zeitpunkt des Durchbruchs ist unbekannt.
+- **Herausforderung**, z. B.: Es fehlt ein Überblick, wo Kryptografie steckt; Schlüssel und Signaturen sind größer; alte Geräte lassen sich nicht aktualisieren; beide Seiten müssen das neue Verfahren können.
 
 → Abschnitt 16a
 
+### D6 – IPsec (4 P., vorläufig)
+
+**a)** **AH** liefert Integrität und Authentizität, der Inhalt bleibt lesbar. **ESP** verschlüsselt zusätzlich, liefert also auch Vertraulichkeit (1 P.). MediTerm braucht **ESP**, weil Patientendaten über das Internet laufen (1 P.).
+
+**b)** Im **Transportmodus** bleibt der ursprüngliche IP-Header außen, geschützt wird nur die Nutzlast. Im **Tunnelmodus** steckt das ganze ursprüngliche Paket in einem neuen (1 P.). Für zwei Standorte passt der **Tunnelmodus** zwischen den Gateways: Die Rechner brauchen keine eigene Einrichtung, und interne Adressen bleiben verborgen (1 P.).
+
+→ Abschnitt 13. Nach der IPsec-Vorlesung im Januar abgleichen.
+
 ---
 
-## Teil E – Pentesting (24 P.)
+## Teil E – Pentesting (23 P.)
 
 ### E1 – Rahmen und Informationsbeschaffung (6 P.)
 
@@ -246,7 +263,7 @@ ggT(391, 299) = **23**, die Zahlen sind also **nicht teilerfremd** (391 = 17 · 
 
 **d)** Bei der Bind Shell öffnet das Opfer einen Port, eingehende Verbindungen blockieren Firewall und NAT meist (1 P.). Bei der Reverse Shell baut das Opfer die Verbindung **ausgehend** auf, das ist oft erlaubt (1 P.). Abwehr: ausgehenden Verkehr filtern.
 
-### E3 – Rechteausweitung und Identitäten (10 P.)
+### E3 – Rechteausweitung und Identitäten (9 P.)
 
 **a)** Jeder Benutzer kann eigenen Code in das Skript schreiben, der spätestens nach einer Minute **mit root-Rechten** läuft (1 P.). Behebung: Schreibrecht nur für root, Aufgabe möglichst unter einem Konto mit geringen Rechten ausführen (1 P.).
 
@@ -259,8 +276,6 @@ ggT(391, 299) = **23**, die Zahlen sind also **nicht teilerfremd** (391 = 17 · 
 - **TGT:** Er erhält ein Ticket Granting Ticket als Nachweis der Anmeldung.
 - **Service-Ticket:** Damit fordert er ein Ticket für den Dateiserver an und legt es dort vor. Der Server prüft es und gewährt Zugriff nach den Rechten des Benutzers.
 
-**e)** Mit dem krbtgt-Schlüssel sind alle TGTs geschützt. Wer ihn hat, fälscht beliebige TGTs (**Golden Ticket**) und kann als jeder Benutzer auftreten, auch als Domänenadministrator. Behebung: krbtgt-Passwort zweimal zurücksetzen.
-
 → Abschnitte 18.1 bis 18.8
 
 ---
@@ -272,5 +287,5 @@ ggT(391, 299) = **23**, die Zahlen sind also **nicht teilerfremd** (391 = 17 · 
 | A | Zusammenfassung 1.2–1.5, 4, 5 |
 | B | 17, dazu die Folien zu DoS und Social Engineering |
 | C | 20–23, jeden Fall in eigenen Worten nacherzählen |
-| D | 8.3 täglich mit zwei neuen Zahlenpaaren, dann 9, 10, 12.2, 16a |
+| D | 8.3 täglich mit zwei neuen Zahlenpaaren, dazu die kleinen Beispiele aus 8.5, dann 9, 10, 12.2, 13, 16a |
 | E | 18, zu jedem Werkzeug „Wozu?“ in einem Satz beantworten |
