@@ -6,7 +6,7 @@
 
 > **Schwerpunkt:** Das Dokument ist auf die Themen zugeschnitten, die für die Klausur als relevant gelten: Agiles Manifest, funktionale Anforderungen, Priorisierung, Backend, Frontend. Es ist eine **Einschätzung, keine offizielle Themenliste**. Der übrige Stoff steht verkürzt in [Teil D](#teil-d-restlicher-stoff-in-kurzform).
 >
-> **Art der Aufgaben:** eher **kein Code schreiben**, sondern Code **beurteilen**, Fehler finden, höchstens eine Annotation oder Assertion ergänzen. Zum Üben: [`Probeklausur_SE.md`](Probeklausur_SE.md) mit [Musterlösung](Probeklausur_SE_Loesung.md).
+> **Art der Aufgaben:** eher **kein Code schreiben**, sondern Code **beurteilen**, Fehler finden, höchstens eine Annotation oder Assertion ergänzen. Zum Üben: [`Probeklausur_SE.md`](Probeklausur_SE.md) mit [Musterlösung](Probeklausur_SE_Loesung.md) und [`Probeklausur_SE_2.md`](Probeklausur_SE_2.md) mit [Musterlösung](Probeklausur_SE_2_Loesung.md).
 >
 > *(ergänzt)* = steht nicht auf den Folien. **Folienfehler** sind gekennzeichnet. Das beschriebene Verhalten der Code-Beispiele wurde mit Spring Boot 3.5 und Vue 3.5 ausprobiert.
 
@@ -1160,4 +1160,4 @@ Nicht im Schwerpunkt, zur Sicherheit das Wichtigste.
 
 ---
 
-*Zum Üben: [Probeklausur](Probeklausur_SE.md) · [Musterlösung](Probeklausur_SE_Loesung.md)*
+*Zum Üben: [Probeklausur 1](Probeklausur_SE.md) · [Musterlösung 1](Probeklausur_SE_Loesung.md) · [Probeklausur 2](Probeklausur_SE_2.md) · [Musterlösung 2](Probeklausur_SE_2_Loesung.md)*
