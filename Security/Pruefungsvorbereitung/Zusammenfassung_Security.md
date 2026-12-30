@@ -1,14 +1,14 @@
 # Zusammenfassung IT-Sicherheit
 
 **Modul:** IT-Sicherheit (Stephan Krämer: Security-Präsentationen inkl. Recht; Karnas: Teil 1, Kryptografie, PKI, Post-Quanten; Jonathan Hanschmann: Pentesting)
-**Grundlage:** Folien `00_RHK_IT-Sicherheit_Teil_1`, `01_Security_Präsentationen` (Kapitel 1–6), `02_Breaking_Bad_RSA_ECC_AES`, `04_IT_Sicherheit_Kryptografie_mit_Uebung_und_Musterloesung`, `08_Pentesting`, `10_Kapitel_8_Post_Quanten_Algorithmen` sowie die offizielle [Klausurvorbereitung v02](IT-Sicherheit_Klausurvorbereitung_v02.pdf) der drei Dozenten.
-**Prüfung (Stand Klausurvorbereitung v02):** Gefragt ist **Verständnis**: Begriffe in eigenen Worten erklären, Zusammenhänge erkennen, auf Beispiele anwenden. **Einzige Rechenaufgabe ist der einfache euklidische Algorithmus** (ggT mit vollständigem Rechenweg). Paragraphennummern muss man **nicht** auswendig können, wohl aber **Inhalt und Bedeutung** der Regelungen. Zu Post-Quanten-Algorithmen gibt es laut Folie keine Rechenaufgaben.
+**Grundlage:** Folien `00_RHK_IT-Sicherheit_Teil_1`, `01_Security_Präsentationen` (Kapitel 1–6), `02_Breaking_Bad_RSA_ECC_AES`, `04_IT_Sicherheit_Kryptografie_mit_Uebung_und_Musterloesung`, `07_Vorlesung_MAC_und_HMAC` (IPsec-Teil), `08_Pentesting`, `10_Kapitel_8_Post_Quanten_Algorithmen` sowie die offizielle [Klausurvorbereitung v02](IT-Sicherheit_Klausurvorbereitung_v02.pdf) der drei Dozenten.
+**Prüfung (Stand: Klausurvorbereitung v02 und Antwort der Dozenten auf Rückfragen aus dem Kurs):** Gefragt ist **Verständnis**: Begriffe in eigenen Worten erklären, Zusammenhänge erkennen, auf Beispiele anwenden. **Sicher rechnen können musst du den euklidischen Algorithmus** (ggT mit vollständigem Rechenweg). Daneben **können kleinere Rechenaufgaben** kommen, die sich an behandelten Beispielen orientieren ([8.5](#85-kleine-rechenaufgaben-nach-vorlesungsbeispielen)). Paragraphennummern muss man **nicht** auswendig können, wohl aber **Inhalt und Bedeutung** der Regelungen. Zu Post-Quanten-Algorithmen gibt es laut Folie keine Rechenaufgaben.
 
-> **So nutzt du dieses Dokument:** Es ist auf die **offizielle Themenliste gekürzt**. Der [Klausur-Fahrplan](#0-klausur-fahrplan) ordnet jedes Thema einem Abschnitt zu. Die Nummern 13, 15, 16 und 19 fehlen, weil dieser Stoff gestrichen ist. Zum Üben: [`Probeklausur_Security.md`](Probeklausur_Security.md) mit [Musterlösung](Probeklausur_Security_Loesung.md).
+> **So nutzt du dieses Dokument:** Es ist auf die **offizielle Themenliste gekürzt**. Der [Klausur-Fahrplan](#0-klausur-fahrplan) ordnet jedes Thema einem Abschnitt zu. Die Nummern 15, 16 und 19 fehlen, weil dieser Stoff gestrichen ist. Zum Üben: [`Probeklausur_Security.md`](Probeklausur_Security.md) mit [Musterlösung](Probeklausur_Security_Loesung.md).
 >
 > Inhalte, die nicht auf den Folien stehen, sind mit *(ergänzt)* bzw. *(Allgemeinwissen)* markiert. Viele Krämer-Folien bestehen nur aus Überschrift und Bild. Dort ist der Inhalt aus den Bildfolien bzw. aus Allgemeinwissen rekonstruiert. **Folienfehler** sind ausdrücklich gekennzeichnet.
 
-**Gewichtung in der Probeklausur (eigene Annahme, keine Vorgabe der Dozenten):** Grundlagen/Organisation/Standards 28 · Angriffe/Social Engineering 22 · Recht 16 · Kryptografie inkl. Euklid und Post-Quanten 30 · Pentesting 24 Punkte.
+**Gewichtung in der Probeklausur (eigene Annahme, keine Vorgabe der Dozenten):** Grundlagen/Organisation/Standards 28 · Angriffe/Social Engineering 20 · Recht 16 · Kryptografie inkl. Euklid, IPsec und Post-Quanten 33 · Pentesting 23 Punkte.
 
 ---
 
@@ -33,6 +33,7 @@
 - 10 · [Asymmetrisch: RSA, Diffie-Hellman, ElGamal, ECC](#10-asymmetrisch-rsa-diffie-hellman-elgamal-ecc)
 - 11 · [Hybride Verschlüsselung](#11-hybride-verschlüsselung)
 - 12 · [Hash, MAC und Signatur](#12-hash-mac-und-signatur)
+- 13 · [IPsec](#13-ipsec)
 - 14 · [PKI und Zertifikate](#14-pki-und-zertifikate)
 - 16a · [Post-Quanten-Kryptografie](#16a-post-quanten-kryptografie-kapitel-8)
 
@@ -61,6 +62,18 @@
 
 Grundlage ist die [offizielle Themenliste](IT-Sicherheit_Klausurvorbereitung_v02.pdf). Sie ist laut Dozenten eine Orientierung, **keine Zusage**, was drankommt.
 
+**Was die Dozenten auf Rückfragen klargestellt haben (sinngemäß):**
+
+| Thema | Was verlangt ist | Was nicht verlangt ist |
+|---|---|---|
+| **DoS-Varianten, Mobile Code, ATT&CK, Klartextpasswort im Speicher** | Bedrohung, Angriffsprinzip, typische Schutzmaßnahmen einordnen | Detailwissen zu Werkzeugen, alten Implementierungen oder technischen Einzelheiten, die nicht in den Unterlagen stehen |
+| **Post-Quanten** | warum Quantencomputer Public-Key-Verfahren gefährden, Ziel der neuen Verfahren, Funktion von ML-KEM und ML-DSA, Herausforderungen der Migration | Herleitungen, interne Rechenschritte |
+| **IPsec** | kommt im Januar dran und kann geprüft werden: Zweck, Schutzziele, Betriebsarten, grobe Einordnung der Protokolle, evtl. Berechnungen | – |
+| **Euklid** | sicher selbst rechnen | – |
+| **AES und andere Kryptoverfahren** | mathematische Grundlagen verstehen, ihre Funktion und das Schutzziel erklären, behandelte vereinfachte Beispiele nachrechnen | vollständige Verschlüsselung von Hand, Rechnungen, die nie behandelt wurden |
+
+Nicht jeder Begriff der Liste stand so auf einer gezeigten Folie. Zusätzliche Folien in den Unterlagen dienen der Vertiefung. Weitere große Themen sind derzeit nicht geplant; nach der IPsec-Vorlesung wird die Themenliste ergänzt.
+
 | Offizieller Block | Wo hier | Was du können musst |
 |---|---|---|
 | **Grundlagen, Strategien, Schutzziele** (Kap. 1–3) | [1](#1-roter-faden-und-schutzziele), [2](#2-angriffsvektoren), [4](#4-die-vier-sicherheitsstrategien) | Schutzziele definieren und in einem Fall priorisieren, vier Strategien mit Beispielen, Design for Resilience, Routine, Denken wie ein Angreifer |
@@ -72,7 +85,9 @@ Grundlage ist die [offizielle Themenliste](IT-Sicherheit_Klausurvorbereitung_v02
 | **Social Engineering** (Kap. 4) | [17.3](#173-täuschung-und-informationssuche) | Kategorien, Eigenschaften guter Social Engineers, Gegenmaßnahmen |
 | **Recht** (Kap. 5) | [20](#20-strafrecht--202a202d-303a303c-stgb)–[22](#22-it-sicherheitsgesetz-und-kritis) | Fälle dem Inhalt der Norm zuordnen, DSGVO-Pflichten und Fristen |
 | **Kryptografie** (Kap. 6–7) | [7](#7-begriffe-klassiker-steganografie), [9](#9-symmetrisch-aes-betriebsmodi-otp), [10](#10-asymmetrisch-rsa-diffie-hellman-elgamal-ecc), [12](#12-hash-mac-und-signatur), [14](#14-pki-und-zertifikate) | Klassiker (Polybios anwenden), AES-Schritte erklären, RSA/DH/ElGamal/ECC in eigenen Worten, Betriebsmodi, Signatur |
-| **Euklid** ← **einzige Rechenaufgabe** | [8.3](#83-euklidischer-algorithmus) | ggT mit vollständigem Rechenweg |
+| **Euklid** ← **sicher können** | [8.3](#83-euklidischer-algorithmus) | ggT mit vollständigem Rechenweg |
+| **Kleine Rechenaufgaben** (möglich) | [8.5](#85-kleine-rechenaufgaben-nach-vorlesungsbeispielen) | behandelte Beispiele mit kleinen Zahlen nachrechnen |
+| **IPsec** (Vorlesung im Januar) | [13](#13-ipsec) | Zweck, Schutzziele, AH/ESP, Transport-/Tunnelmodus, SA und IKEv2 |
 | **Post-Quanten** (Kap. 8) | [16a](#16a-post-quanten-kryptografie-kapitel-8) | ML-KEM, ML-DSA, Shor/Grover, Migration, **ohne Rechnen** |
 | **Pentesting** | [18](#18-pentesting) | Phasen, Zweck der Werkzeuge, Schwachstelle → Folge → Schutz |
 
@@ -480,7 +495,7 @@ Gegeben a = x² + 1 (101₂), b = x + 1 (011₂):
 
 ### 8.3 Euklidischer Algorithmus
 
-> ⭐ **Der einzige Algorithmus, den du in der Klausur rechnen können musst.** Verlangt ist der **einfache** Euklid mit vollständigem Rechenweg.
+> ⭐ **Diesen Algorithmus musst du sicher und selbstständig rechnen können**, mit vollständigem Rechenweg. Andere Rechnungen sind nur als kleine Aufgaben nach behandelten Beispielen möglich, siehe [8.5](#85-kleine-rechenaufgaben-nach-vorlesungsbeispielen).
 
 **Rezept:** (1) Größere Zahl durch kleinere teilen: a = q · b + r. (2) Alten Divisor durch den Rest teilen. (3) Wiederholen bis Rest 0. (4) Der **letzte Rest ungleich 0** ist der ggT. (5) Antwortsatz schreiben; bei ggT = 1 „teilerfremd“ dazuschreiben.
 
@@ -508,7 +523,47 @@ Gegeben a = x² + 1 (101₂), b = x + 1 (011₂):
 
 - **φ(n)** = Anzahl der Zahlen 1 … n, die zu n teilerfremd (also modulo n invertierbar) sind.
 - Für Primzahl p: φ(p) = p − 1. Für **n = p·q** (p ≠ q prim): **φ(n) = (p − 1)(q − 1)**.
-- Beispiel: φ(15) = 2 · 4 = 8.
+- Beispiele: φ(15) = 2 · 4 = 8; φ(35) = 4 · 6 = 24 (Übung 3).
+
+### 8.5 Kleine Rechenaufgaben nach Vorlesungsbeispielen
+
+> **Einordnung:** Den Euklid (8.3) musst du sicher können. Daneben **können** kleinere Aufgaben kommen, die sich an den behandelten Beispielen orientieren. Ganze Verschlüsselungsabläufe von Hand stehen nicht im Vordergrund. Erst verstehen, was der Schritt bewirkt, dann einmal nachrechnen.
+
+**a) Erweiterter Euklid: Inverses finden (Übung 4).** Gesucht: 7⁻¹ mod 40.
+```
+40 = 5 · 7 + 5        rückwärts: 1 = 5 − 2 · 2
+ 7 = 1 · 5 + 2                     = 5 − 2 · (7 − 5)      = 3 · 5 − 2 · 7
+ 5 = 2 · 2 + 1                     = 3 · (40 − 5 · 7) − 2 · 7 = 3 · 40 − 17 · 7
+```
+Also 7⁻¹ ≡ −17 ≡ **23** (mod 40). Probe: 7 · 23 = 161 ≡ 1. **Wozu?** So entsteht bei RSA der private Exponent d. „Teilen“ heißt modular: mit dem Inversen malnehmen, z. B. 11 ÷ 5 ≡ 11 · 7 = 77 ≡ 9 (mod 17), weil 5⁻¹ = 7.
+
+**b) Potenzieren mit kleinen Zahlen.** Schrittweise quadrieren und sofort reduzieren: 9⁷ mod 55: 9² = 81 ≡ 26; 9⁴ ≡ 26² = 676 ≡ 16; 9⁷ = 9⁴ · 9² · 9 ≡ 16 · 26 · 9 = 3744 ≡ **4**.
+
+**c) Mini-RSA.**
+
+| | Folie | Übung 5 |
+|---|---|---|
+| p, q | 3, 11 | 5, 11 |
+| n = p·q | 33 | 55 |
+| φ(n) = (p−1)(q−1) | 20 | 40 |
+| e, d | 3, 7 (3·7 = 21 ≡ 1) | 7, 23 (7·23 = 161 ≡ 1) |
+| Verschlüsseln | 4³ = 64 ≡ **31** | 9⁷ ≡ **4** |
+| Entschlüsseln | 31⁷ ≡ **4** | 4²³ ≡ **9** |
+
+**d) Diffie-Hellman.** p = 23, g = 5, geheim a = 6 und b = 15: A = 5⁶ ≡ **8**, B = 5¹⁵ ≡ **19**. Alice: 19⁶ ≡ **2**, Bob: 8¹⁵ ≡ **2**. Beide haben K = 2.
+
+**e) ElGamal (Übung 6).** p = 23, g = 5, b = 4, m = 6, k = 3: B = 5⁴ ≡ 4; c₁ = 5³ ≡ **10**; s = 4³ ≡ 18; c₂ = 6 · 18 = 108 ≡ **16**. Zurück: s = 10⁴ ≡ 18; s⁻¹ = 9 (18 · 9 = 162 ≡ 1); m = 16 · 9 = 144 ≡ **6**.
+
+**f) Galois-Feld und AES.**
+- *Inverses in GF(2³)* mit f(x) = x³ + x + 1: Polynomdivision ergibt x³ + x + 1 = (x + 1)(x² + x) + 1, also (x + 1)⁻¹ = **x² + x**. Ebenso (x² + 1)⁻¹ = **x**.
+- *AddRoundKey:* 0x04 ⊕ 0xA0 = **0xA4**; nochmal ⊕ 0xA0 ergibt wieder 0x04. Deshalb ist der Schritt umkehrbar.
+- *ShiftRows:* Zeile 1 mit 01 05 09 0D wird zu **05 09 0D 01**.
+- *MixColumns, erstes Byte* der Spalte D4 BF 5D 30: 02·D4 ⊕ 03·BF ⊕ 5D ⊕ 30 = B3 ⊕ DA ⊕ 5D ⊕ 30 = **04**. Mal 02 heißt: um ein Bit nach links schieben und bei Überlauf mit 0x11B XOR-verknüpfen. Mal 03 heißt: mal 02, dann XOR mit dem Byte selbst.
+
+**g) Elliptische Kurve (Übungen 7 und 8).** y² = x³ + 2x + 2 über GF(17), G = (5, 1).
+- *Punkt prüfen:* x = 5: 125 + 10 + 2 = 137 ≡ 1, also y = 1 oder y = 16. (5,1) und (5,16) liegen auf der Kurve.
+- *Verdoppeln:* λ = (3·5² + 2) · (2·1)⁻¹ = 77 · 9 ≡ 13; x₃ = 13² − 10 = 159 ≡ 6; y₃ = 13 · (5 − 6) − 1 = −14 ≡ 3. **2G = (6, 3).**
+- *EC-ElGamal mit Vielfachen:* 19G = O. Bob d = 7, Nachricht M = 4G, Einmalwert k = 3: C₁ = 3G, C₂ = 4G + 3·7G = 25G = **6G**. Zurück: C₂ − 7·C₁ = 25G − 21G = **4G**. Man rechnet hier nur mit den Faktoren vor G.
 
 ---
 
@@ -530,6 +585,8 @@ Gegeben a = x² + 1 (101₂), b = x + 1 (011₂):
 **Rechnen in GF(2⁸):** 0x57 ⊕ 0x83 = **0xD4** (Addition = XOR). 0x57 · 0x83 = **0xC1** (Polynommultiplikation, dann Reduktion modulo 0x11B).
 
 **AES in eigenen Worten (ohne Rechnung):** Der Block liegt als 4×4-Bytetafel vor. Jede Runde *ersetzt* jedes Byte über eine Tabelle, *verschiebt* die Zeilen, *mischt* die Spalten und *verknüpft* alles per XOR mit einem Rundenschlüssel. Ersetzen verwischt den Zusammenhang zum Schlüssel (Konfusion), Verschieben und Mischen verteilen jede Änderung über den ganzen Block (Diffusion). In der letzten Runde entfällt MixColumns. **Galois-Felder** braucht man, damit das Rechnen mit Bytes immer wieder ein Byte ergibt und umkehrbar bleibt.
+
+**Wozu dient welcher Schritt?** AES schützt die **Vertraulichkeit**. Ohne SubBytes wäre alles linear und mit Gleichungen lösbar. Ohne ShiftRows und MixColumns bliebe jede Änderung auf wenige Bytes begrenzt. Ohne AddRoundKey hinge das Ergebnis gar nicht vom Schlüssel ab, jeder könnte es zurückrechnen. Integrität liefert AES allein nicht, dafür braucht es z. B. GCM (9.3).
 
 ### 9.2 Stromchiffren vs. Blockchiffren
 
@@ -652,6 +709,80 @@ Gegeben a = x² + 1 (101₂), b = x + 1 (011₂):
 
 ---
 
+## 13. IPsec
+
+> **Vorläufig:** IPsec wird erst in der Vorlesung im **Januar** behandelt und **kann prüfungsrelevant sein**. Angekündigter Schwerpunkt: Zweck, Schutzziele, Betriebsarten und die grobe Einordnung der Protokolle; auch Berechnungen sind möglich. Grundlage hier sind die IPsec-Seiten der [MAC/HMAC-Folien](../07_Vorlesung_MAC_und_HMAC_RHK_Praxis_IPsec.pdf) (Folien 17–20), der Rest ist mit *(ergänzt)* markiert. Nach der Vorlesung abgleichen.
+
+### 13.1 Zweck und Schutzziele
+
+- **IPsec** schützt IP-Pakete auf der **Netzwerkschicht** *(ergänzt)*. Anwendungen merken davon nichts und müssen nicht angepasst werden. TLS sitzt dagegen über TCP und schützt eine einzelne Anwendungsverbindung.
+- **Typischer Einsatz** *(ergänzt)*: VPN zwischen zwei Standorten oder vom Homeoffice ins Firmennetz.
+
+| Schutzziel | Womit erreicht? |
+|---|---|
+| **Vertraulichkeit** | Verschlüsselung mit ESP |
+| **Integrität** | Prüfwert (ICV) über das Paket, z. B. HMAC-SHA-256 |
+| **Authentizität** | nur wer den gemeinsamen Schlüssel kennt, erzeugt einen gültigen ICV; IKEv2 prüft vorher die Gegenstelle |
+| **Schutz vor Wiederholung** (Replay) | Sequenznummer und Replay-Fenster |
+
+**Nicht geschützt** *(ergänzt)*: die Verfügbarkeit (DoS bleibt möglich) und die Endgeräte selbst.
+
+### 13.2 Die Bausteine
+
+| Baustein | Aufgabe |
+|---|---|
+| **AH** (Authentication Header) | Integrität und Authentizität, **keine** Verschlüsselung |
+| **ESP** (Encapsulating Security Payload) | **Verschlüsselung** plus Integrität und Authentizität; in der Praxis der Normalfall *(ergänzt)* |
+| **SA** (Security Association) | die Abmachung für **eine Richtung**: Verfahren, Schlüssel, Lebensdauer. Hin und zurück braucht man zwei SAs *(Richtung ergänzt)* |
+| **SPI** (Security Parameters Index) | Nummer im Paket, mit der der Empfänger die passende SA findet |
+| **IKEv2** (Internet Key Exchange) | handelt Verfahren und Schlüssel aus: Diffie-Hellman plus Authentisierung per Zertifikat oder Pre-Shared Key *(Details ergänzt)* |
+
+**AH und ESP im Vergleich**
+
+| | AH | ESP |
+|---|---|---|
+| Inhalt lesbar? | ja | nein |
+| Wo steht der ICV? | im AH-Header | ganz am Ende, hinter dem ESP-Trailer |
+| Was ist geschützt? | IP-Header (veränderliche Felder wie TTL zählen als 0), AH-Header, Nutzdaten | vom SPI bis „Next Header“; der **äußere IP-Header nicht** |
+| NAT | scheitert, weil NAT die geschützte IP-Adresse ändert *(ergänzt)* | möglich, meist in UDP verpackt *(ergänzt)* |
+
+### 13.3 Transport- und Tunnelmodus
+
+```
+Original:   | IP | TCP + Daten |
+Transport:  | IP | ESP-Header | TCP + Daten | ESP-Trailer | ICV |
+Tunnel:     | neuer IP | ESP-Header | IP | TCP + Daten | ESP-Trailer | ICV |
+```
+
+| | Transportmodus | Tunnelmodus |
+|---|---|---|
+| Äußerer IP-Header | der vorhandene bleibt | ein neuer kommt davor |
+| Geschützt wird (ESP) | nur die Nutzlast des IP-Pakets | das **ganze** ursprüngliche Paket samt innerer Adressen |
+| Typisch *(ergänzt)* | direkt zwischen zwei Rechnern | **VPN zwischen Gateways** |
+| Sieht ein Mitleser die echten Endpunkte? | ja | nein, nur die Gateways |
+
+### 13.4 Ablauf eines ESP-Pakets
+
+1. **IKEv2** legt die SAs mit Verfahren und Schlüsseln an.
+2. **Sender:** erst **verschlüsseln**, dann den **HMAC** über die übertragenen ESP-Bytes berechnen und als ICV anhängen (Encrypt-then-MAC).
+3. **Empfänger:** mit dem **SPI** die SA finden, ICV nachrechnen und vergleichen, Sequenznummer im **Replay-Fenster** prüfen, dann entschlüsseln. Passt etwas nicht, wird das Paket verworfen.
+
+Bei **AES-GCM** liefert das Verfahren selbst den Prüfwert; ein eigener HMAC entfällt.
+
+### 13.5 Was man rechnen könnte *(eigene Übungen, nicht von den Folien)*
+
+**ESP-Felder (Folie 18):** SPI 4 B · Sequenznummer 4 B · Nutzdaten (davor ggf. IV) · Padding 0–255 B · Pad Length 1 B · Next Header 1 B · ICV.
+
+- **ICV-Länge (Folie):** HMAC-SHA-256 liefert 32 Byte, übertragen werden die ersten **16 Byte**.
+- **Paketgröße im Tunnelmodus:** Ein IP-Paket von 100 Byte, AES-CBC (Blöcke und IV je 16 B), ICV 16 B, IPv4-Header 20 B.
+  1. Verschlüsselt werden 100 + Padding + 2 Byte (Pad Length, Next Header). Das nächste Vielfache von 16 ist 112, also **Padding 10 Byte**.
+  2. HMAC-Eingabe: 8 (ESP-Header) + 16 (IV) + 112 = **136 Byte**.
+  3. Gesamt: 20 + 136 + 16 = **172 Byte**, also 72 Byte mehr als vorher.
+- **Dasselbe Paket im Transportmodus:** Verschlüsselt werden nur die 80 Byte hinter dem IP-Header: 80 + 14 + 2 = 96. Gesamt: 20 + 8 + 16 + 96 + 16 = **156 Byte**.
+- **Replay-Fenster:** Fenstergröße 64, höchste gesehene Nummer 100. Gültig sind noch 37 bis 100, sofern nicht schon empfangen. Nummer 36 ist zu alt, Nummer 101 schiebt das Fenster weiter.
+
+---
+
 ## 14. PKI und Zertifikate
 
 ### 14.1 Trust-Center (PKI = Public Key Infrastructure)
@@ -753,6 +884,14 @@ Das Schloss-Symbol fasst diese Prüfungen zusammen. Es ist **keine Garantie** f�
 
 **Vorgehen:** Inventar (wo steckt RSA/ECC?) → nach Schutzdauer und Risiko priorisieren → **hybrid** umstellen (klassisch + PQ, damit eine Schwäche allein nicht reicht *(ergänzt)*) → **Krypto-Agilität**: Verfahren austauschbar halten.
 
+**Herausforderungen bei Migration und Einsatz**
+- **Überblick fehlt:** Viele Organisationen wissen nicht, wo überall Kryptografie steckt (Zertifikate, VPN, Firmware, Archive).
+- **Größere Schlüssel und Signaturen** *(ergänzt)*: Ein ML-KEM-768-Schlüssel hat 1184 Byte, bei X25519 sind es 32. Eine ML-DSA-65-Signatur hat 3309 Byte, bei ECDSA P-256 sind es 64. Das belastet Protokolle, Chipkarten und kleine Geräte.
+- **Alte und langlebige Geräte** *(ergänzt)*: Ohne sicheren Update-Weg lassen sie sich nicht umstellen.
+- **Zusammenspiel** *(ergänzt)*: Beide Seiten müssen das neue Verfahren können, deshalb gibt es eine Übergangszeit mit Hybridbetrieb.
+- **Junge Verfahren** *(ergänzt)*: Weniger Praxiserfahrung, Fehler in der Umsetzung und Seitenkanäle bleiben möglich.
+- **Zeitdruck ohne festes Datum:** Wann RSA fällt, ist offen, mitgeschnitten wird schon heute.
+
 **Beispiel Bitcoin:** Ist der öffentliche Schlüssel bekannt, könnte ein Quantencomputer Signaturen fälschen und fremde Guthaben ausgeben. Die Umstellung ist schwierig, weil ein dezentrales Netz sich einigen muss (Entwurf BIP 361; Soft Fork oder Hard Fork).
 
 ---
@@ -772,7 +911,7 @@ Das Schloss-Symbol fasst diese Prüfungen zusammen. Es ist **keine Garantie** f�
 | **SMURF** | ICMP-Echo-Requests an eine **Broadcast-Adresse** mit gefälschter Absender-IP = Opfer; alle Hosts antworten dem Opfer (Verstärkung) | Directed Broadcasts am Router verbieten |
 | **DNS Amplification** | kleine DNS-Anfragen mit gefälschter Absender-IP = Opfer an **offene Resolver**; große Antworten gehen ans Opfer, Faktor bis ≈ 50–100× | offene Resolver schließen, Response Rate Limiting, **BCP 38** (Ingress-Filter gegen Spoofing bei den Providern) |
 | **SYN Flooding** | viele TCP-SYN ohne abschließendes ACK → halboffene Verbindungen füllen die Warteschlange des Servers | **SYN-Cookies**, Timeouts, Firewall/Proxy |
-| **LOIC** (Low Orbit Ion Cannon) | Werkzeug für freiwillige „Mitmach-DDoS“; sendet ohne Verschleierung → Teilnehmer leicht identifizierbar (IP-Adresse) | — |
+| **LOIC** (Low Orbit Ion Cannon) | Werkzeug für freiwillige „Mitmach-DDoS“; sendet ohne Verschleierung → Teilnehmer leicht identifizierbar (IP-Adresse) | wie bei DDoS: Filterregeln nach Merkmalen der Anfragen, Rate Limiting, Provider einbinden |
 
 **DDoS-Erpressung (Folien 386–387):** Drohmail mit Bitcoin-Forderung, oft ein kurzer Test-Angriff als Beweis, dann mehrere Wellen (Beispiele Fidor Bank und sipgate 2014). **Richtig reagieren:** nicht zahlen (Zahlung garantiert nichts und zieht weitere Forderungen an), Anzeige erstatten, Provider bzw. Scrubbing-Dienst einbinden, nach Merkmalen der Bot-Anfragen filtern, transparent kommunizieren, Beweise sichern.
 
@@ -823,7 +962,16 @@ Weitere Formen: **Tailgating** (hinter Berechtigten durch die Tür), **Quid pro 
 
 ### 17.4 Mobile Code
 
-Code, der vom Server geladen und beim Client ausgeführt wird: **ActiveX** (volle Systemrechte, nur Signatur als Schutz → veraltet), **JavaScript** (Browser-Sandbox, XSS-Risiko), **Flash** (viele Lücken, 2020 eingestellt), **HTML5** (moderne APIs, Canvas-Fingerprinting).
+Code, der aus dem Netz geladen und **beim Client ausgeführt** wird. **Grundproblem:** Fremder Code läuft auf dem eigenen Rechner. Entscheidend ist, wie stark er eingesperrt ist.
+
+| Technik | Problem | Angriff | Schutz |
+|---|---|---|---|
+| **ActiveX** | läuft mit den Rechten des Benutzers, keine Sandbox; nur eine Signatur zeigt die Herkunft | Benutzer klickt „Zulassen“, der Code darf alles, was der Benutzer darf | nicht mehr einsetzen, blockieren |
+| **JavaScript** | läuft in der Browser-Sandbox, darf aber alles auf der jeweiligen Seite | **XSS:** eingeschleustes Skript liest Sitzungsdaten oder ändert die Seite | Ausgaben bereinigen, Content Security Policy, Browser aktuell halten |
+| **Adobe Flash** | Browser-Plugin mit vielen Speicherfehlern, 2020 eingestellt | präparierte Datei nutzt eine Lücke, **Drive-by-Download** | deinstallieren |
+| **HTML5** | ersetzt Plugins, bringt aber mächtige Schnittstellen (Kamera, Standort, lokaler Speicher) | Fingerprinting über Canvas, Daten im lokalen Speicher per XSS auslesen | Berechtigungen einzeln erlauben, nichts Geheimes lokal speichern |
+
+**Allgemein:** Sandbox, geringste Rechte, Updates, unnötige Plugins entfernen, nur vertrauenswürdige Quellen.
 
 ### 17.5 Systemnahe Angriffe
 
@@ -1221,6 +1369,7 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | **AEAD** | Authenticated Encryption with Associated Data: Verschlüsselung + Integrität (AES-GCM, ChaCha20-Poly1305) |
 | **APT** | Advanced Persistent Threat: zielgerichteter, langfristiger Angriff |
 | **ATT&CK** | Wissensmatrix von MITRE: Taktiken und Techniken realer Angreifer |
+| **AH / ESP** | IPsec-Protokolle: nur Integrität und Authentizität / zusätzlich Verschlüsselung |
 | **BSI** | Bundesamt für Sicherheit in der Informationstechnik |
 | **CA / RA** | Certification / Registration Authority im Trust-Center |
 | **CRL / OCSP** | Sperrliste / Online-Statusabfrage für Zertifikate |
@@ -1232,7 +1381,9 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | **EDR** | Endpoint Detection and Response |
 | **GF(q)** | Galois-Körper (endlicher Körper) mit q = pᵐ Elementen |
 | **HSM** | Hardware Security Module (schützt private Schlüssel) |
+| **ICV** | Integrity Check Value: Prüfwert im IPsec-Paket |
 | **IDS / SIEM** | Intrusion Detection System / Security Information and Event Management |
+| **IKEv2** | Internet Key Exchange: handelt Verfahren und Schlüssel für IPsec aus |
 | **ISMS** | Informationssicherheits-Managementsystem (ISO 27001) |
 | **ITRC** | Information Technology Risk Council: funktionsübergreifender Sicherheitsausschuss |
 | **KDF** | Key Derivation Function (z. B. HKDF, PBKDF2) |
@@ -1250,6 +1401,7 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 | **PKI** | Public Key Infrastructure |
 | **PtH** | Pass-the-Hash |
 | **RACI** | Responsible, Accountable, Consulted, Informed |
+| **SA / SPI** | IPsec: Abmachung über Verfahren und Schlüssel / Nummer, die zur SA führt |
 | **SAN** | Subject Alternative Name (Domainnamen im Zertifikat) |
 | **SBOM / SSDLC** | Software-Stückliste / sicherer Entwicklungslebenszyklus |
 | **TOM** | technische und organisatorische Maßnahmen (Art. 32 DSGVO) |
@@ -1278,6 +1430,12 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 - O. Kann ein Vorstandsmitglied strafbar sein, weil es nichts getan hat? (20.5)
 - P. Nenne vier DORA-Audit-Schwerpunkte mit je einer Prüffrage. (24)
 - Q. Erkläre Kerberos und warum eine fehlende Pre-Authentication gefährlich ist. (18.8)
+- R. Welche Schutzziele erreicht IPsec? Worin unterscheiden sich AH und ESP? (13.1, 13.2)
+- S. Transport- oder Tunnelmodus: Was wird jeweils geschützt, und was nimmt man für ein Standort-VPN? (13.3)
+- T. Erkläre an ActiveX und JavaScript, was das Grundproblem von Mobile Code ist und wie man sich schützt. (17.4)
+- U. Nenne drei Herausforderungen bei der Umstellung auf Post-Quanten-Verfahren. (16a.6)
+- V. Welcher AES-Schritt sorgt für Konfusion, welche für Diffusion? Was fehlte ohne AddRoundKey? (9.1)
+- W. Rechne: Diffie-Hellman mit p = 23, g = 5, a = 6, b = 15. Und: 7⁻¹ mod 40. (8.5)
 
 **Grundlagen**
 1. Nenne die drei klassischen und drei erweiterte Schutzziele. Warum liefert ein MAC keine Nichtabstreitbarkeit? (1.2)

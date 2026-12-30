@@ -71,6 +71,24 @@ Ja. Die Geschäftsleitung hat eine Überwachungspflicht. Bei konkreten Anhaltspu
 **Q. Kerberos** (18.8)
 Der Client beweist dem KDC mit einem verschlüsselten Zeitstempel, dass er das Passwort kennt. Er erhält ein TGT und holt damit Tickets für einzelne Dienste. Ohne Pre-Authentication bekommt jeder eine Antwort, die mit dem Passwort-Hash verschlüsselt ist, und kann sie offline knacken (AS-REP Roasting).
 
+**R. IPsec: Schutzziele, AH und ESP** (13.1, 13.2)
+Integrität, Authentizität und Schutz vor Wiederholung, mit ESP auch Vertraulichkeit. AH verschlüsselt nicht, schützt aber auch den äußeren IP-Header. ESP verschlüsselt, der äußere IP-Header bleibt ungeschützt.
+
+**S. Transport- und Tunnelmodus** (13.3)
+Transport: Der IP-Header bleibt, geschützt wird nur die Nutzlast. Tunnel: Das ganze ursprüngliche Paket steckt in einem neuen. Für ein Standort-VPN nimmt man den Tunnelmodus zwischen den Gateways.
+
+**T. Mobile Code** (17.4)
+Fremder Code läuft auf dem eigenen Rechner. ActiveX hat keine Sandbox und darf alles, was der Benutzer darf. JavaScript ist im Browser eingesperrt, kann aber über XSS Sitzungsdaten stehlen. Schutz: Sandbox, geringste Rechte, Updates, Plugins entfernen, Ausgaben bereinigen.
+
+**U. Herausforderungen der Migration** (16a.6)
+Zum Beispiel: Es fehlt der Überblick über eingesetzte Kryptografie. Schlüssel und Signaturen sind größer. Alte Geräte lassen sich nicht aktualisieren. Beide Seiten müssen das neue Verfahren unterstützen.
+
+**V. AES-Schritte** (9.1)
+Konfusion: SubBytes. Diffusion: ShiftRows und MixColumns. Ohne AddRoundKey hinge das Ergebnis nicht vom Schlüssel ab.
+
+**W. Rechnen** (8.5)
+A = 5⁶ ≡ 8, B = 5¹⁵ ≡ 19, K = 19⁶ ≡ 8¹⁵ ≡ 2 (mod 23). 7⁻¹ ≡ 23 (mod 40), weil 7 · 23 = 161 ≡ 1.
+
 ## Grundlagen
 
 **1.** Klassisch: Vertraulichkeit, Integrität, Verfügbarkeit. Erweitert z. B. Authentifizierung, Autorisierung, Verbindlichkeit. Beim MAC kennen beide Seiten den Schlüssel, deshalb kann keiner beweisen, wer ihn erzeugt hat. (1.2)
