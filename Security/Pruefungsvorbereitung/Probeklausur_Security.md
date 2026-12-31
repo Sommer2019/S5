@@ -5,7 +5,7 @@
 **Punkte:** 120 (Faustregel: 1 Punkt ≈ 1 Minute)
 **Hilfsmittel:** keine *(Annahme; bitte die Ansage der Dozenten beachten)*
 
-**Hinweise:** Ausgerichtet an der offiziellen [Klausurvorbereitung v02](IT-Sicherheit_Klausurvorbereitung_v02.pdf): erklären **in eigenen Worten**, Zusammenhänge, Anwendung auf Beispiele. Sicher rechnen können musst du den euklidischen Algorithmus (D1). Nach Auskunft der Dozenten sind daneben kleine Rechenaufgaben nach Vorlesungsbeispielen möglich (D3c, D4b). IPsec (D6) wird erst im Januar behandelt, die Aufgabe ist deshalb vorläufig. Paragraphennummern werden nicht verlangt, der Inhalt der Regelung schon. Aufbau und Punkte sind eine eigene Annahme, keine Vorgabe der Dozenten. Lösung: [`Probeklausur_Security_Loesung.md`](Probeklausur_Security_Loesung.md).
+**Hinweise:** Ausgerichtet an der offiziellen [Klausurvorbereitung v02](IT-Sicherheit_Klausurvorbereitung_v02.pdf): erklären **in eigenen Worten**, Zusammenhänge, Anwendung auf Beispiele. Sicher rechnen können musst du den euklidischen Algorithmus (D1). Nach Auskunft der Dozenten sind daneben kleine, einfache Rechenaufgaben möglich (D3c, D4b). IPsec (D6) wird erst im Januar behandelt, die Aufgabe ist deshalb vorläufig. Paragraphennummern werden nicht verlangt, der Inhalt der Regelung schon. Aufbau und Punkte sind eine eigene Annahme, keine Vorgabe der Dozenten. Lösung: [`Probeklausur_Security_Loesung.md`](Probeklausur_Security_Loesung.md).
 
 | Teil | Thema | Offizieller Block | Punkte |
 |---|---|---|---|

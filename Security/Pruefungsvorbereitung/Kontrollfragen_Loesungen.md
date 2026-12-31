@@ -89,6 +89,10 @@ Konfusion: SubBytes. Diffusion: ShiftRows und MixColumns. Ohne AddRoundKey hinge
 **W. Rechnen** (8.5)
 A = 5⁶ ≡ 8, B = 5¹⁵ ≡ 19, K = 19⁶ ≡ 8¹⁵ ≡ 2 (mod 23). 7⁻¹ ≡ 23 (mod 40), weil 7 · 23 = 161 ≡ 1.
 
+**X. Stuxnet und Slammer** (2.1)
+- Stuxnet kam über USB-Sticks und Zero-Day-Lücken in die Anlage und veränderte die Drehzahl der Zentrifugen. Lehre: Auch Netze ohne Internet sind angreifbar, und ein Security-Vorfall kann zum Safety-Problem werden.
+- Slammer nutzte einen Buffer Overflow im SQL Server über ein einziges UDP-Paket. In 10 Minuten waren rund 90 % der anfälligen Rechner befallen, die Netzlast legte Dienste lahm. Lehre: patchen, Ports sperren, unnötige Dienste abschalten.
+
 ## Grundlagen
 
 **1.** Klassisch: Vertraulichkeit, Integrität, Verfügbarkeit. Erweitert z. B. Authentifizierung, Autorisierung, Verbindlichkeit. Beim MAC kennen beide Seiten den Schlüssel, deshalb kann keiner beweisen, wer ihn erzeugt hat. (1.2)

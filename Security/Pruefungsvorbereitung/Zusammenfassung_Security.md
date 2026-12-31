@@ -2,7 +2,7 @@
 
 **Modul:** IT-Sicherheit (Stephan Krämer: Security-Präsentationen inkl. Recht; Karnas: Teil 1, Kryptografie, PKI, Post-Quanten; Jonathan Hanschmann: Pentesting)
 **Grundlage:** Folien `00_RHK_IT-Sicherheit_Teil_1`, `01_Security_Präsentationen` (Kapitel 1–6), `02_Breaking_Bad_RSA_ECC_AES`, `04_IT_Sicherheit_Kryptografie_mit_Uebung_und_Musterloesung`, `07_Vorlesung_MAC_und_HMAC` (IPsec-Teil), `08_Pentesting`, `10_Kapitel_8_Post_Quanten_Algorithmen` sowie die offizielle [Klausurvorbereitung v02](IT-Sicherheit_Klausurvorbereitung_v02.pdf) der drei Dozenten.
-**Prüfung (Stand: Klausurvorbereitung v02 und Antwort der Dozenten auf Rückfragen aus dem Kurs):** Gefragt ist **Verständnis**: Begriffe in eigenen Worten erklären, Zusammenhänge erkennen, auf Beispiele anwenden. **Sicher rechnen können musst du den euklidischen Algorithmus** (ggT mit vollständigem Rechenweg). Daneben **können kleinere Rechenaufgaben** kommen, die sich an behandelten Beispielen orientieren ([8.5](#85-kleine-rechenaufgaben-nach-vorlesungsbeispielen)). Paragraphennummern muss man **nicht** auswendig können, wohl aber **Inhalt und Bedeutung** der Regelungen. Zu Post-Quanten-Algorithmen gibt es laut Folie keine Rechenaufgaben.
+**Prüfung (Stand: Klausurvorbereitung v02 und Antworten der Dozenten auf Rückfragen aus dem Kurs):** Gefragt ist **Verständnis**: Begriffe in eigenen Worten erklären, Zusammenhänge erkennen, auf Beispiele anwenden. **Sicher rechnen können musst du den euklidischen Algorithmus** (ggT mit vollständigem Rechenweg). Daneben **können kleinere Rechenaufgaben** kommen, die sich an behandelten Beispielen orientieren ([8.5](#85-kleine-rechenaufgaben-nach-vorlesungsbeispielen)). Paragraphennummern muss man **nicht** auswendig können, wohl aber **Inhalt und Bedeutung** der Regelungen. Zu Post-Quanten-Algorithmen gibt es laut Folie keine Rechenaufgaben.
 
 > **So nutzt du dieses Dokument:** Es ist auf die **offizielle Themenliste gekürzt**. Der [Klausur-Fahrplan](#0-klausur-fahrplan) ordnet jedes Thema einem Abschnitt zu. Die Nummern 15, 16 und 19 fehlen, weil dieser Stoff gestrichen ist. Zum Üben: [`Probeklausur_Security.md`](Probeklausur_Security.md) mit [Musterlösung](Probeklausur_Security_Loesung.md).
 >
@@ -70,9 +70,13 @@ Grundlage ist die [offizielle Themenliste](IT-Sicherheit_Klausurvorbereitung_v02
 | **Post-Quanten** | warum Quantencomputer Public-Key-Verfahren gefährden, Ziel der neuen Verfahren, Funktion von ML-KEM und ML-DSA, Herausforderungen der Migration | Herleitungen, interne Rechenschritte |
 | **IPsec** | kommt im Januar dran und kann geprüft werden: Zweck, Schutzziele, Betriebsarten, grobe Einordnung der Protokolle, evtl. Berechnungen | – |
 | **Euklid** | sicher selbst rechnen | – |
+| **Andere Rechnungen** | „einfache Dinge“ rechnen können; eine genaue Liste gibt es ausdrücklich nicht | – |
+| **Angriffsbeispiele** (Mobile Code, Stuxnet und andere) | verstehen, wo Lücken entstehen und warum ([2.1](#21-historische-angriffe-als-beispiele-krämer-folien-952)) | jede einzelne Lücke kennen |
 | **AES und andere Kryptoverfahren** | mathematische Grundlagen verstehen, ihre Funktion und das Schutzziel erklären, behandelte vereinfachte Beispiele nachrechnen | vollständige Verschlüsselung von Hand, Rechnungen, die nie behandelt wurden |
 
-Nicht jeder Begriff der Liste stand so auf einer gezeigten Folie. Zusätzliche Folien in den Unterlagen dienen der Vertiefung. Weitere große Themen sind derzeit nicht geplant; nach der IPsec-Vorlesung wird die Themenliste ergänzt.
+Nicht jeder Begriff der Liste stand so auf einer gezeigten Folie. Zusätzliche Folien in den Unterlagen dienen der Vertiefung.
+
+> **Noch nicht endgültig:** Vor der letzten Vorlesung im Januar legen sich die Dozenten nicht fest, dass nichts mehr dazukommt. Sicher angekündigt ist **IPsec bzw. VPN**. Möglich ist, dass sie auch bisher nicht gezeigte Folien noch durchgehen. Die Klarstellungen sollen voraussichtlich in der ersten Januarwoche in ILIAS stehen.
 
 | Offizieller Block | Wo hier | Was du können musst |
 |---|---|---|
@@ -213,6 +217,20 @@ In Industrieanlagen (OT) hängen beide zusammen: Ein Cyberangriff kann ein Safet
 **APT-Beispiel der Folie (Steuerberater):** Der Angreifer verschafft sich Zugang, bleibt wochenlang unentdeckt, sammelt Mandantendaten und erpresst dann **100.000 €**. Lehre: Lateral Movement und lange Verweildauer erkennen (Logs, Anomalien).
 
 **Phishing allgemein** *(Krämer)*: Massen-Mails mit gefälschtem Absender, Link auf nachgebaute Login-Seite. Prüfen: **Mail-Header** (Received-Kette, Return-Path, SPF/DKIM-Ergebnis), Link-Ziel, Absenderdomain.
+
+### 2.1 Historische Angriffe als Beispiele *(Krämer, Folien 9–52)*
+
+> Steht nicht als eigener Punkt auf der Themenliste. Die Dozenten nennen solche Fälle aber als Beispiele dafür, **wo Lücken entstehen**. Merke dir Einfallstor und Lehre, keine Uhrzeiten oder CVE-Nummern.
+
+| Fall | Einfallstor | Wirkung | Lehre |
+|---|---|---|---|
+| **Internet-Wurm** (Morris, 1988) | bekannter `sendmail`-Fehler, **Buffer Overflow** in `finger`, erratene Passwörter, Vertrauensbeziehungen zwischen Rechnern (`.rhosts`) | rund 6000 Rechner (10 % des Internets) überlastet; keine Daten zerstört | bekannte Fehler beheben, starke Passwörter, geringste Rechte, Logging; Gründung des **CERT** |
+| **Slammer** (2003) | **Buffer Overflow** im Microsoft SQL Server über **ein einziges UDP-Paket** | rund 90 % der anfälligen Rechner in 10 Minuten; Geldautomaten und Stromsteuerung gestört. Keine eigentliche Schadfunktion, die Last reichte | patchen, Port sperren, unnötige Dienste abschalten; mitgelieferte Software kennen (viele wussten nicht, dass ein SQL Server lief) |
+| **Stuxnet** (2010) | **USB-Sticks**, mehrere **Zero-Day-Lücken**, Treiber mit gültiger Signatur, fest eingebautes Datenbank-Passwort in Siemens WinCC | manipulierte die Drehzahl von Zentrifugen und versteckte das vor der Anlage (Rootkit) | auch Netze ohne Internet sind angreifbar; Standardpasswörter und Signaturen nicht blind vertrauen; **Security-Vorfall wird Safety-Problem** (1.3) |
+| **Snowden-Enthüllungen** (2013) | Geheimdienste greifen Daten bei Anbietern (PRISM) und an Glasfasern (Tempora) ab; Snowden selbst war **Innentäter** mit Administratorrechten | massenhafte Überwachung, Auswertung mit XKeyscore | verschlüsseln, auch auf der Leitung; Administratorrechte begrenzen |
+| **Dual_EC_DRBG** | Zufallszahlengenerator im NIST-Standard mit **Hintertür** der NSA | Schlüssel werden vorhersagbar | Kryptografie ist nur so gut wie ihre **Zufallszahlen**; NIST zog die Empfehlung 2014 zurück |
+
+**Roter Faden:** Es sind immer wieder dieselben Ursachen: nicht eingespielte Patches, fehlende Längenprüfung, schwache oder feste Passwörter, zu viele Rechte und zu viel Vertrauen. Mobile Code (17.4) ist ein weiteres Beispiel dafür.
 
 ---
 
@@ -527,7 +545,7 @@ Gegeben a = x² + 1 (101₂), b = x + 1 (011₂):
 
 ### 8.5 Kleine Rechenaufgaben nach Vorlesungsbeispielen
 
-> **Einordnung:** Den Euklid (8.3) musst du sicher können. Daneben **können** kleinere Aufgaben kommen, die sich an den behandelten Beispielen orientieren. Ganze Verschlüsselungsabläufe von Hand stehen nicht im Vordergrund. Erst verstehen, was der Schritt bewirkt, dann einmal nachrechnen.
+> **Einordnung:** Den Euklid (8.3) musst du sicher können. Daneben **können** kleinere Aufgaben kommen, die sich an den behandelten Beispielen orientieren. Ganze Verschlüsselungsabläufe von Hand stehen nicht im Vordergrund. Die Dozenten erwarten, dass man **einfache Dinge** rechnen kann, und geben bewusst keine Liste heraus. Die Beispiele hier sind deshalb eine **eigene Auswahl** aus den Vorlesungsübungen. Erst verstehen, was der Schritt bewirkt, dann einmal nachrechnen.
 
 **a) Erweiterter Euklid: Inverses finden (Übung 4).** Gesucht: 7⁻¹ mod 40.
 ```
@@ -1436,6 +1454,7 @@ Weitere Standards siehe Abschnitt 5.3 (ISO 27001, BSI C5, CISIS12, TISAX, PCI-DS
 - U. Nenne drei Herausforderungen bei der Umstellung auf Post-Quanten-Verfahren. (16a.6)
 - V. Welcher AES-Schritt sorgt für Konfusion, welche für Diffusion? Was fehlte ohne AddRoundKey? (9.1)
 - W. Rechne: Diffie-Hellman mit p = 23, g = 5, a = 6, b = 15. Und: 7⁻¹ mod 40. (8.5)
+- X. Erkläre an Stuxnet und Slammer je Einfallstor, Wirkung und Lehre. (2.1)
 
 **Grundlagen**
 1. Nenne die drei klassischen und drei erweiterte Schutzziele. Warum liefert ein MAC keine Nichtabstreitbarkeit? (1.2)
