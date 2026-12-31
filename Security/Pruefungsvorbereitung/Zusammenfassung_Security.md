@@ -76,7 +76,7 @@ Grundlage ist die [offizielle Themenliste](IT-Sicherheit_Klausurvorbereitung_v02
 
 Nicht jeder Begriff der Liste stand so auf einer gezeigten Folie. Zusätzliche Folien in den Unterlagen dienen der Vertiefung.
 
-> **Noch nicht endgültig:** Vor der letzten Vorlesung im Januar legen sich die Dozenten nicht fest, dass nichts mehr dazukommt. Sicher angekündigt ist **IPsec bzw. VPN**. Möglich ist, dass sie auch bisher nicht gezeigte Folien noch durchgehen. Die Klarstellungen sollen voraussichtlich in der ersten Januarwoche in ILIAS stehen.
+> **Noch nicht endgültig:** Vor der letzten Vorlesung im Januar legen sich die Dozenten nicht fest, dass nichts mehr dazukommt. Sicher angekündigt ist **IPsec bzw. VPN**. Dazu fehlen noch die Folien, Abschnitt [13](#13-ipsec) ist deshalb vorläufig. Eventuell gehen sie auch die noch nicht live gezeigten Folien durch, z. B. Mobile Code. Die liegen schon vor und sind hier eingearbeitet ([17](#17-angriffsarten-im-überblick)). Die Klarstellungen sollen voraussichtlich in der ersten Januarwoche in ILIAS stehen.
 
 | Offizieller Block | Wo hier | Was du können musst |
 |---|---|---|
