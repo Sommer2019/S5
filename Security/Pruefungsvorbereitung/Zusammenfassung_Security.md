@@ -4,7 +4,7 @@
 **Grundlage:** Folien `00_RHK_IT-Sicherheit_Teil_1`, `01_Security_Präsentationen` (Kapitel 1–6), `02_Breaking_Bad_RSA_ECC_AES`, `04_IT_Sicherheit_Kryptografie_mit_Uebung_und_Musterloesung`, `07_Vorlesung_MAC_und_HMAC` (IPsec-Teil), `08_Pentesting`, `10_Kapitel_8_Post_Quanten_Algorithmen` sowie die offizielle [Klausurvorbereitung v02](IT-Sicherheit_Klausurvorbereitung_v02.pdf) der drei Dozenten.
 **Prüfung (Stand: Klausurvorbereitung v02 und Antworten der Dozenten auf Rückfragen aus dem Kurs):** Gefragt ist **Verständnis**: Begriffe in eigenen Worten erklären, Zusammenhänge erkennen, auf Beispiele anwenden. **Sicher rechnen können musst du den euklidischen Algorithmus** (ggT mit vollständigem Rechenweg). Daneben **können kleinere Rechenaufgaben** kommen, die sich an behandelten Beispielen orientieren ([8.5](#85-kleine-rechenaufgaben-nach-vorlesungsbeispielen)). Paragraphennummern muss man **nicht** auswendig können, wohl aber **Inhalt und Bedeutung** der Regelungen. Zu Post-Quanten-Algorithmen gibt es laut Folie keine Rechenaufgaben.
 
-> **So nutzt du dieses Dokument:** Es ist auf die **offizielle Themenliste gekürzt**. Der [Klausur-Fahrplan](#0-klausur-fahrplan) ordnet jedes Thema einem Abschnitt zu. Die Nummern 15, 16 und 19 fehlen, weil dieser Stoff gestrichen ist. Zum Üben: [`Probeklausur_Security.md`](Probeklausur_Security.md) mit [Musterlösung](Probeklausur_Security_Loesung.md).
+> **So nutzt du dieses Dokument:** Es ist auf die **offizielle Themenliste gekürzt**. Der [Klausur-Fahrplan](#0-klausur-fahrplan) ordnet jedes Thema einem Abschnitt zu. Die Nummern 15, 16 und 19 fehlen, weil dieser Stoff gestrichen ist. Zum Üben: [`Probeklausur_Security.md`](Probeklausur_Security.md) mit [Musterlösung](Probeklausur_Security_Loesung.md) und die [IPsec-Übungen](Uebungen_IPsec.md).
 >
 > Inhalte, die nicht auf den Folien stehen, sind mit *(ergänzt)* bzw. *(Allgemeinwissen)* markiert. Viele Krämer-Folien bestehen nur aus Überschrift und Bild. Dort ist der Inhalt aus den Bildfolien bzw. aus Allgemeinwissen rekonstruiert. **Folienfehler** sind ausdrücklich gekennzeichnet.
 
@@ -91,7 +91,7 @@ Nicht jeder Begriff der Liste stand so auf einer gezeigten Folie. Zusätzliche F
 | **Kryptografie** (Kap. 6–7) | [7](#7-begriffe-klassiker-steganografie), [9](#9-symmetrisch-aes-betriebsmodi-otp), [10](#10-asymmetrisch-rsa-diffie-hellman-elgamal-ecc), [12](#12-hash-mac-und-signatur), [14](#14-pki-und-zertifikate) | Klassiker (Polybios anwenden), AES-Schritte erklären, RSA/DH/ElGamal/ECC in eigenen Worten, Betriebsmodi, Signatur |
 | **Euklid** ← **sicher können** | [8.3](#83-euklidischer-algorithmus) | ggT mit vollständigem Rechenweg |
 | **Kleine Rechenaufgaben** (möglich) | [8.5](#85-kleine-rechenaufgaben-nach-vorlesungsbeispielen) | behandelte Beispiele mit kleinen Zahlen nachrechnen |
-| **IPsec** (Vorlesung im Januar) | [13](#13-ipsec) | Zweck, Schutzziele, AH/ESP, Transport-/Tunnelmodus, SA und IKEv2 |
+| **IPsec** (Vorlesung im Januar) | [13](#13-ipsec) | Zweck, Schutzziele, AH/ESP, Transport-/Tunnelmodus, SA und IKEv2; [Übungen](Uebungen_IPsec.md) |
 | **Post-Quanten** (Kap. 8) | [16a](#16a-post-quanten-kryptografie-kapitel-8) | ML-KEM, ML-DSA, Shor/Grover, Migration, **ohne Rechnen** |
 | **Pentesting** | [18](#18-pentesting) | Phasen, Zweck der Werkzeuge, Schwachstelle → Folge → Schutz |
 
@@ -729,75 +729,190 @@ Also 7⁻¹ ≡ −17 ≡ **23** (mod 40). Probe: 7 · 23 = 161 ≡ 1. **Wozu?**
 
 ## 13. IPsec
 
-> **Vorläufig:** IPsec wird erst in der Vorlesung im **Januar** behandelt und **kann prüfungsrelevant sein**. Angekündigter Schwerpunkt: Zweck, Schutzziele, Betriebsarten und die grobe Einordnung der Protokolle; auch Berechnungen sind möglich. Grundlage hier sind die IPsec-Seiten der [MAC/HMAC-Folien](../07_Vorlesung_MAC_und_HMAC_RHK_Praxis_IPsec.pdf) (Folien 17–20), der Rest ist mit *(ergänzt)* markiert. Nach der Vorlesung abgleichen.
+> **Vorläufig:** Die IPsec- und VPN-Vorlesung kommt erst im **Januar**, die Folien fehlen noch. Angekündigter Schwerpunkt: Zweck, Schutzziele, Betriebsarten, grobe Einordnung der Protokolle, eventuell Berechnungen.
+>
+> **Was schon auf Folien steht** ([MAC/HMAC](../07_Vorlesung_MAC_und_HMAC_RHK_Praxis_IPsec.pdf), Folien 17–20): Aufbau von AH und ESP, Lage des ICV, Transport- und Tunnelmodus, SPI, SA, Replay-Fenster, IKEv2 als Aushandlung. Alles andere in diesem Abschnitt ist *(ergänzt)*: Alltagsbild, IKEv2-Ablauf, VPN-Arten, Rechenrezept.
+>
+> **Üben:** [`Uebungen_IPsec.md`](Uebungen_IPsec.md), 12 Aufgaben mit Lösungen.
 
 ### 13.1 Zweck und Schutzziele
 
-- **IPsec** schützt IP-Pakete auf der **Netzwerkschicht** *(ergänzt)*. Anwendungen merken davon nichts und müssen nicht angepasst werden. TLS sitzt dagegen über TCP und schützt eine einzelne Anwendungsverbindung.
-- **Typischer Einsatz** *(ergänzt)*: VPN zwischen zwei Standorten oder vom Homeoffice ins Firmennetz.
+**Das Problem:** Ein normales IP-Paket ist wie eine **Postkarte**. Jeder auf dem Weg kann sie lesen, ändern, eine falsche Absenderadresse draufschreiben oder eine Kopie später noch einmal einwerfen.
 
-| Schutzziel | Womit erreicht? |
-|---|---|
-| **Vertraulichkeit** | Verschlüsselung mit ESP |
-| **Integrität** | Prüfwert (ICV) über das Paket, z. B. HMAC-SHA-256 |
-| **Authentizität** | nur wer den gemeinsamen Schlüssel kennt, erzeugt einen gültigen ICV; IKEv2 prüft vorher die Gegenstelle |
-| **Schutz vor Wiederholung** (Replay) | Sequenznummer und Replay-Fenster |
+**Die Lösung:** IPsec schützt **jedes einzelne IP-Paket**. Das passiert auf der Netzwerkschicht, also unterhalb der Anwendungen. Browser, Mail und Datenbank müssen davon nichts wissen.
 
-**Nicht geschützt** *(ergänzt)*: die Verfügbarkeit (DoS bleibt möglich) und die Endgeräte selbst.
+**Unser Beispiel für den ganzen Abschnitt:** Eine Firma hat Büros in Köln und Berlin. Anna in Köln (10.1.0.5) ruft eine Datei vom Server in Berlin (10.2.0.9) ab. Dazwischen liegt das Internet. An jedem Standort steht ein **Gateway**, also ein Router, der IPsec spricht.
+
+| Was könnte ein Angreifer tun? | Schutzziel | Womit wehrt IPsec das ab? |
+|---|---|---|
+| mitlesen | **Vertraulichkeit** | Verschlüsselung (nur mit ESP) |
+| Inhalt ändern | **Integrität** | Prüfwert **ICV** am Paket |
+| sich als Köln ausgeben | **Authentizität** | nur wer den geheimen Schlüssel hat, kann einen passenden ICV berechnen |
+| ein altes Paket nochmal schicken | **Schutz vor Wiederholung** (Replay) | fortlaufende **Sequenznummer** |
+
+**Was IPsec nicht kann:** Es verhindert keinen DoS-Angriff und schützt kein Gerät, auf dem schon Malware läuft. Es liefert auch keine Verbindlichkeit, weil beide Seiten denselben Schlüssel haben (wie beim MAC, siehe [12.2](#122-hash-vs-mac-vs-signatur-pizza-bestellung)).
 
 ### 13.2 Die Bausteine
 
-| Baustein | Aufgabe |
-|---|---|
-| **AH** (Authentication Header) | Integrität und Authentizität, **keine** Verschlüsselung |
-| **ESP** (Encapsulating Security Payload) | **Verschlüsselung** plus Integrität und Authentizität; in der Praxis der Normalfall *(ergänzt)* |
-| **SA** (Security Association) | die Abmachung für **eine Richtung**: Verfahren, Schlüssel, Lebensdauer. Hin und zurück braucht man zwei SAs *(Richtung ergänzt)* |
-| **SPI** (Security Parameters Index) | Nummer im Paket, mit der der Empfänger die passende SA findet |
-| **IKEv2** (Internet Key Exchange) | handelt Verfahren und Schlüssel aus: Diffie-Hellman plus Authentisierung per Zertifikat oder Pre-Shared Key *(Details ergänzt)* |
+IPsec ist kein einzelnes Protokoll, sondern ein Baukasten. Es gibt drei Fragen, und jeder Baustein beantwortet eine davon.
 
-**AH und ESP im Vergleich**
+**Frage 1: Wie wird das Paket geschützt? Mit AH oder ESP.**
+
+- **AH** (Authentication Header): ein **Siegel auf einer Postkarte**. Man merkt jede Änderung, lesen kann es trotzdem jeder.
+- **ESP** (Encapsulating Security Payload): ein **versiegelter, blickdichter Umschlag**. Niemand kann mitlesen, und Änderungen fallen auf.
 
 | | AH | ESP |
 |---|---|---|
-| Inhalt lesbar? | ja | nein |
-| Wo steht der ICV? | im AH-Header | ganz am Ende, hinter dem ESP-Trailer |
-| Was ist geschützt? | IP-Header (veränderliche Felder wie TTL zählen als 0), AH-Header, Nutzdaten | vom SPI bis „Next Header“; der **äußere IP-Header nicht** |
-| NAT | scheitert, weil NAT die geschützte IP-Adresse ändert *(ergänzt)* | möglich, meist in UDP verpackt *(ergänzt)* |
+| Verschlüsselt? | **nein** | **ja** |
+| Integrität und Authentizität? | ja | ja |
+| Äußerer IP-Header geschützt? | ja (Felder, die sich unterwegs ändern dürfen, zählen als 0, z. B. TTL) | **nein** |
+| Wo steht der ICV? | im AH-Header | ganz am Ende |
+| Klappt mit NAT? | nein, NAT ändert die Adresse und das Siegel passt nicht mehr | ja, meist in UDP verpackt |
+| Einsatz | selten | **der Normalfall** |
+
+**Frage 2: Was haben die beiden Seiten vereinbart? Das steht in der SA.**
+
+- **SA** (Security Association): die **Abmachung** zwischen zwei Seiten. Darin stehen Verfahren, Schlüssel, Lebensdauer und Zähler. Eine SA gilt **nur für eine Richtung**. Für Köln ↔ Berlin braucht man also **zwei**.
+- **SPI** (Security Parameters Index): die **Aktennummer** der SA. Sie steht lesbar in jedem Paket. Ein Gateway hat viele Abmachungen und findet über den SPI die richtige.
+
+**Frage 3: Woher kommt die Abmachung? Von IKEv2.**
+
+- **IKEv2** (Internet Key Exchange): die **Verhandlung vorab**. Hier einigen sich beide auf Verfahren, erzeugen Schlüssel und weisen sich gegenseitig aus. IKEv2 transportiert selbst keine Nutzdaten.
+
+> **Merksatz:** IKEv2 verhandelt, die SA hält das Ergebnis fest, der SPI verweist darauf, ESP schützt die Pakete.
 
 ### 13.3 Transport- und Tunnelmodus
 
+Die Frage ist: **Wie viel vom Paket kommt in den Umschlag?**
+
+- **Transportmodus:** nur der **Inhalt**. Die alte Adresse bleibt außen stehen.
+- **Tunnelmodus:** das **ganze Paket samt Adresse**. Außen kommt eine neue Adresse drauf. Bild: Der fertige Brief wird in einen zweiten Umschlag gesteckt.
+
+So sieht Annas Paket aus (ESP, `[ ]` = verschlüsselt):
+
 ```
-Original:   | IP | TCP + Daten |
-Transport:  | IP | ESP-Header | TCP + Daten | ESP-Trailer | ICV |
-Tunnel:     | neuer IP | ESP-Header | IP | TCP + Daten | ESP-Trailer | ICV |
+Ohne IPsec:
+  10.1.0.5 → 10.2.0.9 | TCP + Daten
+
+Transportmodus:
+  10.1.0.5 → 10.2.0.9 | ESP-Header | [ TCP + Daten | ESP-Trailer ] | ICV
+
+Tunnelmodus:
+  GW Köln → GW Berlin | ESP-Header | [ 10.1.0.5 → 10.2.0.9 | TCP + Daten | ESP-Trailer ] | ICV
 ```
 
 | | Transportmodus | Tunnelmodus |
 |---|---|---|
-| Äußerer IP-Header | der vorhandene bleibt | ein neuer kommt davor |
-| Geschützt wird (ESP) | nur die Nutzlast des IP-Pakets | das **ganze** ursprüngliche Paket samt innerer Adressen |
-| Typisch *(ergänzt)* | direkt zwischen zwei Rechnern | **VPN zwischen Gateways** |
-| Sieht ein Mitleser die echten Endpunkte? | ja | nein, nur die Gateways |
+| Wer spricht IPsec? | meist die beiden Rechner selbst | meist die beiden **Gateways** |
+| Was sieht ein Mitleser? | wer mit wem spricht | nur, dass Köln und Berlin Daten austauschen |
+| Zusätzliche Bytes | weniger | mehr (neuer IP-Header) |
+| Typisch für | Rechner zu Rechner | **VPN zwischen Standorten** |
 
-### 13.4 Ablauf eines ESP-Pakets
+**Warum im Beispiel der Tunnelmodus?** Die Adressen 10.x.x.x sind privat und im Internet nicht erreichbar. Das Paket braucht außen die öffentlichen Adressen der Gateways. Außerdem müssen Annas PC und der Server gar nichts von IPsec wissen.
 
-1. **IKEv2** legt die SAs mit Verfahren und Schlüsseln an.
-2. **Sender:** erst **verschlüsseln**, dann den **HMAC** über die übertragenen ESP-Bytes berechnen und als ICV anhängen (Encrypt-then-MAC).
-3. **Empfänger:** mit dem **SPI** die SA finden, ICV nachrechnen und vergleichen, Sequenznummer im **Replay-Fenster** prüfen, dann entschlüsseln. Passt etwas nicht, wird das Paket verworfen.
+**Nicht verwechseln:** AH/ESP und Transport/Tunnel sind **zwei getrennte Entscheidungen**. AH oder ESP legt fest, **welcher Schutz**. Der Modus legt fest, **wie viel vom Paket** geschützt wird. Alle vier Kombinationen sind möglich.
 
-Bei **AES-GCM** liefert das Verfahren selbst den Prüfwert; ein eigener HMAC entfällt.
+### 13.4 Ablauf Schritt für Schritt
 
-### 13.5 Was man rechnen könnte *(eigene Übungen, nicht von den Folien)*
+```mermaid
+sequenceDiagram
+    participant K as Gateway Köln
+    participant B as Gateway Berlin
+    Note over K,B: Phase 1: IKEv2 verhandelt
+    K->>B: Vorschlag für Verfahren, öffentlicher DH-Wert, Zufallszahl
+    B->>K: Auswahl, öffentlicher DH-Wert, Zufallszahl
+    Note over K,B: Beide berechnen dasselbe Geheimnis, ab hier verschlüsselt
+    K->>B: Ich bin Köln (Zertifikat oder Pre-Shared Key)
+    B->>K: Ich bin Berlin (Zertifikat oder Pre-Shared Key)
+    Note over K,B: Zwei SAs stehen, eine je Richtung
+    Note over K,B: Phase 2: Daten laufen über ESP
+    K->>B: ESP-Paket, SPI, Nr. 1
+    K->>B: ESP-Paket, SPI, Nr. 2
+```
 
-**ESP-Felder (Folie 18):** SPI 4 B · Sequenznummer 4 B · Nutzdaten (davor ggf. IV) · Padding 0–255 B · Pad Length 1 B · Next Header 1 B · ICV.
+**Warum muss man sich ausweisen?** Diffie-Hellman allein schützt nicht vor einem Man-in-the-Middle ([10.2](#102-diffie-hellman-schlüsselaustausch)). Erst Zertifikat oder Pre-Shared Key beweisen, wer am anderen Ende sitzt.
 
-- **ICV-Länge (Folie):** HMAC-SHA-256 liefert 32 Byte, übertragen werden die ersten **16 Byte**.
-- **Paketgröße im Tunnelmodus:** Ein IP-Paket von 100 Byte, AES-CBC (Blöcke und IV je 16 B), ICV 16 B, IPv4-Header 20 B.
-  1. Verschlüsselt werden 100 + Padding + 2 Byte (Pad Length, Next Header). Das nächste Vielfache von 16 ist 112, also **Padding 10 Byte**.
-  2. HMAC-Eingabe: 8 (ESP-Header) + 16 (IV) + 112 = **136 Byte**.
-  3. Gesamt: 20 + 136 + 16 = **172 Byte**, also 72 Byte mehr als vorher.
-- **Dasselbe Paket im Transportmodus:** Verschlüsselt werden nur die 80 Byte hinter dem IP-Header: 80 + 14 + 2 = 96. Gesamt: 20 + 8 + 16 + 96 + 16 = **156 Byte**.
-- **Replay-Fenster:** Fenstergröße 64, höchste gesehene Nummer 100. Gültig sind noch 37 bis 100, sofern nicht schon empfangen. Nummer 36 ist zu alt, Nummer 101 schiebt das Fenster weiter.
+**Sender (Gateway Köln), für jedes Paket:**
+1. Paket mit Padding auffüllen und **verschlüsseln**.
+2. ESP-Header mit **SPI** und **Sequenznummer** davorsetzen.
+3. **HMAC** über alles ab dem SPI berechnen und als **ICV** anhängen.
+4. Neuen IP-Header davor und abschicken.
+
+**Empfänger (Gateway Berlin):**
+1. Über den **SPI** die SA finden, also Schlüssel und Verfahren.
+2. **Sequenznummer** prüfen: schon gesehen oder zu alt? Dann verwerfen.
+3. **ICV** nachrechnen. Passt er nicht? Dann verwerfen.
+4. Erst jetzt **entschlüsseln** und das innere Paket an den Server weitergeben.
+
+**Warum erst verschlüsseln, dann HMAC?** So erkennt der Empfänger gefälschte Pakete, **bevor** er sie entschlüsselt. Das heißt **Encrypt-then-MAC**. Bei **AES-GCM** erledigt ein Verfahren beides, dann gibt es keinen eigenen HMAC.
+
+### 13.5 Rechnen mit ESP
+
+Rechnen lässt sich vor allem die **Paketgröße**. Man addiert einfach die Teile:
+
+```
+| neuer IP | SPI | Seq.-Nr. | IV | [ Nutzdaten | Padding | Pad Len | Next Hdr ] | ICV |
+|    20    |  4  |    4     | 16 |    n      |    p    |    1    |    1      | 16  |
+           └──────────────── HMAC-Eingabe ─────────────────────────────────┘
+```
+
+*Angenommen sind IPv4 (20 B), AES-CBC mit Blöcken und IV von je 16 B und HMAC-SHA-256-128. Der HMAC liefert 32 B, übertragen werden nur die ersten **16 B** (Folie).*
+
+**Rezept**
+1. **n bestimmen.** Tunnel: das ganze Paket. Transport: das Paket **ohne** seinen IP-Header (−20).
+2. **Padding:** n + p + 2 muss ein Vielfaches von 16 sein. Die 2 sind Pad Length und Next Header.
+3. **HMAC-Eingabe:** 4 + 4 + 16 + (n + p + 2).
+4. **Gesamt:** 20 + HMAC-Eingabe + 16.
+
+**Beispiel: ein Paket mit 100 Byte**
+
+| Schritt | Tunnel | Transport |
+|---|---|---|
+| n | 100 | 100 − 20 = 80 |
+| nächstes Vielfaches von 16 ab n + 2 | 102 → **112** | 82 → **96** |
+| Padding p | 112 − 102 = **10** | 96 − 82 = **14** |
+| HMAC-Eingabe | 24 + 112 = **136** | 24 + 96 = **120** |
+| Gesamt | 20 + 136 + 16 = **172** | 20 + 120 + 16 = **156** |
+
+**Replay-Fenster:** Pakete können sich unterwegs überholen, deshalb erlaubt der Empfänger etwas Unordnung. Bei Fenstergröße **W** und höchster gesehener Nummer **H** gilt:
+
+| Nummer | Entscheidung |
+|---|---|
+| größer als H | annehmen, wenn der ICV stimmt; das Fenster rückt weiter |
+| von H − W + 1 bis H | annehmen, wenn noch nicht gesehen und der ICV stimmt |
+| kleiner | zu alt, verwerfen |
+
+Beispiel: W = 64, H = 100. Das Fenster reicht von **37 bis 100**.
+
+### 13.6 IPsec und VPN
+
+**VPN** (Virtual Private Network) ist der **Zweck**: ein privates Netz über eine fremde Leitung. **IPsec** ist **eine Technik** dafür. Andere sind TLS-basierte VPNs (z. B. OpenVPN) und WireGuard.
+
+| VPN-Art | Wer ist verbunden? | Beispiel |
+|---|---|---|
+| **Site-to-Site** | zwei Netze über Gateways | Büro Köln ↔ Büro Berlin |
+| **Remote Access** (End-to-Site) | ein Gerät mit einem Netz | Laptop im Homeoffice ↔ Firma |
+| **Host-to-Host** (End-to-End) | zwei einzelne Rechner | Server ↔ Backup-Server |
+
+| | IPsec | TLS |
+|---|---|---|
+| Schicht | Netzwerkschicht | über TCP, unter der Anwendung |
+| Schützt | den gesamten IP-Verkehr zwischen zwei Punkten | eine einzelne Verbindung, z. B. Browser ↔ Webserver |
+| Anwendung muss mitmachen? | nein | ja |
+
+**Grenze beim Standort-VPN:** Geschützt ist nur die Strecke **zwischen den Gateways**. Innerhalb der Büros laufen die Pakete wieder ungeschützt. Und ein VPN macht nicht anonym: Der VPN-Betreiber sieht den Verkehr nach dem Entschlüsseln.
+
+### 13.7 Typische Verwechslungen
+
+| Falsch | Richtig |
+|---|---|
+| „AH verschlüsselt.“ | AH schützt nur Integrität und Authentizität. |
+| „ESP verschlüsselt nur.“ | ESP kann auch Integrität und Authentizität schützen, der ICV gehört dazu. |
+| „Tunnelmodus heißt verschlüsselt.“ | Der Modus sagt nur, wie viel eingepackt wird. Tunnel mit AH ist lesbar. |
+| „Eine SA reicht für eine Verbindung.“ | Eine SA gilt für eine Richtung, man braucht zwei. |
+| „Der SPI ist geheim.“ | Er steht lesbar im Paket und ist nur eine Nummer. Geheim ist der Schlüssel. |
+| „IKEv2 verschlüsselt die Daten.“ | IKEv2 handelt Schlüssel aus, die Daten schützt ESP. |
+| „VPN und IPsec sind dasselbe.“ | VPN ist der Zweck, IPsec eine mögliche Technik. |
 
 ---
 
