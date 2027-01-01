@@ -29,7 +29,7 @@ Die Formeln muss man nicht auswendig können, aber sicher anwenden. Bewertet wer
 | Rauschleistung | N [dBm] = −174 dBm/Hz + 10 · log₁₀(B / Hz) + NF [dB] (thermische Rauschdichte bei ca. 290 K) |
 | SNR und Reserve | SNR [dB] = P_RX [dBm] − N [dBm]; Link Margin [dB] = SNR − SNR_erforderlich |
 | Shannon-Kapazität | C = B · log₂(1 + SNR), SNR linear = 10^(SNR [dB] / 10); bei weißem Rauschen N = N₀ · B |
-| Bitrate und Symbolrate | R_b = f_s · q (q Bit je Abtastwert); R_s = R_Info / (log₂(M) · R) |
+| Bitrate und Symbolrate | R_b = f_A · q (q Bit je Abtastwert); R_s = R_Info / (log₂(M) · R) |
 | HF-Bandbreite | B = (1 + α) · R_s (Roll-off α) |
 | Zwei kohärente Pfade gleicher Leistung P₁ | P = 2 · P₁ · (1 + cos φ), φ = 2π · Δd / λ |
 | SINR | SINR = S / (I + N), alle Leistungen **linear** |

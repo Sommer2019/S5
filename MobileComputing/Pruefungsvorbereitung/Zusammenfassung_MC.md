@@ -469,6 +469,8 @@ Eine Sinusschwingung s(t) = A · sin(2πft + φ) hat genau **drei Stellschrauben
 
 > Ein auf die Höchstfrequenz f_max **bandbegrenztes** Signal lässt sich aus seinen Abtastwerten fehlerfrei rekonstruieren, wenn die Abtastfrequenz **f_A > 2 · f_max** ist (im Skript: ω₀ ≥ 2ω_F).
 
+**f_A** ist die Abtastfrequenz: wie oft pro Sekunde gemessen wird. Andere Unterlagen schreiben dafür auch **f_s** (*sampling*).
+
 **Warum das Doppelte?** Von jeder Schwingung muss man mindestens einen Berg und ein Tal erwischen, also zwei Messungen pro Periode.
 
 **Aliasing** entsteht, wenn man zu langsam abtastet. Eine hohe Frequenz sieht dann aus wie eine tiefe. Das kennst du aus Filmen: Ein schnelles Rad scheint sich rückwärts zu drehen, weil die Kamera zu wenige Bilder macht.
@@ -476,7 +478,15 @@ Eine Sinusschwingung s(t) = A · sin(2πft + φ) hat genau **drei Stellschrauben
 - **Beispiel:** Ein Ton mit 5 kHz wird mit 8 kHz abgetastet (nötig wären über 10). Er erscheint bei 8 − 5 = **3 kHz**. *(ergänzt)*
 - **Abhilfe:** ein **Anti-Aliasing-Tiefpass vor** dem A/D-Wandler. Danach ist es zu spät: Falsche und echte 3 kHz lassen sich nicht mehr unterscheiden.
 - **Audio-CD:** 44,1 kHz Abtastrate für Töne bis ca. 20 kHz.
-- Bei komplexer Abtastung (I/Q, siehe 15.1) genügt **f_s > B**, weil jeder Abtastwert aus zwei Zahlen besteht. Reell gilt f_s > 2B.
+
+**Und bei Funksignalen?** Hier zählt die **Bandbreite B**: höchste minus tiefste Frequenz des Signals. Beispiel: Ein Signal von 3490 bis 3510 MHz hat B = 20 MHz. Es wird vor dem Abtasten heruntergemischt (13.3), deshalb zählen nur die 20 MHz und nicht die 3,5 GHz. *(Beispiel ergänzt)*
+
+| Abtastung | Bedingung | bei B = 20 MHz |
+|---|---|---|
+| **reell** (eine Zahl pro Messung) | f_A > 2 · B | über 40 Mio. Messungen/s |
+| **komplex, I/Q** (zwei Zahlen pro Messung, siehe 15.1) | f_A > B | über 20 Mio. Messungen/s |
+
+Bei einem Signal, das bei 0 Hz beginnt (z. B. Ton), ist B = f_max. Dann ist 2 · B dasselbe wie 2 · f_max.
 
 **Datenrate daraus:** Abtastrate · Bit je Abtastwert · Zahl der Kanäle. Mit q Bit kann man 2^q Stufen unterscheiden, z. B. 12 Bit = 4096 Stufen.
 
