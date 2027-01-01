@@ -180,7 +180,7 @@ Bewertet werden Konsistenz, Fachbegriffe und Ehrlichkeit, nicht die gewählte Ap
 ### B2 – Digitalisierung und Bandbreite (10 P.)
 
 **a) (3 P.)**
-- f_s = 2 · 20 kHz · 1,2 = **48 kSa/s** (1 P.).
+- f_A = 2 · 20 kHz · 1,2 = **48 kSa/s** (1 P.).
 - R_b = 48 kSa/s · 16 bit · 2 = **1,536 Mbit/s** (1 P.).
 - Mit Rahmen: 1,536 · 1,1 = **1,6896 Mbit/s** Informationsrate (1 P.).
 
