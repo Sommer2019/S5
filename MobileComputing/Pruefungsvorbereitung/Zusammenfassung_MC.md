@@ -4,7 +4,7 @@
 **Grundlage:** Folien `01_MobComp_Intro_und_Apps`, `02_MobComp_Funk`, `00_abtasttheorem_script`, `03_MobComp_Funk_Selflearn` (Selbstlernskript LTE/5G/6G, Stand Oktober 2026), `04_MobComp_MDM`, `05_MobComp_Apps_2`, `06_MobComp_Funk_DerRoteFaden`; Übungsblätter A1–A3 mit Musterlösungen (`Uebungen/`) und Funk-Glossar (`Glossar/`).
 **Prüfung:** Klausur 120 Minuten, **ein selbst erstelltes Blatt erlaubt**. Es kommen Fragen zur **eigenen App** (App-Präsentation am **18.12.2026**). Für den Funkteil werden die **Formeln gestellt**, man muss sie aber sicher anwenden können.
 
-> **So nutzt du dieses Dokument:** Teil A (Apps) und Teil C (MDM/EMM) sind Verständnis- und Begriffsstoff. Teil B (Funk) enthält die Rechenwege. Jedes Rechenbeispiel steht mit Ergebnis in Abschnitt 18; **18.1 fasst die Übungen A1–A3 zusammen, 18.2 den „Roten Faden“ (5G-Campusnetz)**. Beide zeigen, wie der Funkteil inzwischen geübt wird: rechnen, entscheiden, überprüfen. Zum Üben: [`Probeklausur_MC.md`](Probeklausur_MC.md) mit [Musterlösung](Probeklausur_MC_Loesung.md). Für das erlaubte Blatt: [`MC_Spickzettel.pdf`](MC_Spickzettel.pdf). Material zur eigenen App: [`MobileGames_Fragen_und_Klausur.md`](MobileGames_Fragen_und_Klausur.md).
+> **So nutzt du dieses Dokument:** Teil A (Apps) und Teil C (MDM/EMM) sind Verständnis- und Begriffsstoff. Teil B (Funk) erklärt erst die Idee und zeigt dann die Rechenwege, mit Selbstkontrollen zum Aufklappen. Jedes Rechenbeispiel steht mit Ergebnis in Abschnitt 18; **18.1 fasst die Übungen A1–A3 zusammen, 18.2 den „Roten Faden“ (5G-Campusnetz)**. Beide zeigen, wie der Funkteil inzwischen geübt wird: rechnen, entscheiden, überprüfen. Zum Üben: [`Probeklausur_MC.md`](Probeklausur_MC.md) mit [Musterlösung](Probeklausur_MC_Loesung.md). Für das erlaubte Blatt: [`MC_Spickzettel.pdf`](MC_Spickzettel.pdf). Material zur eigenen App: [`MobileGames_Fragen_und_Klausur.md`](MobileGames_Fragen_und_Klausur.md).
 
 **Gewichtung in der Probeklausur:** Apps 62 Punkte · Funk 46 Punkte · MDM/EMM 12 Punkte.
 
@@ -409,296 +409,690 @@ Ausgearbeitet für das Projekt „Mobile Games“: [`MobileGames_Ausarbeitung.md
 
 # Teil B: Funk
 
-> **Formeln:** Die Formelsammlung wird in der Klausur gestellt (siehe Kopf der [Probeklausur](Probeklausur_MC.md)). Bewertet werden **Ansatz, Einsetzen mit Einheiten und Interpretation**. Das Selbstlernskript verlangt bei jeder Aufgabe: „Begründen Sie Modellwahl, Rechenweg und Gültigkeitsgrenzen.“ Eine gute Antwort nennt deshalb immer auch, **wofür das Ergebnis nicht gilt**.
+> **So liest du Teil B:** Jeder Abschnitt beginnt mit **Kurz gesagt**, dann kommen Erklärung, Rechenweg und typische Verwechslungen, am Ende eine **Selbstkontrolle** zum Aufklappen. Die Alltagsvergleiche und die Selbstkontrollen sind *(ergänzt)* und stehen nicht auf den Folien.
+>
+> **Formeln:** Die Formelsammlung wird in der Klausur gestellt (siehe Kopf der [Probeklausur](Probeklausur_MC.md)). Bewertet werden **Ansatz, Einsetzen mit Einheiten und Interpretation**. Das Selbstlernskript verlangt bei jeder Aufgabe: „Begründen Sie Modellwahl, Rechenweg und Gültigkeitsgrenzen.“ Eine gute Antwort nennt deshalb auch, **wofür das Ergebnis nicht gilt**.
+
+**Der ganze Funkteil in einem Bild:** Du schickst ein Foto vom Handy ab. Bis es ankommt, passiert das hier, und jeder Schritt ist ein Abschnitt:
+
+```
+Senden:     Foto → Bits (12) → Fehlerschutz und Symbole (15) → Unterträger (16) → Antenne (12)
+Luft:       Dämpfung, Rauschen, Echos (14)
+Empfangen:  Antenne → alles rückwärts → Kernnetz (17) → Internet
+```
+
+Bei fast jeder Aufgabe geht es um eine von vier Fragen:
+
+| Frage | Größe | Abschnitt |
+|---|---|---|
+| Kommt genug Signal an? | Empfangspegel, SNR, Reserve | 14.1, 14.2 |
+| Passen die Daten durch den Kanal? | Bandbreite, Bit pro Symbol, Shannon | 14.3, 15 |
+| Was machen Echos und Bewegung? | CP, Unterträgerabstand | 14.4, 16.1, 17.2 |
+| Kommen die Daten rechtzeitig an? | Latenzbudget, Kernnetz | 17.2, 17.3 |
 
 ## 12. Signale, Abtastung, Antenne
 
+> **Kurz gesagt:** Ein Signal ist eine messbare Veränderung, die Information trägt. Jedes Signal lässt sich aus Sinusschwingungen zusammensetzen. Ein Computer misst es in regelmäßigen Abständen ab, und zwar mehr als doppelt so oft, wie die schnellste Schwingung darin schwingt.
+
 ### 12.1 Grundbegriffe
 
-- **Signal:** physikalische Darstellung von Information, z. B. Spannung über der Zeit. Ein Funksignal entsteht durch **Modulation** eines Trägers.
-- **Analog vs. digital:** Ein analoges Signal ist wert- und zeitkontinuierlich, ein digitales wert- und zeitdiskret.
-- **Periodisches Signal:** s(t) = A · sin(2πft + φ) mit **Amplitude** A, **Frequenz** f (Periode T = 1/f) und **Phase** φ.
+- **Signal:** Veränderung einer messbaren physikalischen Größe, der man eine Information zuordnet. Beispiele: Licht (Morsezeichen), Spannung (Telegrafie), Schall, elektromagnetische Wellen.
+- **Kanal:** alles zwischen Sender und Empfänger, egal ob Kupferkabel, Glasfaser oder Luft.
+- **Analog:** jeder Zwischenwert ist möglich, wie bei einem Drehregler. **Digital:** nur feste Stufen und feste Zeitpunkte, wie bei einem Stufenschalter.
+
+Eine Sinusschwingung s(t) = A · sin(2πft + φ) hat genau **drei Stellschrauben**:
+
+| Stellschraube | Bedeutung | Vergleich mit einem Ton |
+|---|---|---|
+| **Amplitude** A | Wie stark ist der Ausschlag? | laut oder leise |
+| **Frequenz** f | Wie oft pro Sekunde? Periode T = 1/f | hoch oder tief |
+| **Phase** φ | An welcher Stelle beginnt die Schwingung? | startet früher oder später |
+
+**Modulation** heißt: Man verändert eine oder mehrere dieser Stellschrauben im Takt der Daten. **Phasenverschiebung** heißt: Zwei gleiche Schwingungen sind zeitlich gegeneinander versetzt. 360° sind eine volle Periode, bei 180° trifft Berg auf Tal.
 
 ### 12.2 Zeit- und Frequenzbereich, Fourier
 
-- Jedes periodische Signal lässt sich als **Fourier-Reihe** darstellen: Summe aus Sinus- und Kosinusschwingungen der Grundfrequenz und ihrer Vielfachen (Harmonische).
-- **Rechtecksignal:** enthält die Grundfrequenz und nur **ungerade Harmonische** mit abnehmender Amplitude (1, 1/3, 1/5, …). Je mehr Harmonische man addiert, desto steiler werden die Flanken. Ein perfektes Rechteck braucht unendliche Bandbreite.
-- **Zeitbereich:** Amplitude über der Zeit (Oszilloskop). **Frequenzbereich:** Amplitude über der Frequenz (Spektrum, Spektrumanalysator). Je nach Anwendung ist die eine oder die andere Darstellung hilfreicher.
-- Die **Fourier-Transformation** verallgemeinert die Reihe auf nichtperiodische Signale; in der Digitaltechnik rechnet man mit der **FFT**.
+**Idee:** Ein Akkord klingt wie *ein* Klang, besteht aber aus einzelnen Tönen. Genauso besteht jedes Signal aus einzelnen Sinusschwingungen. Man kann dasselbe Signal deshalb auf zwei Arten zeigen:
+
+| Darstellung | Was sieht man? | Messgerät |
+|---|---|---|
+| **Zeitbereich** | Amplitude über der Zeit: Wie verläuft das Signal? | Oszilloskop |
+| **Frequenzbereich** | Amplitude über der Frequenz: Welche Töne stecken drin? | Spektrumanalysator |
+
+- **Fourier-Reihe:** zerlegt ein periodisches Signal in die Grundfrequenz und ihre Vielfachen (Harmonische). Die **Fourier-Transformation** macht das auch für nichtperiodische Signale. Am Rechner nimmt man die **FFT**.
+- **Rechteck annähern:** Man nimmt die Grundschwingung und addiert die **ungeraden** Vielfachen mit kleiner werdender Amplitude: 1, ⅓ (dreifache Frequenz), ⅕ (fünffache) und so weiter. Mit jeder Schwingung werden die Flanken steiler.
+- **Warum braucht ein ideales Rechteck unendliche Bandbreite?** Eine senkrechte Flanke ist eine unendlich schnelle Änderung. Dafür braucht man unendlich hohe Frequenzen. Ein echter Kanal schneidet die hohen ab, deshalb kommen abgerundete Flanken an.
 
 ### 12.3 Abtasttheorem (Nyquist-Shannon)
 
+**Problem:** Der Computer kann ein Signal nicht ständig messen, sondern nur in Abständen. Wie oft muss er?
+
 > Ein auf die Höchstfrequenz f_max **bandbegrenztes** Signal lässt sich aus seinen Abtastwerten fehlerfrei rekonstruieren, wenn die Abtastfrequenz **f_A > 2 · f_max** ist (im Skript: ω₀ ≥ 2ω_F).
 
-- Bei zu niedriger Abtastrate entsteht **Aliasing**: Hohe Frequenzen erscheinen als falsche, niedrige Frequenzen. Abhilfe: **Anti-Aliasing-Tiefpass** vor dem A/D-Wandler.
-- Bei komplexer (I/Q-)Abtastung genügt **f_s > B** für ein Signal der Bandbreite B; reell gilt f_s > 2B.
-- Beispiel Audio-CD: 44,1 kHz Abtastrate für Frequenzen bis ca. 20 kHz.
+**Warum das Doppelte?** Von jeder Schwingung muss man mindestens einen Berg und ein Tal erwischen, also zwei Messungen pro Periode.
+
+**Aliasing** entsteht, wenn man zu langsam abtastet. Eine hohe Frequenz sieht dann aus wie eine tiefe. Das kennst du aus Filmen: Ein schnelles Rad scheint sich rückwärts zu drehen, weil die Kamera zu wenige Bilder macht.
+
+- **Beispiel:** Ein Ton mit 5 kHz wird mit 8 kHz abgetastet (nötig wären über 10). Er erscheint bei 8 − 5 = **3 kHz**. *(ergänzt)*
+- **Abhilfe:** ein **Anti-Aliasing-Tiefpass vor** dem A/D-Wandler. Danach ist es zu spät: Falsche und echte 3 kHz lassen sich nicht mehr unterscheiden.
+- **Audio-CD:** 44,1 kHz Abtastrate für Töne bis ca. 20 kHz.
+- Bei komplexer Abtastung (I/Q, siehe 15.1) genügt **f_s > B**, weil jeder Abtastwert aus zwei Zahlen besteht. Reell gilt f_s > 2B.
+
+**Datenrate daraus:** Abtastrate · Bit je Abtastwert · Zahl der Kanäle. Mit q Bit kann man 2^q Stufen unterscheiden, z. B. 12 Bit = 4096 Stufen.
 
 ### 12.4 Kanaleinflüsse
 
-| Einfluss | Wirkung |
-|---|---|
-| **Dämpfung** | Amplitude nimmt mit der Entfernung ab |
-| **Tiefpassverhalten** | hohe Frequenzen werden stärker gedämpft → Flanken verschleifen |
-| **Verzögerung** | Laufzeit |
-| **Rauschen** (AWGN) | additives weißes gaußsches Rauschen überlagert das Signal |
-| **Interferenz** | andere Sender auf derselben oder benachbarten Frequenz |
-| **Reflexion und Mehrwegeausbreitung** | Signal kommt mehrfach mit unterschiedlicher Laufzeit an |
+Auf dem Weg wird das Signal verändert. Vergleich: Du rufst jemandem quer durch eine Bahnhofshalle etwas zu.
+
+| Einfluss | Wirkung | In der Halle |
+|---|---|---|
+| **Dämpfung** | Amplitude nimmt mit der Entfernung ab | weiter weg = leiser |
+| **Tiefpassverhalten** | hohe Frequenzen werden stärker gedämpft, Flanken verschleifen | klingt dumpf |
+| **Verzögerung** | Laufzeit | kommt später an |
+| **Rauschen** (AWGN) | zufällige Störung auf allen Frequenzen | allgemeines Gemurmel |
+| **Interferenz** | andere Sender auf derselben oder einer benachbarten Frequenz | jemand anderes ruft gleichzeitig |
+| **Reflexion, Mehrwege** | Signal kommt mehrfach und versetzt an | Echo von den Wänden |
+
+**Nicht verwechseln:** Rauschen ist immer da und hat keinen Absender. Interferenz kommt von einem **anderen Sender**, den man finden und verändern kann. Diese Unterscheidung entscheidet später, welche Maßnahme hilft.
 
 ### 12.5 Antenne und Frequenzen
 
-- **Antenne:** wandelt leitungsgebundene elektrische Wellen in Freiraumwellen um und umgekehrt. Grundform ist der **Dipol** (Länge ca. λ/2). **Wellenlänge λ = c / f**: bei 900 MHz ca. 33 cm, bei 3,5 GHz ca. 8,6 cm.
-- Frequenzbereiche werden staatlich vergeben (in Deutschland Bundesnetzagentur). Beispiel aus der Tabelle der Folien: Mobiltelefon 860–960 MHz, typische Leistung 5 W.
+- **Antenne:** wandelt eine Welle auf der Leitung in eine Welle im freien Raum um, und umgekehrt. Die einfachste Form ist der **Dipol**: ein Metallstab, in der Mitte unterbrochen und dort angeschlossen.
+- **Wellenlänge** λ = c / f: die Strecke, die die Welle während einer Schwingung zurücklegt.
+- **Warum hängt die Größe an der Wellenlänge?** Ein Dipol ist etwa **λ/2** lang. Dann passt genau eine halbe Schwingung darauf, er schwingt in Resonanz und strahlt gut ab. Hohe Frequenz → kurze Welle → kleine Antenne.
+
+| Frequenz | λ | Dipol (λ/2) |
+|---|---|---|
+| 900 MHz | 33 cm | 16,7 cm |
+| 3,5 GHz | 8,6 cm | 4,3 cm |
+| 26 GHz | 1,2 cm | 0,6 cm |
+
+- Frequenzbereiche vergibt der Staat (in Deutschland die Bundesnetzagentur). Beispiel aus der Folientabelle: Mobiltelefon 860–960 MHz, typische Leistung 5 W.
+
+### 12.6 Zwei Kontrollfragen der Vorlesung *(Antworten ergänzt)*
+
+**Was sind die Nachteile von AM-Radio?** Bei der Amplitudenmodulation steckt die Information in der Stärke des Signals.
+- **Störanfällig:** Rauschen, Gewitter und Motoren verändern genau diese Stärke. Man hört sie direkt mit.
+- **Schlechter Wirkungsgrad:** Ein großer Teil der Sendeleistung steckt im Träger, der selbst keine Information enthält.
+- **Geringe Klangqualität:** Die Kanäle sind schmal, hohe Töne fehlen. Bei FM steckt die Information in der Frequenz, das ist robuster, braucht aber mehr Bandbreite.
+
+**Wie ist ein Lichtwellenleiter aufgebaut?** Von innen nach außen: **Kern** (Glas, hier läuft das Licht) → **Mantel** (Glas mit kleinerem Brechungsindex) → **Schutzbeschichtung** und Außenhülle. Weil der Mantel einen kleineren Brechungsindex hat, wird flach auftreffendes Licht vollständig zurückgeworfen (**Totalreflexion**) und bleibt im Kern.
+
+<details><summary><b>Selbstkontrolle zu 12</b></summary>
+
+1. *Ein Signal enthält Frequenzen bis 15 kHz. Wie schnell muss man abtasten?* Mit mehr als 30 kHz.
+2. *Reicht ein Tiefpass nach dem A/D-Wandler gegen Aliasing?* Nein. Die falsche tiefe Frequenz ist dann schon in den Daten.
+3. *Warum sind Antennen für 26 GHz so klein?* λ ist nur 1,2 cm, ein Dipol also etwa 6 mm lang.
+
+</details>
 
 ---
 
 ## 13. Funksystem, Pegel und Hochfrequenz
 
+> **Kurz gesagt:** Ein Mobilfunknetz ist eine Kette vom Handy bis zum Internet. Leistungen rechnet man in Dezibel, weil aus Malnehmen dann Addieren wird.
+
 ### 13.1 Die Kette eines Mobilfunksystems
 
-**UE** (User Equipment) → **RAN** (Radio Access Network, Basisstation) → **Transport** (Backhaul) → **Core** (Kernnetz) → **Datennetz** (Internet, Firmennetz).
+```
+UE ──Funk──► RAN ──Backhaul──► Core ──► Datennetz
+Handy        Basisstation      Kernnetz   Internet, Firmennetz
+```
 
-Fünf Betrachtungsebenen im Skript: Physik/HF, Signal und Modulation, Ressourcen (Zeit, Frequenz, Raum), Protokolle, Ende-zu-Ende-Dienst.
+- **UE** (User Equipment): das Endgerät. **RAN** (Radio Access Network): das Funknetz. **Transport** (Backhaul): Leitung von der Basisstation weg. **Core:** prüft, wer du bist, und leitet die Daten weiter.
+- **Merke:** Nur das erste Stück ist Funk. Ist eine Verbindung langsam, kann die Ursache auch dahinter liegen.
+- Das Skript betrachtet fünf Ebenen: Physik/HF, Signal und Modulation, Ressourcen (Zeit, Frequenz, Raum), Protokolle, Ende-zu-Ende-Dienst.
 
-**Transceiver:** Sendeseite mit DAC (Digital-Analog-Wandler), Mischer und **PA** (Leistungsverstärker). Empfangsseite mit **LNA** (rauscharmer Verstärker), Mischer und ADC.
+**Transceiver** (Sender und Empfänger in einem Gerät):
 
-**Generationen** sind mehr als höhere Spitzenraten: Jede ändert die Ressourcenorganisation und Architektur.
+```
+Senden:    Bits → DAC → Mischer (hoch auf Funkfrequenz) → PA (verstärken) → Antenne
+Empfangen: Antenne → LNA (rauscharm verstärken) → Mischer (runter) → ADC → Bits
+```
 
-| Generation | System | Zugriffsverfahren / Kernidee |
-|---|---|---|
-| 2G | **GSM** | zeit- und frequenzgeteilt (TDMA/FDMA), Sprache |
-| 3G | **UMTS** | breitbandiger Codemultiplex (CDMA) |
-| 4G | **LTE** | paketorientiert, **OFDMA** |
-| 5G | **NR + 5G Core** | flexible Numerologie, Massive MIMO, servicebasierter Core |
-| 6G | IMT-2030 | in Spezifikation (Release 21) |
+Der **LNA** sitzt ganz vorne, weil das Signal dort am schwächsten ist. Rauschen, das er hinzufügt, wird von allen folgenden Stufen mitverstärkt.
+
+**Generationen:** Jede ändert vor allem, **wie sich die Nutzer den Funkkanal teilen**, nicht nur die Spitzenrate.
+
+| Generation | System | Kernidee | Vergleich: viele Gespräche in einem Gebäude |
+|---|---|---|---|
+| 2G | **GSM** | Zeit und Frequenz geteilt (TDMA/FDMA), Sprache | jeder bekommt einen Raum und eine Uhrzeit |
+| 3G | **UMTS** | breitbandiger Codemultiplex (CDMA) | alle im selben Raum, jedes Paar spricht eine andere Sprache |
+| 4G | **LTE** | paketorientiert, **OFDMA** | viele kleine Räume, jede Millisekunde neu verteilt |
+| 5G | **NR + 5G Core** | flexible Numerologie, Massive MIMO, servicebasierter Core | Raumgröße und Takt einstellbar |
+| 6G | IMT-2030 | in Spezifikation (Release 21) | |
 
 ### 13.2 Rechnen mit Dezibel
 
-- **dB** ist ein Verhältnis: 10 · log₁₀(P₁/P₂). **dBm** ist ein absoluter Pegel bezogen auf 1 mW: P[dBm] = 10 · log₁₀(P / 1 mW).
-- Merkwerte: 0 dBm = 1 mW, 30 dBm = 1 W, +3 dB ≈ doppelte Leistung, +10 dB = zehnfache Leistung.
-- **dBm-Werte darf man nicht direkt addieren!** Leistungen addiert man linear: erst in mW umrechnen, addieren, zurückrechnen.
-  - Zwei Störer zu je −90 dBm: 2 · 10⁻⁹ mW → **−87 dBm** (also +3 dB).
-  - Drei Störer: 3 · 10⁻⁹ mW → **≈ −85,2 dBm** (+4,77 dB).
+**Warum überhaupt dB?** Zwischen Sender und Empfänger liegen Faktoren wie 1 : 10 000 000 000. In dB ist das einfach −100. Und statt zu multiplizieren, zählt man zusammen.
+
+| | dB | dBm |
+|---|---|---|
+| Was ist es? | ein **Verhältnis** („zehnmal so viel“) | eine **echte Leistung**, bezogen auf 1 mW |
+| Formel | 10 · log₁₀(P₁/P₂) | 10 · log₁₀(P / 1 mW) |
+| Vergleich | „20 % Rabatt“ | „50 Euro“ |
+
+**Zwei Werte genügen fürs Kopfrechnen:** +3 dB ≈ **doppelt**, +10 dB = **zehnfach**. Minus bedeutet geteilt.
+
+- 0 dBm = 1 mW, 30 dBm = 1 W.
+- **Beispiel:** 37 dBm = 30 + 10 − 3 → 1 W · 10 : 2 = **5 W**. *(ergänzt)*
+
+**Was darf man rechnen?**
+
+| Rechnung | Ergebnis | Beispiel |
+|---|---|---|
+| dBm + dB | dBm | 30 dBm + 8 dB Gewinn = 38 dBm |
+| dBm − dBm | dB | −75 dBm − (−96 dBm) = 21 dB Abstand |
+| **dBm + dBm** | **verboten!** | siehe unten |
+
+**Warum ist dBm + dBm verboten?** Addieren in dB heißt Malnehmen in Watt. Zwei Lampen sind aber zusammen *doppelt* so hell und nicht „Lampe mal Lampe“. Also drei Schritte: **in mW umrechnen → addieren → zurück in dBm.**
+
+- Zwei Störer zu je −90 dBm: 10⁻⁹ + 10⁻⁹ = 2 · 10⁻⁹ mW → **−87 dBm** (+3 dB).
+- Drei Störer: 3 · 10⁻⁹ mW → **≈ −85,2 dBm** (+4,77 dB).
+- Ist ein Störer 10 dB schwächer als der andere, ändert er fast nichts: nur **+0,4 dB**.
 
 ### 13.3 Schwingkreis, Güte, Anpassung, Mischer
 
-- **Resonanzfrequenz** eines LC-Schwingkreises: f₀ = 1 / (2π√(LC)). Beispiel L = 2 nH, C = 1 pF → **f₀ ≈ 3,56 GHz**.
-- **Güte** Q = ω₀L / R; **Bandbreite** Δf = f₀ / Q. Beispiel f₀ = 100 MHz, Q = 50 → **Δf = 2 MHz**.
-- **Einschwingzeit:** Zeitkonstante der Amplitude τ = Q / (π f₀) → **≈ 159 ns** im Beispiel. Nach τ sind noch 36,8 % der Amplitude bzw. 13,5 % der Energie übrig.
-  - **Zielkonflikt:** Doppelte Güte halbiert die Bandbreite (selektiver), verdoppelt aber die Einschwingzeit (träger). Ein zu schmales Filter verzerrt Symbole und erzeugt Intersymbolinterferenz.
-- **Anpassung:** Reflexionsfaktor Γ = (Z_L − Z₀) / (Z_L + Z₀). Beispiel 100 Ω an 50 Ω → **Γ = 1/3**, reflektierte Leistung |Γ|² = **11,1 %**.
-- **Mischer:** Multipliziert das Signal mit einem Lokaloszillator (LO). Es entstehen **Summen- und Differenzfrequenz**: 3,5 GHz mit LO 3,4 GHz → **100 MHz** (gewünschte Zwischenfrequenz) und **6,9 GHz** (wird weggefiltert).
-- Hohe QAM-Ordnungen brauchen **lineare** Verstärker und Filter mit geringer Verzerrung (siehe EVM).
+**Schwingkreis:** Spule und Kondensator schieben Energie hin und her, wie eine Schaukel. Angestoßen schwingt er mit „seiner“ Frequenz. So filtert ein Radio einen Sender heraus.
+
+- **Resonanzfrequenz** f₀ = 1 / (2π√(LC)). Beispiel L = 2 nH, C = 1 pF → **≈ 3,56 GHz**.
+- **Güte** Q = ω₀L / R: Wie wenig Energie geht pro Schwingung verloren? **Bandbreite** Δf = f₀ / Q. Beispiel f₀ = 100 MHz, Q = 50 → **2 MHz**.
+- **Einschwingzeit** τ = Q / (π f₀) → **≈ 159 ns** im Beispiel. Nach τ sind noch 36,8 % der Amplitude bzw. 13,5 % der Energie übrig.
+
+| Güte | Filter | Reaktion | Gefahr |
+|---|---|---|---|
+| hoch | schmal, trennt gut | träge, schwingt lange nach | Symbole verschmieren ineinander (ISI) |
+| niedrig | breit | schnell | lässt Nachbarsender durch |
+
+**Zielkonflikt:** Doppelte Güte halbiert die Bandbreite, verdoppelt aber die Einschwingzeit.
+
+**Anpassung:** Trifft eine Welle auf einen anderen Widerstand, wird ein Teil zurückgeworfen, wie Licht an einer Fensterscheibe. Reflexionsfaktor Γ = (Z_L − Z₀) / (Z_L + Z₀). Beispiel 100 Ω an 50 Ω → **Γ = 1/3**, reflektierte Leistung |Γ|² = **11,1 %**. Bei gleichen Widerständen ist Γ = 0, es geht nichts verloren.
+
+**Mischer:** verschiebt ein Signal auf eine andere Frequenz. Er multipliziert es mit einem Lokaloszillator (LO), dabei entstehen **Summe und Differenz**: 3,5 GHz mit LO 3,4 GHz → **100 MHz** (gewünschte Zwischenfrequenz) und **6,9 GHz** (wird weggefiltert). Man macht das, weil sich niedrige Frequenzen leichter filtern und digitalisieren lassen.
+
+Hohe QAM-Ordnungen brauchen **lineare** Verstärker und Filter mit wenig Verzerrung (siehe EVM, 15.3).
+
+<details><summary><b>Selbstkontrolle zu 13</b></summary>
+
+1. *Wie viel Watt sind 33 dBm?* 30 + 3 → 1 W · 2 = 2 W.
+2. *Zwei Störer, −80 dBm und −90 dBm. Summe?* Etwa −79,6 dBm: Der schwächere bringt nur 0,4 dB.
+3. *Was ist −60 dBm minus −80 dBm?* 20 dB, also ein Verhältnis von 100 und keine Leistung.
+
+</details>
 
 ---
 
 ## 14. Kanal, Linkbudget und Kapazität
 
+> **Kurz gesagt:** Das Linkbudget ist eine Haushaltsrechnung: Startleistung plus Gewinne minus Verluste ergibt, was ankommt. Ob das reicht, entscheidet der Abstand zu Rauschen und Störern. Dieser Abstand bestimmt auch, wie viele Daten durchpassen.
+
 ### 14.1 Freiraumdämpfung
 
-FSPL [dB] = 20 · log₁₀(d / km) + 20 · log₁₀(f / MHz) + 32,45
+Ein Sender verteilt seine Leistung wie ein aufgeblasener Luftballon auf eine immer größere Fläche. Bei doppelter Entfernung ist die Fläche viermal so groß, es kommt also nur noch ein Viertel an: **−6 dB**.
 
-- Doppelte Entfernung → +6 dB; doppelte Frequenz → +6 dB.
-- Beispiel d = 1 km: 700 MHz → **89,35 dB**, 3,5 GHz → **103,33 dB**. Niedrige Frequenzen reichen also weiter (Flächenversorgung), hohe bieten mehr Bandbreite (Kapazität).
+FSPL [dB] = 20 · log₁₀(d / km) + 20 · log₁₀(f / MHz) + 32,45 (Einheiten beachten: **km** und **MHz**)
+
+- Doppelte Entfernung → +6 dB. Doppelte Frequenz → +6 dB. Zehnfache Entfernung → +20 dB.
+- Beispiel d = 1 km: 700 MHz → **89,35 dB**, 3,5 GHz → **103,33 dB**.
+- **Folge:** Niedrige Frequenzen reichen weiter (Fläche), bei hohen gibt es mehr Bandbreite (Kapazität).
+- **Gilt nur** bei freier Sicht. Wände, Bäume und Menschen kommen als zusätzliche Verluste dazu.
 
 ### 14.2 Linkbudget
 
-P_RX = P_TX + G_TX + G_RX − L_Pfad − L_sonst
-N = −174 dBm/Hz + 10 · log₁₀(B / Hz) + NF
-SNR = P_RX − N; **Linkreserve (Margin)** = SNR − SNR_erforderlich
+**In vier Schritten** (die Zahlen sind das Skriptbeispiel):
 
-**Beispiel:** P_TX = 30 dBm, Antennengewinne 8 dBi und 0 dBi, Pfadverlust 110 dB, sonstige Verluste 3 dB, B = 20 MHz, Rauschmaß NF = 5 dB, SNR_erf = 10 dB.
-- P_RX = 30 + 8 + 0 − 110 − 3 = **−75 dBm**
-- N = −174 + 73 + 5 = **−96 dBm**
-- SNR = **21 dB**, Reserve = **11 dB** (ohne Interferenz)
+| Schritt | Formel | Beispiel |
+|---|---|---|
+| **1. Was kommt an?** | P_RX = P_TX + G_TX + G_RX − L_Pfad − L_sonst | 30 + 8 + 0 − 110 − 3 = **−75 dBm** |
+| **2. Wie laut ist das Rauschen?** | N = −174 dBm/Hz + 10 · log₁₀(B / Hz) + NF | −174 + 73 + 5 = **−96 dBm** |
+| **3. Wie groß ist der Abstand?** | SNR = P_RX − N | −75 − (−96) = **21 dB** |
+| **4. Reicht das?** | Reserve = SNR − SNR_erforderlich | 21 − 10 = **11 dB** |
 
-**SINR** (Signal to Interference plus Noise Ratio) berücksichtigt zusätzlich Störer anderer Zellen. Im Mobilfunk begrenzt oft die Interferenz, nicht das Rauschen.
+Gegeben waren: P_TX = 30 dBm, Antennengewinne 8 dBi und 0 dBi, Pfadverlust 110 dB, sonstige Verluste 3 dB, B = 20 MHz, NF = 5 dB, SNR_erf = 10 dB.
+
+**Die Teile der Rauschformel:**
+- **−174 dBm/Hz:** Wärmerauschen pro Hertz bei Raumtemperatur. Das gibt es immer.
+- **10 · log₁₀(B):** Wer mehr Bandbreite öffnet, lässt mehr Rauschen herein. Wie ein breiteres Fenster zur Straße.
+- **NF** (Rauschzahl): Was der Empfänger selbst dazurauscht.
+
+**Wozu Reserve?** Das Ergebnis gilt für ruhige Verhältnisse und ohne Störer. Eine Hand am Handy, ein Lkw oder Fading (14.4) kosten schnell mehrere dB.
+
+**dB in Entfernung umrechnen:** d_neu = d · 10^(ΔdB / 20). Sind 6 dB übrig, geht es doppelt so weit. Fehlen 6 dB, muss man auf die halbe Entfernung heran.
+
+**SINR** (Signal to Interference plus Noise Ratio) = S / (I + N) zählt zusätzlich die Störer. I und N vorher **linear** addieren (13.2).
+
+| Was ist größer? | Man sagt | Was hilft? |
+|---|---|---|
+| N viel größer als I | **rauschbegrenzt** | mehr Leistung, bessere Antenne, näher heran |
+| I viel größer als N | **interferenzbegrenzt** | Störer verringern. Mehr Leistung stört nur die Nachbarn |
+
+Im Mobilfunk begrenzt oft die Interferenz. Auf einer Party bringt es nichts, wenn alle lauter reden.
 
 ### 14.3 Shannon-Kapazität
 
-C = B · log₂(1 + SNR) mit SNR **linear** (SNR_lin = 10^(SNR_dB/10)).
+**Frage:** Wie viele Bit pro Sekunde passen höchstens fehlerfrei durch einen Kanal?
+
+C = B · log₂(1 + SNR), SNR **linear** einsetzen: SNR_lin = 10^(SNR_dB / 10)
+
+Vergleich mit einer Straße: **B** ist die Zahl der Spuren, das **SNR** sagt, wie dicht man auf jeder Spur fahren kann. Mehr Spuren bringen direkt mehr, ein besseres SNR wegen des Logarithmus immer weniger.
+
+**Shannon ist eine Obergrenze, kein Bauplan.** Ein echtes Verfahren liegt darunter. Vergleichen muss man mit der **Informationsrate**, also vor der Kanalcodierung.
 
 **Bandbreite verdoppeln bei SNR = 10 dB (linear 10):**
-- **Fall A, SNR bleibt gleich** (Leistung wächst mit): Kapazität **×2**.
-- **Fall B, Gesamtleistung bleibt gleich, weißes Rauschen dominiert:** Das Rauschen verdoppelt sich, SNR sinkt auf 5. C₂/C₁ = 2 · log₂6 / log₂11 = 5,17 / 3,46 ≈ **1,49, also +49,4 %**.
-- Grund: Mehr Bandbreite verteilt dieselbe Leistung auf mehr Rauschen.
 
-**Uplink-Engpass:** Ein UE mit fester Sendeleistung verbreitert von 20 auf 100 MHz. Das SNR sinkt um 10 · log₁₀(5) ≈ **7 dB**. Die Gesamtrate kann trotzdem steigen; SNR und Gesamtrate sind verschiedene Größen.
+| | Fall A: SNR bleibt gleich | Fall B: Gesamtleistung bleibt gleich |
+|---|---|---|
+| Was passiert? | Leistung wächst mit | dieselbe Leistung, doppeltes Rauschen |
+| SNR neu | 10 | 5 |
+| Kapazität | **×2** | 2 · log₂6 / log₂11 = 5,17 / 3,46 ≈ **×1,49 (+49,4 %)** |
+
+Fall B ist wie Butter auf einem doppelt so großen Brot: mehr Fläche, aber dünner bestrichen.
+
+**Uplink-Engpass:** Das Handy hat eine feste Sendeleistung. Verbreitert es von 20 auf 100 MHz, sinkt das SNR um 10 · log₁₀(5) ≈ **7 dB**. Die Gesamtrate kann trotzdem steigen; SNR und Gesamtrate sind verschiedene Größen.
 
 ### 14.4 Mehrwegeausbreitung und Mobilität
 
-| Größe | Bedeutung | Folge |
+Das Signal kommt direkt **und** als Echo über Wände und Böden an. Daraus entstehen drei verschiedene Probleme:
+
+**1. Fading: Die Wege löschen sich aus oder verstärken sich.** Trifft Berg auf Berg, wird das Signal stärker. Trifft Berg auf Tal, ist es weg. Bei zwei gleich starken Wegen:
+
+| Umweg | Wirkung | Leistung |
 |---|---|---|
-| **Delay Spread** (Verzögerungsspreizung) | zeitliche Ausdehnung der Echos | große Spreizung → kleine **Kohärenzbandbreite** (B_c ≈ 1/Delay Spread) → **frequenzselektiver** Kanal → in Frequenzrichtung dichte Piloten nötig |
-| **Doppler** f_D = v/λ · cos θ | Frequenzverschiebung durch Bewegung | schnelle Bewegung → kurze **Kohärenzzeit** → Kanal ändert sich schnell → in Zeitrichtung dichte Piloten nötig |
-| **Fading** | Überlagerung der Wege verstärkt oder löscht das Signal | Diversität (Antennen, Frequenz, Zeit) und Codierung helfen |
+| 0 oder λ | Berg auf Berg | ×4 (+6 dB) |
+| λ/4 oder ¾ λ | dazwischen | ×2 (+3 dB) |
+| λ/2 | Berg auf Tal | 0 |
+
+Bei 3,5 GHz ist λ/2 nur 4,3 cm. Ein kleiner Schritt entscheidet also über Empfang oder Funkloch. **Hilfe:** Reserve, Diversität (mehrere Antennen, Frequenzen, Zeitpunkte) und Codierung.
+
+**2. Delay Spread: Die Echos kommen spät.** Ein spätes Echo fällt in das nächste Symbol. Maß dafür ist die Verzögerungsspreizung, also der Zeitabstand zwischen erstem und letztem Echo. Ein Umweg von 300 m kostet 1 µs.
+
+**3. Doppler: Sender oder Empfänger bewegen sich.** Wie bei der Sirene eines vorbeifahrenden Krankenwagens verschiebt sich die Frequenz: f_D = v/λ · cos θ. Maximal (direkt aufeinander zu) ist f_D = v/c · f. Der Kanal ändert sich dann schnell.
+
+| Problem | Folge | Fachwort | Piloten (bekannte Testsymbole) |
+|---|---|---|---|
+| großer **Delay Spread** | benachbarte Frequenzen werden verschieden stark gedämpft | **frequenzselektiv**, kleine **Kohärenzbandbreite** (B_c ≈ 1/Delay Spread) | dicht in **Frequenzrichtung** |
+| großer **Doppler** | Kanal sieht kurz darauf schon anders aus | kurze **Kohärenzzeit** | dicht in **Zeitrichtung** |
+
+**Eselsbrücke:** Man misst dort oft nach, wo sich der Kanal schnell ändert.
+
+<details><summary><b>Selbstkontrolle zu 14</b></summary>
+
+1. *Es kommen −88 dBm an, das Rauschen liegt bei −100 dBm, nötig sind 15 dB. Reicht es?* Nein. SNR = 12 dB, es fehlen 3 dB.
+2. *Auf welche Entfernung müsste man statt 400 m heran?* 400 · 10^(−3/20) ≈ 283 m.
+3. *SNR = 20 dB. Was setzt man bei Shannon ein?* 100, nicht 20.
+4. *Ein Zug fährt schnell durch flaches Land. Delay Spread oder Doppler?* Doppler. Also Piloten dicht in Zeitrichtung.
+
+</details>
 
 ---
 
 ## 15. Modulation, Empfänger und Fehlerschutz
 
+> **Kurz gesagt:** Bits werden zu Symbolen verpackt. Viele Bits pro Symbol sind schnell, aber empfindlich. Zusätzliche Prüfbits und Wiederholungen fangen Fehler auf. Die Basisstation stellt das laufend passend zum Empfang ein.
+
 ### 15.1 I/Q und QAM
 
-- Ein Funksignal wird im Basisband als **komplexe Zahl** I + jQ beschrieben (Inphase- und Quadraturkomponente). Amplitude und Phase tragen die Information.
-- **M-QAM** trägt **log₂(M)** Bit pro Symbol: QPSK 2, 16-QAM 4, 64-QAM 6, 256-QAM 8, 1024-QAM 10. Mit Code-Rate R: Informationsbit pro Symbol = log₂(M) · R.
-- **Gray-Mapping:** Benachbarte Punkte unterscheiden sich in nur **einem** Bit. Ein Symbolfehler zum Nachbarpunkt verursacht dann nur einen Bitfehler. Pro Achse bei 16-QAM: 00 → −3, 01 → −1, 11 → +1, 10 → +3.
-- **Normierung** auf mittlere Energie 1: Faktor 1/√10 bei 16-QAM, 1/√42 bei 64-QAM.
-  - Beispiel Bitfolge **0110** → I = −1 (01), Q = +3 (10) → s = (−1 + 3j)/√10, Phase ≈ **108,4°**, Energie (1 + 9)/10 = 1.
-  - **Minimaler Punktabstand:** 16-QAM 2/√10 ≈ **0,632**, 64-QAM 2/√42 ≈ **0,309**. Höhere Ordnung bedeutet mehr Bits, aber dichtere Punkte und damit mehr Empfindlichkeit gegen Rauschen.
-- **16-QAM mit R = ¾ und 64-QAM mit R = ½** liefern beide **3 Informationsbit pro Symbol**. Wer gewinnt, hängt von Fehlerrate und Wiederholungen ab, nicht von der Punktezahl.
+**I und Q:** Amplitude und Phase einer Schwingung lassen sich als Punkt auf einer Karte zeichnen. I ist die waagerechte, Q die senkrechte Koordinate. Man schreibt den Punkt als komplexe Zahl I + jQ. Abstand vom Mittelpunkt = Amplitude, Winkel = Phase.
+
+**QAM** legt auf dieser Karte feste Punkte fest. Jeder Punkt steht für eine Bitfolge, der Sender funkt „Punkt Nr. 6“. Der Empfänger sucht den nächstgelegenen Punkt.
+
+| Verfahren | QPSK | 16-QAM | 64-QAM | 256-QAM | 1024-QAM |
+|---|---|---|---|---|---|
+| Bit je Symbol = log₂(M) | 2 | 4 | 6 | 8 | 10 |
+
+**Mehr Punkte bedeuten mehr Bit, aber engere Abstände.** Rauschen verschiebt den Punkt dann schneller in das Feld des Nachbarn. Deshalb braucht eine höhere QAM mehr SNR.
+
+Die 16 Punkte mit ihren Bits (erst zwei für I, dann zwei für Q):
+
+```
+ Q
++3 │ 0010   0110   1110   1010
++1 │ 0011   0111   1111   1011
+−1 │ 0001   0101   1101   1001
+−3 │ 0000   0100   1100   1000
+   └──────────────────────────── I
+      −3     −1     +1     +3
+```
+
+- **Gray-Mapping:** Benachbarte Punkte unterscheiden sich in nur **einem** Bit. Landet der Empfänger beim Nachbarn, ist nur ein Bit falsch statt mehrerer. Pro Achse: 00 → −3, 01 → −1, 11 → +1, 10 → +3.
+- **Normierung:** Damit alle Verfahren im Mittel gleich viel Energie brauchen, teilt man durch √10 (16-QAM) bzw. √42 (64-QAM).
+  - Beispiel **0110** → I = −1 (01), Q = +3 (10) → s = (−1 + 3j)/√10, Phase ≈ **108,4°**, Energie (1 + 9)/10 = 1.
+  - **Kleinster Punktabstand:** 16-QAM 2/√10 ≈ **0,632**, 64-QAM 2/√42 ≈ **0,309**, also etwa halb so groß.
+- **Code-Rate R:** Anteil echter Daten. Bei R = ¾ sind von vier Bit drei Nutzdaten und eines Fehlerschutz. **Informationsbit pro Symbol = log₂(M) · R.**
+- **16-QAM mit R = ¾ und 64-QAM mit R = ½** liefern beide **3 Informationsbit pro Symbol**. Wer gewinnt, entscheiden Fehlerrate und Wiederholungen, nicht die Punktezahl.
 
 ### 15.2 Pulsformung und ISI
 
-- **Intersymbolinterferenz (ISI):** Symbole überlappen zeitlich und stören sich.
-- **Nyquist-Kriterium für ISI-Freiheit:** Der Gesamtimpuls muss zu den Abtastzeitpunkten der anderen Symbole null sein. *Nicht verwechseln mit dem Abtasttheorem!*
-- **Raised-Cosine-Filter** mit Roll-off α: belegte Bandbreite = Symbolrate · (1 + α). Kleines α spart Bandbreite, hat aber eine lange Impulsantwort und ist empfindlich gegen Timingfehler.
+- **Intersymbolinterferenz (ISI):** Symbole laufen ineinander, wie bei jemandem, der zu schnell in einem halligen Raum spricht.
+- **Nyquist-Kriterium für ISI-Freiheit:** Jeder Impuls darf ausschwingen, muss aber genau dann null sein, wenn die anderen Symbole abgelesen werden. *Nicht verwechseln mit dem Abtasttheorem!*
+- **Raised-Cosine-Filter** mit Roll-off α: belegte Bandbreite **B = Symbolrate · (1 + α)**.
+
+| α | Bandbreite | Impuls |
+|---|---|---|
+| klein | spart Bandbreite | klingt lange nach, empfindlich bei Timingfehlern |
+| groß | braucht mehr | klingt schnell ab, robust |
+
+**Rechenkette Daten → Bandbreite:** Informationsrate : (log₂M · R) = Symbolrate, dann · (1 + α) = Bandbreite. Ein vollständiges Beispiel steht in 18.1 (A2).
 
 ### 15.3 Empfänger
 
-- **EVM** (Error Vector Magnitude): Abstand der empfangenen Punkte von den idealen Konstellationspunkten. Ein Maß für Signalqualität (Rauschen, Verzerrung, Phasenrauschen).
-- **Matched Filter:** Empfangsfilter, das an den Sendeimpuls angepasst ist und das SNR zum Abtastzeitpunkt maximiert.
-- **LLR** (Log-Likelihood Ratio, Soft-Information): ln(P(Bit = 0)/P(Bit = 1)). Bei BPSK in AWGN gilt LLR = 2r/σ². Beispiel LLR = 3 → P(Bit = 0) = 1/(1 + e⁻³) ≈ **95,3 %**. Das Vorzeichen gibt die Entscheidung, der Betrag die Sicherheit.
+- **EVM** (Error Vector Magnitude): Wie weit liegen die empfangenen Punkte von den idealen entfernt? Ein Maß für alles zusammen: Rauschen, Verzerrung, Phasenrauschen.
+- **Matched Filter:** Empfangsfilter in genau der Form des Sendeimpulses, wie eine Schablone. Es holt das größtmögliche SNR zum Ablesezeitpunkt heraus.
+- **LLR** (Log-Likelihood Ratio, Soft-Information): Der Empfänger sagt nicht nur „0“, sondern auch, **wie sicher** er ist. Das Vorzeichen ist die Entscheidung, der Betrag die Sicherheit. Der Decoder kann unsichere Bits dann eher korrigieren.
+  - ln(P(Bit = 0)/P(Bit = 1)). Bei BPSK in AWGN gilt LLR = 2r/σ². Beispiel LLR = 3 → P(Bit = 0) = 1/(1 + e⁻³) ≈ **95,3 %**.
 
 ### 15.4 Fehlerschutz
 
-| Mechanismus | Funktion |
+**So läuft eine Übertragung ab:**
+
+1. Der Sender hängt eine Prüfsumme an (**CRC**) und fügt Redundanz hinzu (**Kanalcodierung**).
+2. Der Empfänger korrigiert mit der Redundanz, was er kann.
+3. Die CRC zeigt, ob jetzt alles stimmt. Ja → **ACK**. Nein → **NACK**.
+4. Bei NACK schickt der Sender noch einmal. Der Empfänger wirft den kaputten ersten Versuch **nicht** weg, sondern kombiniert beide. Das ist **HARQ mit Soft Combining**. Wie bei zwei undeutlichen Fotos desselben Zettels: Zusammen kann man ihn lesen.
+
+| Begriff | Bedeutung |
 |---|---|
-| **Kanalcodierung** | fügt Redundanz hinzu. LTE: **Turbo-Codes** (Daten); NR: **LDPC** (Daten) und **Polar-Codes** (Steuerkanäle) |
-| **CRC** | Prüfsumme erkennt Fehler, korrigiert aber nicht |
-| **ACK/NACK** | Empfänger meldet Erfolg oder Misserfolg |
+| **Kanalcodierung** | korrigiert Fehler. LTE: **Turbo-Codes** (Daten). NR: **LDPC** (Daten) und **Polar-Codes** (Steuerkanäle) |
+| **CRC** | erkennt Fehler, korrigiert aber nicht |
 | **BLER** | Block Error Rate, Anteil fehlerhafter Blöcke (typisches Ziel ca. 10 % bei der ersten Übertragung) |
-| **HARQ** (Hybrid ARQ) | Wiederholung plus **Soft Combining**: Der Empfänger kombiniert alte und neue Versuche (Chase Combining oder Incremental Redundancy) |
-| **CQI und AMC** | Das UE meldet die Kanalqualität (CQI). Die Basisstation wählt **adaptiv Modulation und Code-Rate (MCS)** |
+| **HARQ** (Hybrid ARQ) | Wiederholung plus Soft Combining. **Chase Combining:** dasselbe noch einmal. **Incremental Redundancy:** andere Prüfbits |
+| **CQI und AMC** | Das Gerät meldet die Kanalqualität (CQI). Die Basisstation wählt dazu **Modulation und Code-Rate (MCS)** |
 
-**Wiederholungen und Goodput:** Fehlerwahrscheinlichkeit p = 0,1 pro Versuch, unabhängig → im Mittel **1/(1 − p) ≈ 1,11 Versuche**, Goodput **90 %** der idealen Rate.
+**AMC im Alltag:** Bei guter Sicht fährst du schnell (256-QAM, wenig Schutz), bei Nebel langsam (QPSK, viel Schutz).
 
-**AMC-Vergleich** (Lehrmodell): 16-QAM mit R = 0,75 und BLER 0,10 → 4 · 0,75 · 0,9 = **2,7** effektive Bit/Symbol. 64-QAM mit R = 0,5 und BLER 0,20 → 6 · 0,5 · 0,8 = **2,4**. Hier gewinnt die niedrigere Modulation.
+**Warum 10 % Fehler als Ziel?** Wer nie Fehler macht, sendet zu vorsichtig und verschenkt Rate. Einzelne Wiederholungen sind billiger.
+
+**Wiederholungen und Goodput:** Fehlerwahrscheinlichkeit p = 0,1 pro Versuch, unabhängig → im Mittel **1/(1 − p) ≈ 1,11 Versuche**, Goodput **90 %** der idealen Rate. **Goodput** ist das, was fehlerfrei ankommt.
+
+**AMC-Vergleich** (Lehrmodell): log₂M · R · (1 − BLER)
+
+| | 16-QAM, R = 0,75, BLER 0,10 | 64-QAM, R = 0,5, BLER 0,20 |
+|---|---|---|
+| effektive Bit je Symbol | 4 · 0,75 · 0,9 = **2,7** | 6 · 0,5 · 0,8 = **2,4** |
+
+Hier gewinnt die **niedrigere** Modulation.
+
+<details><summary><b>Selbstkontrolle zu 15</b></summary>
+
+1. *Wie viele Informationsbit trägt ein 64-QAM-Symbol bei R = ¾?* 6 · 0,75 = 4,5.
+2. *1,8 Mbit/s mit 16-QAM, R = ¾, α = 0,2. Welche Bandbreite?* 1,8 : 3 = 0,6 Msym/s, · 1,2 = 720 kHz.
+3. *Unterschied zwischen CRC und Kanalcode?* CRC erkennt Fehler, der Kanalcode korrigiert sie.
+4. *Was ist an HARQ besser als einfaches Wiederholen?* Auch der fehlerhafte erste Versuch wird mitgenutzt.
+
+</details>
 
 ---
 
 ## 16. OFDM, OFDMA und MIMO
 
+> **Kurz gesagt:** OFDM schickt Daten nicht schnell hintereinander, sondern langsam nebeneinander auf vielen schmalen Unterträgern. So stören Echos kaum. OFDMA verteilt diese Unterträger an die Nutzer. MIMO nutzt zusätzlich mehrere Antennen.
+
 ### 16.1 OFDM (Orthogonal Frequency Division Multiplexing)
 
-- Ein breitbandiges Signal wird auf **viele schmale Unterträger** verteilt. Jeder Unterträger erlebt einen nahezu **flachen** Kanal; das beherrscht den frequenzselektiven Mehrwegekanal.
-- **Orthogonalität:** Unterträger stören sich nicht, wenn der Abstand **Δf = 1/T_u** ist (T_u = Nutzsymboldauer). Die Spektren überlappen, aber am Maximum eines Trägers haben alle anderen eine Nullstelle.
-- **Umsetzung mit IFFT (Sender) und FFT (Empfänger).** Beispiel: IFFT von [1, 1, −1, −1] (mit Faktor 1/N) = [0, (1+j)/2, 0, (1−j)/2].
-- **Zyklisches Präfix (CP):** Das Ende des Symbols wird vorne angehängt. Länge ≥ maximale Kanalverzögerung (≥ L_h − 1 Samples). Dann wird die lineare Faltung mit dem Kanal zur **zirkulären** Faltung, und pro Unterträger gilt einfach **Y = H · X + N**. Ein-Tap-Entzerrung genügt: **Zero Forcing** (X̂ = Y/H, verstärkt Rauschen bei kleinem |H|) oder **MMSE** (berücksichtigt das Rauschen).
-- **CP-Overhead:** T_Symbol = T_Nutz + T_CP. Beispiel 1024 Nutz- und 72 CP-Samples → **6,57 %** der Gesamtzeit bzw. **7,03 %** bezogen auf die Nutzzeit.
+**Das Problem:** Bei hoher Datenrate ist ein einzelnes Symbol sehr kurz. Ein Echo, das 2 µs später kommt, überdeckt dann viele folgende Symbole.
+
+**Die Lösung:** Statt eines Sportwagens, der tausendmal fährt, schickt man tausend Lkw gleichzeitig und langsam. Jedes Symbol dauert lange, und 2 µs Echo fallen kaum noch ins Gewicht.
+
+| | ein schneller Träger | OFDM |
+|---|---|---|
+| Symboldauer | sehr kurz | lang (66,7 µs bei 15 kHz) |
+| Echo von 2 µs | trifft viele Symbole | trifft nur den Anfang eines Symbols |
+| Kanal | je nach Frequenz stark verschieden | pro Unterträger fast konstant („flach“) |
+| Entzerren | aufwendig | eine Division je Unterträger |
+
+**Orthogonalität:** Die Unterträger überlappen sich und stören sich trotzdem nicht, wenn ihr Abstand genau **Δf = 1/T_u** ist (T_u = Nutzsymboldauer). Am Maximum jedes Trägers haben alle anderen eine Nullstelle. Der Empfänger misst also genau dort, wo die anderen gerade schweigen.
+
+**Umsetzung:** Der Sender berechnet die Summe aller Unterträger mit der **IFFT**, der Empfänger zerlegt sie mit der **FFT** wieder. Beispiel: IFFT von [1, 1, −1, −1] (mit Faktor 1/N) = [0, (1+j)/2, 0, (1−j)/2].
+
+**Zyklisches Präfix (CP):** Man kopiert das Ende des Symbols und hängt es vorne an. Das ist ein Puffer für Echos:
+
+```
+         ┌────┬──────────────────┬────┐
+gesendet │ CP │   Nutzteil       │Ende│      CP = Kopie von „Ende“
+         └────┴──────────────────┴────┘
+           ▲
+           hier läuft das Echo des vorigen Symbols aus. Der Empfänger wirft das CP weg.
+```
+
+- **Warum eine Kopie und keine Pause?** Eine Pause würde zwar auch das alte Symbol abklingen lassen. Mit der Kopie sieht der Empfänger aber auch beim verspäteten Echo immer ganze Schwingungen, und die Unterträger bleiben orthogonal.
+- **Mathematisch:** Die lineare Faltung mit dem Kanal wird zur **zirkulären**. Pro Unterträger gilt dann einfach **Y = H · X + N**.
+- **Entzerren:** **Zero Forcing** teilt durch den Kanal (X̂ = Y/H), verstärkt aber bei kleinem |H| das Rauschen. **MMSE** berücksichtigt das Rauschen.
+- **Länge:** mindestens so lang wie das späteste Echo (≥ L_h − 1 Samples), sonst so kurz wie möglich, denn das CP trägt keine neuen Daten.
+- **Overhead:** T_Symbol = T_Nutz + T_CP. Beispiel 1024 Nutz- und 72 CP-Samples → **6,57 %** der Gesamtzeit (72/1096) bzw. **7,03 %** bezogen auf die Nutzzeit (72/1024).
 - **Zu kurzes CP** (Labor): Echo nach 8 Samples → 9 Taps → CP ≥ 8 Samples nötig. CP = 0 oder 4 reicht nicht (ISI), CP = 16 schon.
-- **Schwächen:** hohe **PAPR** (Spitzen- zu Mittelleistung, belastet den Verstärker). Empfindlich gegen **Frequenzversatz (CFO)**: Er zerstört die Orthogonalität und erzeugt **ICI** (Inter-Carrier Interference).
+
+**Schwächen von OFDM:**
+- Hohe **PAPR** (Spitzen- zu Mittelleistung): Schwingen viele Träger zufällig gleichzeitig nach oben, entsteht eine hohe Spitze. Der Verstärker muss darauf ausgelegt sein.
+- Empfindlich gegen **Frequenzversatz (CFO)**: Dann misst der Empfänger knapp neben der Nullstelle der anderen Träger. Es entsteht **ICI**.
+
+**ISI oder ICI?** I**S**I = **S**ymbole stören sich (zeitlich, durch Echos). I**C**I = **C**arrier, also Unterträger stören sich (Frequenzversatz, Doppler). Das CP hilft gegen Echos, nicht gegen Frequenzversatz und Doppler.
 
 ### 16.2 OFDMA und Ressourcen
 
-- **OFDMA:** Verschiedene Nutzer bekommen verschiedene Unterträger und Zeitschlitze.
-- **Resource Element (RE):** ein Unterträger in einem OFDM-Symbol, die kleinste Einheit.
-- **Resource Block (RB):** **12 Unterträger** × ein Slot.
-- **Beispiel Ressourcenrechnung:** 10 RB × 12 Unterträger × 12 Symbole = **1440 RE**; 16-QAM mit R = ¾ → 3 bit/RE → **4320 bit pro ms = 4,32 Mbit/s**.
-- **Piloten / Referenzsignale:** bekannte Symbole zur Kanalschätzung. Dichte in Frequenzrichtung nach Delay Spread, in Zeitrichtung nach Doppler (siehe 14.4).
-- **Timing Advance:** Ein entferntes UE sendet früher, damit alle Uplink-Signale gleichzeitig ankommen.
-- **Uplink:** **DFT-s-OFDM** (= SC-FDMA in LTE) senkt die PAPR und schont den Akku des UE.
-- **Scheduler:**
+**OFDM** ist das Übertragungsverfahren. **OFDMA** verteilt die Unterträger und Zeitschlitze an **mehrere Nutzer**. Stell dir eine Tabelle vor: Zeilen sind Unterträger, Spalten sind Symbole.
 
-| Strategie | Ziel | Nachteil |
+- **Resource Element (RE):** ein Kästchen, also ein Unterträger in einem OFDM-Symbol.
+- **Resource Block (RB):** **12 Unterträger** × ein Slot. Kleiner wird nicht verteilt.
+
+**Datenrate durch Zählen:** Kästchen zählen · Bit je Kästchen : Zeit.
+- 10 RB × 12 Unterträger × 12 Datensymbole = **1440 RE**. 16-QAM mit R = ¾ → 3 Bit je RE → **4320 Bit pro ms = 4,32 Mbit/s**.
+- **Runden:** Ein Paket braucht ganze RB → **aufrunden**. In einen Slot passen nur ganze Pakete → **abrunden**.
+
+**Weitere Begriffe:**
+- **Piloten / Referenzsignale:** Symbole, die der Empfänger schon kennt. Aus der Abweichung berechnet er den Kanal. Dichte siehe 14.4.
+- **Timing Advance:** Ein weit entferntes Gerät sendet etwas früher, damit alle Uplink-Signale gleichzeitig ankommen.
+- **Uplink:** **DFT-s-OFDM** (= SC-FDMA in LTE) senkt die PAPR und schont so den Akku.
+
+**Scheduler:** Er entscheidet, wer welche RB bekommt.
+
+| Strategie | Wer ist dran? | Nachteil |
 |---|---|---|
-| **Max Rate** | maximale Summenrate (bester Kanal gewinnt) | unfair, Nutzer am Zellrand verhungern |
-| **Round Robin** | gleiche Zeit für alle | ignoriert Kanalqualität |
-| **Proportional Fair** | Kompromiss: aktuelle Rate im Verhältnis zur bisherigen Durchschnittsrate | Standard in der Praxis |
+| **Max Rate** | wer gerade den besten Kanal hat | unfair, Nutzer am Zellrand verhungern |
+| **Round Robin** | reihum, gleiche Zeit für alle | ignoriert die Kanalqualität |
+| **Proportional Fair** | wer es gerade *für seine Verhältnisse* gut hat (aktuelle Rate : bisheriger Durchschnitt) | Kompromiss, Standard in der Praxis |
 
-  Beispiel: A erreicht [6, 2], B erreicht [4, 5] Mbit/s auf RB 1 und 2. Maximale Summe: RB1 → A, RB2 → B = **11 Mbit/s**. Muss A mindestens 8 Mbit/s bekommen, erhält A beide RB → Summe nur **8 Mbit/s**. Fairness kostet Summenrate.
-- **Duplex:** **FDD** (getrennte Frequenzen für Up- und Downlink, gleichzeitig) vs. **TDD** (dieselbe Frequenz, zeitlich abwechselnd; flexibles Verhältnis und Kanal-Reziprozität; Standard in den 5G-Bändern um 3,5 GHz und in Campusnetzen).
+Beispiel: A erreicht [6, 2], B erreicht [4, 5] Mbit/s auf RB 1 und 2. Größte Summe: RB1 → A, RB2 → B = **11 Mbit/s**. Muss A mindestens 8 Mbit/s bekommen, braucht A beide RB → Summe nur **8 Mbit/s**. Fairness kostet Summenrate.
+
+**Duplex:** Wie trennt man Senden und Empfangen?
+
+| | **FDD** | **TDD** |
+|---|---|---|
+| Prinzip | zwei Frequenzen, gleichzeitig | eine Frequenz, abwechselnd |
+| Vergleich | zweispurige Straße | Engstelle mit Ampel |
+| Vorteil | keine Wartezeit | Verhältnis von Up- und Downlink einstellbar, Kanal in beide Richtungen gleich (Reziprozität) |
+| Einsatz | viele Bänder unter 3 GHz | 5G um 3,5 GHz, Campusnetze |
 
 ### 16.3 MIMO (Multiple Input, Multiple Output)
 
-| Nutzen | Prinzip |
-|---|---|
-| **Beamforming** | Antennenarray (Abstand λ/2) bündelt die Energie in eine Richtung → mehr SNR, weniger Interferenz |
-| **Diversität** | mehrere unabhängige Pfade gegen Fading → Zuverlässigkeit |
-| **Spatial Multiplexing** | mehrere **Layers** (Datenströme) parallel auf derselben Frequenz → mehr Datenrate |
-| **MU-MIMO** | mehrere Nutzer gleichzeitig über räumliche Trennung |
+Mehrere Antennen an Sender und Empfänger kann man **unterschiedlich** nutzen:
 
-- Kanalmatrix **H**; Rekonstruktion durch Inversion, nur wenn det(H) ≠ 0. Mit Rauschen wird das Rauschen mitverstärkt.
-- **SVD** H = U Σ Vᴴ zerlegt den Kanal in unabhängige **Eigenmoden**: V präcodiert, Uᴴ kombiniert, die Singulärwerte geben die Stärke der Moden an.
+| Nutzen | Prinzip | Gewinn | Vergleich |
+|---|---|---|---|
+| **Diversität** | dieselben Daten über unabhängige Wege | Zuverlässigkeit gegen Fading | denselben Brief zweimal schicken |
+| **Beamforming** | Antennenarray (Abstand λ/2) bündelt die Energie in eine Richtung | mehr SNR, weniger Interferenz | Taschenlampe statt Glühbirne |
+| **Spatial Multiplexing** | mehrere **Layers** (Datenströme) auf derselben Frequenz | mehr Datenrate | zwei verschiedene Briefe gleichzeitig |
+| **MU-MIMO** | mehrere Nutzer gleichzeitig, räumlich getrennt | mehr Nutzer | zwei Taschenlampen in zwei Richtungen |
+
+**Warum bedeuten vier Antennen nicht vier Layers?** Die Ströme lassen sich nur trennen, wenn sie auf **verschiedenen Wegen** ankommen. Bei freier Sicht ohne Echos sehen alle Antennen fast dasselbe. Dann ist der **Rang** 1, trotz hohem Pegel. Ausgerechnet Reflexionen helfen hier. Es gilt: Layers ≤ min(Sende-, Empfangsantennen) und ≤ Rang.
+
+**Mathematik dahinter:**
+- Die Kanalmatrix **H** beschreibt, wie jede Sendeantenne bei jeder Empfangsantenne ankommt. Bei zwei Antennen ist das ein Gleichungssystem mit zwei Unbekannten. Lösbar ist es nur, wenn det(H) ≠ 0. Beim Auflösen wird auch das Rauschen verstärkt.
+- **SVD** H = U Σ Vᴴ zerlegt den Kanal in unabhängige Teilkanäle (**Eigenmoden**): V präcodiert beim Sender, Uᴴ kombiniert beim Empfänger, die Singulärwerte geben die Stärke der Teilkanäle an.
 - **Kapazitätsbeispiel:** Zwei orthogonale Einheitskanäle, Gesamt-SNR 10, gleichmäßig verteilt → 2 · log₂(1 + 5) ≈ **5,17 bit/s/Hz**. Ein Kanal: log₂(11) ≈ **3,46 bit/s/Hz**.
-- **Rang (Rank):** Viele Antennen garantieren keine vielen Layers. Hoher Pegel, aber Rang 1 → der Kanal ist räumlich korreliert (z. B. Sichtverbindung ohne Streuung).
-- **CSI-Rückmeldung:** **RI** (Rank Indicator), **PMI** (Precoding Matrix Indicator), **CQI**.
+- **Rückmeldung des Geräts (CSI):** **RI** (Wie viele Layers gehen?), **PMI** (Welche Vorcodierung passt?), **CQI** (Wie gut ist der Kanal?).
+
+<details><summary><b>Selbstkontrolle zu 16</b></summary>
+
+1. *Das späteste Echo kommt 20 Samples verzögert. Reicht ein CP von 16?* Nein, es entsteht ISI.
+2. *Die Verbindung ist in einem schnellen Zug gestört. Hilft ein längeres CP?* Nein. Doppler verursacht ICI; hier hilft ein größerer Unterträgerabstand.
+3. *20 RB, 12 Datensymbole, QPSK mit R = ½, Slot 0,5 ms. Rate?* 20 · 12 · 12 = 2880 RE, · 1 Bit = 2880 Bit je 0,5 ms = 5,76 Mbit/s.
+4. *Ein Gerät am Zellrand hat schlechten Empfang. Multiplexing oder Beamforming?* Beamforming, denn es fehlt SNR und nicht an Strömen.
+
+</details>
 
 ---
 
 ## 17. LTE, 5G NR, 5G Core und 6G
 
+> **Kurz gesagt:** LTE und 5G nutzen beide OFDM. Neu bei 5G sind ein einstellbarer Unterträgerabstand und ein Kernnetz aus einzelnen Softwarediensten, das sich nah an den Nutzer verlegen lässt.
+
 ### 17.1 LTE (4G)
 
-- **Architektur:** **eNB** (eNodeB, Basisstation) → EPC mit **MME** (Mobility Management Entity: Signalisierung, Mobilität), **S-GW** (Serving Gateway, Nutzdaten), **P-GW** (PDN Gateway, Übergang ins Internet, IP-Adresse), **HSS** (Home Subscriber Server, Teilnehmerdaten).
-- **Rahmenstruktur:** Rahmen 10 ms → Subrahmen 1 ms → Slot 0,5 ms mit **7 OFDM-Symbolen** (normales CP). Δf = 15 kHz.
+**Architektur:** Steuerung und Nutzdaten laufen über verschiedene Knoten.
+
+```
+              ┌── MME ── HSS          Steuerung: Wer bist du, wo bist du?
+UE ── eNB ────┤
+              └── S-GW ── P-GW ── Internet     Nutzdaten
+```
+
+| Knoten | Aufgabe |
+|---|---|
+| **eNB** (eNodeB) | Basisstation |
+| **MME** (Mobility Management Entity) | Signalisierung, Mobilität |
+| **S-GW** (Serving Gateway) | leitet Nutzdaten weiter |
+| **P-GW** (PDN Gateway) | Übergang ins Internet, vergibt die IP-Adresse |
+| **HSS** (Home Subscriber Server) | Teilnehmerdaten |
+
+MME, S-GW, P-GW und HSS bilden zusammen das Kernnetz **EPC**.
+
+**Zeit und Frequenz:**
+- Rahmen 10 ms → Subrahmen 1 ms → Slot 0,5 ms mit **7 OFDM-Symbolen** (normales CP). Δf = 15 kHz.
 - **20 MHz** = **100 RB = 1200 Unterträger**, FFT-Größe 2048, Abtastrate **30,72 MS/s**.
 - **Downlink OFDMA, Uplink SC-FDMA**.
-- **Zellzugang:** Synchronisation → **MIB/SIB** (Systeminformationen) → **RACH** (Random Access) → **RRC**-Verbindung → **NAS** (Anmeldung beim Core).
-- **Protokollstapel (Nutzebene):** **PDCP** (Verschlüsselung, Header-Kompression) → **RLC** (Segmentierung, ARQ) → **MAC** (Scheduling, HARQ) → **PHY**.
-- **Bearer** mit **QCI** (QoS Class Identifier) definieren die Dienstgüte.
-- **Handover:** Messung → Entscheidung → Vorbereitung → Ausführung.
-- **Carrier Aggregation** (mehrere Träger, ein Scheduler) vs. **Dual Connectivity** (zwei Basisstationen).
-- **Datenrate:** Rohbudget 1200 × 14 000 Symbole/s × 6 bit (64-QAM) × 2 Layers = **201,6 Mbit/s**. Mit Code-Rate 0,75 und 80 % Datenressourcen: **120,96 Mbit/s**; mit 1 Layer **60,48 Mbit/s**. Das ist ein Budget, keine gemessene IP-Datenrate.
-- **Diagnose „gutes RSRP, schlechte Rate“:** RSRP (Signalstärke) allein erklärt nichts. Der Reihe nach prüfen: SINR und BLER (Störung?), MCS, Layers und RB-Zuweisung (Ressourcen?), RTT und Verlust (Transport-Engpass?).
+
+**Was passiert beim Einschalten?** Das Gerät sucht den Takt der Zelle (**Synchronisation**) → liest, wie die Zelle eingestellt ist (**MIB/SIB**) → meldet sich (**RACH**) → bekommt eine Funkverbindung (**RRC**) → meldet sich beim Kernnetz an (**NAS**).
+
+**Protokollstapel (Nutzebene)**, von oben nach unten:
+
+| Schicht | Aufgabe |
+|---|---|
+| **PDCP** | Verschlüsselung, Header-Kompression |
+| **RLC** | Segmentierung, ARQ |
+| **MAC** | Scheduling, HARQ |
+| **PHY** | Funkübertragung |
+
+- **Bearer** mit **QCI** (QoS Class Identifier) legen die Dienstgüte fest.
+- **Handover** (Zellwechsel): Messung → Entscheidung → Vorbereitung → Ausführung.
+- **Carrier Aggregation:** mehrere Träger, **ein** Scheduler. **Dual Connectivity:** **zwei** Basisstationen.
+
+**Datenrate Schritt für Schritt:** 1200 Unterträger × 14 000 Symbole/s × 6 Bit (64-QAM) × 2 Layers = **201,6 Mbit/s** roh. Mit Code-Rate 0,75 und 80 % Datenressourcen: **120,96 Mbit/s**; mit 1 Layer **60,48 Mbit/s**. Das ist ein Budget, keine gemessene IP-Datenrate.
+
+**Diagnose „volle Balken, trotzdem langsam“:** RSRP (Signalstärke) allein erklärt nichts. Der Reihe nach prüfen:
+
+1. SINR und BLER: Stört jemand?
+2. MCS, Layers und RB-Zuweisung: Bekomme ich zu wenig Ressourcen, z. B. weil die Zelle voll ist?
+3. RTT und Verlust: Liegt der Engpass hinter dem Funk?
 
 ### 17.2 5G NR (New Radio)
 
-- **Numerologie:** Δf = 15 kHz · 2^μ; Slotdauer = 1 ms / 2^μ; **14 Symbole pro Slot**.
+**Numerologie:** LTE hat immer 15 kHz Unterträgerabstand. 5G kann ihn verdoppeln, so oft wie nötig: **Δf = 15 kHz · 2^μ**, **Slotdauer = 1 ms / 2^μ**, immer **14 Symbole pro Slot**.
 
-| μ | Δf | Slotdauer | typisch |
+| μ | Δf | Slotdauer | mittleres CP | typisch |
+|---|---|---|---|---|
+| 0 | 15 kHz | 1 ms | 4,76 µs | FR1, wie LTE |
+| 1 | 30 kHz | 0,5 ms | 2,38 µs | FR1, z. B. 3,5 GHz |
+| 2 | 60 kHz | 0,25 ms | 1,19 µs | FR1/FR2 |
+| 3 | 120 kHz | 0,125 ms | 0,60 µs | FR2 (mmWave) |
+
+**Der Zielkonflikt:** Verdoppelt man Δf, halbieren sich Symbol, Slot und CP.
+
+| Großes Δf ist gut gegen … | Kleines Δf ist gut gegen … |
+|---|---|
+| Doppler und Phasenrauschen: Die Träger liegen weiter auseinander | lange Echos: Das CP ist länger |
+
+**So wählst du μ:** Der Doppler sagt, wie groß Δf **mindestens** sein muss. Die Echos sagen, wie groß es **höchstens** sein darf. Beispiel in 18.1 (A3).
+
+**Häufiger Irrtum:** Ein größeres Δf macht **nicht schneller**. Die Slots sind halb so lang, dafür passen in dieselbe Bandbreite nur halb so viele RB. Das gleicht sich aus.
+
+**Frequenzen und Bandbreite:**
+- **FR1** 410 MHz–7,125 GHz; **FR2-1** 24,25–52,6 GHz; **FR2-2** 52,6–71 GHz.
+- 273 RB × 12 × 30 kHz = **98,28 MHz** (passt in einen 100-MHz-Kanal, der Rest ist Schutzabstand).
+- **Datenrate:** 273 RB × 12 × 12 Datensymbole pro 0,5 ms × 8 Bit (256-QAM) × 0,75 × 2 Layers × 0,9 → **≈ 849,1 Mbit/s** (vor TBS-Quantisierung und höheren Protokollen).
+
+**Zugang und Kanäle:**
+
+| Begriff | Bedeutung |
+|---|---|
+| **SSB** (Synchronization Signal Block) | Leuchtfeuer der Zelle: 4 Symbole × 240 Unterträger, nacheinander in alle Richtungen (Beam-Sweeping) |
+| **RACH** | Anmeldung in 4 Schritten: Msg1 „Hallo“ (Präambel) → Msg2 Antwort (Random Access Response) → Msg3 Anfrage → Msg4 Konfliktauflösung, falls zwei gleichzeitig gerufen haben |
+| **DM-RS, CSI-RS, PT-RS** | Referenzsignale für Demodulation, Kanalmessung und Phasenrauschen (wichtig in FR2) |
+| **CORESET → PDCCH → DCI** | Steuerbereich → Steuerkanal → Inhalt: „Deine Daten liegen in diesen RB“ |
+| **PDSCH / PUSCH** | Datenkanal im Downlink / Uplink |
+| **BWP** (Bandwidth Part) | Das Gerät nutzt nur einen Teil der Bandbreite und spart Energie |
+
+**Latenz:** Man zählt alle Stationen zusammen und verbessert die **größte vermeidbare**.
+
+| Anteil | vorher | Funkzeit halbiert | Transport verkürzt |
 |---|---|---|---|
-| 0 | 15 kHz | 1 ms | FR1, wie LTE |
-| 1 | 30 kHz | 0,5 ms | FR1, z. B. 3,5 GHz |
-| 2 | 60 kHz | 0,25 ms | FR1/FR2 |
-| 3 | 120 kHz | 0,125 ms | FR2 (mmWave) |
+| Funk | 0,5 | **0,25** | 0,5 |
+| Scheduling | 2 | 2 | 2 |
+| RAN-Verarbeitung | 1,5 | 1,5 | 1,5 |
+| Transport | 8 | 8 | **2** |
+| Anwendung | 8 | 8 | 8 |
+| **Summe** | **20 ms** | **19,75 ms (−1,25 %)** | **14 ms (−30 %)** |
 
-- **Frequenzbereiche:** **FR1** 410 MHz–7,125 GHz; **FR2-1** 24,25–52,6 GHz; **FR2-2** 52,6–71 GHz.
-- **Bandbreite:** 273 RB × 12 × 30 kHz = **98,28 MHz** (das passt in einen 100-MHz-Kanal).
-- **Zugang und Kanäle:** **SSB** (Synchronization Signal Block: 4 Symbole × 240 Unterträger, per Beam-Sweeping), **RACH** in 4 Schritten (Msg1 Präambel, Msg2 Random Access Response, Msg3 Anfrage, Msg4 Konfliktauflösung). Referenzsignale **DM-RS** (Demodulation), **CSI-RS** (Kanalmessung), **PT-RS** (Phasenrauschen, wichtig in FR2). Steuerung: **CORESET** → **PDCCH** trägt **DCI** (Scheduling-Info). Daten: **PDSCH/PUSCH**. **BWP** (Bandwidth Part): Das UE nutzt nur einen Teil der Trägerbandbreite (Energie sparen).
-- **Datenrate:** 273 RB × 12 × 12 Datensymbole pro 0,5 ms × 8 bit (256-QAM) × 0,75 × 2 Layers × 0,9 → **≈ 849,1 Mbit/s** (vor TBS-Quantisierung und höheren Protokollen).
-- **Latenz:** Ein kurzer Slot allein hilft wenig. Beispiel: Funk 0,5 + Scheduling 2 + RAN-Verarbeitung 1,5 + Transport 8 + Anwendung 8 = **20 ms**. Funkzeit halbieren → 19,75 ms (−1,25 %). Transport auf 2 ms senken → **14 ms (−30 %)**. Optimiert wird am **größten vermeidbaren Anteil**.
+Ein kurzer Slot allein hilft also wenig. Es ist wie bei einer Bahnreise: Den Weg zum Gleis zu halbieren bringt kaum etwas, wenn die Fahrt vier Stunden dauert.
 
 ### 17.3 5G Core und Betrieb
 
-- **NSA vs. SA:** **Non-Standalone** nutzt LTE als Anker und den alten EPC (**EN-DC**, E-UTRA-NR Dual Connectivity). **Standalone** hat einen eigenen **5G Core (5GC)**.
-- **Servicebasierte Architektur (SBA):** Kontrollfunktionen bieten standardisierte Dienste an (HTTP/REST-Schnittstellen, beschrieben mit OpenAPI). Die Nutzebene ist getrennt (**CUPS**, Control/User Plane Separation).
+**NSA oder SA?**
 
-| Funktion | Aufgabe |
-|---|---|
-| **AMF** (Access and Mobility Management Function) | Zugang, Registrierung, Mobilität |
-| **SMF** (Session Management Function) | PDU-Sitzungen verwalten |
-| **UPF** (User Plane Function) | Nutzdaten weiterleiten (UE → gNB → UPF → Datennetz) |
-| **UDM** (Unified Data Management) / **AUSF** (Authentication Server Function) | Teilnehmerdaten und Authentisierung |
-| **PCF** (Policy Control Function) | Richtlinien, QoS |
-| **NRF** (Network Repository Function) | Funktionen finden (Discovery) |
+| | **Non-Standalone (NSA)** | **Standalone (SA)** |
+|---|---|---|
+| Funk | 5G **plus LTE als Anker** (**EN-DC**, E-UTRA-NR Dual Connectivity) | nur 5G nötig |
+| Kernnetz | alter LTE-Core (EPC) | eigener **5G Core (5GC)** |
+| Vorteil | schnell eingeführt, mehr Datenrate | Slicing, lokale UPF, volle 5G-Funktionen |
 
-- **Registrierung ≠ Datenverbindung:** Registrierung schafft Erreichbarkeit und Sicherheitskontext; erst eine **PDU-Sitzung** gibt Zugang zu einem Datennetz.
-- **QoS:** Eine PDU-Sitzung enthält mehrere **QoS-Flows** (Kennung **QFI**, Eigenschaften über **5QI**). **SDAP** ordnet QoS-Flows den **DRB** (Data Radio Bearer) zu. Kette: Dienstanforderung → QoS-Flow → DRB → Funkressourcen.
-- **Network Slicing:** logische Netze mit eigenen Eigenschaften auf gemeinsamer Infrastruktur (z. B. Slice A industriell, Slice B Breitband). **Ein Slice-Name reserviert noch keine Funkkapazität**; Isolation, Zulassung und Überwachung müssen technisch umgesetzt werden.
-- **Edge Computing / lokale UPF:** Eine UPF nahe am Standort verkürzt den Transportweg zu einem lokalen Server. Das hilft nur, wenn der Dienst dort auch bereitsteht.
-- **Sicherheit:** **SUCI** verschleiert die dauerhafte Teilnehmerkennung (SUPI). AS-Sicherheit (UE–gNB) und NAS-Sicherheit (UE–AMF) sind getrennt. **Funkverschlüsselung ersetzt keine Ende-zu-Ende-Sicherheit** (TLS zwischen Anwendung und Server).
-- **RAN-Aufteilung:** **CU** (Central Unit, höhere Protokolle) – **DU** (Distributed Unit, zeitkritisches Basisband) – **RU** (Radio Unit, HF). Der funktionale Split bestimmt die Anforderungen an Fronthaul und Midhaul (Grundlage von O-RAN).
+**Servicebasierte Architektur (SBA):** Das Kernnetz besteht aus einzelnen Softwarediensten, die sich über HTTP/REST-Schnittstellen (beschrieben mit OpenAPI) aufrufen, wie Microservices. Steuerung und Nutzdaten sind getrennt (**CUPS**, Control/User Plane Separation).
+
+| Funktion | Aufgabe | Vergleich: Firmengebäude | bei LTE etwa |
+|---|---|---|---|
+| **AMF** (Access and Mobility Management Function) | Zugang, Registrierung, Mobilität | Empfang | MME |
+| **SMF** (Session Management Function) | PDU-Sitzungen verwalten | bucht Räume und Wege | MME, Gateways |
+| **UPF** (User Plane Function) | Nutzdaten weiterleiten | die Tür, durch die alles geht | S-GW, P-GW |
+| **UDM** / **AUSF** (Unified Data Management / Authentication Server Function) | Teilnehmerdaten, Authentisierung | Personalakte, Ausweiskontrolle | HSS |
+| **PCF** (Policy Control Function) | Richtlinien, QoS | Hausordnung | |
+| **NRF** (Network Repository Function) | Funktionen finden (Discovery) | Telefonliste | |
+
+**Weg der Daten:** UE → gNB → **UPF** → Datennetz. AMF und SMF sehen keine Nutzdaten.
+
+- **Registrierung ≠ Datenverbindung:** Nach der Registrierung bist du im Gebäude, aber noch in keinem Raum. Erst eine **PDU-Sitzung** gibt Zugang zu einem Datennetz.
+- **QoS:** Eine PDU-Sitzung enthält mehrere **QoS-Flows** (Kennung **QFI**, Eigenschaften über **5QI**). So kann ein Videoanruf Vorrang vor einem Download haben. **SDAP** ordnet die QoS-Flows den **DRB** (Data Radio Bearer) zu. Kette: Dienstanforderung → QoS-Flow → DRB → Funkressourcen.
+- **Network Slicing:** mehrere logische Netze auf derselben Technik, z. B. Slice A für Maschinen, Slice B für Breitband. **Ein Slice-Name reserviert noch keine Funkkapazität.** Isolation, Zulassung und Überwachung muss man technisch umsetzen. Ein Schild „Busspur“ hilft nur, wenn sich jemand daran hält.
+- **Edge Computing / lokale UPF:** Steht die UPF am Standort, müssen die Daten nicht erst zum fernen Rechenzentrum und zurück. Das hilft nur, wenn auch der **Dienst** dort läuft.
+- **Sicherheit:** **SUCI** ist die verschlüsselte Form der dauerhaften Teilnehmerkennung (SUPI), damit niemand dich über Funk verfolgen kann. AS-Sicherheit (UE–gNB) und NAS-Sicherheit (UE–AMF) sind getrennt. **Funkverschlüsselung ersetzt keine Ende-zu-Ende-Sicherheit:** Sie endet im Netz, TLS reicht bis zum Server.
+- **RAN-Aufteilung:** **CU** (Central Unit, höhere Protokolle) – **DU** (Distributed Unit, zeitkritisches Basisband) – **RU** (Radio Unit, HF an der Antenne). Je nachdem, wo man trennt, braucht die Leitung dazwischen (Fronthaul, Midhaul) mehr oder weniger Datenrate und Tempo. Grundlage von O-RAN.
   - **I/Q-Fronthaul:** 100 MS/s × (16 + 16) bit = 3,2 Gbit/s pro Antenne; × 4 Antennen = **12,8 Gbit/s**, ohne Rahmung und Synchronisation.
 - **Diagnosekette:** Signalstärke (RSRP) → Signalqualität (SINR, BLER) → Ressourcenzuweisung (MCS, Layers, RB) → Dienstqualität (RTT, Verlust, Goodput). Jede Hypothese braucht eine passende Messgröße.
 
 ### 17.4 Vertiefung und Labor
 
-- **TBS (Transport Block Size):** Aus dem RE-Budget wird nach TS 38.214 eine zulässige Blockgröße. Beispiel: 120 RE, QPSK, R = ½, 1 Layer → N_info = 120 bit → kleiner Zweig (≤ 3824) → Quantisierung n = max(3, ⌊log₂ 120⌋ − 6) = 3 → N'_info = max(24, 8 · ⌊120/8⌋) = 120 → kleinster Tabellenwert ≥ 120 ist **TBS = 120 bit**. Die CRC kommt zusätzlich dazu.
-- **QAM unter AWGN (Labor):** 0 beobachtete Fehler beweisen keine Fehlerfreiheit. Die einseitige 95-%-Obergrenze nach der **Rule of Three** liegt bei ≈ 3/N.
-- **CFO-Labor:** relativer Versatz ε = Frequenzfehler / Unterträgerabstand. Schon 2–10 % erzeugen ICI und erhöhen die EVM; eine Korrektur mit dem inversen Drehfaktor beseitigt den Fehler.
 - **Campusnetz:** 30 Kameras × 8 Mbit/s = 240 Mbit/s, +40 % Reserve = **336 Mbit/s**. Effektiv 2 bit/s/Hz bei 60 % Uplink-Zeit → B ≥ 336 / (2 · 0,6) = **280 MHz**. 100 MHz liefern nur 120 Mbit/s, also **nicht ausreichend**.
 - **Zuverlässigkeit durch Duplikation:** zwei unabhängige Wege mit je p = 0,01 → Ausfall p² = **10⁻⁴ (0,01 %)**, Erfolg 99,99 %. Gilt nur bei echter Unabhängigkeit (keine gemeinsame Stromversorgung, keine gleichen Störer, kein gemeinsamer Transportweg).
-- **Entwurf einer Funkstrecke:** Bei offenen Anforderungen (Frist, Ausfallrate, Lastfall) **kein eindeutiges Zahlenergebnis behaupten**, sondern fehlende Angaben benennen, Annahmen offenlegen, Budget aufstellen und einen Lasttest am Versorgungsrand planen.
+- **Entwurf einer Funkstrecke:** Bei offenen Anforderungen (Frist, Ausfallrate, Lastfall) **kein eindeutiges Zahlenergebnis behaupten**. Fehlende Angaben benennen, Annahmen offenlegen, Budget aufstellen und einen Lasttest am Versorgungsrand planen.
+- **QAM unter AWGN (Labor):** 0 beobachtete Fehler beweisen keine Fehlerfreiheit. Vielleicht hat man nur zu kurz gemessen. Die einseitige 95-%-Obergrenze nach der **Rule of Three** liegt bei ≈ 3/N: Bei 1000 fehlerfreien Bits kann die Fehlerrate noch bis 0,3 % betragen.
+- **CFO-Labor:** relativer Versatz ε = Frequenzfehler / Unterträgerabstand. Schon 2–10 % erzeugen ICI und erhöhen die EVM; eine Korrektur mit dem inversen Drehfaktor beseitigt den Fehler.
+- **TBS (Transport Block Size):** Man darf nicht beliebig viele Bit senden, sondern nur Größen aus einer Tabelle (TS 38.214). Beispiel: 120 RE, QPSK, R = ½, 1 Layer → N_info = 120 bit → kleiner Zweig (≤ 3824) → Quantisierung n = max(3, ⌊log₂ 120⌋ − 6) = 3 → N'_info = max(24, 8 · ⌊120/8⌋) = 120 → kleinster Tabellenwert ≥ 120 ist **TBS = 120 bit**. Die CRC kommt zusätzlich dazu.
 
 ### 17.5 5G-Advanced und 6G
 
 - **Release-Stand (Oktober 2026):** Release 18 begründet **5G-Advanced**, Release 19 setzt es fort, Release 20 verbindet 5G-Advanced mit 6G-Studien, **Release 21** soll die ersten normativen 6G-Spezifikationen liefern. Plan: Functional Freeze **Dezember 2028**, ASN.1/OpenAPI-Freeze **März 2029**. **Plantermine sind keine Zusage für kommerzielle Verfügbarkeit.**
-- **5G-Advanced:** MIMO und Mobilität, Energiesparen, **RedCap** (Geräte mit reduzierten Fähigkeiten, z. B. Sensoren und Wearables), AI/ML-Funktionen, **NTN** (Non-Terrestrial Networks: Satelliten mit langer, variabler Laufzeit und starkem Doppler), Positionierung, Industrie.
+- **5G-Advanced:** MIMO und Mobilität, Energiesparen, **RedCap** (einfachere Geräte, z. B. Sensoren und Wearables), AI/ML-Funktionen, **NTN** (Non-Terrestrial Networks: Satelliten mit langer, variabler Laufzeit und starkem Doppler), Positionierung, Industrie.
 - **Energieeffizienz** misst man als **Energie pro erfolgreich übertragenem Nutzbit** (bzw. bit/J), nicht nur als absolute Leistung.
 - **IMT-2030 (ITU-R M.2160), sechs Nutzungsszenarien:** Immersive Communication, Hyper Reliable and Low-Latency Communication, Massive Communication, Ubiquitous Connectivity, AI and Communication, **Integrated Sensing and Communication (ISAC)**.
-- **ISAC:** Ein Funksystem überträgt Daten und wertet zugleich Reflexionen aus (Laufzeit τ = 2R/c, Doppler). Entfernungsauflösung ΔR = c / (2B): 100 MHz → **1,5 m**, 1 GHz → **0,15 m**. **Auflösung ≠ Messgenauigkeit.**
-- **Forschungskandidaten:** **Sub-THz**, **RIS** (Reconfigurable Intelligent Surfaces), **Cell-free MIMO**, AI/ML im RAN (Kanalvorhersage, Beam-Auswahl; braucht Validierung und Rückfallverfahren). Das sind keine garantierten 6G-Pflichtmerkmale.
+- **ISAC:** Das Funknetz arbeitet nebenbei als Radar. Es wertet Reflexionen aus (Laufzeit τ = 2R/c, Doppler). Entfernungsauflösung ΔR = c / (2B): 100 MHz → **1,5 m**, 1 GHz → **0,15 m**. **Auflösung ≠ Messgenauigkeit:** Auflösung heißt, zwei Objekte noch getrennt zu sehen.
+- **Forschungskandidaten:** **Sub-THz** (sehr hohe Frequenzen), **RIS** (Reconfigurable Intelligent Surfaces, steuerbare Reflektoren), **Cell-free MIMO** (viele verteilte Antennen statt fester Zellen), AI/ML im RAN (Kanalvorhersage, Beam-Auswahl; braucht Validierung und Rückfallverfahren). Das sind keine garantierten 6G-Pflichtmerkmale.
 - **Behauptung „1 Tbit/s, 0,1 ms und perfekte Abdeckung zugleich“ bewerten:** in Einzelgrößen zerlegen; Bezugsrahmen klären (pro Nutzer oder System, ein Weg oder Rundlauf); Evidenz einordnen (Forschungsziel, Norm, Labor, Produkt); prüfen, ob alles **gleichzeitig** im selben Versuch erreicht wurde; „perfekte Abdeckung“ durch eine messbare Forderung ersetzen.
+
+<details><summary><b>Selbstkontrolle zu 17</b></summary>
+
+1. *Echos bis 3 µs. Welche μ kommen in Frage?* Nur μ = 0 (CP 4,76 µs). Bei μ = 1 sind es nur 2,38 µs.
+2. *Welche 5G-Funktion leitet deine Daten ins Internet?* Die UPF, nicht AMF oder SMF.
+3. *Das Handy ist registriert, aber keine Seite lädt. Was kann fehlen?* Eine PDU-Sitzung.
+4. *Eine Firma bucht einen Slice. Sind ihre 50 Mbit/s damit sicher?* Nein, nur wenn die Funkkapazität wirklich reserviert und überwacht wird.
+
+</details>
 
 ---
 
@@ -738,50 +1132,63 @@ C = B · log₂(1 + SNR) mit SNR **linear** (SNR_lin = 10^(SNR_dB/10)).
 
 ### 18.1 Übungen A1–A3: Rechenwege und Ergebnisse
 
-Die vollständigen Lösungen stehen in `Uebungen/A*-Musterloesung.pdf`. Hier stehen Weg, Kontrollwerte und die Aussage, die man in der Klausur dazuschreiben sollte.
+Die vollständigen Lösungen stehen in `Uebungen/A*-Musterloesung.pdf`. Hier stehen Angaben, Weg, Ergebnis und die Aussage, die man in der Klausur dazuschreiben sollte.
 
-**A1 Funkstrecke** (Reihenfolge: Wellenlänge → Dämpfung → Empfangspegel → SNR → MCS → Reichweite)
+**A1 Funkstrecke: Kommt genug an?**
 
-| Schritt | Ansatz | Ergebnis |
+*Gegeben:* f = 3 GHz, d = 2 km, Sendeleistung 20 dBm, Antennen 8 dBi und 2 dBi, sonstige Verluste 4 dB, Rauschen −90 dBm, 2 Msym/s, R = ¾. Nötiges SNR: QPSK 6 dB, 16-QAM 12 dB, 64-QAM 18 dB, 256-QAM 24 dB.
+
+| Schritt | Rechnung | Ergebnis |
 |---|---|---|
-| Wellenlänge | λ = c/f | 0,1 m (3 GHz) |
-| Dämpfung und Pegel | **vorgegebenes Referenzmodell** L = 80 dB + 20 · log₁₀(f/1 GHz) + 20 · log₁₀(d/1 km), dann Linkbudget | L ≈ 95,56 dB, P_RX ≈ −69,56 dBm |
-| Qualität | SNR = P_RX − N | ≈ 20,44 dB → 64-QAM ist möglich |
-| Informationsrate | R_s · log₂ M · R | 9 Mbit/s |
-| Maximale Reichweite | überschüssige dB in Distanz: d · 10^(ΔdB/20) | 2 km · 10^(2,44/20) ≈ 2,65 km |
-| Zwei Pfade, je −70 dBm (10⁻¹⁰ W) | Phasenunterschied φ = 2π · Δd/λ | 5 cm = λ/2 → **Auslöschung**, 0 W; 7,5 cm = ¾ λ → 2 · 10⁻¹⁰ W ≈ −67 dBm |
+| 1. Wellenlänge | λ = c/f = 3 · 10⁸ / 3 · 10⁹ | 0,1 m |
+| 2. Dämpfung | **vorgegebenes Referenzmodell**: 80 + 20 · log₁₀(3) + 20 · log₁₀(2) = 80 + 9,54 + 6,02 | 95,56 dB |
+| 3. Empfangspegel | 20 + 8 + 2 − 95,56 − 4 | −69,56 dBm |
+| 4. SNR | −69,56 − (−90) | 20,44 dB |
+| 5. Modulation | 20,44 ≥ 18, aber < 24 | 64-QAM |
+| 6. Informationsrate | 2 Msym/s · 6 · ¾ | 9 Mbit/s |
+| 7. Maximale Reichweite | 20,44 − 18 = 2,44 dB übrig → 2 km · 10^(2,44/20) | ≈ 2,65 km |
+| 8. Zwei Pfade, je −70 dBm (10⁻¹⁰ W), Umweg 5 cm | 5 cm = λ/2 → φ = 180°, cos φ = −1 | **Auslöschung**, 0 W |
+| 9. Umweg 7,5 cm | ¾ λ → φ = 270°, cos φ = 0 → 2 · P₁ | 2 · 10⁻¹⁰ W ≈ −67 dBm |
 
 - **Falle:** Das Modell aus A1 liefert andere Werte als die allgemeine Freiraumformel (dort wären es bei 2 km und 3 GHz rund 108 dB). Immer das Modell aus der Aufgabe nehmen.
 - **Zwei gleich starke, kohärente Pfade:** P = 2 · P₁ · (1 + cos φ). Gleichphasig entsteht die **vierfache** Leistung (+6 dB), gegenphasig nichts. Bei **unkorrelierten** Signalen (Störer, Rauschen) addieren sich dagegen nur die Leistungen (+3 dB).
 - **Aussage:** Wenige Zentimeter Bewegung entscheiden über Empfang oder Funkloch (Fading). Deshalb braucht man Reserve und Diversität.
 
-**A2 Digitalisierung** (Kette: abtasten → quantisieren → Rahmen → Code → Symbole → Bandbreite)
+**A2 Digitalisierung: Passt es in den Kanal?**
 
-| Schritt | Ansatz | Ergebnis |
+*Gegeben:* zwei Messsignale bis je 18 kHz, 4096 Stufen, kleinste Abtastrate, Rahmen +20 %, Code-Rate R = 4/5, 16-QAM, α = 0,25, Kanal 400 kHz, SNR = 7 (linear).
+
+| Schritt | Rechnung | Ergebnis |
 |---|---|---|
-| Abtastrate mit Reserve | 2 · f_max · Zuschlag | 36 kSa/s |
-| Bitrate je Kanal, beide Kanäle | f_s · q | 432 kbit/s, 864 kbit/s |
-| mit Rahmen (+20 %) | · 1,2 | 1,0368 Mbit/s |
-| mit Kanalcodierung (R = 0,8) | : 0,8 | 1,296 Mbit/s |
-| Shannon-Grenze, 400 kHz | B · log₂(1 + SNR), SNR = 7 | 1,2 Mbit/s **netto** |
-| Reales Verfahren, 16-QAM | R_s = B/(1 + α) = 320 ksym/s; · 4 · 0,8 | 1,024 Mbit/s < 1,0368 → **passt nicht** |
-| Abhilfe 1: Bandbreite | R_s = 324 ksym/s · 1,25 | 405 kHz |
-| Abhilfe 2: weniger Bit | q = 11 → 2048 Stufen, 950,4 kbit/s, codiert 1,188 Mbit/s | 297 ksym/s, 371,25 kHz |
+| 1. Abtastrate | 2 · 18 kHz | 36 kSa/s |
+| 2. Bit je Abtastwert | 4096 = 2¹² | 12 bit |
+| 3. Bitrate je Signal, beide | 36 k · 12, · 2 | 432 kbit/s, 864 kbit/s |
+| 4. mit Rahmen = **Informationsrate** | · 1,2 | 1,0368 Mbit/s |
+| 5. mit Kanalcodierung | : 0,8 | 1,296 Mbit/s |
+| 6. Shannon-Grenze | 400 kHz · log₂(1 + 7) = 400 kHz · 3 | 1,2 Mbit/s > 1,0368, theoretisch möglich |
+| 7. Was schafft das echte Verfahren? | 400 kHz : 1,25 = 320 ksym/s, · 4 · 0,8 | 1,024 Mbit/s < 1,0368 → **passt nicht** |
+| 8. Abhilfe 1: mehr Bandbreite | 1,296 M : 4 = 324 ksym/s, · 1,25 | 405 kHz (Shannon dort 1,215 Mbit/s, reicht) |
+| 9. Abhilfe 2: weniger Bit | 11 bit (2048 Stufen) → 950,4 kbit/s, codiert 1,188 Mbit/s → 297 ksym/s | 371,25 kHz, passt |
 
-- **Falle:** Shannon vergleicht man mit der **Informationsrate** (vor der Kanalcodierung), nicht mit der codierten Rate.
+- **Falle:** Shannon vergleicht man mit der **Informationsrate** (Schritt 4), nicht mit der codierten Rate (Schritt 5).
 - **Aussage:** Shannon ist eine Obergrenze, kein Bauplan. Dass C reicht, heißt nicht, dass das gewählte Verfahren mit seinem Roll-off und Code reicht.
 
-**A3 LTE und 5G** (Numerologie wählen, dann Ressourcen zählen)
+**A3 LTE und 5G: Numerologie wählen, dann zählen**
 
-| Schritt | Ansatz | Ergebnis |
+*Gegeben:* f = 3 GHz, v = 108 km/h = 30 m/s, größter Umweg 600 m, Doppler höchstens 1 % von Δf, mittleres CP mindestens so lang wie die Laufzeitdifferenz. 9 MHz aktive Bandbreite, 12 Datensymbole je Slot, 16-QAM, R = ¾. Datagramm: 128 + 40 + 8 + 20 = 196 Byte.
+
+| Schritt | Rechnung | Ergebnis |
 |---|---|---|
-| Doppler | f_D = v/c · f (30 m/s, 3 GHz) | 300 Hz; Vorgabe f_D ≤ 1 % von Δf → Δf ≥ 30 kHz, also μ ≥ 1 |
-| Mehrwege | CP muss länger sein als die Laufzeitspreizung (2 µs) | mittleres CP 4,76 / 2,38 / 1,19 µs bei μ = 0/1/2 → μ ≤ 1 |
-| Auswahl | beide Bedingungen | **μ = 1 (30 kHz)** |
-| Resource Blocks | nutzbare Bandbreite / (12 · Δf) | 9 MHz / 360 kHz = 25 RB |
-| Bedarf je Paket | Bits / Bits je RB, **aufrunden** | 1568 / 432 → 4 RB |
-| Pakete je Slot | 25 / 4, **abrunden** | 6 Pakete, 1 RB bleibt übrig |
-| Vergleich NR/LTE | NR 25 RB in 0,5 ms, LTE 50 RB in 1 ms | beide 21,6 Mbit/s |
+| 1. Laufzeitdifferenz | 600 m : c | 2 µs |
+| 2. Doppler | f_D = v/c · f | 300 Hz |
+| 3. Δf **mindestens** | 300 Hz : 1 % | 30 kHz → μ ≥ 1 |
+| 4. CP lang genug? | 4,76 / 2,38 / 1,19 µs bei μ = 0/1/2, nötig 2 µs | μ ≤ 1 |
+| 5. Auswahl | beide Bedingungen | **μ = 1 (30 kHz)**, Slot 0,5 ms |
+| 6. Resource Blocks | 9 MHz : (12 · 30 kHz) | 25 RB |
+| 7. Bit je RB | 12 · 12 RE · 4 · ¾ | 432 bit |
+| 8. RB je Datagramm | 196 · 8 = 1568 bit, : 432 = 3,63 → **aufrunden** | 4 RB |
+| 9. Datagramme je Slot | 25 : 4 = 6,25 → **abrunden** | 6, 1 RB bleibt übrig |
+| 10. Rate NR und LTE | 25 · 432 : 0,5 ms und 50 · 432 : 1 ms | beide 21,6 Mbit/s |
 
 - **Aussage:** Eine höhere Numerologie macht bei gleicher Bandbreite **nicht schneller**. Sie macht Slots kürzer und hilft gegen Doppler, kostet aber CP-Länge.
 
@@ -1045,9 +1452,9 @@ Bei MCM zählt nicht nur, welche Dateiformate unterstützt werden, sondern auch 
 20. Was ist ATT, und welche Folgen hat ein Opt-out? (10.6)
 
 **Funk**
-21. Wie kann ein Rechtecksignal angenähert werden? Was zeigen Zeit- und Frequenzbereich? (12.2)
+21. Wie kann ein Rechtecksignal angenähert werden? Was zeigen Zeit- und Frequenzbereich? Was ist eine Phasenverschiebung? (12.1, 12.2)
 22. Was besagt das Abtasttheorem, und was ist Aliasing? (12.3)
-23. Was ist eine Antenne? Wie lang ist ein λ/2-Dipol bei 3,5 GHz? (12.5)
+23. Was ist eine Antenne? Wie lang ist ein λ/2-Dipol bei 3,5 GHz? Welche Nachteile hat AM-Radio, und wie ist ein Lichtwellenleiter aufgebaut? (12.5, 12.6)
 24. Warum darf man dBm-Werte nicht addieren? Rechne zwei Störer zu −90 dBm zusammen. (13.2)
 25. Welcher Zielkonflikt besteht zwischen Güte, Bandbreite und Einschwingzeit? (13.3)
 26. Stelle ein Linkbudget auf und berechne SNR und Reserve. (14.2)
