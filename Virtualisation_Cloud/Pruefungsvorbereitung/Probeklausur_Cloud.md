@@ -5,7 +5,7 @@
 **Punkte:** 120 (Faustregel: 1 Punkt ≈ 1 Minute)
 **Hilfsmittel:** ein Blatt (laut Vorlesung), z. B. der [Café-Spickzettel](CloudNativeCafe_Spickzettel.pdf); Taschenrechner *(Annahme)*
 
-**Hinweise:** Aufbau und Gewichte folgen den Folien vom 17.12. (Kurzfragen ca. 23 %, Virtualisierung ca. 27 %, eigene Anwendung ca. 50 %). Die Fragen selbst sind eigene Übungsfragen. **Begründen Sie immer.** Gleichwertige Dienste anderer Anbieter zählen ebenso. Lösung: [`Probeklausur_Cloud_Loesung.md`](Probeklausur_Cloud_Loesung.md). Mehr Aufgaben: [`Uebungsaufgaben_Cloud.md`](Uebungsaufgaben_Cloud.md).
+**Hinweise:** Aufbau und Gewichte folgen den Folien vom 17.12. (Kurzfragen ca. 23 %, Virtualisierung ca. 27 %, eigene Anwendung ca. 50 %). Die Fragen selbst sind eigene Übungsfragen. **Begründen Sie immer.** Gleichwertige Dienste anderer Anbieter zählen ebenso. Lösung: [`Probeklausur_Cloud_Loesung.md`](Probeklausur_Cloud_Loesung.md). Mehr Aufgaben: [zweite Probeklausur](Probeklausur_Cloud_2.md), [`Uebungsaufgaben_Cloud.md`](Uebungsaufgaben_Cloud.md).
 
 | Aufgabe | Thema | Punkte |
 |---|---|---|
