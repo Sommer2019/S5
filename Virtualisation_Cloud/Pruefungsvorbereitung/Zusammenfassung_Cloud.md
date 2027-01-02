@@ -4,7 +4,7 @@
 **Grundlage:** Foliensätze `01_Virt_Cloud_gesamt`, `02_Cloud_bis0812_gesamt`, `06_Cloud-Computing-Gesamt-mit-Lösungen`, `04_Cloud_1012`, `05_Cloud_1712_Compliance_Souveraenitaet` sowie das Fallbeispiel Weinkeller-AWS-Konzept.
 **Prüfung:** Klausur 120 Minuten, ein Blatt als Hilfsmittel. Aufbau siehe [Klausur und roter Faden](#0-klausur-und-roter-faden).
 
-> **So nutzt du dieses Dokument:** Teil A/B ist Technikwissen (Virtualisierung, Container, Kubernetes), Teil C das Cloud-Begriffsgerüst (NIST, Service-/Bereitstellungsmodelle, Cloud-native), Teil D der Betrieb (HA/DR, Netzwerk, IAM, Krypto, IaC), Teil E Recht und Souveränität, Teil F ein durchgerechnetes Cloud-native-Beispiel. Zum Üben: [`Probeklausur_Cloud.md`](Probeklausur_Cloud.md) mit [Musterlösung](Probeklausur_Cloud_Loesung.md).
+> **So nutzt du dieses Dokument:** Teil A/B ist Technikwissen (Virtualisierung, Container, Kubernetes), Teil C das Cloud-Begriffsgerüst (NIST, Service-/Bereitstellungsmodelle, Cloud-native), Teil D der Betrieb (HA/DR, Netzwerk, IAM, Krypto, IaC), Teil E Recht und Souveränität, Teil F ein durchgerechnetes Cloud-native-Beispiel. Zum Üben: [`Probeklausur_Cloud.md`](Probeklausur_Cloud.md) mit [Musterlösung](Probeklausur_Cloud_Loesung.md) und [`Probeklausur_Cloud_2.md`](Probeklausur_Cloud_2.md) mit [Musterlösung](Probeklausur_Cloud_2_Loesung.md).
 >
 > Angaben, die über die Folien hinausgehen (Paragraphen, Daten, Preise), sind als *(Zusatzwissen)* markiert. **[veränderlich]** steht an Werten, die sich bei Anbietern oder im Recht ändern. **Folienfehler** sind ausdrücklich gekennzeichnet.
 
@@ -755,4 +755,4 @@ Beispiel aus der Vorlesung vom 17.12. für den [roten Faden](#0-klausur-und-rote
 
 ---
 
-*Viel Erfolg in der Klausur! Zum Üben: [Probeklausur](Probeklausur_Cloud.md) mit [Musterlösung](Probeklausur_Cloud_Loesung.md) · [weitere Übungsaufgaben](Uebungsaufgaben_Cloud.md) mit [Lösung](Uebungsaufgaben_Cloud_Loesung.md). Als erlaubtes Blatt: [Café-Spickzettel](CloudNativeCafe_Spickzettel.pdf).*
+*Viel Erfolg in der Klausur! Zum Üben: [Probeklausur](Probeklausur_Cloud.md) mit [Musterlösung](Probeklausur_Cloud_Loesung.md) · [Probeklausur 2](Probeklausur_Cloud_2.md) mit [Musterlösung](Probeklausur_Cloud_2_Loesung.md) · [weitere Übungsaufgaben](Uebungsaufgaben_Cloud.md) mit [Lösung](Uebungsaufgaben_Cloud_Loesung.md). Als erlaubtes Blatt: [Café-Spickzettel](CloudNativeCafe_Spickzettel.pdf).*
